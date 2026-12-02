@@ -224,7 +224,7 @@ export class Viewer {
       if (this.photo) {                               // photo mode: every frame goes to the path tracer
         if (moved) { this.stopPhoto(); return; }
         // as many passes per frame as the GPU keeps up with (frame time near 30 ms)
-        if (dt < 24 && this.ticksPerFrame < 16) this.ticksPerFrame++; else if (dt > 45 && this.ticksPerFrame > 1) this.ticksPerFrame--;
+        if (dt < 24 && this.ticksPerFrame < 6) this.ticksPerFrame++; else if (dt > 45 && this.ticksPerFrame > 1) this.ticksPerFrame--;
         let going = false;
         for (let k = 0; k < this.ticksPerFrame; k++) { going = this.photo.tick(); if (!going) break; }
         if (going) { this.events.onPhoto(this.photo.samples, this.photo.target); this._checkPhoto(); }
@@ -343,18 +343,23 @@ export class Viewer {
     const cam = this.camera.position.clone(); this.camera.position.set(x, EYE_HEIGHT, y); this.applyVisibility();
     let blob: Blob | null = null;
     try {
+      if (MOBILE) width = Math.min(width, 2048);          // phones: a 6K float buffer does not fit in their graphics memory
       r.setPixelRatio(1); r.setSize(width, width / 2, false);
       await p.start();
-      // as many passes between screen updates as the GPU manages in ~40 ms (adapts to the graphics card)
-      let per = 2, going = true;
+      // As many passes between screen updates as the GPU finishes in ~40 ms. The time is taken after a 1-pixel read,
+      // which waits for the GPU: timing only the CPU side queued far more work than the GPU could do, and the
+      // browser then reset the graphics ("Graphics reset") with a black screen.
+      const gl = r.getContext(), px = new Uint8Array(4);
+      let per = 1, going = true;
       while (going) {
         if (cancelled()) break;
         const t0 = performance.now();
         for (let k = 0; k < per && going; k++) going = p.tick();
-        onProgress(p.samples, p.target);
-        await new Promise((res) => requestAnimationFrame(() => res(null)));
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
         const ms = performance.now() - t0;
-        if (ms < 30 && per < 32) per++; else if (ms > 60 && per > 1) per--;
+        onProgress(p.samples, p.target);
+        if (ms < 25 && per < 8) per++; else if (ms > 50 && per > 1) per--;
+        await new Promise((res) => requestAnimationFrame(() => res(null)));
       }
       if (!cancelled()) blob = await new Promise<Blob | null>((res) => r.domElement.toBlob(res, 'image/jpeg', 0.9));
     } finally {

@@ -171,6 +171,13 @@ export class PhotoRenderer {
     const t = new mod.WebGLPathTracer(this.renderer);
     t.bounces = this.equirectAt ? 7 : 5; t.filteredGlossyFactor = 0.6; t.minSamples = 1; t.fadeDuration = 0; t.renderScale = 1;
     t.tiles.set(2, 2); t.renderToCanvas = true;
+    if (this.equirectAt) {
+      // 360° renders are big (up to 6144 x 3072): split each pass into tiles of about a million pixels, so no single
+      // GPU burst runs long enough for the browser to reset the graphics
+      const sz = this.renderer.getSize(new THREE.Vector2()), n = Math.max(2, Math.ceil(Math.sqrt((sz.x * sz.y) / 1e6)));
+      t.tiles.set(n, n);
+      if (this.mobile) { (t as unknown as { textureSize: THREE.Vector2 }).textureSize.set(512, 512); t.bounces = 4; }
+    }
     if (this.mobile && !this.equirectAt) {
       // phones: smaller texture atlas and fewer pixels, so it fits in graphics memory and each frame stays short
       (t as unknown as { textureSize: THREE.Vector2 }).textureSize.set(512, 512);
