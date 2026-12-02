@@ -4,17 +4,17 @@
   "short": "Plan A",
   "title": "Plan A – Study by the kitchen",
   "bullets": [
-   "Dining for 6 by the household shelter",
+   "Dining for 7 by the household shelter",
    "Study room beside the kitchen (desks or single bed)",
    "Bedroom 3: queen bed or 2 standing desks",
    "Closed kitchen, walls kept as built"
   ],
   "cost": {
-   "reno": 74801,
-   "items": 32725,
-   "appliances": 8451,
-   "furniture": 24274,
-   "total": 107526,
+   "reno": 76620,
+   "items": 33584,
+   "appliances": 8391,
+   "furniture": 25193,
+   "total": 110204,
    "optional": 4900
   }
  },
@@ -29,11 +29,11 @@
    "Open or closed kitchen with bi-fold glass"
   ],
   "cost": {
-   "reno": 80045,
-   "items": 35704,
-   "appliances": 9051,
-   "furniture": 26653,
-   "total": 115749,
+   "reno": 81865,
+   "items": 35595,
+   "appliances": 8991,
+   "furniture": 26604,
+   "total": 117460,
    "optional": 4900
   }
  },
@@ -49,11 +49,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 77373,
-   "items": 33376,
-   "appliances": 9051,
-   "furniture": 24325,
-   "total": 110749,
+   "reno": 78806,
+   "items": 34565,
+   "appliances": 8991,
+   "furniture": 25574,
+   "total": 113371,
    "optional": 4900
   }
  },
@@ -69,11 +69,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 74145,
-   "items": 31287,
+   "reno": 75395,
+   "items": 32658,
    "appliances": 9051,
-   "furniture": 22236,
-   "total": 105432,
+   "furniture": 23607,
+   "total": 108053,
    "optional": 4900
   }
  },
@@ -89,11 +89,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 73483,
-   "items": 32827,
-   "appliances": 9051,
-   "furniture": 23776,
-   "total": 106310,
+   "reno": 74876,
+   "items": 32718,
+   "appliances": 8991,
+   "furniture": 23727,
+   "total": 107594,
    "optional": 4900
   }
  },
@@ -104,16 +104,16 @@
   "bullets": [
    "Open study nook for two by the west wall, no extra walls",
    "Bedroom 3 kept as a guest bedroom",
-   "Dining for 6 beside an open kitchen",
+   "Dining for 8 beside an open kitchen",
    "Marble TV wall with tall storage"
   ],
   "tint": "red",
   "cost": {
-   "reno": 72602,
-   "items": 33376,
-   "appliances": 9051,
-   "furniture": 24325,
-   "total": 105978,
+   "reno": 74035,
+   "items": 34565,
+   "appliances": 8991,
+   "furniture": 25574,
+   "total": 108600,
    "optional": 4900
   }
  },
@@ -129,11 +129,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 82394,
-   "items": 32779,
+   "reno": 82804,
+   "items": 34996,
    "appliances": 8991,
-   "furniture": 23788,
-   "total": 115173,
+   "furniture": 26005,
+   "total": 117800,
    "optional": 4900
   }
  },
@@ -148,11 +148,11 @@
    "Study room by the kitchen, bedroom 3 bed or desks"
   ],
   "cost": {
-   "reno": 74801,
-   "items": 32725,
-   "appliances": 8451,
-   "furniture": 24274,
-   "total": 107526,
+   "reno": 76618,
+   "items": 31417,
+   "appliances": 8391,
+   "furniture": 23026,
+   "total": 108035,
    "optional": 4900
   }
  }

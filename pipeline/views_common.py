@@ -7,12 +7,6 @@ HEAD = [
  ('CMP 3 · Hall towards kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('CMP 4 · Hall from the foyer', (3000, 8050, 1600), (1500, 5200, 1150), 70, ''),
 ]
-# the helper's sleeping nook in the service yard (plans with HELPER_YARD)
-HELPER_VIEWS = [
- ('Helper nook – bed and wardrobe', (7600, 8500, 1600), (9100, 7300, 600), 85, ''),
- ('Helper nook – from the window', (9030, 8350, 1600), (7400, 7600, 800), 85, ''),
- ('Helper nook – door to the kitchen', (8800, 7600, 1550), (7290, 8300, 1000), 80, ''),
-]
 def tail(br3_view=True):
     v = [
      ('Foyer – from main door', (2700, 8000, 1650), (2400, 5000, 900), 88, ''),
@@ -44,10 +38,10 @@ KITCHEN_OPEN_VIEWS = [
  ('OPEN kitchen – counter and tall units', (5300, 7300, 1650), (7700, 7100, 1100), 80, '', 'open'),
  ('OPEN kitchen – stove side top cabinets', (6000, 7550, 1650), (6200, 9300, 1400), 80, '', 'open'),
  ('OPEN kitchen – towards dining and living', (6600, 8550, 1600), (4800, 4600, 1000), 85, '', 'open'),
- ('OPEN kitchen – from the service yard end', (7150, 8050, 1600), (3900, 7600, 1000), 85, '', 'open'),
+ ('OPEN kitchen – from the service yard end', (7550, 8050, 1600), (3900, 7600, 1000), 85, '', 'open'),
  ('Kitchen (closed) – inside', (4250, 7650, 1650), (7800, 9050, 800), 88, '', 'closed'),
- ('Kitchen (closed) – from the service yard end', (7150, 8050, 1600), (3900, 7600, 1000), 85, '', 'closed'),
- ('Kitchen (closed) – towards the door', (7050, 8350, 1600), (4300, 6800, 1000), 85, '', 'closed'),
+ ('Kitchen (closed) – from the service yard end', (7550, 8050, 1600), (3900, 7600, 1000), 85, '', 'closed'),
+ ('Kitchen (closed) – towards the door', (7300, 8600, 1600), (4300, 6800, 1000), 85, '', 'closed'),
  ('Kitchen (closed) – door shut', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'closed_door'),
 ]
 KMODES = {

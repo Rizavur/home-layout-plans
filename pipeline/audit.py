@@ -83,16 +83,16 @@ def ray_free(occ, x, y, dx, dy, maxd=2500):
     return maxd
 
 
-def side_free(occ, b, side, step=150, end=120):
-    """Smallest free distance outward from one side of a box, sampled along that side (ignoring `end` mm at each end)."""
+def side_free(occ, b, side, step=150):
+    """Smallest free distance outward from one side of a box, sampled along that side (ignoring 120 mm at each end)."""
     x0, x1, y0, y1 = b[:4]
     vals = []
     if side in ('-x', '+x'):
         x = x0 - 13 if side == '-x' else x1 + 13; d = -1 if side == '-x' else 1
-        for y in np.arange(y0 + end, y1 - end + 1, step): vals.append(ray_free(occ, x, y, d, 0))
+        for y in np.arange(y0 + 120, y1 - 119, step): vals.append(ray_free(occ, x, y, d, 0))
     else:
         y = y0 - 13 if side == '-y' else y1 + 13; d = -1 if side == '-y' else 1
-        for x in np.arange(x0 + end, x1 - end + 1, step): vals.append(ray_free(occ, x, y, 0, d))
+        for x in np.arange(x0 + 120, x1 - 119, step): vals.append(ray_free(occ, x, y, 0, d))
     vals.sort()
     return vals[len(vals) // 4] if vals else 0      # lower quartile: robust to a lamp or a chair leg
 
@@ -118,11 +118,8 @@ def audit(key):
     # dining chairs: 900 mm behind them from the table edge
     for (tn, tb) in [(n, b) for (n, b) in find('Dining') if 'Table' in n and 'Place' not in n]:
         occ = occ_without('Dining', 'Chair', 'Pendant', 'Bench')
-        seats = [b for (n, lay, b) in items if ('Chair' in n or 'Bench' in n) and 'Dining' in n]
         for side in ('-x', '+x', '-y', '+y'):
-            # the 900 mm push-back applies where people sit: skip a side (e.g. a table end) with no chairs beyond it
-            beyond = {'-x': lambda b: b[0] < tb[0] - 100, '+x': lambda b: b[1] > tb[1] + 100, '-y': lambda b: b[2] < tb[2] - 100, '+y': lambda b: b[3] > tb[3] + 100}[side]
-            if not any(beyond(b) for b in seats): continue
+            chairs = [b for (n, lay, b) in items if ('Chair' in n or 'Bench' in n) and 'Dining' in n]
             f = side_free(occ, tb, side)
             if f < 900 and f > 60: out.append(('dining', '%s, %s side: %d mm from table edge to wall/furniture (aim 900)' % (tn, side, f), tn, side, f))
     # beds: 600 mm on any long side that is not against a wall
@@ -131,7 +128,7 @@ def audit(key):
         occ = occ_without(bn, 'Bedside', 'Rug', 'Bench', 'Pendant')
         long_x = (bb[1] - bb[0]) < (bb[3] - bb[2])          # long sides face +-x
         for side in (('-x', '+x') if long_x else ('-y', '+y')):
-            f = side_free(occ, bb, side, end=450)      # the 450 mm at the head is the bedside-table zone
+            f = side_free(occ, bb, side)
             if 40 < f < 600: out.append(('bed', '%s, %s side: %d mm free (aim 600)' % (bn, side, f), bn, side, f))
     return out
 
@@ -162,18 +159,14 @@ def occupancy(key, all_modes=False):
             xs = (t[:, 0] - X0) / CELL; ys = (t[:, 2] - Y0) / CELL
             c0, c1 = int(max(0, xs.min())), int(min(NX - 1, xs.max() + 1)); r0, r1 = int(max(0, ys.min())), int(min(NY - 1, ys.max() + 1))
             if c1 < c0 or r1 < r0: continue
+            if (c1 - c0) <= 1 or (r1 - r0) <= 1: g[r0:r1 + 1, c0:c1 + 1] = True; continue
             area = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (xs[2] - xs[0]) * (ys[1] - ys[0])
-            if abs(area) >= 0.5 and ((c1 - c0) <= 1 or (r1 - r0) <= 1): g[r0:r1 + 1, c0:c1 + 1] = True; continue
-            if abs(area) < 0.5:          # vertical face: a line in plan – but only where the face is 150-1200 mm high
-                zs = t[:, 1]
-                n = int(max(xs.max() - xs.min(), ys.max() - ys.min()) * 2) + 2
-                for i in range(n + 1):
-                    for j in range(n + 1 - i):
-                        w0, w1 = i / n, j / n; w2 = 1 - w0 - w1
-                        z = w0 * zs[0] + w1 * zs[1] + w2 * zs[2]
-                        if 150 <= z <= 1200:
-                            x = w0 * xs[0] + w1 * xs[1] + w2 * xs[2]; y = w0 * ys[0] + w1 * ys[1] + w2 * ys[2]
-                            g[min(NY - 1, max(0, int(y))), min(NX - 1, max(0, int(x)))] = True
+            if abs(area) < 0.5:          # vertical face: a line
+                for i in range(3):
+                    n = int(max(abs(xs[(i + 1) % 3] - xs[i]), abs(ys[(i + 1) % 3] - ys[i])) * 2) + 1
+                    for k in range(n + 1):
+                        x = xs[i] + (xs[(i + 1) % 3] - xs[i]) * k / n; y = ys[i] + (ys[(i + 1) % 3] - ys[i]) * k / n
+                        g[min(NY - 1, max(0, int(y))), min(NX - 1, max(0, int(x)))] = True
                 continue
             yy, xx = np.mgrid[r0:r1 + 1, c0:c1 + 1] + 0.5
             def e(i, j): return (xs[j] - xs[i]) * (yy - ys[i]) - (ys[j] - ys[i]) * (xx - xs[i])
@@ -181,27 +174,6 @@ def occupancy(key, all_modes=False):
             inside = ((e0 >= 0) & (e1 >= 0) & (e2 >= 0)) | ((e0 <= 0) & (e1 <= 0) & (e2 <= 0))
             g[r0:r1 + 1, c0:c1 + 1] |= inside
     return g
-
-
-_INSIDE = {}
-def _inside(key):
-    """Cells inside the flat (any closed area that has a room label in it)."""
-    if key not in _INSIDE:
-        lab, names = zones(key); _INSIDE[key] = ndimage.binary_dilation(np.isin(lab, list(names)), iterations=3)
-    return _INSIDE[key]
-
-
-def _nudge(p, dist, key):
-    inside = _inside(key)
-    r, c = int((p[1] - Y0) / CELL), int((p[0] - X0) / CELL); R = 1800 // CELL
-    r0, c0 = max(0, r - R), max(0, c - R)
-    win = dist[r0:r + R + 1, c0:c + R + 1]; ins = inside[r0:r + R + 1, c0:c + R + 1]
-    yy, xx = np.mgrid[0:win.shape[0], 0:win.shape[1]]; d2 = (yy + r0 - r) ** 2 + (xx + c0 - c) ** 2
-    for need in (500, 450, 300):
-        ok = (win >= need) & ins
-        if ok.any(): i, j = np.unravel_index(np.argmin(np.where(ok, d2, 1e12)), win.shape); break
-    else: i, j = np.unravel_index(np.argmax(np.where(ins, win, -1)), win.shape)
-    return (X0 + (c0 + j + .5) * CELL, Y0 + (r0 + i + .5) * CELL)
 
 
 def routes(key):
@@ -219,9 +191,17 @@ def routes(key):
             if lab[ca] and lab[ca] == lab[cb]: lo = w
             else: hi = w
         return lo
-    # move each point to standing room: the nearest spot inside the flat within 1.2 m with 450 mm free all round
-    # (a 900 mm circle – so a point inside a seating group moves to the open floor beside it), else 300 mm
-    for n, p in list(pts.items()): pts[n] = _nudge(p, dist, key)
+    # move each point off furniture: the nearest spot within 1.2 m with 450 mm free around it
+    for n, p in list(pts.items()):
+        r, c = cell(p); R = 1200 // CELL
+        r0, c0 = max(0, r - R), max(0, c - R)
+        win = dist[r0:r + R + 1, c0:c + R + 1]
+        yy, xx = np.mgrid[0:win.shape[0], 0:win.shape[1]]
+        d2 = (yy + r0 - r) ** 2 + (xx + c0 - c) ** 2
+        ok = win >= 450
+        if ok.any(): i, j = np.unravel_index(np.argmin(np.where(ok, d2, 1e12)), win.shape)
+        else: i, j = np.unravel_index(np.argmax(win), win.shape)
+        pts[n] = (X0 + (c0 + j + .5) * CELL, Y0 + (r0 + i + .5) * CELL)
     pairs = [('Foyer', 'Living'), ('Foyer', 'Kitchen'), ('Living', 'Dining'), ('Dining', 'Kitchen'), ('Living', 'Bedroom corridor'),
              ('Bedroom corridor', 'Master bedroom'), ('Bedroom corridor', 'Bedroom 2 (kids)'), ('Bedroom corridor', 'Bedroom 3'), ('Kitchen', 'Service yard')]
     out = []
@@ -239,8 +219,13 @@ def bottleneck(key, a, b):
     w = None
     for (ka, kb, ww) in routes(key):
         if ka.startswith(a) and kb.startswith(b): w = ww; pa, pb = ka, kb
+    # repeat the nudging used by routes()
     def nud(p):
-        q = _nudge(p, dist, key); return (int((q[1] - Y0) / CELL), int((q[0] - X0) / CELL))
+        r, c = int((p[1] - Y0) / CELL), int((p[0] - X0) / CELL); R = 1200 // CELL
+        r0, c0 = max(0, r - R), max(0, c - R); win = dist[r0:r + R + 1, c0:c + R + 1]
+        yy, xx = np.mgrid[0:win.shape[0], 0:win.shape[1]]; d2 = (yy + r0 - r) ** 2 + (xx + c0 - c) ** 2; ok = win >= 450
+        i, j = np.unravel_index(np.argmin(np.where(ok, d2, 1e12)), win.shape) if ok.any() else np.unravel_index(np.argmax(win), win.shape)
+        return (r0 + i, c0 + j)
     s, t = nud(pts[pa]), nud(pts[pb])
     m = dist >= w / 2
     prev = {s: None}; q = deque([s])
@@ -257,101 +242,3 @@ def bottleneck(key, a, b):
     items, mod = furniture('plan_' + key)
     near = sorted([(gap(bb, (x, x, y, y)), n) for (n, lay, bb) in items if bb[4] < 1200 and bb[5] > 150 and 'Rug' not in n])[:3]
     return w, round(x), round(y), [(n, round(g)) for g, n in near]
-
-
-# ---------------------------------------------------------------- lighting (interior-design-expert: layered light)
-# Assumed output of typical warm-white LED fittings; room estimate by the lumen method:
-#   E = lumens x utilisation 0.5 x maintenance 0.8 / floor area   (cove light is indirect: half counts)
-LUMENS = {'downlight': 550, 'ceiling': 1800, 'fan': 1500, 'cove_per_m': 450, 'pendant_per_m': 1200, 'floor_lamp': 800,
-          'desk_lamp': 450, 'sconce': 300, 'reading': 300, 'led_task_per_m': 400, 'led_accent_per_m': 150}
-
-
-def _poly_len(pts):
-    n = len(pts); return sum(math.hypot(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]) for i in range(n))
-
-
-def _flat(o, acc):
-    if isinstance(o, (list, tuple)) and o and isinstance(o[0], (int, float)): acc.append(o)
-    elif isinstance(o, (list, tuple)):
-        for q in o: _flat(q, acc)
-    return acc
-
-
-def light_sources(modname):
-    """[(kind, layer: ambient / task / accent, lumens, x, y, item name)] from the model (default layout option)."""
-    ch, mats, boxes, mod = export.build_plan(modname)
-    hide = set(list(mod.MODES.values())[0]['hide']) if getattr(mod, 'MODES', None) else set()
-    out = []
-    for it in export.build_plan.items:
-        if it['layer'] in hide: continue
-        n = it['name']; lamp_bits = []
-        for (ax, pts, a0, a1, m) in it['prisms']:
-            if m not in ('lightw', 'cove'): continue
-            if ax != 2:
-                if m == 'lightw': lamp_bits += _flat(pts, [])
-                continue
-            xs = [p[0] for p in pts]; ys = [p[1] for p in pts]; cx, cy = sum(xs) / len(xs), sum(ys) / len(ys); r = (max(xs) - min(xs)) / 2
-            if m == 'cove': out.append(('cove', 'ambient', LUMENS['cove_per_m'] * _poly_len(pts) / 1000.0 * 0.5, cx, cy, n))
-            elif 'Fan' in n: out.append(('fan light', 'ambient', LUMENS['fan'], cx, cy, n))
-            elif a0 > 2500 and r < 80: out.append(('downlight', 'ambient', LUMENS['downlight'], cx, cy, n))
-            elif a0 > 2500 and 'Dimmable' in n: out.append(('small ceiling light', 'ambient', 800, cx, cy, n))
-            elif a0 > 2500: out.append(('ceiling light', 'ambient', LUMENS['ceiling'], cx, cy, n))
-            elif 'Floor_Lamp' in n: out.append(('floor lamp', 'task', LUMENS['floor_lamp'], cx, cy, n))
-            elif 'Reading' in n: out.append(('reading light', 'task', LUMENS['reading'], cx, cy, n))
-            else: out.append(('bedside / table lamp', 'task', LUMENS['sconce'], cx, cy, n))
-        if lamp_bits:     # tube lamps (desk lamps): one per cluster of pieces
-            seen = []
-            for q in lamp_bits:
-                if all(math.hypot(q[0] - s[0], q[1] - s[1]) > 400 for s in seen): seen.append(q)
-            for q in seen: out.append(('desk lamp', 'task', LUMENS['desk_lamp'], q[0], q[1], n))
-        for m, bs in it['boxes'].items():
-            for b in bs:
-                cx, cy = (b[0] + b[1]) / 2, (b[2] + b[3]) / 2; L = max(b[1] - b[0], b[3] - b[2]) / 1000.0
-                if m == 'lightw' and 'Pendant' in n: out.append(('pendant', 'task', LUMENS['pendant_per_m'] * L, cx, cy, n))
-                elif m == 'lightw' and b[4] > 2500: out.append(('ceiling light', 'ambient', LUMENS['ceiling'], cx, cy, n))
-                elif m == 'led':
-                    task = 'Kitchen_LED' in n or 'Under_Wall' in n
-                    out.append(('LED strip', 'task' if task else 'accent', LUMENS['led_task_per_m' if task else 'led_accent_per_m'] * L, cx, cy, n))
-                elif m in ('cove', 'onyx'): out.append(('backlight', 'accent', LUMENS['led_accent_per_m'] * L, cx, cy, n))
-    return out, mod
-
-
-def zones(key):
-    """Rooms as closed areas (walls, partitions, closed doors), named by the room labels inside them."""
-    d = json.load(open('../data/plan_%s.json' % key))
-    g = np.zeros((NY, NX), bool)          # walls only (floor area counts what furniture stands on too)
-    for ch in d['chunks']:
-        if ch['layer'] not in ('Walls_and_Beams', 'Partitions', 'Doors', 'Kitchen_Door_Closed', 'Kitchen_Glass_Closed', 'Windows', 'Toilet_Pipe_Boxups') and ch['mat'] != 'Wall_Paint_White': continue
-        a = np.frombuffer(base64.b64decode(ch['b64']), dtype=np.int16).reshape(-1, 3, 3)
-        a = a[(a[:, :, 1].max(1) > 300) & (a[:, :, 1].min(1) < 1500)]
-        for t in a:
-            xs = (t[:, 0] - X0) / CELL; ys = (t[:, 2] - Y0) / CELL
-            g[int(max(0, ys.min())):int(ys.max()) + 2, int(max(0, xs.min())):int(xs.max()) + 2] = True
-    lab, n = ndimage.label(~ndimage.binary_dilation(g, iterations=2))
-    names = {}
-    for (nm, x, y) in d['labels']:
-        r, c = int((y - Y0) / CELL), int((x - X0) / CELL); k = lab[r, c]
-        if not k:
-            win = lab[max(0, r - 40):r + 40, max(0, c - 40):c + 40]; rr, cc = np.nonzero(win)
-            if len(rr): j = np.argmin((rr + max(0, r - 40) - r) ** 2 + (cc + max(0, c - 40) - c) ** 2); k = win[rr[j], cc[j]]
-        if k: names.setdefault(k, []).append(nm)
-    return lab, names
-
-
-def lighting(key):
-    """Per room: floor area, estimated average ambient light (lux) and which layers (ambient, task, accent) it has."""
-    lab, names = zones(key)
-    srcs, mod = light_sources('plan_' + key)
-    rows = []
-    for k, nms in names.items():
-        area = (lab == k).sum() * CELL * CELL / 1e6
-        def zone_of(s):
-            r, c = int((s[4] - Y0) / CELL), int((s[3] - X0) / CELL)
-            if not (0 <= r < NY and 0 <= c < NX): return 0
-            win = lab[max(0, r - 20):r + 21, max(0, c - 20):c + 21]; v = win[win > 0]
-            return np.bincount(v).argmax() if len(v) else 0
-        inside = [s for s in srcs if zone_of(s) == k]
-        amb = sum(s[2] for s in inside if s[1] == 'ambient')
-        rows.append({'room': ' + '.join(nms), 'area': round(area, 1), 'lux': round(amb * 0.5 * 0.8 / max(area, 0.5)),
-                     'layers': sorted(set(s[1] for s in inside)), 'kinds': sorted(set(s[0] for s in inside))})
-    return rows

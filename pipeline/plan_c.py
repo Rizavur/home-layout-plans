@@ -18,9 +18,9 @@ def build(c):
     while y < 3590: CYL(it, 5050, y, 13, 262, 456, 'walnut2', 8); y += 30
     PRZ(it, RR(5035, 5485, 1712, 3620, 115, (0, 0, 0, 1)), 480, 500, 'marble'); B(it, 5035, 5485, 3600, 3620, 0, 480, 'marble'); B(it, 5100, 5130, 1780, 3580, 234, 240, 'led')
     CYL(it, 5250, 1950, 85, 500, 780, 'ceramic', 20); CYL(it, 5240, 3365, 55, 500, 640, 'sculpt', 16)
-    it = c.item('Living_Three_Seat_Sofa_West_Side_Facing_TV', 'Furniture'); c.sofa2(it, '+x', 1330, 2745, 2390, 1000, 3, True, True, None, 'sofa', 'sofa2', ('pil1', 'pil2'))
+    it = c.item('Living_L_Sofa_West_Side_Facing_TV', 'Furniture'); c.sofa2(it, '+x', 1330, 2745, 2390, 1000, 3, True, False, (395, 1195, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))
     it = c.item('Living_Loveseat_by_Window', 'Furniture'); c.sofa2(it, '+y', 2900, 2250, 1600, 820, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
-    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 2260, 3050, 480, 350, 0.7, 400, 'traver', 'walnut', True); CYL(it, 2400, 3000, 100, 400, 450, 'ceramic', 20)   # 450 mm from the sofa and from the loveseat
+    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 2650, 3050, 420, 360, 0.7, 400, 'traver', 'walnut', True); CYL(it, 2800, 3000, 100, 400, 450, 'ceramic', 20)   # ~450 mm from the loveseat, beside the chaise
     it = c.item('Living_Wall_Art_Marble_Diptych_above_Sofa', 'Decor'); P.painting(c, it, 'x', 290, 1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 290, 1, 2790, 3530, 1050, 1950, 'artm')
     it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 290, 5550, 1375, 420, 420, 6, 2540)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 1750, 1700)
@@ -56,7 +56,6 @@ def build(c):
     K.power_common(c, [('x', 5452, -1, 2350, 300, True), ('x', 5452, -1, 3050, 300), ('x', 290, 1, 1600, 300), ('x', 290, 1, 4100, 300),
                        ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050), ('x', 4940, 1, 7200, 1150)])
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)]])
-HELPER_YARD = True      # service yard is the helper's own nook (blocks.helper_yard)
 MODES = VC.KMODES
 VIEWS = VC.HEAD + [
  ('Living – TV wall now on the east side', (1500, 2700, 1350), (5500, 2700, 950), 75, ''),
@@ -66,11 +65,11 @@ VIEWS = VC.HEAD + [
  ('Study – from living through half glass', (2600, 3000, 1600), (900, 5500, 1000), 70, ''),
  ('Study – wall flush with shelter cabinets, sliding door', (3500, 5000, 1600), (2100, 6000, 1200), 75, ''),
  ('Hall – key niche by the study door', (3500, 5650, 1550), (2050, 6420, 1100), 68, ''),
- ('Dining – table for 6 outside kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
+ ('Dining – table for 8 outside kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
-] + VC.HELPER_VIEWS + VC.KITCHEN_OPEN_VIEWS + VC.tail(True)
+] + VC.KITCHEN_OPEN_VIEWS + VC.tail(True)
 LABELS = VC.COMMON_LABELS + [('Living', 3000, 2600), ('Study', 1130, 5300), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3', 7000, 1500)]
-DIMS = [((1330, 2745), (5452, 2745), 'Sofa → TV ≈ 4120'), ((290, 5300), (1980, 5300), 'Study width 1690'), ((6100, 4700), (7000, 4700), 'Table 1800 × 900, 6 seats'), ((5600, 3900), (5600, 4800), 'Walkway to bedrooms 900'), ((7000, 5700), (7920, 5700), 'Behind chairs 920')]
+DIMS = [((1330, 2745), (5452, 2745), 'Sofa → TV ≈ 4120'), ((290, 5300), (1980, 5300), 'Study width 1690'), ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
 INFO = ("Plan C. Changes: the TV and sofas are swapped – the marble TV wall, 75\" TV and console now sit on the east wall (bedroom 3 side, with an acoustic "
         "backing layer), and the L-sofa with chaise sits on the west side facing it, with the marble diptych above. Sofa users now face away from the study glass. "
         "Study by the shelter, its wall now flush with the shelter cabinet fronts, and a straight key niche at the end of the cabinet run; dining outside the kitchen. Kitchen: closed or open, open keeps the stove-side top cabinets "

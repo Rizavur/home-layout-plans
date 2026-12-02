@@ -34,9 +34,9 @@ def build(c):
     CYL(it, 2350, 1800, 85, 500, 780, 'ceramic', 20); CYL(it, 2360, 3060, 55, 500, 640, 'sculpt', 16)
 
     # ---- Living: L-sofa on the bedroom-3 wall, chaise towards the dining side ----
-    it = c.item('Living_Three_Seat_Sofa_on_Bedroom_Wall', 'Furniture')
-    c.sofa2(it, '-x', 4500, 2550, 2200, 1000, 3, True, True, None, 'sofa', 'sofa2', ('pil1', 'pil2'))   # straight 3-seater: the chaise put the table out of reach
-    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3570, 2550, 480, 360, 0.7, 400, 'traver', 'walnut', True); CYL(it, 3700, 2500, 100, 400, 450, 'ceramic', 20)   # 450 mm from the sofa
+    it = c.item('Living_L_Sofa_on_Bedroom_Wall_Chaise_to_Dining', 'Furniture')
+    c.sofa2(it, '-x', 4500, 2550, 2200, 1000, 3, False, True, (-1100, -300, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))   # 2.2 m: ~800 mm clear past the dining chairs
+    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3450, 2330, 480, 360, 0.7, 400, 'traver', 'walnut', True); CYL(it, 3600, 2300, 100, 400, 450, 'ceramic', 20)
     it = c.item('Living_Wall_Art_Marble_Diptych_above_Sofa', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1800, 2520, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2580, 3300, 1050, 1950, 'artm')
     it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 2080, 5550, 1375, 420, 420, 5, 2540)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 5300, 4050)
@@ -47,7 +47,6 @@ def build(c):
 
     # ---- Maid room (north half, has the window) ----
     it = c.item('Maid_Room_Single_Bed', 'Furniture'); P.bed2(c, it, 300, 1300, 2290, 4290, '+y', 1)
-    it = c.item('Maid_Room_Bedside_Wall_Light', 'Lighting'); P.bedside_sconce(c, it, 290, 3950, 1, 1100)      # reading light at the head of the bed
     it = c.item('Maid_Room_Wardrobe', 'Furniture'); c.cabinet(it, '-x', 1450, 2450, 1380, 600, 0, 2550, 2, 'white', 100, None, 'bar', hm='gold')
     it = c.item('Maid_Room_Wall_Shelf_and_Hooks', 'Furniture'); B(it, 290, 520, 1600, 2150, 1100, 1125, 'oak')
     for y in (3550, 3750, 3950): CYL(it, 1975, y, 12, 1600, 1610, 'gold', 8)
@@ -93,12 +92,12 @@ VIEWS = VC.HEAD + [
  ('Study – desks', (1600, 5350, 1650), (300, 5350, 1200), 85, ''),
  ('Study – sliding door from the hall', (3500, 5000, 1600), (2100, 6000, 1200), 75, ''),
  ('Hall – key niche', (3150, 5900, 1500), (2050, 6420, 1150), 60, ''),
- ('Dining – table for 6', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
+ ('Dining – table for 8', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
 ] + VC.KITCHEN_OPEN_VIEWS + VC.tail(True)
 LABELS = VC.COMMON_LABELS + [('Living', 3800, 2600), ('Maid room', 1130, 3000), ('Study', 1130, 5300), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3', 7000, 1500)]
 DIMS = [((2153, 3700), (4500, 3700), 'TV → sofa front ≈ 2350'), ((290, 2000), (1980, 2000), 'Maid room 1690 × 2900'), ((290, 5300), (1980, 5300), 'Study 1690 × 1900'),
-        ((6100, 4700), (7000, 4700), 'Table 1800 × 900, 6 seats'), ((5600, 3900), (5600, 4800), 'Walkway to bedrooms 900'), ((7000, 5700), (7920, 5700), 'Behind chairs 920')]
+        ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
 INFO = ("Plan G, based on Plan C. The study wall is carried all the way to the window, splitting the west side into a maid room (window end, about 1.7 × 2.9 m, single bed, "
         "wardrobe, aircon) and the study by the shelter (two standing desks, sliding door, as Plan C). The TV sits on the maid-room wall as a marble and fluted-walnut "
         "feature wall; the maid room door is hidden in the fluted panels next to the TV. The L-sofa sits against the bedroom 3 wall with its chaise towards the dining side. "

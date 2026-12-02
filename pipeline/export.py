@@ -21,20 +21,9 @@ def norm_name(n):
         n = head + ' – ' + tail
     return _SIMPLE.get(n, n)
 
-HELPER_INFO = (" Helper's room: the service yard becomes her own nook. The glazed kitchen-yard partition moves 600 mm into the kitchen "
-               "(it is not marked structural on the plan, but confirm with HDB / your ID) and becomes a solid wall with a lockable door, so she can close it at night. "
-               "A built-in platform bed takes a standard single mattress (91 × 190 cm) across the north end with drawers under it, plus a wardrobe, a reading light, power points and dim-out blinds on the yard windows. "
-               "The washer and dryer stack in the south-east corner with the gas water heater above them, away from the bed, and the drying rack sits over the walkway. "
-               "The kitchen loses about 600 mm of cabinets at the yard end.")
-
-LIGHT_INFO = (" Lighting follows the three layers: ambient (cove and downlights, about 150-300 lux in the living areas and 50-150 lux in the bedrooms), "
-              "task (dining pendant, desk lamps, bedside and reading lights, under-cabinet strips over the worktops) and accent (LED under the carpentry, backlit features). "
-              "Use 2700-3000 K warm white, dimmable or dim-to-warm, with 4000 K strips over the kitchen worktops.")
-
 def build_plan(modname, style='lux', only=None, ceil='wave'):
     planlib.STYLE = style; planlib.CEIL = ceil; SIG = {}
     core.CAPTURE[:] = []
-    core.HELPER_YARD = getattr(importlib.import_module(modname), 'HELPER_YARD', False)
     st = core.new_state(); core.run_shell(st)
     L = st['L']; LQ = st['LQ']
     c = planlib.setup(L, LQ)
@@ -160,7 +149,7 @@ if __name__ == '__main__':
     bad = cam_check(mod.VIEWS, boxes, mod)
     for b in bad: print('CAMERA CLASH', b)
     data['views'] = [{'name': norm_name(v[0]), 'eye': v[1], 'target': v[2], 'fov': v[3], 'tag': v[4], 'mode': (v[5] if len(v) > 5 else None)} for v in mod.VIEWS]
-    data['modeLabel'] = getattr(mod, 'MODE_LABEL', 'Layout option'); data['labels'] = mod.LABELS; data['dims'] = mod.DIMS; data['info'] = mod.INFO + (HELPER_INFO if getattr(mod, 'HELPER_YARD', False) else '') + LIGHT_INFO; data['modes'] = mod.MODES; data['hideDefault'] = []; data['families'] = fams; data['ceils'] = ceils
+    data['modeLabel'] = getattr(mod, 'MODE_LABEL', 'Layout option'); data['labels'] = mod.LABELS; data['dims'] = mod.DIMS; data['info'] = mod.INFO; data['modes'] = mod.MODES; data['hideDefault'] = []; data['families'] = fams; data['ceils'] = ceils
     data['pano'] = pano_points(mod, build_plan.items)
     s = json.dumps(data, separators=(',', ':'))
     open(modname + '.json', 'w').write(s)
