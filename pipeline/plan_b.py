@@ -47,7 +47,7 @@ def build(c):
     it = c.item('Living_3_Seater_Sofa_along_Wall', 'Furniture'); c.sofa2(it, '-x', 4461, 2700, 2400, 1000, 3, True, True, None, 'sofa', 'sofa2', ('pil1', 'pil2'))
     it = c.item('Living_2_Seater_Sofa_by_Window', 'Furniture'); c.sofa2(it, '+y', 3780, 2220, 1300, 780, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
     it = c.item('Living_Round_Coffee_Table_Travertine_Fluted', 'Furniture')
-    cx, cy = 3724, 3000
+    cx, cy = 3600, 3110          # ~450 mm from both sofas
     CYL(it, cx, cy, 420, 362, 400, 'traver', 48); CYL(it, cx, cy, 410, 358, 362, 'gold', 48); CYL(it, cx, cy, 255, 0, 358, 'walnut', 36)
     for k in range(36):
         a = 2 * math.pi * k / 36; CYL(it, cx + 262 * math.cos(a), cy + 262 * math.sin(a), 16, 0, 358, 'walnut2', 8)

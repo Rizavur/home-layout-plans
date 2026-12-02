@@ -143,14 +143,14 @@ def bedrooms(c, br3='bed'):
     it = c.item('Bedroom2_Kids_Rug', 'Decor'); PRZ(it, RRECT(9200, 10200, 1100, 2600, 60, 4), 0, 10, 'rug2')
     it = c.item('Bedroom2_Wardrobe', 'Furniture'); cabinet(it, '-y', 9700, 11350, 3200, 600, 0, 2650, 3, WM, 100, [2250], 'bar', hm=WHM)
     # Master
-    it = c.item('Master_King_Bed', 'Furniture'); P.bed2(c, it, 12300, 14350, 1640, 3490, '+x', 2)
-    it = c.item('Master_Painting_above_Bed', 'Decor'); P.painting(c, it, 'x', 14350, -1, 1950, 3180, 1350, 2050, 'artm')
-    it = c.item('Master_Rug', 'Decor'); PRZ(it, RRECT(11850, 13600, 1150, 3950, 60, 4), 0, 10, 'rug1'); PRZ(it, RRECT(11950, 13500, 1250, 3850, 50, 4), 10, 12, 'rug2')
-    it = c.item('Master_Bedside_Tables', 'Furniture'); c.nightstand(it, 13950, 14350, 1250, 1620); c.nightstand(it, 13950, 14350, 3510, 3880)
+    it = c.item('Master_King_Bed', 'Furniture'); P.bed2(c, it, 12300, 14350, 1840, 3690, '+x', 2)   # 600 mm free on both long sides (skill: bed side clearance)
+    it = c.item('Master_Painting_above_Bed', 'Decor'); P.painting(c, it, 'x', 14350, -1, 2150, 3380, 1350, 2050, 'artm')
+    it = c.item('Master_Rug', 'Decor'); PRZ(it, RRECT(11850, 13600, 1350, 4150, 60, 4), 0, 10, 'rug1'); PRZ(it, RRECT(11950, 13500, 1450, 4050, 50, 4), 10, 12, 'rug2')
+    it = c.item('Master_Bedside_Tables', 'Furniture'); c.nightstand(it, 13950, 14350, 1450, 1820); c.nightstand(it, 13950, 14350, 3710, 4080)
     it = c.item('Master_Tall_Cabinet', 'Furniture'); cabinet(it, '-x', 350, 1247, 13750, 600, 0, 2650, 2, WM, 100, [2250], 'bar', hm=WHM)
     it = c.item('Master_Wardrobe', 'Furniture'); cabinet(it, '-y', 12400, 14350, 4400, 600, 0, 2650, 4, WM, 100, [2250], 'bar', hm=WHM)
     it = c.item('Master_Bedside_Wall_Sconces', 'Lighting')
-    for cy in (1435, 3695): P.bedside_sconce(c, it, 14350, cy, -1)
+    for cy in (1635, 3895): P.bedside_sconce(c, it, 14350, cy, -1)
     it = c.item('Master_Organic_Wave_Mirror_Backlit', 'Decor')
     mp = []
     N = 120
