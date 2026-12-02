@@ -245,7 +245,9 @@ export class Outdoors {
     this.facade = new THREE.MeshStandardMaterial({ map: tex[0], roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0, emissiveMap: tex[2] });
     this.estate = new THREE.MeshStandardMaterial({ map: tex[1], roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0, emissiveMap: tex[3] });
     this.facade.name = 'Outdoor_Facade'; this.estate.name = 'Outdoor_Facade_Estate';
-    const add = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[]) => { const mesh = new THREE.Mesh(g, m); mesh.castShadow = false; mesh.receiveShadow = false; this.group.add(mesh); return mesh; };
+    // geometry is collected per material and merged at the end: a handful of draw calls instead of ~50
+    const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    const add = (g: THREE.BufferGeometry, m: THREE.Material) => { if (!byMat.has(m)) byMat.set(m, []); byMat.get(m)!.push(g.index ? g.toNonIndexed() : g); };
     for (const b of blocks()) {
       if (b.storeys < 0) { for (const g of ownBlock()) add(g, this.facade); continue; }
       const m = b.tint ? this.estate : this.facade;
@@ -263,6 +265,12 @@ export class Outdoors {
     add(t.crowns, new THREE.MeshStandardMaterial({ color: 0x4f6e36, roughness: 0.95, flatShading: true, name: 'Outdoor_Tree_Crown' }));
     add(t.trunks, new THREE.MeshStandardMaterial({ color: 0x5b4a3a, roughness: 1, name: 'Outdoor_Tree_Trunk' }));
     add(skyline(), new THREE.MeshStandardMaterial({ color: 0xc8cdd2, roughness: 1, name: 'Outdoor_Skyline' }));
+    for (const [m, gs] of byMat) {
+      for (const g of gs) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+      const merged = gs.length > 1 ? mergeGeometries(gs) : gs[0];
+      const mesh = new THREE.Mesh(merged, m); mesh.castShadow = false; mesh.receiveShadow = false; mesh.matrixAutoUpdate = false; this.group.add(mesh);
+      gs.forEach((g) => { if (g !== merged) g.dispose(); });
+    }
     this.group.visible = false;
   }
 

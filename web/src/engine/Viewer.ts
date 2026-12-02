@@ -194,18 +194,47 @@ export class Viewer {
     this.labelEls = [];
   }
 
+  /** Full pixel ratio for still frames; a lower one while the camera moves, if this device is struggling. */
+  private fullRatio = 1;
+  private lowRes = false;
+  private frameMs: number[] = [];
+  private lastFrame = 0;
+  /** path-tracer passes per frame (more on fast GPUs) */
+  private ticksPerFrame = 1;
+
+  private _setLowRes(on: boolean): void {
+    if (on === this.lowRes) return;
+    this.lowRes = on;
+    const r = this.renderer, w = this.container.clientWidth, h = this.container.clientHeight;
+    r.setPixelRatio(on ? Math.max(0.6, this.fullRatio * 0.6) : this.fullRatio);
+    r.setSize(w, h, false);
+  }
+
   private _startLoop(): void {
     let lastAbove: boolean | null = null;
+    this.fullRatio = this.renderer.getPixelRatio();
     this.renderer.setAnimationLoop((now) => {
       if (!this.plan || this.baking) return;
+      const dt = this.lastFrame ? now - this.lastFrame : 16; this.lastFrame = now;
       const moved = this.nav.update(now);
       if (this.photo) {                               // photo mode: every frame goes to the path tracer
         if (moved) { this.stopPhoto(); return; }
-        if (this.photo.tick()) { this.events.onPhoto(this.photo.samples, this.photo.target); this._checkPhoto(); }
+        // as many passes per frame as the GPU keeps up with (frame time near 30 ms)
+        if (dt < 24 && this.ticksPerFrame < 16) this.ticksPerFrame++; else if (dt > 45 && this.ticksPerFrame > 1) this.ticksPerFrame--;
+        let going = false;
+        for (let k = 0; k < this.ticksPerFrame; k++) { going = this.photo.tick(); if (!going) break; }
+        if (going) { this.events.onPhoto(this.photo.samples, this.photo.target); this._checkPhoto(); }
         else if (this.photo.samples >= this.photo.target) this.events.onPhoto(this.photo.target, this.photo.target);
         return;
       }
-      if (moved) { this.dirty = true; this.lastMove = now; this.aoDone = false; }
+      if (moved) {
+        this.dirty = true; this.lastMove = now; this.aoDone = false;
+        // adaptive resolution: if moving frames take long (slow GPU, big Retina screen), draw fewer pixels until it stops
+        this.frameMs.push(dt); if (this.frameMs.length > 12) this.frameMs.shift();
+        const slow = this.frameMs.length >= 6 && this.frameMs.slice().sort((a, b) => a - b)[this.frameMs.length >> 1] > 28;
+        if (slow && !this.lowRes) this._setLowRes(true);
+      } else if (this.lowRes && now - this.lastMove > 120) { this._setLowRes(false); this.frameMs = []; this.dirty = true; }
+      else if (!moved && now - this.lastMove > 400) this.frameMs = [];
       // realistic mode: once the camera has been still for a moment, redraw once with ambient occlusion
       const wantAO = this.hq && !this.aoDone && now - this.lastMove > 180;
       if (!this.dirty && !wantAO) return;             // nothing changed: skip the frame (saves battery)
@@ -293,6 +322,7 @@ export class Viewer {
   async bakePanorama(x: number, y: number, width: number, samples: number, onProgress: (done: number, total: number) => void, cancelled: () => boolean): Promise<Blob | null> {
     if (!this.plan) return null;
     this.stopPhoto();
+    this._setLowRes(false);
     const r = this.renderer, size = r.getSize(new THREE.Vector2()), ratio = r.getPixelRatio();
     const p = new PhotoRenderer(r, this.scene, this.camera, { hemi: this.hemi, amb: this.amb, fill: this.fill }, this.opts.night, MOBILE,
       { equirectAt: new THREE.Vector3(x, EYE_HEIGHT, y), samples });
@@ -304,9 +334,16 @@ export class Viewer {
     try {
       r.setPixelRatio(1); r.setSize(width, width / 2, false);
       await p.start();
-      for (let n = 0; p.tick(); n++) {
+      // as many passes between screen updates as the GPU manages in ~40 ms (adapts to the graphics card)
+      let per = 2, going = true;
+      while (going) {
         if (cancelled()) break;
-        if (n % 2 === 0) { onProgress(p.samples, p.target); await new Promise((res) => requestAnimationFrame(() => res(null))); }
+        const t0 = performance.now();
+        for (let k = 0; k < per && going; k++) going = p.tick();
+        onProgress(p.samples, p.target);
+        await new Promise((res) => requestAnimationFrame(() => res(null)));
+        const ms = performance.now() - t0;
+        if (ms < 30 && per < 32) per++; else if (ms > 60 && per > 1) per--;
       }
       if (!cancelled()) blob = await new Promise<Blob | null>((res) => r.domElement.toBlob(res, 'image/jpeg', 0.9));
     } finally {

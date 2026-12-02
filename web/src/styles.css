@@ -66,7 +66,7 @@ button, select, input, textarea { font-family:inherit; }
 .num { font-variant-numeric:tabular-nums; }
 
 /* ---------- landing ---------- */
-#landing { position:fixed; inset:0; z-index:30; overflow:auto; background:var(--bg); transition:opacity .35s var(--ease); }
+#landing { position:fixed; left:0; right:0; top:0; height:100%; height:100dvh; z-index:30; overflow:auto; background:var(--bg); transition:opacity .35s var(--ease); }
 #landing.hidden { opacity:0; pointer-events:none; }
 .lwrap { position:relative; max-width:1320px; margin:0 auto; padding:0 32px 64px; padding-left:max(32px, env(safe-area-inset-left)); padding-right:max(32px, env(safe-area-inset-right)); }
 .topline { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:44px 0 24px; }
@@ -139,7 +139,7 @@ button, select, input, textarea { font-family:inherit; }
 .fine { color:var(--muted); font-size:13px; margin-top:36px; max-width:760px; }
 
 /* ---------- viewer ---------- */
-#app { position:fixed; inset:0; display:flex; }
+#app { position:fixed; left:0; right:0; top:0; height:100%; height:100dvh; display:flex; }   /* dvh: stays above Safari's bottom toolbar */
 #stage { position:relative; flex:1; min-width:0; background:#eae6df; }
 canvas#gl { display:block; width:100%; height:100%; touch-action:none; outline:none; }
 /* glass: only the floating controls above the 3D view (the content layer stays solid) */
@@ -162,12 +162,14 @@ canvas#gl { display:block; width:100%; height:100%; touch-action:none; outline:n
 #stepper button { border:0; background:none; cursor:pointer; height:40px; border-radius:999px; padding:0 16px; font:600 15px var(--sans); color:var(--ink); transition:background .2s; }
 #stepper button:hover { background:var(--fill); }
 #stepper .count { font:500 13px var(--sans); font-variant-numeric:tabular-nums; color:var(--muted); min-width:58px; text-align:center; }
-#tools { position:absolute; right:14px; bottom:16px; z-index:6; display:flex; gap:2px; border-radius:999px; padding:3px; }
-#tools button { border:0; background:none; color:var(--ink); font:500 14px var(--sans); height:40px; min-width:40px; padding:0 12px; border-radius:999px; cursor:pointer; white-space:nowrap; justify-content:center; transition:background .2s, color .2s; }
+#tools { position:absolute; right:14px; bottom:16px; z-index:6; display:flex; flex-direction:column; align-items:stretch; gap:2px; border-radius:22px; padding:3px; }   /* vertical at every size: never collides with the centred Prev / Next */
+#tools button { border:0; background:none; color:var(--ink); font:500 14px var(--sans); height:40px; min-width:40px; padding:0 11px; border-radius:20px; cursor:pointer; white-space:nowrap; transition:background .2s, color .2s; }
+#tools kbd { margin-left:auto !important; }
 #tools button:hover { background:var(--fill); }
 #tools button.on { background:var(--sel); color:var(--on-sel); }
 #tools button.on kbd { color:inherit; opacity:.7; border-color:currentColor; }
-#tools .sep { width:1px; align-self:stretch; margin:8px 3px; background:var(--line2); }
+#tools .sep { height:1px; margin:3px 8px; background:var(--line2); }
+#tools button { justify-content:flex-start; }
 #tools kbd { font:500 11px var(--mono); color:var(--muted); border:1px solid var(--line2); border-radius:5px; padding:0 4px; margin-left:2px; }
 #tools .more { display:none; }
 #moreMenu { position:absolute; right:14px; z-index:9; min-width:230px; padding:6px; border-radius:16px; display:flex; flex-direction:column; animation:rise .2s var(--ease) both; }
@@ -225,12 +227,19 @@ canvas#gl { display:block; width:100%; height:100%; touch-action:none; outline:n
 
 /* ---------- side panel (inspector on wide screens, sheet on phones) ---------- */
 #panel { width:340px; max-width:88vw; display:flex; flex-direction:column; z-index:7; border-left:1px solid var(--line); background:var(--bg); color:var(--ink); transition:transform .45s var(--ease); }
-#panel header { padding:20px 20px 14px; border-bottom:1px solid var(--line); }
+#panel header { padding:18px 20px 4px; }
 #panel .grabber { display:none; }
 #panel .sub { font:600 13px var(--sans); color:var(--muted); }
 #panel h1 { font:700 22px/1.2 var(--disp); margin:2px 0 0; }
 #planSel { display:none; }
 #panelClose { display:none; width:36px; height:36px; flex:none; border:0; border-radius:999px; background:var(--fill); color:var(--ink); place-items:center; cursor:pointer; }
+#panel .ptabs { padding:12px 16px 4px; } #panel .ptabs .seg { display:flex; width:100%; } #panel .ptabs .seg button { flex:1; }
+#panel .foot { color:var(--muted); font-size:13px; margin:12px 4px 0; }
+.rows { display:grid; background:var(--surface); border-radius:var(--r-m); box-shadow:0 0 0 1px var(--line); overflow:hidden; }
+.rows button { all:unset; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; padding:8px 12px; border-top:1px solid var(--line); font-size:15px; color:var(--ink); }
+.rows button:first-child { border-top:0; } .rows button:hover { background:var(--fill); } .rows button.on { color:var(--acc); font-weight:600; }
+.rows button:focus-visible { outline:2px solid var(--acc); outline-offset:-2px; }
+label.tg span { display:flex; flex-direction:column; } label.tg small { color:var(--muted); font-size:13px; line-height:1.3; margin-top:1px; }
 #scroll { overflow:auto; padding:6px 16px 28px; flex:1; scrollbar-width:thin; overscroll-behavior:contain; }
 .sec { margin:22px 4px 8px; font:600 13px var(--sans); color:var(--muted); }
 select#mode { width:100%; min-height:44px; padding:0 12px; border-radius:var(--r-m); border:0; background:var(--surface); box-shadow:0 0 0 1px var(--line); font:500 15px var(--sans); color:var(--ink); cursor:pointer; }
@@ -296,12 +305,10 @@ body.nopanel #panel { display:none; }
 
 /* the 3D area can be narrow even on big screens (iPad, panel open): size the controls by the stage, not the window */
 #stage { container-type:inline-size; container-name:stage; }
-@container stage (max-width: 1500px) { #tools .t, #tools kbd { display:none; } #tools button { padding:0; width:40px; } }
-@container stage (max-width: 1100px) {
-  #tools { flex-direction:column; right:12px; bottom:76px; border-radius:22px; padding:3px; }
-  #tools .sep { width:auto; height:1px; margin:3px 8px; }
-  #hint { display:none; }
-}
+@container stage (max-width: 1500px) { #tools .t, #tools kbd { display:none; } #tools button { padding:0; width:40px; justify-content:center; } }
+/* the horizontal tool bar and the centred Prev / Next must never overlap: go vertical before they could meet */
+@container stage (max-width: 1300px) { #hint { display:none; } }
+@container stage (max-width: 1000px) { #tools { bottom:76px; } }
 
 /* ---------- phones ---------- */
 @media (max-width: 860px) {
@@ -314,9 +321,9 @@ body.nopanel #panel { display:none; }
   #titleWrap { order:5; flex:1 0 100%; min-height:40px; padding:4px 16px; flex-direction:row; align-items:baseline; gap:8px; }
   #viewRoom { flex:none; max-width:45%; font-size:13px; } #title { font-size:15px; flex:1; min-width:0; }
   /* toolbar: the most used tools plus a More menu, 44 pt targets */
-  #tools { right:max(10px, env(safe-area-inset-right)); bottom:calc(72px + env(safe-area-inset-bottom)); flex-direction:column; border-radius:24px; padding:3px; }
+  #tools { right:max(10px, env(safe-area-inset-right)); bottom:calc(72px + env(safe-area-inset-bottom)); border-radius:24px; padding:3px; }
   #tools .t, #tools kbd { display:none; }
-  #tools button { width:44px; height:44px; padding:0; }
+  #tools button { width:44px; height:44px; padding:0; justify-content:center; }
   #tools .opt { display:none; } #tools .more { display:inline-flex; }
   #tools .sep { width:auto; height:1px; margin:3px 8px; }
   #moreMenu { bottom:calc(72px + env(safe-area-inset-bottom)); right:calc(64px + env(safe-area-inset-right)); }
@@ -351,7 +358,7 @@ body.nopanel #panel { display:none; }
 }
 @media (max-width: 560px) { .card ul { display:none; } }
 @media (max-width: 860px) and (orientation: landscape) and (max-height: 480px) {
-  #titleWrap { order:0; flex:1 1 0; } #tools { flex-direction:row; bottom:12px; } #tools .sep { width:1px; height:auto; margin:8px 3px; }
+  #titleWrap { order:0; flex:1 1 0; } #tools { flex-direction:row; bottom:12px; } #tools .sep { width:1px; height:auto; margin:8px 3px; } #stepper { left:16px; transform:none; }
   #panel { height:92vh; }
 }
 

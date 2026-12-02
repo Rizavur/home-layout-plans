@@ -1,18 +1,17 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import Icon from './Icon';
 import ViewList from './ViewList';
 import { THEMES, CEILINGS } from '../config/data';
 import type { PlanData, ViewOptions } from '../types';
 
-const TOGGLES: [keyof ViewOptions, string][] = [
-  ['fc', 'False ceiling & lights'],
-  ['wood', 'Wood slats in ceiling recess'],
-  ['lab', 'Room names & dimensions'],
-  ['pwr', 'Power points'],
-  ['ac', 'Aircon trunking'],
-  ['cur', 'Curtains'],
-  ['night', 'Night mood'],
+/** Display switches, grouped by what they affect. */
+const SHOW: { title: string; items: [keyof ViewOptions, string, string?][] }[] = [
+  { title: 'Room', items: [['night', 'Night', 'Evening light with lamps on'], ['cur', 'Curtains']] },
+  { title: 'Ceiling', items: [['fc', 'False ceiling and lights'], ['wood', 'Wood slats in the ceiling recess']] },
+  { title: 'Planning overlays', items: [['lab', 'Room names and sizes'], ['pwr', 'Power points'], ['ac', 'Aircon trunking']] },
 ];
+type Tab = 'views' | 'design' | 'show';
+const TABS: { key: Tab; label: string }[] = [{ key: 'views', label: 'Views' }, { key: 'design', label: 'Design' }, { key: 'show', label: 'Show' }];
 
 interface SidePanelProps {
   /** narrow screens: slide-over open (on wide screens App hides the whole panel instead) */
@@ -35,6 +34,8 @@ interface SidePanelProps {
 /** Right-hand panel: theme, false-ceiling design, layout option, what to show, scenes by room, notes. */
 export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, onCeiling, opts, onOption, hq, onHq, viewIndex, onView, onClose }: SidePanelProps) {
   const ceilings = Object.entries(CEILINGS).filter(([k]) => k === 'wave' || plan?.ceils?.includes(k));
+  const [tab, setTab] = useState<Tab>(() => { try { return (sessionStorage.getItem('lvp.tab') as Tab) || 'views'; } catch { return 'views'; } });
+  const pickTab = (t: Tab) => { setTab(t); try { sessionStorage.setItem('lvp.tab', t); } catch { /* ignore */ } };
   // phones: the panel is a bottom sheet; drag its grabber or header down to dismiss it
   const sheet = useRef<HTMLElement>(null);
   const drag = useRef<{ y: number; dy: number; t: number } | null>(null);
@@ -57,42 +58,76 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
     <aside id="panel" ref={sheet} className={open ? '' : 'closed'} aria-label="Layout options">
       <button className="grabber" aria-label="Close Options" onClick={onClose} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       <header onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <div><div className="sub">Layout</div><h1 id="panelTitle">{title}</h1></div>
+        <div><h1 id="panelTitle">{title}</h1></div>
         <button id="panelClose" title="Close" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
       </header>
-      <div id="scroll">
-        <div className="sec">Theme</div>
-        <div id="themes">
-          {Object.entries(THEMES).map(([k, t]) => (
-            <button key={k} className={k === theme ? 'on' : ''} onClick={() => onTheme(k)}>
-              <span className="sw">{t.sw.map((c) => <i key={c} style={{ background: c }} />)}</span>{t.name}
-            </button>
-          ))}
-        </div>
+      <div className="ptabs"><div className="seg" role="tablist" aria-label="Panel sections">
+        {TABS.map((t) => <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'on' : ''} onClick={() => pickTab(t.key)}>{t.label}</button>)}
+      </div></div>
+      <div id="scroll" role="tabpanel">
+        {tab === 'views' && (
+          <>
+            {plan && <ViewList views={plan.views} current={viewIndex} onSelect={onView} />}
+            <p className="foot">Tip: Prev and Next at the bottom step through these in order.</p>
+          </>
+        )}
 
-        <div className="sec">False ceiling</div>
-        <div id="ceils">
-          {ceilings.map(([k, name]) => <button key={k} className={k === ceiling ? 'on' : ''} onClick={() => onCeiling(k)}>{name}</button>)}
-        </div>
+        {tab === 'design' && (
+          <>
+            {plan && Object.keys(plan.modes).length > 1 && (
+              <>
+                <div className="sec">{plan.modeLabel || 'Layout'}</div>
+                <div className="rows" role="radiogroup" aria-label={plan.modeLabel || 'Layout'}>
+                  {Object.entries(plan.modes).map(([k, m]) => (
+                    <button key={k} role="radio" aria-checked={opts.mode === k} className={opts.mode === k ? 'on' : ''} onClick={() => onOption({ mode: k })}>
+                      <span>{m.label}</span>{opts.mode === k && <Icon name="check" size={18} />}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
 
-        <div className="sec">{plan?.modeLabel || 'Layout option'}</div>
-        <select id="mode" value={opts.mode} onChange={(e) => onOption({ mode: e.target.value })}>
-          {plan && Object.entries(plan.modes).map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}
-        </select>
+            <div className="sec">Theme</div>
+            <div id="themes" role="radiogroup" aria-label="Theme">
+              {Object.entries(THEMES).map(([k, t]) => (
+                <button key={k} role="radio" aria-checked={k === theme} className={k === theme ? 'on' : ''} onClick={() => onTheme(k)}>
+                  <span className="sw" aria-hidden="true">{t.sw.map((c) => <i key={c} style={{ background: c }} />)}</span>{t.name}
+                </button>
+              ))}
+            </div>
 
-        <div className="sec">Show</div>
-        <div className="switches">
-          {TOGGLES.map(([k, label]) => (
-            <label key={k} className="tg">{label}<input type="checkbox" checked={!!opts[k]} onChange={(e) => onOption({ [k]: e.target.checked })} /></label>
-          ))}
-          <label className="tg">Realistic rendering (turn off on older devices)<input type="checkbox" checked={hq} onChange={(e) => onHq(e.target.checked)} /></label>
-        </div>
+            {ceilings.length > 1 && (
+              <>
+                <div className="sec">Living room ceiling</div>
+                <div id="ceils" role="radiogroup" aria-label="Living room ceiling">
+                  {ceilings.map(([k, name]) => <button key={k} role="radio" aria-checked={k === ceiling} className={k === ceiling ? 'on' : ''} onClick={() => onCeiling(k)}>{name}</button>)}
+                </div>
+              </>
+            )}
 
-        <div className="sec">Views by room</div>
-        {plan && <ViewList views={plan.views} current={viewIndex} onSelect={onView} />}
+            <div className="sec">About this plan</div>
+            <div className="info" id="info">{plan?.info}</div>
+          </>
+        )}
 
-        <div className="sec">About this plan</div>
-        <div className="info" id="info">{plan?.info}</div>
+        {tab === 'show' && (
+          <>
+            {SHOW.map((g) => (
+              <div key={g.title}>
+                <div className="sec">{g.title}</div>
+                <div className="switches">
+                  {g.items.map(([k, label, note]) => (
+                    <label key={k} className="tg"><span>{label}{note && <small>{note}</small>}</span><input type="checkbox" role="switch" checked={!!opts[k]} onChange={(e) => onOption({ [k]: e.target.checked })} /></label>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <div className="sec">Graphics</div>
+            <div className="switches">
+              <label className="tg"><span>Realistic rendering<small>Textures, soft shadows and shading. Turn off if this device is slow.</small></span><input type="checkbox" role="switch" checked={hq} onChange={(e) => onHq(e.target.checked)} /></label>
+            </div>
+          </>
+        )}
       </div>
     </aside>
   );

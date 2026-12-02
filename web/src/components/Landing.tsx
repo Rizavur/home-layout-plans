@@ -25,7 +25,7 @@ export default function Landing({ visible, onOpenPlan, onCompare }: LandingProps
           {PLANS.map((p, n) => (
             <button key={p.key} className={p.tint ? `card tint-${p.tint}` : 'card'} style={{ animationDelay: `${n * 0.04}s` }} onClick={() => onOpenPlan(p.key)}
               aria-label={`Open ${p.title}`}>
-              <div className="shot"><img src={previewUrl(p.key)} alt="" decoding="async" /></div>
+              <div className="shot"><img src={previewUrl(p.key)} alt="" decoding="async" loading={n < 3 ? 'eager' : 'lazy'} width={1200} height={744} /></div>
               <div className="body">
                 <div className="head">
                   <span className="letter" aria-hidden="true">{p.key.toUpperCase()}</span>
