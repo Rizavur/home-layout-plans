@@ -2,12 +2,12 @@
  {
   "key": "a",
   "short": "Plan A",
-  "title": "Plan A – Original layout",
+  "title": "Plan A – Study by the kitchen",
   "bullets": [
    "Dining for 7 by the household shelter",
    "Study room beside the kitchen (desks or single bed)",
    "Bedroom 3: queen bed or 2 standing desks",
-   "Closed kitchen · improvements only"
+   "Closed kitchen, walls kept as built"
   ],
   "cost": {
    "reno": 76620,
@@ -21,7 +21,7 @@
  {
   "key": "b",
   "short": "Plan B",
-  "title": "Plan B – Lounge and open kitchen",
+  "title": "Plan B – Study behind the TV",
   "bullets": [
    "Study behind the TV wall, desks on the west wall",
    "Lounge with a sofa outside the study, onyx feature wall",
@@ -60,7 +60,7 @@
  {
   "key": "d",
   "short": "Plan D",
-  "title": "Plan D – Bedroom 3 as study",
+  "title": "Plan D – Study in bedroom 3",
   "bullets": [
    "No study room – bedroom 3 is the study",
    "D1 desks only · D2 with fold-down wall bed",
@@ -80,9 +80,9 @@
  {
   "key": "e",
   "short": "Plan E",
-  "title": "Plan E – U-shaped lounge",
+  "title": "Plan E – U-shaped lounge, corner TV",
   "bullets": [
-   "U-shaped lounge seating, round coffee table",
+   "U-shaped lounge around an oval coffee table",
    "Angled corner TV wall with storage behind",
    "Dining outside the kitchen, rest like Plan A",
    "Open or closed kitchen with bi-fold glass"
