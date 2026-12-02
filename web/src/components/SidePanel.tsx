@@ -6,7 +6,7 @@ import type { PlanData, ViewOptions } from '../types';
 
 /** Display switches, grouped by what they affect. */
 const SHOW: { title: string; items: [keyof ViewOptions, string, string?][] }[] = [
-  { title: 'Room', items: [['night', 'Night', 'Evening light with lamps on'], ['cur', 'Curtains']] },
+  { title: 'Room', items: [['night', 'Night', 'Evening light with lamps on'], ['cur', 'Curtains'], ['doors', 'Doors open', 'Bedroom and bathroom doors, for more daylight in the rooms']] },
   { title: 'Ceiling', items: [['fc', 'False ceiling and lights'], ['wood', 'Wood slats in the ceiling recess']] },
   { title: 'Planning overlays', items: [['lab', 'Room names and sizes'], ['pwr', 'Power points'], ['ac', 'Aircon trunking']] },
 ];

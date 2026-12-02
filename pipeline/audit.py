@@ -141,11 +141,12 @@ if __name__ == '__main__':
         for r in res: print('  -', r[1])
 
 
-def occupancy(key):
-    """Everything standing on the floor between 150 and 1200 mm high, rasterised from the built model (filled footprints)."""
+def occupancy(key, all_modes=False):
+    """Everything standing on the floor between 150 and 1200 mm high, rasterised from the built model (filled footprints).
+    all_modes: every layout option at once (default: the first option only)."""
     d = json.load(open('../data/plan_%s.json' % key))
     modes = d.get('modes', {}); first = list(modes.values())[0] if modes else {'hide': []}
-    hide = set(first.get('hide', []))
+    hide = set() if all_modes else set(first.get('hide', []))
     skip = {'Floor', 'Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Curtains', 'Decor', 'Power_Points', 'Aircon_Trunking', 'LED_Strips', 'Windows', 'Aircon', 'Doors'}
     g = np.zeros((NY, NX), bool)
     for ch in d['chunks']:

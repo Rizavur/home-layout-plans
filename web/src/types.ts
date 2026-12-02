@@ -33,7 +33,12 @@ export interface Chunk {
   n?: number;
   /** 0 = always shown, 1 = default furniture (swapped per style), 2 = default false ceiling (swapped per design) */
   v?: 0 | 1 | 2;
+  /** door leaf: index into PlanData.doors (the piece turns about that door's hinge) */
+  door?: number;
 }
+
+/** An openable door leaf: hinge point (plan mm) and the angle it turns to when open (radians about the vertical). */
+export interface Door { name: string; p: Vec2; a: number; /** bi-fold second leaf: carried by this leaf's free end */ parent?: number }
 
 export interface PlanData {
   chunks: Chunk[];
@@ -52,6 +57,8 @@ export interface PlanData {
   ceils?: string[];
   /** 360° walk points: [name, x, y] */
   pano?: [string, number, number][];
+  /** openable doors (leaves are chunks with a door index) */
+  doors?: Door[];
 }
 
 /** Variant file (furniture style or ceiling design): only the swapped pieces. */
@@ -88,6 +95,8 @@ export interface ViewOptions {
   night: boolean;
   /** timber slats lining the false-ceiling recesses */
   wood: boolean;
+  /** bedroom and bathroom doors open */
+  doors: boolean;
 }
 
 export type Tool = 'look' | 'orbit' | 'pan' | 'zoom' | 'tape';

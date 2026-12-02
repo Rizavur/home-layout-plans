@@ -4,6 +4,7 @@
     python3 build.py c f        rebuild only plans C and F
 
 For each plan this runs export.py (geometry -> JSON), moves the JSON files into ../data/,
+splits the door leaves out so they can open (doors.py),
 re-renders the home-page preview into ../prev/ when the plan changed, and writes
 ../data/plans.json (plan list for the home page) and ../data/themes.json (interior themes).
 It then rebuilds the web bundle (web/build.mjs), which embeds plans/themes and a cache-busting build id.
@@ -47,6 +48,7 @@ def build_plan(key):
     subprocess.run([sys.executable, 'export.py', 'plan_' + key], cwd=HERE, check=True)
     for f in glob.glob(os.path.join(HERE, 'plan_%s.json' % key)) + glob.glob(os.path.join(HERE, 'plan_%s.*.json' % key)):
         shutil.move(f, os.path.join(DATA, os.path.basename(f)))
+    import doors; doors.apply(key)          # interior door leaves as separate, openable pieces
     # home-page preview: the annotated plan view, seen from above
     out = os.path.join(PREV, 'plan_%s.jpg' % key)
     subprocess.run([sys.executable, 'render.py', os.path.join(DATA, 'plan_%s.json' % key), 'Plan view', '1200'], cwd=HERE, check=True, capture_output=True)

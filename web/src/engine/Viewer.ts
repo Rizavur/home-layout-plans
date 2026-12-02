@@ -92,7 +92,7 @@ export class Viewer {
   /** time of the last camera movement; ambient occlusion is added once the view has been still for a moment */
   private lastMove = 0;
   private aoDone = false;
-  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false };
+  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, doors: false };
   viewTag: ViewTag = '';
   currentView: View | null = null;
   theme = 'lux';
@@ -112,6 +112,10 @@ export class Viewer {
   dimGroup!: THREE.Group;
   lineMat!: THREE.LineBasicMaterial;
   layers: Record<string, THREE.Group> = {};
+  /** door leaves: one pivot group per leaf, at its hinge */
+  private doorPivots: THREE.Group[] = [];
+  /** how far the doors are open now (0..1), and where they are heading */
+  private doorOpen = 0; private doorGoal = 0;
   materials: Record<string, THREE.MeshStandardMaterial> = {};
   emissive: THREE.MeshStandardMaterial[] = [];
   loadedVariants = new Set<string>();
@@ -189,7 +193,7 @@ export class Viewer {
     this.root = new THREE.Group(); scene.add(this.root);           // the model, one group per layer
     this.dimGroup = new THREE.Group(); scene.add(this.dimGroup);   // dimension lines
     this.lineMat = new THREE.LineBasicMaterial({ color: 0xc0631a });
-    this.layers = {}; this.materials = {}; this.emissive = [];
+    this.layers = {}; this.materials = {}; this.emissive = []; this.doorPivots = [];
     this.loadedVariants = new Set(); this.activeFamily = 'lux'; this.activeCeiling = 'wave';
     this.labelEls = [];
   }
@@ -226,6 +230,11 @@ export class Viewer {
         if (going) { this.events.onPhoto(this.photo.samples, this.photo.target); this._checkPhoto(); }
         else if (this.photo.samples >= this.photo.target) this.events.onPhoto(this.photo.target, this.photo.target);
         return;
+      }
+      if (this.doorOpen !== this.doorGoal) {      // doors swinging (about 0.7 s)
+        const step = Math.min(1, dt / 700), d = this.doorGoal - this.doorOpen;
+        this.doorOpen = Math.abs(d) <= step ? this.doorGoal : this.doorOpen + Math.sign(d) * step;
+        this._poseDoors(); this.renderer.shadowMap.needsUpdate = true; this.dirty = true; this.aoDone = false;
       }
       if (moved) {
         this.dirty = true; this.lastMove = now; this.aoDone = false;
@@ -281,6 +290,7 @@ export class Viewer {
   /** Start path tracing the current view. Progress is reported through events.onPhoto. */
   async startPhoto(): Promise<void> {
     if (this.photo || !this.plan) return;
+    this.settleDoors();
     this.nav.flyTo(this.camera.position.clone(), this.nav.controls.target.clone(), this.camera.fov, 0, () => {});   // stop any glide
     const p = new PhotoRenderer(this.renderer, this.scene, this.camera, { hemi: this.hemi, amb: this.amb, fill: this.fill }, this.opts.night, MOBILE);
     this.events.onLoading('Preparing the photo…');
@@ -322,6 +332,7 @@ export class Viewer {
   async bakePanorama(x: number, y: number, width: number, samples: number, onProgress: (done: number, total: number) => void, cancelled: () => boolean): Promise<Blob | null> {
     if (!this.plan) return null;
     this.stopPhoto();
+    this.settleDoors();
     this._setLowRes(false);
     const r = this.renderer, size = r.getSize(new THREE.Vector2()), ratio = r.getPixelRatio();
     const p = new PhotoRenderer(r, this.scene, this.camera, { hemi: this.hemi, amb: this.amb, fill: this.fill }, this.opts.night, MOBILE,
@@ -394,7 +405,7 @@ export class Viewer {
     this.root.traverse((o) => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
     Object.values(this.materials).forEach((m) => m.dispose());
     this.root.clear(); this.dimGroup.clear();
-    this.layers = {}; this.materials = {}; this.emissive = [];
+    this.layers = {}; this.materials = {}; this.emissive = []; this.doorPivots = [];
     this.loadedVariants = new Set(); this.activeFamily = 'lux'; this.activeCeiling = 'wave';
   }
 
@@ -448,7 +459,32 @@ export class Viewer {
     mesh.receiveShadow = this.hq && !info.e;
     if (variant) { mesh.userData.variant = variant; mesh.visible = this._variantVisible(variant); }
     if (!this.layers[chunk.layer]) { const grp = new THREE.Group(); grp.name = chunk.layer; this.layers[chunk.layer] = grp; this.root.add(grp); }
-    this.layers[chunk.layer].add(mesh);
+    const door = chunk.door != null ? this.plan!.doors?.[chunk.door] : undefined;
+    if (door) {                                   // door leaf: hang it on a pivot at the hinge so it can swing
+      let pivot = this.doorPivots[chunk.door!];
+      if (!pivot) { pivot = new THREE.Group(); pivot.name = 'Door: ' + door.name; this.doorPivots[chunk.door!] = pivot; this.layers[chunk.layer].add(pivot); }
+      mesh.position.set(-door.p[0], 0, -door.p[1]); pivot.add(mesh);
+      this._poseDoors();
+    } else this.layers[chunk.layer].add(mesh);
+  }
+
+  /** Put every door leaf where the current opening (0..1) puts it; a bi-fold's second leaf rides on the first one's free end. */
+  private _poseDoors(): void {
+    const doors = this.plan?.doors; if (!doors) return;
+    const f = this.doorOpen;
+    doors.forEach((d, i) => {
+      const g = this.doorPivots[i]; if (!g) return;
+      g.rotation.y = d.a * f;
+      if (d.parent == null) { g.position.set(d.p[0], 0, d.p[1]); return; }
+      const P = doors[d.parent], phi = P.a * f, dx = d.p[0] - P.p[0], dz = d.p[1] - P.p[1];
+      g.position.set(P.p[0] + dx * Math.cos(phi) + dz * Math.sin(phi), 0, P.p[1] - dx * Math.sin(phi) + dz * Math.cos(phi));
+    });
+  }
+
+  /** Finish any door swing at once (before a photo or a 360° render). */
+  settleDoors(): void {
+    if (this.doorOpen === this.doorGoal) return;
+    this.doorOpen = this.doorGoal; this._poseDoors(); this.root.updateMatrixWorld(true); this.renderer.shadowMap.needsUpdate = true; this.invalidate();
   }
 
   // ---------------------------------------------------------------- themes, furniture families, ceilings
@@ -516,6 +552,8 @@ export class Viewer {
     if (!o.pwr) hide.add('Power_Points');
     if (!o.ac) hide.add('Aircon_Trunking');
     if (!o.cur || tag === 'plan') hide.add('Curtains');
+    const goal = o.doors ? 1 : 0;
+    if (goal !== this.doorGoal) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }
     for (const [name, grp] of Object.entries(this.layers)) grp.visible = !hide.has(name);
     this.dimGroup.visible = o.lab;
 
