@@ -19,6 +19,7 @@ LEAVES = [
     ('Master', (10180, 10220, 4053, 4847), 'y0', '+x', 'hinged'),
     ('Common bath', ((8903, 9348), (9352, 9797), 5030, 5070), 'x0', '+y', 'bifold'),
     ('Ensuite', ((11866, 12312), (11418, 11864), 5030, 5070), 'x1', '+y', 'bifold'),
+    ('Helper nook', (7270, 7310, 7934, 8706), 'y0', '+x', 'hinged'),        # only in plans with the helper's yard nook
 ]
 TARGET = {'hinged': math.radians(90), 'bifold': math.radians(80)}
 
@@ -129,20 +130,22 @@ def apply(key, verbose=True):
             pieces.setdefault((k, ch['mat']), []).append(a[m]); keep &= ~m
         if keep.any():
             ch = dict(ch); ch['b64'] = _encode(a[keep]); ch['n'] = int(keep.sum() * 3); out.append(ch)
-    for k, s in enumerate(specs):
-        name, box, P, th, parent, kind = s
+    present = sorted(set(k for (k, _) in pieces))            # leaves this plan actually has
+    index = {k: i for i, k in enumerate(present)}
+    for k in present:
+        name, box, P, th, parent, kind = specs[k]
         a = angles[parent] if parent is not None else angles[k]
         door = {'name': name, 'p': [round(P[0], 1), round(P[1], 1)], 'a': round(-th * a, 4)}     # three.js turns the other way
-        if parent is not None: door['parent'] = parent
+        if parent is not None: door['parent'] = index[parent]
         d['doors'].append(door)
         for (kk, mat), arrs in sorted(pieces.items()):
             if kk != k: continue
             arr = np.concatenate(arrs)
-            out.append({'layer': 'Doors', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': k})
+            out.append({'layer': 'Doors', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': index[k]})
     d['chunks'] = out
     open(path, 'w').write(json.dumps(d, separators=(',', ':')))
     if verbose:
-        print('plan', key.upper(), ', '.join('%s %d°' % (specs[k][0], round(math.degrees(angles[k]))) for k in angles))
+        print('plan', key.upper(), ', '.join('%s %d°' % (specs[k][0], round(math.degrees(angles[k]))) for k in angles if k in index))
     return d['doors']
 
 

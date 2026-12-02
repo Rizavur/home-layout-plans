@@ -10,8 +10,8 @@ def build(c):
     it = c.item('Living_West_Sofa_Facing_East', 'Furniture'); c.sofa2(it, '+x', 1580, 3520, 1700, 950, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
     it = c.item('Living_East_Long_Sofa_Facing_West', 'Furniture'); c.sofa2(it, '-x', 4480, 2770, 2400, 950, 3, True, True, None, 'sofa', 'sofa2', ('pil1', 'pil2'))
     it = c.item('Living_Round_Coffee_Table_Travertine', 'Furniture')
-    cx, cy = 3030, 3350          # oval 1600 x 800: about 650 mm from both facing sofas, walkway to the dining kept
-    P.ppebble(c, it, cx, cy, 800, 400, 0.7, 400, 'traver', 'walnut', True)
+    cx, cy = 3030, 3225          # long oval 1900 x 700: ~500 mm to both facing sofas and ~475 mm to the window seats,
+    P.ppebble(c, it, cx, cy, 950, 350, 0.7, 400, 'traver', 'walnut', True)     # and ~950 mm clear past its south side to the TV wall
     CYL(it, cx + 120, cy - 60, 90, 400, 450, 'ceramic', 20); B(it, cx - 200, cx + 20, cy - 40, cy + 120, 400, 440, 'artbg')
     # angled corner TV wall with full-height storage behind the TV (fixed to west wall; free-standing 50 mm off the shelter wall)
     X2, Y1, YS = 2222, 4511, 6250
@@ -47,7 +47,7 @@ def build(c):
     WA = c.wave(2900, 3300, 1700, 1050, 0.4, 0.14); WB = c.wave(2900, 3300, 1300, 720, 2.3, 0.16)
     it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
     SLABH(it, [(290, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4950), (5550, 4950), (5550, 5000), (5100, 5000), (5100, 6700), (3740, 6700), (3740, 6420), (2600, 6420), (2600, 6300), (290, 6300)], WA, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(470, 2000), (1800, 1680), (2700, 1680), (3600, 1680), (4500, 1680), (5320, 1750), (5320, 3600), (600, 4300), (1500, 5200), (3900, 5000), (4500, 5600), (3700, 6150), (4400, 6500), (2600, 5900)], 2550)
+    c.downlights(it, [(470, 2000), (900, 4700), (4900, 3300), (1800, 1680), (2700, 1680), (3600, 1680), (4500, 1680), (5320, 1750), (5320, 3600), (600, 4300), (1500, 5200), (3900, 5000), (4500, 5600), (3700, 6150), (4400, 6500), (2600, 5900)], 2550)
     K.dining9(c); K.foyer(c, 'square'); K.curtains_bed(c)
     # bedroom 3 options from Plan A
     PRZ_ = PRZ
@@ -62,6 +62,7 @@ def build(c):
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     K.power_common(c, [('f', 1900, 0, 4700, 0), ('f', 2880, 0, 3350, 0), ('x', 290, 1, 2700, 300), ('x', 5550, -1, 2000, 300), ('x', 4940, 1, 7200, 1150), ('x', 8535, -1, 1750, 1050, True)])
     K.trunking_common(c, [])
+HELPER_YARD = True      # service yard is the helper's own nook (blocks.helper_yard)
 MODES = {}
 for k, v in VC.KMODES.items(): MODES[k] = {'label': v['label'] + ' · BR3 queen bed', 'hide': v['hide'] + ['Option_B_Bedroom3_Desks']}
 MODES['br3desk'] = {'label': 'Bedroom 3 as study (open kitchen)', 'hide': VC.KMODES['open']['hide'] + ['Option_A_Bedroom3_Bed']}
@@ -72,14 +73,14 @@ VIEWS = VC.HEAD + [
  ('Living – window seats', (2900, 4600, 1600), (2700, 1600, 700), 80, ''),
  ('Living – wave ceiling over the seating', (4300, 4800, 1250), (2900, 3300, 2600), 88, ''),
  ('Entrance partition – from foyer', (3150, 7900, 1550), (2250, 6300, 1250), 62, ''),
- ('Dining – table for 8 outside kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
+ ('Dining – table for 6 outside kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
  ('Bedroom 3 – queen bed', (8350, 3450, 1650), (5850, 1450, 1200), 88, '', 'open'),
  ('Bedroom 3 – as study (2 standing desks)', (6450, 2950, 1650), (8550, 1300, 700), 85, '', 'br3desk'),
  ('Bedroom 3 – towards the door', (6150, 700, 1600), (8100, 3300, 1000), 85, '', 'open'),
-] + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
+] + VC.HELPER_VIEWS + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2880, 3000), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3', 7000, 1500)]
-DIMS = [((1280, 5355), (2880, 3350), 'TV → coffee table ≈ 2560'), ((2600, 6360), (3740, 6360), 'Clear way in from foyer ≈ 1140'), ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
+DIMS = [((1280, 5355), (2880, 3350), 'TV → coffee table ≈ 2560'), ((2600, 6360), (3740, 6360), 'Clear way in from foyer ≈ 1140'), ((6100, 4700), (7000, 4700), 'Table 1800 × 900, 6 seats'), ((5600, 3900), (5600, 4800), 'Walkway to bedrooms 900'), ((7000, 5700), (7920, 5700), 'Behind chairs 920')]
 INFO = ("Plan E. Living room: three modular seats along the window, a sofa on each side, a round travertine coffee table "
         "and an angled corner TV wall: the TV sits on a marble panel above a floating walnut console, with full-height cabinets behind it, reached through the doors at both ends and the flap doors above (deep corner storage). It is fixed to the west wall and stands 50 mm off the shelter wall – nothing fixed to the shelter. Entrance half-glass partition as in Plan B. "
         "Dining moves outside the kitchen, so Plan A's study room is dropped; bedroom 3 keeps Plan A's two options (queen bed or 2 standing desks – see the option menu). "

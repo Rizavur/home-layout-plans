@@ -458,6 +458,10 @@
   "art": {
    "price": 150,
    "source": "Wall art (estimate)"
+  },
+  "blind": {
+   "price": 260,
+   "source": "Dim-out roller blinds for the yard windows (estimate)"
   }
  },
  "plans": {
@@ -515,13 +519,63 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Remove existing yard door/window, make good",
+     "item": "Remove existing yard door/window, make good (whole glazed partition, helper nook)",
      "qty": 1,
      "unit": "lump",
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
      "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Solid partition 600 mm into the kitchen, both sides finished (confirm with HDB / ID)",
+     "qty": 10.8,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 767,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Lockable swing door to the kitchen",
+     "qty": 1,
+     "unit": "each",
+     "rate": 400,
+     "amount": 400,
+     "source": "Q2 #35/#36 laminate swing door (Q1 $500)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Built-in platform bed with 3 drawers, 1950 \u00d7 930",
+     "qty": 6.4,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 1088,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Full-height wardrobe, 580 wide",
+     "qty": 1.9,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 513,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Extend yard floor tiles into the old kitchen end",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "Q2 #49 box up pipes",
+     "note": "Lump sum like the pipe box-up rate"
     },
     {
      "cat": "Tiling & masonry",
@@ -696,10 +750,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 2440,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -716,30 +770,30 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1424,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Dining-wall top + bottom cabinets",
-     "qty": 6.4,
+     "qty": 4.3,
      "unit": "ft",
      "rate": 305,
-     "amount": 1952,
+     "amount": 1312,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, dining wall",
-     "qty": 6.4,
+     "qty": 4.3,
      "unit": "ft",
      "rate": 178,
-     "amount": 1139,
+     "amount": 765,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -751,36 +805,6 @@
      "rate": 270,
      "amount": 837,
      "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
-     "qty": 2.1,
-     "unit": "ft",
-     "rate": 168,
-     "amount": 353,
-     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
-     "unit": "ft",
-     "rate": 120,
-     "amount": 528,
-     "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
     {
@@ -895,26 +919,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Sliding door to yard (no bottom track)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 800,
-     "amount": 800,
-     "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Yard sliding window",
      "qty": 1,
      "unit": "lump",
@@ -936,30 +940,30 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 44,
+     "qty": 28,
      "unit": "each",
      "rate": 20,
-     "amount": 880,
+     "amount": 560,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (38 m + 24 m)",
-     "qty": 62.1,
+     "qty": 62.0,
      "unit": "m",
      "rate": 12,
-     "amount": 745,
+     "amount": 744,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 62.1,
+     "qty": 62.0,
      "unit": "m",
      "rate": 9,
-     "amount": 559,
+     "amount": 558,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -1087,6 +1091,15 @@
     },
     {
      "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
      "item": "Fridge",
      "qty": 1,
      "price": 1450,
@@ -1159,11 +1172,11 @@
     },
     {
      "cat": "Living & dining",
-     "item": "L Sofa Boucle with Chaise",
+     "item": "Three Seat Sofa Boucle",
      "qty": 1,
-     "price": 2497,
-     "amount": 2497,
-     "source": "Castlery Lena L-shape sectional",
+     "price": 1199,
+     "amount": 1199,
+     "source": "Castlery Adams 3-seater",
      "note": ""
     },
     {
@@ -1196,9 +1209,9 @@
     {
      "cat": "Living & dining",
      "item": "Dining chairs",
-     "qty": 7,
+     "qty": 6,
      "price": 330,
-     "amount": 2310,
+     "amount": 1980,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
      "note": ""
     },
@@ -1266,12 +1279,39 @@
      "note": ""
     },
     {
-     "cat": "Bedrooms",
-     "item": "Helper tri-fold mattress (shelter)",
+     "cat": "Helper nook",
+     "item": "Single mattress 91 \u00d7 190 cm",
      "qty": 1,
-     "price": 122,
-     "amount": 122,
-     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "price": 730,
+     "amount": 730,
+     "source": "Princebed Imperial Deluxe, single",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Reading light",
+     "qty": 1,
+     "price": 120,
+     "amount": 120,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dimmable ceiling light",
+     "qty": 1,
+     "price": 100,
+     "amount": 100,
+     "source": "Ceiling light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dim-out roller blinds, yard windows",
+     "qty": 1,
+     "price": 260,
+     "amount": 260,
+     "source": "Dim-out roller blinds for the yard windows (estimate)",
      "note": ""
     },
     {
@@ -1312,15 +1352,6 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
      "item": "Dining pendant",
      "qty": 1,
      "price": 350,
@@ -1339,10 +1370,10 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bedside wall sconces",
-     "qty": 2,
+     "item": "Bedside wall lights",
+     "qty": 3,
      "price": 120,
-     "amount": 240,
+     "amount": 360,
      "source": "Wall sconce (estimate)",
      "note": ""
     },
@@ -1428,9 +1459,9 @@
      "note": ""
     }
    ],
-   "reno_total": 76620,
+   "reno_total": 74801,
    "optional_total": 4900,
-   "furn_total": 33584
+   "furn_total": 32725
   },
   "b": {
    "reno": [
@@ -1486,13 +1517,63 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Remove existing yard door/window, make good",
+     "item": "Remove existing yard door/window, make good (whole glazed partition, helper nook)",
      "qty": 1,
      "unit": "lump",
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
      "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Solid partition 600 mm into the kitchen, both sides finished (confirm with HDB / ID)",
+     "qty": 10.8,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 767,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Lockable swing door to the kitchen",
+     "qty": 1,
+     "unit": "each",
+     "rate": 400,
+     "amount": 400,
+     "source": "Q2 #35/#36 laminate swing door (Q1 $500)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Built-in platform bed with 3 drawers, 1950 \u00d7 930",
+     "qty": 6.4,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 1088,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Full-height wardrobe, 580 wide",
+     "qty": 1.9,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 513,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Extend yard floor tiles into the old kitchen end",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "Q2 #49 box up pipes",
+     "note": "Lump sum like the pipe box-up rate"
     },
     {
      "cat": "Tiling & masonry",
@@ -1677,10 +1758,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 2440,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -1697,30 +1778,30 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1424,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Dining-wall top + bottom cabinets",
-     "qty": 6.4,
+     "qty": 4.3,
      "unit": "ft",
      "rate": 305,
-     "amount": 1952,
+     "amount": 1312,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, dining wall",
-     "qty": 6.4,
+     "qty": 4.3,
      "unit": "ft",
      "rate": 178,
-     "amount": 1139,
+     "amount": 765,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -1732,36 +1813,6 @@
      "rate": 270,
      "amount": 837,
      "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
-     "qty": 2.1,
-     "unit": "ft",
-     "rate": 168,
-     "amount": 353,
-     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
-     "unit": "ft",
-     "rate": 120,
-     "amount": 528,
-     "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
     {
@@ -1896,26 +1947,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Sliding door to yard (no bottom track)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 800,
-     "amount": 800,
-     "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Yard sliding window",
      "qty": 1,
      "unit": "lump",
@@ -1937,40 +1968,40 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 50,
+     "qty": 34,
      "unit": "each",
      "rate": 20,
-     "amount": 1000,
+     "amount": 680,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (43 m + 28 m)",
-     "qty": 71.2,
+     "qty": 71.1,
      "unit": "m",
      "rate": 12,
-     "amount": 854,
+     "amount": 853,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 71.2,
+     "qty": 71.1,
      "unit": "m",
      "rate": 9,
-     "amount": 641,
+     "amount": 640,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 28.2,
+     "qty": 28.1,
      "unit": "m",
      "rate": 10,
-     "amount": 282,
+     "amount": 281,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -2084,6 +2115,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -2224,9 +2264,9 @@
     {
      "cat": "Living & dining",
      "item": "Dining chairs",
-     "qty": 8,
+     "qty": 6,
      "price": 330,
-     "amount": 2640,
+     "amount": 1980,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
      "note": ""
     },
@@ -2294,12 +2334,39 @@
      "note": ""
     },
     {
-     "cat": "Bedrooms",
-     "item": "Helper tri-fold mattress (shelter)",
+     "cat": "Helper nook",
+     "item": "Single mattress 91 \u00d7 190 cm",
      "qty": 1,
-     "price": 122,
-     "amount": 122,
-     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "price": 730,
+     "amount": 730,
+     "source": "Princebed Imperial Deluxe, single",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Reading light",
+     "qty": 1,
+     "price": 120,
+     "amount": 120,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dimmable ceiling light",
+     "qty": 1,
+     "price": 100,
+     "amount": 100,
+     "source": "Ceiling light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dim-out roller blinds, yard windows",
+     "qty": 1,
+     "price": 260,
+     "amount": 260,
+     "source": "Dim-out roller blinds for the yard windows (estimate)",
      "note": ""
     },
     {
@@ -2340,15 +2407,6 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
      "item": "Dining pendant",
      "qty": 1,
      "price": 350,
@@ -2376,10 +2434,10 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bedside wall sconces",
-     "qty": 2,
+     "item": "Bedside wall lights",
+     "qty": 3,
      "price": 120,
-     "amount": 240,
+     "amount": 360,
      "source": "Wall sconce (estimate)",
      "note": ""
     },
@@ -2456,9 +2514,9 @@
      "note": ""
     }
    ],
-   "reno_total": 81865,
+   "reno_total": 80045,
    "optional_total": 4900,
-   "furn_total": 35595
+   "furn_total": 35704
   },
   "c": {
    "reno": [
@@ -2514,13 +2572,63 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Remove existing yard door/window, make good",
+     "item": "Remove existing yard door/window, make good (whole glazed partition, helper nook)",
      "qty": 1,
      "unit": "lump",
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
      "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Solid partition 600 mm into the kitchen, both sides finished (confirm with HDB / ID)",
+     "qty": 10.8,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 767,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Lockable swing door to the kitchen",
+     "qty": 1,
+     "unit": "each",
+     "rate": 400,
+     "amount": 400,
+     "source": "Q2 #35/#36 laminate swing door (Q1 $500)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Built-in platform bed with 3 drawers, 1950 \u00d7 930",
+     "qty": 6.4,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 1088,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Full-height wardrobe, 580 wide",
+     "qty": 1.9,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 513,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Extend yard floor tiles into the old kitchen end",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "Q2 #49 box up pipes",
+     "note": "Lump sum like the pipe box-up rate"
     },
     {
      "cat": "Tiling & masonry",
@@ -2705,10 +2813,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 2440,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -2725,30 +2833,30 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1424,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Counter facing dining, half height",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 170,
-     "amount": 1292,
+     "amount": 1241,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top for the counter",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 120,
-     "amount": 912,
+     "amount": 876,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -2760,46 +2868,6 @@
      "rate": 1000,
      "amount": 1000,
      "source": "Q2 #23b laminate backing panel",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Tall units at the yard end (larder, microwave)",
-     "qty": 2.0,
-     "unit": "ft",
-     "rate": 270,
-     "amount": 540,
-     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
-     "qty": 2.1,
-     "unit": "ft",
-     "rate": 168,
-     "amount": 353,
-     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
-     "unit": "ft",
-     "rate": 120,
-     "amount": 528,
-     "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
     {
@@ -2934,26 +3002,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Sliding door to yard (no bottom track)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 800,
-     "amount": 800,
-     "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Yard sliding window",
      "qty": 1,
      "unit": "lump",
@@ -2975,40 +3023,40 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 48,
+     "qty": 32,
      "unit": "each",
      "rate": 20,
-     "amount": 960,
+     "amount": 640,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (45 m + 27 m)",
-     "qty": 72.2,
+     "qty": 72.1,
      "unit": "m",
      "rate": 12,
-     "amount": 866,
+     "amount": 865,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 72.2,
+     "qty": 72.1,
      "unit": "m",
      "rate": 9,
-     "amount": 650,
+     "amount": 649,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 26.8,
+     "qty": 26.7,
      "unit": "m",
      "rate": 10,
-     "amount": 268,
+     "amount": 267,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -3126,6 +3174,15 @@
     },
     {
      "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
      "item": "Fridge",
      "qty": 1,
      "price": 1450,
@@ -3207,11 +3264,11 @@
     },
     {
      "cat": "Living & dining",
-     "item": "L Sofa West Side Facing TV",
+     "item": "Three Seat Sofa West Side Facing TV",
      "qty": 1,
-     "price": 2497,
-     "amount": 2497,
-     "source": "Castlery Lena L-shape sectional",
+     "price": 1199,
+     "amount": 1199,
+     "source": "Castlery Adams 3-seater",
      "note": ""
     },
     {
@@ -3244,9 +3301,9 @@
     {
      "cat": "Living & dining",
      "item": "Dining chairs",
-     "qty": 8,
+     "qty": 6,
      "price": 330,
-     "amount": 2640,
+     "amount": 1980,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
      "note": ""
     },
@@ -3323,12 +3380,39 @@
      "note": ""
     },
     {
-     "cat": "Bedrooms",
-     "item": "Helper tri-fold mattress (shelter)",
+     "cat": "Helper nook",
+     "item": "Single mattress 91 \u00d7 190 cm",
      "qty": 1,
-     "price": 122,
-     "amount": 122,
-     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "price": 730,
+     "amount": 730,
+     "source": "Princebed Imperial Deluxe, single",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Reading light",
+     "qty": 1,
+     "price": 120,
+     "amount": 120,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dimmable ceiling light",
+     "qty": 1,
+     "price": 100,
+     "amount": 100,
+     "source": "Ceiling light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dim-out roller blinds, yard windows",
+     "qty": 1,
+     "price": 260,
+     "amount": 260,
+     "source": "Dim-out roller blinds for the yard windows (estimate)",
      "note": ""
     },
     {
@@ -3369,15 +3453,6 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
      "item": "Dining pendant",
      "qty": 1,
      "price": 350,
@@ -3396,10 +3471,10 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bedside wall sconces",
-     "qty": 2,
+     "item": "Bedside wall lights",
+     "qty": 3,
      "price": 120,
-     "amount": 240,
+     "amount": 360,
      "source": "Wall sconce (estimate)",
      "note": ""
     },
@@ -3476,9 +3551,9 @@
      "note": ""
     }
    ],
-   "reno_total": 78806,
+   "reno_total": 77373,
    "optional_total": 4900,
-   "furn_total": 34565
+   "furn_total": 33376
   },
   "d": {
    "reno": [
@@ -3534,13 +3609,63 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Remove existing yard door/window, make good",
+     "item": "Remove existing yard door/window, make good (whole glazed partition, helper nook)",
      "qty": 1,
      "unit": "lump",
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
      "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Solid partition 600 mm into the kitchen, both sides finished (confirm with HDB / ID)",
+     "qty": 10.8,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 767,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Lockable swing door to the kitchen",
+     "qty": 1,
+     "unit": "each",
+     "rate": 400,
+     "amount": 400,
+     "source": "Q2 #35/#36 laminate swing door (Q1 $500)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Built-in platform bed with 3 drawers, 1950 \u00d7 930",
+     "qty": 6.4,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 1088,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Full-height wardrobe, 580 wide",
+     "qty": 1.9,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 513,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Extend yard floor tiles into the old kitchen end",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "Q2 #49 box up pipes",
+     "note": "Lump sum like the pipe box-up rate"
     },
     {
      "cat": "Tiling & masonry",
@@ -3735,10 +3860,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 2440,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -3755,30 +3880,30 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1424,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Counter facing dining, half height",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 170,
-     "amount": 1292,
+     "amount": 1241,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top for the counter",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 120,
-     "amount": 912,
+     "amount": 876,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -3790,46 +3915,6 @@
      "rate": 1000,
      "amount": 1000,
      "source": "Q2 #23b laminate backing panel",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Tall units at the yard end (larder, microwave)",
-     "qty": 2.0,
-     "unit": "ft",
-     "rate": 270,
-     "amount": 540,
-     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 1.7,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 519,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
-     "qty": 2.1,
-     "unit": "ft",
-     "rate": 168,
-     "amount": 353,
-     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
-     "unit": "ft",
-     "rate": 120,
-     "amount": 528,
-     "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
     {
@@ -3924,26 +4009,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Sliding door to yard (no bottom track)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 800,
-     "amount": 800,
-     "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Yard sliding window",
      "qty": 1,
      "unit": "lump",
@@ -3965,40 +4030,40 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 46,
+     "qty": 30,
      "unit": "each",
      "rate": 20,
-     "amount": 920,
+     "amount": 600,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (41 m + 26 m)",
-     "qty": 67.0,
+     "qty": 66.9,
      "unit": "m",
      "rate": 12,
-     "amount": 804,
+     "amount": 803,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 67.0,
+     "qty": 66.9,
      "unit": "m",
      "rate": 9,
-     "amount": 603,
+     "amount": 602,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 26.0,
+     "qty": 25.9,
      "unit": "m",
      "rate": 10,
-     "amount": 260,
+     "amount": 259,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -4196,11 +4261,11 @@
     },
     {
      "cat": "Living & dining",
-     "item": "L Sofa Boucle with Chaise",
+     "item": "Three Seat Sofa Boucle",
      "qty": 1,
-     "price": 2497,
-     "amount": 2497,
-     "source": "Castlery Lena L-shape sectional",
+     "price": 1199,
+     "amount": 1199,
+     "source": "Castlery Adams 3-seater",
      "note": ""
     },
     {
@@ -4233,9 +4298,9 @@
     {
      "cat": "Living & dining",
      "item": "Dining chairs",
-     "qty": 8,
+     "qty": 6,
      "price": 330,
-     "amount": 2640,
+     "amount": 1980,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
      "note": ""
     },
@@ -4294,21 +4359,39 @@
      "note": ""
     },
     {
-     "cat": "Bedrooms",
-     "item": "Helper tri-fold mattress (shelter)",
+     "cat": "Helper nook",
+     "item": "Single mattress 91 \u00d7 190 cm",
      "qty": 1,
-     "price": 122,
-     "amount": 122,
-     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "price": 730,
+     "amount": 730,
+     "source": "Princebed Imperial Deluxe, single",
      "note": ""
     },
     {
-     "cat": "Bedrooms",
-     "item": "Helper tri-fold mattress (yard, trimmed to 1675 long)",
+     "cat": "Helper nook",
+     "item": "Reading light",
      "qty": 1,
-     "price": 122,
-     "amount": 122,
-     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "price": 120,
+     "amount": 120,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dimmable ceiling light",
+     "qty": 1,
+     "price": 100,
+     "amount": 100,
+     "source": "Ceiling light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dim-out roller blinds, yard windows",
+     "qty": 1,
+     "price": 260,
+     "amount": 260,
+     "source": "Dim-out roller blinds for the yard windows (estimate)",
      "note": ""
     },
     {
@@ -4349,15 +4432,6 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
      "item": "Dining pendant",
      "qty": 1,
      "price": 350,
@@ -4376,10 +4450,10 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bedside wall sconces",
-     "qty": 2,
+     "item": "Bedside wall lights",
+     "qty": 3,
      "price": 120,
-     "amount": 240,
+     "amount": 360,
      "source": "Wall sconce (estimate)",
      "note": ""
     },
@@ -4456,9 +4530,9 @@
      "note": ""
     }
    ],
-   "reno_total": 75395,
+   "reno_total": 74145,
    "optional_total": 4900,
-   "furn_total": 32658
+   "furn_total": 31287
   },
   "e": {
    "reno": [
@@ -4514,13 +4588,63 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Remove existing yard door/window, make good",
+     "item": "Remove existing yard door/window, make good (whole glazed partition, helper nook)",
      "qty": 1,
      "unit": "lump",
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
      "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Solid partition 600 mm into the kitchen, both sides finished (confirm with HDB / ID)",
+     "qty": 10.8,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 767,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Lockable swing door to the kitchen",
+     "qty": 1,
+     "unit": "each",
+     "rate": 400,
+     "amount": 400,
+     "source": "Q2 #35/#36 laminate swing door (Q1 $500)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Built-in platform bed with 3 drawers, 1950 \u00d7 930",
+     "qty": 6.4,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 1088,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Full-height wardrobe, 580 wide",
+     "qty": 1.9,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 513,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Extend yard floor tiles into the old kitchen end",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "Q2 #49 box up pipes",
+     "note": "Lump sum like the pipe box-up rate"
     },
     {
      "cat": "Tiling & masonry",
@@ -4705,10 +4829,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 2440,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -4725,30 +4849,30 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1424,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Counter facing dining, half height",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 170,
-     "amount": 1292,
+     "amount": 1241,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top for the counter",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 120,
-     "amount": 912,
+     "amount": 876,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -4760,46 +4884,6 @@
      "rate": 1000,
      "amount": 1000,
      "source": "Q2 #23b laminate backing panel",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Tall units at the yard end (larder, microwave)",
-     "qty": 2.0,
-     "unit": "ft",
-     "rate": 270,
-     "amount": 540,
-     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
-     "qty": 2.1,
-     "unit": "ft",
-     "rate": 168,
-     "amount": 353,
-     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
-     "unit": "ft",
-     "rate": 120,
-     "amount": 528,
-     "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
     {
@@ -4904,26 +4988,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Sliding door to yard (no bottom track)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 800,
-     "amount": 800,
-     "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Yard sliding window",
      "qty": 1,
      "unit": "lump",
@@ -4945,40 +5009,40 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 40,
+     "qty": 26,
      "unit": "each",
      "rate": 20,
-     "amount": 800,
+     "amount": 520,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (37 m + 24 m)",
-     "qty": 61.7,
+     "qty": 61.6,
      "unit": "m",
      "rate": 12,
-     "amount": 740,
+     "amount": 739,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 61.7,
+     "qty": 61.6,
      "unit": "m",
      "rate": 9,
-     "amount": 555,
+     "amount": 554,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 24.5,
+     "qty": 24.4,
      "unit": "m",
      "rate": 10,
-     "amount": 245,
+     "amount": 244,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -5082,6 +5146,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -5213,9 +5286,9 @@
     {
      "cat": "Living & dining",
      "item": "Dining chairs",
-     "qty": 8,
+     "qty": 6,
      "price": 330,
-     "amount": 2640,
+     "amount": 1980,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
      "note": ""
     },
@@ -5292,12 +5365,39 @@
      "note": ""
     },
     {
-     "cat": "Bedrooms",
-     "item": "Helper tri-fold mattress (shelter)",
+     "cat": "Helper nook",
+     "item": "Single mattress 91 \u00d7 190 cm",
      "qty": 1,
-     "price": 122,
-     "amount": 122,
-     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "price": 730,
+     "amount": 730,
+     "source": "Princebed Imperial Deluxe, single",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Reading light",
+     "qty": 1,
+     "price": 120,
+     "amount": 120,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dimmable ceiling light",
+     "qty": 1,
+     "price": 100,
+     "amount": 100,
+     "source": "Ceiling light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dim-out roller blinds, yard windows",
+     "qty": 1,
+     "price": 260,
+     "amount": 260,
+     "source": "Dim-out roller blinds for the yard windows (estimate)",
      "note": ""
     },
     {
@@ -5307,15 +5407,6 @@
      "price": 299,
      "amount": 1196,
      "source": "Fanztec 52-inch DC ceiling fan with LED, Courts",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
      "note": ""
     },
     {
@@ -5338,10 +5429,10 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bedside wall sconces",
-     "qty": 2,
+     "item": "Bedside wall lights",
+     "qty": 3,
      "price": 120,
-     "amount": 240,
+     "amount": 360,
      "source": "Wall sconce (estimate)",
      "note": ""
     },
@@ -5418,9 +5509,9 @@
      "note": ""
     }
    ],
-   "reno_total": 74876,
+   "reno_total": 73483,
    "optional_total": 4900,
-   "furn_total": 32718
+   "furn_total": 32827
   },
   "f": {
    "reno": [
@@ -5476,13 +5567,63 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Remove existing yard door/window, make good",
+     "item": "Remove existing yard door/window, make good (whole glazed partition, helper nook)",
      "qty": 1,
      "unit": "lump",
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
      "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Solid partition 600 mm into the kitchen, both sides finished (confirm with HDB / ID)",
+     "qty": 10.8,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 767,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Lockable swing door to the kitchen",
+     "qty": 1,
+     "unit": "each",
+     "rate": 400,
+     "amount": 400,
+     "source": "Q2 #35/#36 laminate swing door (Q1 $500)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Built-in platform bed with 3 drawers, 1950 \u00d7 930",
+     "qty": 6.4,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 1088,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Full-height wardrobe, 580 wide",
+     "qty": 1.9,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 513,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Extend yard floor tiles into the old kitchen end",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "Q2 #49 box up pipes",
+     "note": "Lump sum like the pipe box-up rate"
     },
     {
      "cat": "Tiling & masonry",
@@ -5677,10 +5818,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 2440,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -5697,30 +5838,30 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1424,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Counter facing dining, half height",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 170,
-     "amount": 1292,
+     "amount": 1241,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top for the counter",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 120,
-     "amount": 912,
+     "amount": 876,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -5732,46 +5873,6 @@
      "rate": 1000,
      "amount": 1000,
      "source": "Q2 #23b laminate backing panel",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Tall units at the yard end (larder, microwave)",
-     "qty": 2.0,
-     "unit": "ft",
-     "rate": 270,
-     "amount": 540,
-     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
-     "qty": 2.1,
-     "unit": "ft",
-     "rate": 168,
-     "amount": 353,
-     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
-     "unit": "ft",
-     "rate": 120,
-     "amount": 528,
-     "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
     {
@@ -5866,26 +5967,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Sliding door to yard (no bottom track)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 800,
-     "amount": 800,
-     "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Yard sliding window",
      "qty": 1,
      "unit": "lump",
@@ -5907,40 +5988,40 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 46,
+     "qty": 30,
      "unit": "each",
      "rate": 20,
-     "amount": 920,
+     "amount": 600,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (41 m + 27 m)",
-     "qty": 68.0,
+     "qty": 67.9,
      "unit": "m",
      "rate": 12,
-     "amount": 816,
+     "amount": 815,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 68.0,
+     "qty": 67.9,
      "unit": "m",
      "rate": 9,
-     "amount": 612,
+     "amount": 611,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 27.0,
+     "qty": 26.9,
      "unit": "m",
      "rate": 10,
-     "amount": 270,
+     "amount": 269,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -6048,6 +6129,15 @@
     },
     {
      "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
      "item": "Fridge",
      "qty": 1,
      "price": 1450,
@@ -6129,11 +6219,11 @@
     },
     {
      "cat": "Living & dining",
-     "item": "L Sofa Boucle with Chaise",
+     "item": "Three Seat Sofa Boucle",
      "qty": 1,
-     "price": 2497,
-     "amount": 2497,
-     "source": "Castlery Lena L-shape sectional",
+     "price": 1199,
+     "amount": 1199,
+     "source": "Castlery Adams 3-seater",
      "note": ""
     },
     {
@@ -6166,9 +6256,9 @@
     {
      "cat": "Living & dining",
      "item": "Dining chairs",
-     "qty": 8,
+     "qty": 6,
      "price": 330,
-     "amount": 2640,
+     "amount": 1980,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
      "note": ""
     },
@@ -6245,12 +6335,39 @@
      "note": ""
     },
     {
-     "cat": "Bedrooms",
-     "item": "Helper tri-fold mattress (shelter)",
+     "cat": "Helper nook",
+     "item": "Single mattress 91 \u00d7 190 cm",
      "qty": 1,
-     "price": 122,
-     "amount": 122,
-     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "price": 730,
+     "amount": 730,
+     "source": "Princebed Imperial Deluxe, single",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Reading light",
+     "qty": 1,
+     "price": 120,
+     "amount": 120,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dimmable ceiling light",
+     "qty": 1,
+     "price": 100,
+     "amount": 100,
+     "source": "Ceiling light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dim-out roller blinds, yard windows",
+     "qty": 1,
+     "price": 260,
+     "amount": 260,
+     "source": "Dim-out roller blinds for the yard windows (estimate)",
      "note": ""
     },
     {
@@ -6291,15 +6408,6 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
      "item": "Dining pendant",
      "qty": 1,
      "price": 350,
@@ -6318,10 +6426,10 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bedside wall sconces",
-     "qty": 2,
+     "item": "Bedside wall lights",
+     "qty": 3,
      "price": 120,
-     "amount": 240,
+     "amount": 360,
      "source": "Wall sconce (estimate)",
      "note": ""
     },
@@ -6398,9 +6506,9 @@
      "note": ""
     }
    ],
-   "reno_total": 74035,
+   "reno_total": 72602,
    "optional_total": 4900,
-   "furn_total": 34565
+   "furn_total": 33376
   },
   "g": {
    "reno": [
@@ -6687,20 +6795,20 @@
     {
      "cat": "Kitchen & yard",
      "item": "Counter facing dining, half height",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 170,
-     "amount": 1292,
+     "amount": 1241,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top for the counter",
-     "qty": 7.6,
+     "qty": 7.3,
      "unit": "ft",
      "rate": 120,
-     "amount": 912,
+     "amount": 876,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -6927,40 +7035,40 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 48,
+     "qty": 32,
      "unit": "each",
      "rate": 20,
-     "amount": 960,
+     "amount": 640,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (49 m + 27 m)",
-     "qty": 75.2,
+     "item": "LED strips: coves and carpentry (49 m + 26 m)",
+     "qty": 75.1,
      "unit": "m",
      "rate": 12,
-     "amount": 902,
+     "amount": 901,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 75.2,
+     "qty": 75.1,
      "unit": "m",
      "rate": 9,
-     "amount": 677,
+     "amount": 676,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 26.6,
+     "qty": 26.5,
      "unit": "m",
      "rate": 10,
-     "amount": 266,
+     "amount": 265,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -7159,11 +7267,11 @@
     },
     {
      "cat": "Living & dining",
-     "item": "L Sofa on Bedroom Wall Chaise to Dining",
+     "item": "Three Seat Sofa on Bedroom Wall",
      "qty": 1,
-     "price": 2497,
-     "amount": 2497,
-     "source": "Castlery Lena L-shape sectional",
+     "price": 1199,
+     "amount": 1199,
+     "source": "Castlery Adams 3-seater",
      "note": ""
     },
     {
@@ -7187,9 +7295,9 @@
     {
      "cat": "Living & dining",
      "item": "Dining chairs",
-     "qty": 8,
+     "qty": 6,
      "price": 330,
-     "amount": 2640,
+     "amount": 1980,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
      "note": ""
     },
@@ -7330,15 +7438,6 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
      "item": "Dining pendant",
      "qty": 1,
      "price": 350,
@@ -7357,10 +7456,10 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bedside wall sconces",
-     "qty": 2,
+     "item": "Bedside wall lights",
+     "qty": 4,
      "price": 120,
-     "amount": 240,
+     "amount": 480,
      "source": "Wall sconce (estimate)",
      "note": ""
     },
@@ -7437,9 +7536,9 @@
      "note": ""
     }
    ],
-   "reno_total": 82804,
+   "reno_total": 82394,
    "optional_total": 4900,
-   "furn_total": 34996
+   "furn_total": 32779
   },
   "h": {
    "reno": [
@@ -7495,13 +7594,63 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Remove existing yard door/window, make good",
+     "item": "Remove existing yard door/window, make good (whole glazed partition, helper nook)",
      "qty": 1,
      "unit": "lump",
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
      "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Solid partition 600 mm into the kitchen, both sides finished (confirm with HDB / ID)",
+     "qty": 10.8,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 767,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Lockable swing door to the kitchen",
+     "qty": 1,
+     "unit": "each",
+     "rate": 400,
+     "amount": 400,
+     "source": "Q2 #35/#36 laminate swing door (Q1 $500)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Built-in platform bed with 3 drawers, 1950 \u00d7 930",
+     "qty": 6.4,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 1088,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Full-height wardrobe, 580 wide",
+     "qty": 1.9,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 513,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook (service yard)",
+     "item": "Extend yard floor tiles into the old kitchen end",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "Q2 #49 box up pipes",
+     "note": "Lump sum like the pipe box-up rate"
     },
     {
      "cat": "Tiling & masonry",
@@ -7676,10 +7825,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 2440,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -7696,30 +7845,30 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 8.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1424,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Dining-wall top + bottom cabinets",
-     "qty": 6.4,
+     "qty": 4.3,
      "unit": "ft",
      "rate": 305,
-     "amount": 1952,
+     "amount": 1312,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, dining wall",
-     "qty": 6.4,
+     "qty": 4.3,
      "unit": "ft",
      "rate": 178,
-     "amount": 1139,
+     "amount": 765,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -7731,36 +7880,6 @@
      "rate": 270,
      "amount": 837,
      "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
-     "qty": 2.1,
-     "unit": "ft",
-     "rate": 168,
-     "amount": 353,
-     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
-     "unit": "ft",
-     "rate": 120,
-     "amount": 528,
-     "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
     {
@@ -7875,26 +7994,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Sliding door to yard (no bottom track)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 800,
-     "amount": 800,
-     "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Yard sliding window",
      "qty": 1,
      "unit": "lump",
@@ -7916,10 +8015,10 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 44,
+     "qty": 28,
      "unit": "each",
      "rate": 20,
-     "amount": 880,
+     "amount": 560,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
@@ -8067,6 +8166,15 @@
     },
     {
      "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
      "item": "Fridge",
      "qty": 1,
      "price": 1450,
@@ -8139,6 +8247,15 @@
     },
     {
      "cat": "Living & dining",
+     "item": "Three Seat Sofa Boucle",
+     "qty": 1,
+     "price": 1199,
+     "amount": 1199,
+     "source": "Castlery Adams 3-seater",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
      "item": "Loveseat by Window",
      "qty": 1,
      "price": 999,
@@ -8167,9 +8284,9 @@
     {
      "cat": "Living & dining",
      "item": "Dining chairs",
-     "qty": 8,
+     "qty": 6,
      "price": 330,
-     "amount": 2640,
+     "amount": 1980,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
      "note": ""
     },
@@ -8237,12 +8354,39 @@
      "note": ""
     },
     {
-     "cat": "Bedrooms",
-     "item": "Helper tri-fold mattress (shelter)",
+     "cat": "Helper nook",
+     "item": "Single mattress 91 \u00d7 190 cm",
      "qty": 1,
-     "price": 122,
-     "amount": 122,
-     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "price": 730,
+     "amount": 730,
+     "source": "Princebed Imperial Deluxe, single",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Reading light",
+     "qty": 1,
+     "price": 120,
+     "amount": 120,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dimmable ceiling light",
+     "qty": 1,
+     "price": 100,
+     "amount": 100,
+     "source": "Ceiling light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Helper nook",
+     "item": "Dim-out roller blinds, yard windows",
+     "qty": 1,
+     "price": 260,
+     "amount": 260,
+     "source": "Dim-out roller blinds for the yard windows (estimate)",
      "note": ""
     },
     {
@@ -8283,15 +8427,6 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
      "item": "Dining pendant",
      "qty": 1,
      "price": 350,
@@ -8310,10 +8445,10 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bedside wall sconces",
-     "qty": 2,
+     "item": "Bedside wall lights",
+     "qty": 3,
      "price": 120,
-     "amount": 240,
+     "amount": 360,
      "source": "Wall sconce (estimate)",
      "note": ""
     },
@@ -8399,74 +8534,74 @@
      "note": ""
     }
    ],
-   "reno_total": 76618,
+   "reno_total": 74801,
    "optional_total": 4900,
-   "furn_total": 31417
+   "furn_total": 32725
   }
  },
  "summary": {
   "a": {
-   "reno": 76620,
-   "items": 33584,
-   "appliances": 8391,
-   "furniture": 25193,
-   "total": 110204,
+   "reno": 74801,
+   "items": 32725,
+   "appliances": 8451,
+   "furniture": 24274,
+   "total": 107526,
    "optional": 4900
   },
   "b": {
-   "reno": 81865,
-   "items": 35595,
-   "appliances": 8991,
-   "furniture": 26604,
-   "total": 117460,
+   "reno": 80045,
+   "items": 35704,
+   "appliances": 9051,
+   "furniture": 26653,
+   "total": 115749,
    "optional": 4900
   },
   "c": {
-   "reno": 78806,
-   "items": 34565,
-   "appliances": 8991,
-   "furniture": 25574,
-   "total": 113371,
+   "reno": 77373,
+   "items": 33376,
+   "appliances": 9051,
+   "furniture": 24325,
+   "total": 110749,
    "optional": 4900
   },
   "d": {
-   "reno": 75395,
-   "items": 32658,
+   "reno": 74145,
+   "items": 31287,
    "appliances": 9051,
-   "furniture": 23607,
-   "total": 108053,
+   "furniture": 22236,
+   "total": 105432,
    "optional": 4900
   },
   "e": {
-   "reno": 74876,
-   "items": 32718,
-   "appliances": 8991,
-   "furniture": 23727,
-   "total": 107594,
+   "reno": 73483,
+   "items": 32827,
+   "appliances": 9051,
+   "furniture": 23776,
+   "total": 106310,
    "optional": 4900
   },
   "f": {
-   "reno": 74035,
-   "items": 34565,
-   "appliances": 8991,
-   "furniture": 25574,
-   "total": 108600,
+   "reno": 72602,
+   "items": 33376,
+   "appliances": 9051,
+   "furniture": 24325,
+   "total": 105978,
    "optional": 4900
   },
   "g": {
-   "reno": 82804,
-   "items": 34996,
+   "reno": 82394,
+   "items": 32779,
    "appliances": 8991,
-   "furniture": 26005,
-   "total": 117800,
+   "furniture": 23788,
+   "total": 115173,
    "optional": 4900
   },
   "h": {
-   "reno": 76618,
-   "items": 31417,
-   "appliances": 8391,
-   "furniture": 23026,
-   "total": 108035,
+   "reno": 74801,
+   "items": 32725,
+   "appliances": 8451,
+   "furniture": 24274,
+   "total": 107526,
    "optional": 4900
   }
  }

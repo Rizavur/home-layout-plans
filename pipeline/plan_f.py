@@ -24,12 +24,12 @@ def build(c):
     while y < 3500: CYL(it, 720, y, 13, 262, 456, 'walnut2', 8); y += 30
     PRZ(it, RR(296, 735, 1622, 3530, 115, (1, 0, 0, 0)), 480, 500, 'marble'); B(it, 640, 670, 1690, 3490, 234, 240, 'led')
     CYL(it, 520, 1860, 85, 500, 780, 'ceramic', 20); CYL(it, 530, 3275, 55, 500, 640, 'sculpt', 16)
-    it = c.item('Living_L_Sofa_Boucle_with_Chaise', 'Furniture'); c.sofa2(it, '-x', 4420, 2745, 2390, 1000, 3, False, True, (-1195, -395, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))
+    it = c.item('Living_Three_Seat_Sofa_Boucle', 'Furniture'); c.sofa2(it, '-x', 4420, 2745, 2390, 1000, 3, True, True, None, 'sofa', 'sofa2', ('pil1', 'pil2'))
     it = c.item('Living_Loveseat_by_Window', 'Furniture'); c.sofa2(it, '+y', 3100, 2250, 1600, 820, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
-    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3080, 3050, 420, 360, 0.7, 400, 'traver', 'walnut', True)   # ~450 mm from the loveseat, a hand's width from the chaise
+    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3490, 3050, 480, 350, 0.7, 400, 'traver', 'walnut', True)   # 450 mm from the loveseat and from the sofa
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1050, 1950, 'artm')
     it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 290, 5550, 1375, 420, 420, 6, 2540)
-    it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 5150, 1700)
+    it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 2050, 1750)        # reading light beside the loveseat
     WA = c.wave(3100, 2960, 1780, 960, 0.4, 0.14); WB = c.wave(3100, 2960, 1380, 640, 2.3, 0.16)
     it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
     SLABH(it, [(296, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (650, 4400), (650, 3538), (296, 3538)], WA, 2550, 2650, 'fceil', 'cove')
@@ -46,18 +46,19 @@ def build(c):
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050), ('x', 8550, -1, 3100, 650), ('x', 4940, 1, 7200, 1150)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 
+HELPER_YARD = True      # service yard is the helper's own nook (blocks.helper_yard)
 MODES = VC.KMODES
 VIEWS = VC.HEAD + [
  ('Living – sofas', (5300, 4400, 1650), (300, 1300, 700), 88, ''),
  ('Living – marble TV wall', (3900, 2580, 1350), (296, 2580, 950), 75, ''),
  ('Study nook – desks for two', (2300, 5350, 1650), (300, 5350, 1150), 85, ''),
  ('Study nook – from the sofa', (3600, 2600, 1300), (900, 5400, 1000), 70, ''),
- ('Dining – table for 8', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
+ ('Dining – table for 6', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
-] + VC.KITCHEN_OPEN_VIEWS + VC.tail(True)
+] + VC.HELPER_VIEWS + VC.KITCHEN_OPEN_VIEWS + VC.tail(True)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Study nook', 1200, 5350), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3', 7000, 1500)]
-DIMS = [((296, 5350), (2060, 5350), 'Study nook 1760 deep'), ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
+DIMS = [((296, 5350), (2060, 5350), 'Study nook 1760 deep'), ((6100, 4700), (7000, 4700), 'Table 1800 × 900, 6 seats'), ((5600, 3900), (5600, 4800), 'Walkway to bedrooms 900'), ((7000, 5700), (7920, 5700), 'Behind chairs 920')]
 INFO = ("Plan F – open study nook. Instead of a closed study room, two standing desks sit against the west wall in an open nook beside the living room, "
-        "with wall cabinets and a lit shelf above and a reading chair. Bedroom 3 stays a proper guest bedroom, the dining table for 8 sits outside an open kitchen "
+        "with wall cabinets and a lit shelf above and a reading chair. Bedroom 3 stays a proper guest bedroom, the dining table for 6 sits outside an open kitchen "
         "(bi-fold glass to close it when cooking), and the living room keeps the marble TV wall with a tall storage cabinet. "
         "Nothing is fixed to the household shelter walls. Removing the kitchen front wall must be confirmed with HDB / your ID. Power points and trunking are indicative.")

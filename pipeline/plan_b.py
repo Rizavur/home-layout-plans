@@ -107,6 +107,7 @@ def build(c):
     K.trunking_common(c, [[(2140, 2550), (2140, 3950), (2400, 3950), (2400, 4400), (5340, 4400)]])
 
 HIDE_DEF = ['Ceiling', 'Beams_Highlight', 'Structural_Highlight', 'Kitchen_Door_Closed', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed', 'Power_Points', 'Aircon_Trunking']
+HELPER_YARD = True      # service yard is the helper's own nook (blocks.helper_yard)
 MODES = {
     'closed': {'label': 'Closed kitchen (door open)', 'hide': ['Kitchen_Door_Closed', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
     'closed_door': {'label': 'Closed kitchen (door shut)', 'hide': ['Kitchen_Door_Open', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
@@ -132,10 +133,10 @@ VIEWS = [
  ('Study – two standing desks', (2050, 2450, 1650), (250, 2450, 1100), 80, ''),
  ('Study – towards half-glass wall', (1400, 1650, 1600), (900, 3500, 1100), 80, ''),
  ('Study – from lounge', (1900, 4500, 1600), (700, 2400, 1100), 70, ''),
- ('Dining – table for 8', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
+ ('Dining – table for 6', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
  ('Dining – coffer ceiling and fan', (4500, 4000, 1300), (6800, 5600, 2500), 85, ''),
-] + VC.KITCHEN_OPEN_VIEWS + [v if not v[0].startswith('NIGHT · Living') else ('NIGHT · Living and lounge', (5000, 4300, 1650), (1500, 4300, 1000), 85, 'night') for v in VC.tail(True)]
+] + VC.HELPER_VIEWS + VC.KITCHEN_OPEN_VIEWS + [v if not v[0].startswith('NIGHT · Living') else ('NIGHT · Living and lounge', (5000, 4300, 1650), (1500, 4300, 1000), 85, 'night') for v in VC.tail(True)]
 LABELS = [
  ('Living', 3900, 2600), ('Lounge sofa', 900, 5000), ('Path to study door', 1800, 4100), ('Study', 1250, 2400), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850),
  ('Kitchen', 5900, 8000), ('Service yard', 8900, 8000), ('Foyer', 2700, 7500), ('Household shelter', 900, 7600), ('Bedroom 3', 7000, 1500),
@@ -143,7 +144,7 @@ LABELS = [
 ]
 DIMS = [
  ((2600, 6360), (3740, 6360), 'Clear way in from foyer ≈ 1140'),
- ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800'),
+ ((6100, 4700), (7000, 4700), 'Table 1800 × 900, 6 seats'), ((5600, 3900), (5600, 4800), 'Walkway to bedrooms 900'), ((7000, 5700), (7920, 5700), 'Behind chairs 920'),
  ((1750, 3510), (1750, 4400), 'In front of study door ≈ 900'),
  ((5850, 2700), (8400, 2700), 'Bedroom 3 width 2550'),
 ]

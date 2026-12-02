@@ -119,6 +119,7 @@ F = {
     'rack':       (350, 'Ceiling drying rack (estimate)'),
     'robot':      (600, 'Robot vacuum for the pantry bay (estimate)'),
     'art':        (150, 'Wall art (estimate)'),
+    'blind':      (260, 'Dim-out roller blinds for the yard windows (estimate)'),
 }
 
 
@@ -152,7 +153,14 @@ def estimate(key):
     add('Tiling & masonry', '60 x 60 polished homogeneous floor tiles, skirting, resin grout – living, dining, 3 bedrooms (and study/hall areas)', 'floor_tiles')
     add('Tiling & masonry', 'Cement plinth for kitchen cabinets', 'plinth')
     add('Tiling & masonry', 'Kerb for washer and dryer', 'kerb_washer')
-    add('Tiling & masonry', 'Remove existing yard door/window, make good', 'remove_yard')
+    helper = 'Helper_Bed_Platform_with_Drawers_1950x930' in by
+    add('Tiling & masonry', 'Remove existing yard door/window, make good' + (' (whole glazed partition, helper nook)' if helper else ''), 'remove_yard')
+    if helper:
+        add('Helper nook (service yard)', 'Solid partition 600 mm into the kitchen, both sides finished (confirm with HDB / ID)', 'partition', (2600 + 700) / FT)
+        add('Helper nook (service yard)', 'Lockable swing door to the kitchen', 'bedroom_door', 1)
+        add('Helper nook (service yard)', 'Built-in platform bed with 3 drawers, 1950 × 930', 'half', 1950 / FT)
+        add('Helper nook (service yard)', 'Full-height wardrobe, 580 wide', 'wardrobe', 580 / FT)
+        add('Helper nook (service yard)', 'Extend yard floor tiles into the old kitchen end', 'pipe_box', 1, 'Lump sum like the pipe box-up rate')
     add('Tiling & masonry', 'Brick partition with alcove at common bathroom', 'cb_wall')
     add('Tiling & masonry', 'Overlay master bathroom floor', 'mb_overlay')
     open_k = has('KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back')
@@ -209,15 +217,17 @@ def estimate(key):
         add('Kitchen & yard', 'Counter facing dining, half height', 'half', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))
         add('Kitchen & yard', 'Sintered stone top for the counter', 'sint_top', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))
         add('Kitchen & yard', 'Fluted laminate back panel on the counter', 'backing')
-        tu = by['KitchenOpen_Tall_Units_at_Yard_End_Larder_Microwave']; add('Kitchen & yard', 'Tall units at the yard end (larder, microwave)', 'tall', (tu['x1'] - tu['x0']) / FT)
+        if 'KitchenOpen_Tall_Units_at_Yard_End_Larder_Microwave' in by:
+            tu = by['KitchenOpen_Tall_Units_at_Yard_End_Larder_Microwave']; add('Kitchen & yard', 'Tall units at the yard end (larder, microwave)', 'tall', (tu['x1'] - tu['x0']) / FT)
     else:
         dw = L(by['Kitchen_Base_Drawers_Dining_Wall'])
         add('Kitchen & yard', 'Dining-wall top + bottom cabinets', 'kitchen_tb', dw)
         add('Kitchen & yard', 'Sintered stone top + backsplash, dining wall', 'sint_tb', dw)
         add('Kitchen & yard', 'Tall larder with microwave', 'tall', L(by['Kitchen_Tall_Larder_Dry_Goods_with_Microwave_and_Door_Pocket']))
-    add('Kitchen & yard', 'Yard: top + bottom cabinet', 'kitchen_tb', 1.7 if 'Washer_and_Dryer_Stacked' in by else 2.3)
-    add('Kitchen & yard', 'Yard: top cabinet over gas heater', 'top', 2.1)
-    add('Kitchen & yard', 'Yard: sintered stone tops', 'sint_top', 4.4)
+    if not helper:
+        add('Kitchen & yard', 'Yard: top + bottom cabinet', 'kitchen_tb', 1.7 if 'Washer_and_Dryer_Stacked' in by else 2.3)
+        add('Kitchen & yard', 'Yard: top cabinet over gas heater', 'top', 2.1)
+        add('Kitchen & yard', 'Yard: sintered stone tops', 'sint_top', 4.4)
     add('Kitchen & yard', 'Box up yard pipes', 'pipe_box')
 
     # ---- bathrooms
@@ -246,8 +256,9 @@ def estimate(key):
     add('Doors & windows', 'Kitchen bi-fold glass (open kitchen)' if open_k else 'Kitchen sliding pocket door (closed kitchen)', 'kitchen_bifold' if open_k else 'kitchen_slide')
     sd = 2 if 'Study_Sliding_Doors_Fluted_Glass' in by else 1 if 'Study_Sliding_Door_Fluted_Glass' in by else 0
     if sd: add('Doors & windows', 'Study sliding door, fluted glass', 'glass_slide', sd)
-    add('Doors & windows', 'Sliding door to yard (no bottom track)', 'yard_door')
-    add('Doors & windows', 'Fixed glass beside the yard door', 'yard_glass')
+    if not helper:
+        add('Doors & windows', 'Sliding door to yard (no bottom track)', 'yard_door')
+        add('Doors & windows', 'Fixed glass beside the yard door', 'yard_glass')
     add('Doors & windows', 'Yard sliding window', 'yard_window')
 
     # ---- ceilings, lighting, electrical, aircon, plumbing, painting
@@ -277,7 +288,8 @@ def estimate(key):
     buy('Appliances', 'Built-in oven', 'oven'); buy('Appliances', 'Dishwasher', 'dishwasher'); buy('Appliances', 'Microwave', 'microwave')
     buy('Appliances', 'Gas water heater (installed)', 'heater'); buy('Appliances', '75-inch TV', 'tv75')
     if has('Dry_Pantry_on_Toilet_Wall_Cabinet_Mirror_Robot_Bay'): buy('Appliances', 'Robot vacuum', 'robot')
-    sofas = {'Living_L_Sofa_Boucle_with_Chaise': 'sofa_l', 'Living_L_Sofa_West_Side_Facing_TV': 'sofa_l', 'Living_L_Sofa_on_Bedroom_Wall_Chaise_to_Dining': 'sofa_l',
+    sofas = {'Living_Three_Seat_Sofa_Boucle': 'sofa_3', 'Living_Three_Seat_Sofa_West_Side_Facing_TV': 'sofa_3', 'Living_Three_Seat_Sofa_on_Bedroom_Wall': 'sofa_3',
+             'Living_L_Sofa_Boucle_with_Chaise': 'sofa_l', 'Living_L_Sofa_West_Side_Facing_TV': 'sofa_l', 'Living_L_Sofa_on_Bedroom_Wall_Chaise_to_Dining': 'sofa_l',
              'Living_Loveseat_by_Window': 'sofa_2', 'Living_2_Seater_Sofa_by_Window': 'sofa_2', 'Living_3_Seater_Sofa_along_Wall': 'sofa_3',
              'Lounge_Sofa_outside_Study': 'sofa_3', 'Living_West_Sofa_Facing_East': 'sofa_2', 'Living_East_Long_Sofa_Facing_West': 'sofa_3'}
     for n, k in sofas.items():
@@ -286,7 +298,7 @@ def estimate(key):
     if any(has(n) for n in ('Living_Coffee_Table_Travertine_Pebble', 'Living_Round_Coffee_Table_Travertine', 'Living_Round_Coffee_Table_Travertine_Fluted')): buy('Living & dining', 'Coffee table', 'coffee')
     if has('Lounge_Side_Table_Sculpture'): buy('Living & dining', 'Lounge side table', 'side_table')
     buy('Living & dining', 'Dining table', 'dining_tbl')
-    buy('Living & dining', 'Dining chairs', 'dining_ch', 7 if key == 'a' else 8)
+    buy('Living & dining', 'Dining chairs', 'dining_ch', 6)
     if open_k: buy('Living & dining', 'Counter stools', 'stool', 3)
     buy('Bedrooms', 'King bed frame (master)', 'king_bed'); buy('Bedrooms', 'King mattress', 'king_mat')
     buy('Bedrooms', 'Bedside tables (master)', 'bedside', 2)
@@ -294,16 +306,19 @@ def estimate(key):
     if q3: buy('Bedrooms', 'Queen bed frame (bedroom 3)', 'queen_bed'); buy('Bedrooms', 'Queen mattress', 'queen_mat')
     buy('Bedrooms', 'Super-single floor bed (bedroom 2)', 'ss_bed'); buy('Bedrooms', 'Super-single mattress', 'ss_mat')
     if has('Maid_Room_Single_Bed'): buy('Bedrooms', 'Single bed frame (maid room)', 'single_bed'); buy('Bedrooms', 'Single mattress (maid room)', 'single_mat')
-    buy('Bedrooms', 'Helper tri-fold mattress (shelter)', 'trifold')
-    if has('Yard_Trifold_Mattress_Folded_under_Counter'): buy('Bedrooms', 'Helper tri-fold mattress (yard, trimmed to 1675 long)', 'trifold')
+    if has('Shelter_Helper_Trifold_Mattress_800x1850_laid_out'): buy('Bedrooms', 'Helper tri-fold mattress (shelter)', 'trifold')
+    if helper:
+        buy('Helper nook', 'Single mattress 91 × 190 cm', 'single_mat'); buy('Helper nook', 'Reading light', 'sconce')
+        buy('Helper nook', 'Dimmable ceiling light', 'ceil_light'); buy('Helper nook', 'Dim-out roller blinds, yard windows', 'blind')
     desks = 2 if any(has(n) for n in ('Study_Two_Standing_Desks_on_West_Wall', 'Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Study_Nook_Two_Standing_Desks_on_West_Wall', 'OptA_Study_Two_Standing_Desks')) else 0
     buy('Study', 'Electric standing desks', 'desk', desks); buy('Study', 'Ergonomic chairs', 'chair', desks); buy('Study', '27-inch 4K monitors', 'monitor', desks)
     fans = len([n for n in shown if n.startswith('Ceiling_Fan')])
-    buy('Lighting & fans', 'Ceiling fans with light', 'fan', fans); buy('Lighting & fans', 'Bladeless tower fan (dining)', 'fan_less')
+    buy('Lighting & fans', 'Ceiling fans with light', 'fan', fans)
+    if has('Dining_Bladeless_Tower_Fan'): buy('Lighting & fans', 'Bladeless tower fan (dining)', 'fan_less')
     buy('Lighting & fans', 'Dining pendant', 'pendant')
     if has('Lounge_Sculptural_Pendant_Cluster'): buy('Lighting & fans', 'Lounge pendant cluster', 'pend_clust')
     buy('Lighting & fans', 'Floor lamps', 'floor_lamp', len([n for n in shown if n.endswith('Floor_Lamp')]))
-    buy('Lighting & fans', 'Bedside wall sconces', 'sconce', 2)
+    buy('Lighting & fans', 'Bedside wall lights', 'sconce', 2 + has('Bedroom2_Bedside_Wall_Light') + has('Maid_Room_Bedside_Wall_Light'))
     if has('Study_Ceiling_Light'): buy('Lighting & fans', 'Study ceiling light', 'ceil_light')
     buy('Soft furnishing & decor', 'Day + night curtains', 'curtain', len([n for n in shown if n.startswith('Curtains_')]))
     buy('Soft furnishing & decor', 'Wall art', 'art', 4)

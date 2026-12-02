@@ -63,8 +63,8 @@ def build(c):
     B(it, 5090, 5550, 5000, 6700, 850, 880, 'sintered'); B(it, 5528, 5550, 5030, 6670, 900, 2615, 'mirror')
     B(it, 5520, 5550, 5010, 5030, 880, 2635, 'gold'); B(it, 5520, 5550, 6670, 6690, 880, 2635, 'gold'); B(it, 5520, 5550, 5030, 6670, 2615, 2635, 'gold')
     # ---- Bedroom 3 options ----
-    it = c.item('OptA_Bedroom3_Queen_Bed', 'Option_A_Bedroom3_Bed'); P.bed2(c, it, 5850, 7850, 700, 2230, '-x', 2)
-    P.painting(c, it, 'x', 5850, 1, 850, 2100, 1300, 2000, 'artw'); PRZ(it, RRECT(6450, 8250, 500, 2500, 60, 4), 0, 10, 'rug2')
+    it = c.item('OptA_Bedroom3_Queen_Bed', 'Option_A_Bedroom3_Bed'); P.bed2(c, it, 5850, 7850, 832, 2362, '-x', 2)
+    P.painting(c, it, 'x', 5850, 1, 980, 2230, 1300, 2000, 'artw'); PRZ(it, RRECT(6450, 8250, 500, 2500, 60, 4), 0, 10, 'rug2')
     it = c.item('OptB_Bedroom3_Two_Standing_Desks', 'Option_B_Bedroom3_Desks')
     for cy in (1200, 2300): P.sdesk(c, it, '+x', 7950, cy, 1050, 585); c.station(it, '+x', 7950, cy, 585); c.chair2(it, '+x', 7550, cy)
     PRZ(it, RRECT(6400, 7700, 900, 2600, 60, 4), 0, 10, 'rug2')
@@ -84,6 +84,7 @@ def build(c):
     K.power_common(c, [('x', 293, 1, 2350, 300, True), ('x', 293, 1, 3050, 300), ('y', 6685, -1, 5900, 1050, True), ('y', 6685, -1, 7500, 1050), ('x', 8535, -1, 1750, 1050, True)])
     K.trunking_common(c, [[(6850, 5320), (6850, 4400)], [(360, 2750), (360, 4400), (5340, 4400)]])
 MODE_LABEL = 'Layout option'
+HELPER_YARD = True      # service yard is the helper's own nook (blocks.helper_yard)
 MODES = {
     'optA': {'label': 'Option A – study room with 2 desks · bedroom 3 queen bed', 'hide': ['Option_B_Study_Single_Bed', 'Option_B_Bedroom3_Desks', 'Kitchen_Door_Closed']},
     'optB': {'label': 'Option B – study as single bedroom · bedroom 3 as study', 'hide': ['Option_A_Study_Desks', 'Option_A_Bedroom3_Bed', 'Kitchen_Door_Closed']},
@@ -102,9 +103,9 @@ VIEWS = VC.HEAD + [
  ('Bedroom 3 – queen bed', (8350, 3450, 1650), (5850, 1450, 1200), 88, '', 'optA'),
  ('Bedroom 3 – standing desks', (6450, 2950, 1650), (8550, 1300, 700), 85, '', 'optB'),
  ('Kitchen – inside', (4300, 7150, 1650), (7800, 9250, 800), 88, '', 'optA'),
- ('Kitchen – towards the door', (7300, 8600, 1600), (4300, 6800, 1000), 85, '', 'optA'),
+ ('Kitchen – towards the door', (7050, 8350, 1600), (4300, 6800, 1000), 85, '', 'optA'),
  ('Kitchen – door shut', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'optA_door'),
-] + VC.tail(False)
+] + VC.HELPER_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2400), ('Dining', 1700, 4950), ('Study room', 6950, 5900), ('Dry pantry', 5300, 5850), ('Bedroom 3', 7000, 1500)]
 DIMS = [((800, 4400), (2600, 4400), 'Table 1800 × 900'), ((1700, 5400), (1700, 6300), 'Behind chairs 900'), ((3420, 2250), (3420, 2700), '450'), ((3970, 3050), (4420, 3050), '450'),
         ((5550, 3900), (5550, 4950), 'Walkway to bedrooms ≥ 900'), ((5650, 5900), (7800, 5900), 'Study room width 2150')]
