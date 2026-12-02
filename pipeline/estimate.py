@@ -318,7 +318,7 @@ def estimate(key):
 if __name__ == '__main__':
     out = {'generated': 'Nov 2026', 'rates': {k: {'rate': v[0], 'unit': v[1], 'source': v[2]} for k, v in R.items()},
            'prices': {k: {'price': v[0], 'source': v[1]} for k, v in F.items()}, 'plans': {}}
-    for k in 'abcdefg':
+    for k in 'abcdefgh':
         out['plans'][k] = estimate(k)
         p = out['plans'][k]
         print(k, 'reno', p['reno_total'], 'optional', p['optional_total'], 'furniture', p['furn_total'], 'total', p['reno_total'] + p['furn_total'])

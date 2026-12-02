@@ -63,7 +63,7 @@
   "title": "Plan D – Study in bedroom 3",
   "bullets": [
    "No study room – bedroom 3 is the study",
-   "D1 desks only · D2 with fold-down wall bed",
+   "Two standing desks facing the window, no bed",
    "Tall hall cabinets and marble TV wall",
    "Open or closed kitchen with bi-fold glass"
   ],
@@ -134,6 +134,25 @@
    "appliances": 8991,
    "furniture": 26005,
    "total": 117800,
+   "optional": 4900
+  }
+ },
+ {
+  "key": "h",
+  "short": "Plan H",
+  "title": "Plan H – Drawn to the design rules",
+  "bullets": [
+   "Every main walkway at least 900 mm",
+   "Dining for 6 by the shelter, 900 mm behind every chair",
+   "Sofa and loveseat 450 mm from the coffee table",
+   "Study room by the kitchen, bedroom 3 bed or desks"
+  ],
+  "cost": {
+   "reno": 76618,
+   "items": 31417,
+   "appliances": 8391,
+   "furniture": 23026,
+   "total": 108035,
    "optional": 4900
   }
  }

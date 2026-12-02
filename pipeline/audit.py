@@ -134,7 +134,7 @@ def audit(key):
 
 
 if __name__ == '__main__':
-    keys = sys.argv[1:] or list('abcdefg')
+    keys = sys.argv[1:] or list('abcdefgh')
     for k in keys:
         res = audit(k)
         print('== Plan %s: %d finding(s)' % (k.upper(), len(res)))

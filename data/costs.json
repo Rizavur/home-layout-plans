@@ -7440,6 +7440,968 @@
    "reno_total": 82804,
    "optional_total": 4900,
    "furn_total": 34996
+  },
+  "h": {
+   "reno": [
+    {
+     "cat": "Preliminaries",
+     "item": "Haulage and clearing of debris",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 1500,
+     "amount": 1500,
+     "source": "Q1 #1 haulage & debris (Q2 only quotes it inside hacking)",
+     "note": ""
+    },
+    {
+     "cat": "Preliminaries",
+     "item": "General cleaning (end of works)",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 500,
+     "amount": 500,
+     "source": "Q2 #47 whole-house cleaning (Q1 #2 $600)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "60 x 60 polished homogeneous floor tiles, skirting, resin grout \u2013 living, dining, 3 bedrooms (and study/hall areas)",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 8100,
+     "amount": 8100,
+     "source": "Q2 #5 + #5a + #6: tiles $6,000 + resin grout $1,600 + skirting $500 (Q1 #3 $10,000)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Cement plinth for kitchen cabinets",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 400,
+     "amount": 400,
+     "source": "Q1 #4 = Q2 #10",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Kerb for washer and dryer",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 300,
+     "amount": 300,
+     "source": "Q2 #29d (Q1 #5 $400)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Remove existing yard door/window, make good",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 500,
+     "amount": 500,
+     "source": "Q1 #6 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Brick partition with alcove at common bathroom",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 950,
+     "amount": 950,
+     "source": "Q1 #7 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Overlay master bathroom floor",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 950,
+     "amount": 950,
+     "source": "Q1 #8 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 bedrooms",
+     "item": "Master wardrobe + tall cabinet, full height",
+     "qty": 9.3,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 2511,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 bedrooms",
+     "item": "Bedroom 2 wardrobe, full height",
+     "qty": 5.4,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 1458,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 bedrooms",
+     "item": "Bedroom 3 L-shaped wardrobe, full height",
+     "qty": 8.8,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 2376,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 bedrooms",
+     "item": "L-shape corner surcharge (bedroom 3)",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 550,
+     "amount": 550,
+     "source": "Q1 #16 L-shape corner surcharge",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 bedrooms",
+     "item": "Bedroom 3 bedside nook, half height",
+     "qty": 1.9,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 323,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 foyer & shelter",
+     "item": "Shoe cabinet with niche + curved shoe bench and top cabinet",
+     "qty": 2.9,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 783,
+     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 foyer & shelter",
+     "item": "DB box door in matching laminate",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 300,
+     "amount": 300,
+     "source": "Q1 #10 DB door in matching laminate",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 foyer & shelter",
+     "item": "Shelter feature wall: concealed jib panel + cabinet run with display",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 2800,
+     "amount": 2800,
+     "source": "Q2 #27 HS feature wall with casement storage (Q1 #11 $4,000)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 foyer & shelter",
+     "item": "Full-length mirror on the shelter jib panel",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 600,
+     "amount": 600,
+     "source": "Q1 #14 mirror with laminate frame (Q2 #54 $1,900)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 foyer & shelter",
+     "item": "Freestanding cabinets inside the shelter (not fixed)",
+     "qty": 6.8,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 1836,
+     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 living",
+     "item": "TV feature wall with console (marble with fluted walnut flanks)",
+     "qty": 7.5,
+     "unit": "ft",
+     "rate": 338,
+     "amount": 2535,
+     "source": "Q2 #24 $2,700 / 8 ft TV console + backdrop + strip light",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 living",
+     "item": "Marble-look tile on TV feature wall",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 680,
+     "amount": 680,
+     "source": "Q2 #24aa marble-look tile on the feature wall",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 living",
+     "item": "Study full-height cabinet",
+     "qty": 5.2,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 1404,
+     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 dining",
+     "item": "Dry pantry: half-height cabinet with top (1.7 m)",
+     "qty": 5.6,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 952,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 dining",
+     "item": "Pantry mirror with frame",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 600,
+     "amount": 600,
+     "source": "Q1 #14 mirror with laminate frame (Q2 #54 $1,900)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Hob/sink wall: top + bottom cabinets",
+     "qty": 9.9,
+     "unit": "ft",
+     "rate": 305,
+     "amount": 3020,
+     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Extra wall cabinets over the fridge",
+     "qty": 2.7,
+     "unit": "ft",
+     "rate": 168,
+     "amount": 454,
+     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Sintered stone top + backsplash, hob/sink wall",
+     "qty": 9.9,
+     "unit": "ft",
+     "rate": 178,
+     "amount": 1762,
+     "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Dining-wall top + bottom cabinets",
+     "qty": 6.4,
+     "unit": "ft",
+     "rate": 305,
+     "amount": 1952,
+     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Sintered stone top + backsplash, dining wall",
+     "qty": 6.4,
+     "unit": "ft",
+     "rate": 178,
+     "amount": 1139,
+     "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Tall larder with microwave",
+     "qty": 3.1,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 837,
+     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: top + bottom cabinet",
+     "qty": 2.3,
+     "unit": "ft",
+     "rate": 305,
+     "amount": 702,
+     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: top cabinet over gas heater",
+     "qty": 2.1,
+     "unit": "ft",
+     "rate": 168,
+     "amount": 353,
+     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: sintered stone tops",
+     "qty": 4.4,
+     "unit": "ft",
+     "rate": 120,
+     "amount": 528,
+     "source": "Q1 #23 $1,140 / 9.5 ft",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Box up yard pipes",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "Q2 #49 box up pipes",
+     "note": ""
+    },
+    {
+     "cat": "Bathrooms",
+     "item": "Common bath vanity with integrated basin",
+     "qty": 3.5,
+     "unit": "ft",
+     "rate": 350,
+     "amount": 1225,
+     "source": "Q2 #19 $700 / 2 ft with integrated basin",
+     "note": ""
+    },
+    {
+     "cat": "Bathrooms",
+     "item": "Common bath mirror cabinets",
+     "qty": 3.5,
+     "unit": "ft",
+     "rate": 180,
+     "amount": 630,
+     "source": "Q1 #19 $1,620 / 9 ft (Q2 $200/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Bathrooms",
+     "item": "Ensuite vanity with integrated basin",
+     "qty": 5.7,
+     "unit": "ft",
+     "rate": 350,
+     "amount": 1995,
+     "source": "Q2 #19 $700 / 2 ft with integrated basin",
+     "note": ""
+    },
+    {
+     "cat": "Bathrooms",
+     "item": "Ensuite mirror cabinets",
+     "qty": 5.7,
+     "unit": "ft",
+     "rate": 180,
+     "amount": 1026,
+     "source": "Q1 #19 $1,620 / 9 ft (Q2 $200/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Bathrooms",
+     "item": "Tempered glass shower screen, master bathroom",
+     "qty": 1,
+     "unit": "each",
+     "rate": 600,
+     "amount": 600,
+     "source": "Q1 #31 tempered glass shower screen",
+     "note": ""
+    },
+    {
+     "cat": "Partitions & glass",
+     "item": "Study partition walls",
+     "qty": 14.9,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 1058,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
+     "item": "Bedroom doors (master, bedroom 2, bedroom 3)",
+     "qty": 3,
+     "unit": "each",
+     "rate": 400,
+     "amount": 1200,
+     "source": "Q2 #35/#36 laminate swing door (Q1 $500)",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
+     "item": "Bathroom doors",
+     "qty": 2,
+     "unit": "each",
+     "rate": 400,
+     "amount": 800,
+     "source": "Q2 #37 aluminium slide & swing (Q1 $500)",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
+     "item": "Kitchen sliding pocket door (closed kitchen)",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 1300,
+     "amount": 1300,
+     "source": "Q2 #39 glass pocket sliding door",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
+     "item": "Study sliding door, fluted glass",
+     "qty": 2,
+     "unit": "panel",
+     "rate": 1200,
+     "amount": 2400,
+     "source": "Q2 #31a $4,800 / 4 slim-frame fluted glass panels",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
+     "item": "Sliding door to yard (no bottom track)",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 800,
+     "amount": 800,
+     "source": "Q1 #28 sliding door to yard",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
+     "item": "Fixed glass beside the yard door",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 400,
+     "amount": 400,
+     "source": "Q1 #29 fixed glass beside the yard door",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
+     "item": "Yard sliding window",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 900,
+     "amount": 900,
+     "source": "Q1 #30 yard sliding window",
+     "note": ""
+    },
+    {
+     "cat": "Ceilings & lighting",
+     "item": "False ceiling zones with curtain pelmets (5 zones)",
+     "qty": 5,
+     "unit": "zone",
+     "rate": 640,
+     "amount": 3200,
+     "source": "Q2 #33 $3,200 / 5 zones incl. curtain pelmets (Q1 $4,200)",
+     "note": "Curved cove designs may cost more"
+    },
+    {
+     "cat": "Ceilings & lighting",
+     "item": "Downlight housings",
+     "qty": 44,
+     "unit": "each",
+     "rate": 20,
+     "amount": 880,
+     "source": "Q2 #58 downlight housing",
+     "note": ""
+    },
+    {
+     "cat": "Ceilings & lighting",
+     "item": "LED strips: coves and carpentry (38 m + 24 m)",
+     "qty": 62.0,
+     "unit": "m",
+     "rate": 12,
+     "amount": 744,
+     "source": "Q2 #63 COB strip light",
+     "note": ""
+    },
+    {
+     "cat": "Ceilings & lighting",
+     "item": "LED drivers",
+     "qty": 62.0,
+     "unit": "m",
+     "rate": 9,
+     "amount": 558,
+     "source": "Q2 #64 drivers $420 / 46 m",
+     "note": ""
+    },
+    {
+     "cat": "Ceilings & lighting",
+     "item": "Aluminium profiles for carpentry LED strips",
+     "qty": 23.7,
+     "unit": "m",
+     "rate": 10,
+     "amount": 237,
+     "source": "Q2 #65 strip housing $330 / 33 m",
+     "note": ""
+    },
+    {
+     "cat": "Electrical & plumbing",
+     "item": "Electrical additions & alterations incl. fitting installation",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 2000,
+     "amount": 2000,
+     "source": "Q1 #34 electrical A&A estimate (Q2 A&A $3,300)",
+     "note": ""
+    },
+    {
+     "cat": "Electrical & plumbing",
+     "item": "Install sanitary fittings, taps, sink, washer",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 560,
+     "amount": 560,
+     "source": "Q1 #32 + #33 $280 + $280 (Q2 #45 $700)",
+     "note": ""
+    },
+    {
+     "cat": "Air-conditioning",
+     "item": "Mitsubishi Starmex system, 5 fan coils",
+     "qty": 1,
+     "unit": "set",
+     "rate": 7000,
+     "amount": 7000,
+     "source": "Q2 #32 Mitsubishi Starmex, 2 x System 3, 5 fan coils (Q1 $7,500)",
+     "note": ""
+    },
+    {
+     "cat": "Air-conditioning",
+     "item": "Extra fan coils (6 units in total)",
+     "qty": 1,
+     "unit": "unit",
+     "rate": 1400,
+     "amount": 1400,
+     "source": "Pro-rata of Q2 #32 ($7,000 / 5) per extra fan coil",
+     "note": ""
+    },
+    {
+     "cat": "Painting",
+     "item": "Whole-house painting",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 1600,
+     "amount": 1600,
+     "source": "Q2 #46 Nippon Vinilex 5000, whole house",
+     "note": ""
+    }
+   ],
+   "optional": [
+    {
+     "cat": "Optional",
+     "item": "Invisible grille, living",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 1000,
+     "amount": 1000,
+     "source": "Q2 #50 invisible grille, living",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Invisible grilles, 3 bedrooms",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 1600,
+     "amount": 1600,
+     "source": "Q2 #56 invisible grilles, 3 bedrooms",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Wi-Fi access points + set-up",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 2100,
+     "amount": 2100,
+     "source": "Q2 #66 5 access points, PoE switch, controller, set-up",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Kerb for fridge",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 200,
+     "amount": 200,
+     "source": "Q2 #28b kerb with tiles for fridge",
+     "note": ""
+    }
+   ],
+   "furn": [
+    {
+     "cat": "Appliances",
+     "item": "Washing machine",
+     "qty": 1,
+     "price": 860,
+     "amount": 860,
+     "source": "LG 9 kg front-load FB1209S6M, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Dryer",
+     "qty": 1,
+     "price": 1140,
+     "amount": 1140,
+     "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Fridge",
+     "qty": 1,
+     "price": 1450,
+     "amount": 1450,
+     "source": "Panasonic 497 L 2-door NR-BW530XMMS, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Induction hob",
+     "qty": 1,
+     "price": 800,
+     "amount": 800,
+     "source": "60 cm induction hob (estimate, mid-range)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Cooker hood",
+     "qty": 1,
+     "price": 504,
+     "amount": 504,
+     "source": "Samsung 60 cm telescopic hood (launch price)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Built-in oven",
+     "qty": 1,
+     "price": 578,
+     "amount": 578,
+     "source": "Fujioh 70 L built-in oven FV-EL61",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Dishwasher",
+     "qty": 1,
+     "price": 910,
+     "amount": 910,
+     "source": "Bosch Series 2 60 cm fully integrated, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Microwave",
+     "qty": 1,
+     "price": 200,
+     "amount": 200,
+     "source": "Countertop microwave (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Gas water heater (installed)",
+     "qty": 1,
+     "price": 650,
+     "amount": 650,
+     "source": "Rubine BENE 10FE gas heater $400 + BTO installation $250",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "75-inch TV",
+     "qty": 1,
+     "price": 1299,
+     "amount": 1299,
+     "source": "LG 75-inch UHD 4K, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
+     "item": "Loveseat by Window",
+     "qty": 1,
+     "price": 999,
+     "amount": 999,
+     "source": "2-seater / loveseat (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
+     "item": "Coffee table",
+     "qty": 1,
+     "price": 500,
+     "amount": 500,
+     "source": "Coffee table (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
+     "item": "Dining table",
+     "qty": 1,
+     "price": 1599,
+     "amount": 1599,
+     "source": "Castlery Kelsey marble dining table 180 cm",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
+     "item": "Dining chairs",
+     "qty": 8,
+     "price": 330,
+     "amount": 2640,
+     "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "King bed frame (master)",
+     "qty": 1,
+     "price": 1299,
+     "amount": 1299,
+     "source": "Castlery Dalton king bed frame",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "King mattress",
+     "qty": 1,
+     "price": 1340,
+     "amount": 1340,
+     "source": "Princebed Imperial Deluxe pocketed spring, king",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Bedside tables (master)",
+     "qty": 2,
+     "price": 449,
+     "amount": 898,
+     "source": "Castlery Vento bedside table",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Queen bed frame (bedroom 3)",
+     "qty": 1,
+     "price": 1099,
+     "amount": 1099,
+     "source": "Castlery Joseph queen bed frame",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Queen mattress",
+     "qty": 1,
+     "price": 990,
+     "amount": 990,
+     "source": "Princebed Imperial Deluxe, queen",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Super-single floor bed (bedroom 2)",
+     "qty": 1,
+     "price": 600,
+     "amount": 600,
+     "source": "Upholstered super-single floor bed (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Super-single mattress",
+     "qty": 1,
+     "price": 810,
+     "amount": 810,
+     "source": "Princebed Imperial Deluxe, super single",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Helper tri-fold mattress (shelter)",
+     "qty": 1,
+     "price": 122,
+     "amount": 122,
+     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "note": ""
+    },
+    {
+     "cat": "Study",
+     "item": "Electric standing desks",
+     "qty": 2,
+     "price": 599,
+     "amount": 1198,
+     "source": "TTRacing Titus electric standing desk",
+     "note": ""
+    },
+    {
+     "cat": "Study",
+     "item": "Ergonomic chairs",
+     "qty": 2,
+     "price": 350,
+     "amount": 700,
+     "source": "Mid-range ergonomic chair",
+     "note": ""
+    },
+    {
+     "cat": "Study",
+     "item": "27-inch 4K monitors",
+     "qty": 2,
+     "price": 449,
+     "amount": 898,
+     "source": "Acer DA271K 27-inch 4K",
+     "note": ""
+    },
+    {
+     "cat": "Lighting & fans",
+     "item": "Ceiling fans with light",
+     "qty": 5,
+     "price": 299,
+     "amount": 1495,
+     "source": "Fanztec 52-inch DC ceiling fan with LED, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Lighting & fans",
+     "item": "Bladeless tower fan (dining)",
+     "qty": 1,
+     "price": 499,
+     "amount": 499,
+     "source": "Bladeless tower fan (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Lighting & fans",
+     "item": "Dining pendant",
+     "qty": 1,
+     "price": 350,
+     "amount": 350,
+     "source": "Dining linear pendant (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Lighting & fans",
+     "item": "Floor lamps",
+     "qty": 1,
+     "price": 200,
+     "amount": 200,
+     "source": "Floor lamp (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Lighting & fans",
+     "item": "Bedside wall sconces",
+     "qty": 2,
+     "price": 120,
+     "amount": 240,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Lighting & fans",
+     "item": "Study ceiling light",
+     "qty": 1,
+     "price": 100,
+     "amount": 100,
+     "source": "Ceiling light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Soft furnishing & decor",
+     "item": "Day + night curtains",
+     "qty": 4,
+     "price": 400,
+     "amount": 1600,
+     "source": "Day + night curtains per window (S$280-750 range)",
+     "note": ""
+    },
+    {
+     "cat": "Soft furnishing & decor",
+     "item": "Wall art",
+     "qty": 4,
+     "price": 150,
+     "amount": 600,
+     "source": "Wall art (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Sanitary & fittings",
+     "item": "Toilet bowl (master bathroom)",
+     "qty": 1,
+     "price": 300,
+     "amount": 300,
+     "source": "Toilet bowl (S$200-400 range)",
+     "note": ""
+    },
+    {
+     "cat": "Sanitary & fittings",
+     "item": "Rain shower sets",
+     "qty": 2,
+     "price": 350,
+     "amount": 700,
+     "source": "Rain shower set (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Sanitary & fittings",
+     "item": "Basin mixers",
+     "qty": 2,
+     "price": 150,
+     "amount": 300,
+     "source": "Basin mixer (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Sanitary & fittings",
+     "item": "Kitchen sink and tap",
+     "qty": 1,
+     "price": 400,
+     "amount": 400,
+     "source": "Kitchen sink + tap (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Sanitary & fittings",
+     "item": "Bathroom accessories",
+     "qty": 1,
+     "price": 200,
+     "amount": 200,
+     "source": "Bathroom accessories, both bathrooms (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Sanitary & fittings",
+     "item": "Ceiling drying rack",
+     "qty": 1,
+     "price": 350,
+     "amount": 350,
+     "source": "Ceiling drying rack (estimate)",
+     "note": ""
+    }
+   ],
+   "reno_total": 76618,
+   "optional_total": 4900,
+   "furn_total": 31417
   }
  },
  "summary": {
@@ -7497,6 +8459,14 @@
    "appliances": 8991,
    "furniture": 26005,
    "total": 117800,
+   "optional": 4900
+  },
+  "h": {
+   "reno": 76618,
+   "items": 31417,
+   "appliances": 8391,
+   "furniture": 23026,
+   "total": 108035,
    "optional": 4900
   }
  }

@@ -147,4 +147,4 @@ def apply(key, verbose=True):
 
 
 if __name__ == '__main__':
-    for k in (sys.argv[1:] or list('abcdefg')): apply(k)
+    for k in (sys.argv[1:] or list('abcdefgh')): apply(k)
