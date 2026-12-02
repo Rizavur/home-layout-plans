@@ -182,5 +182,8 @@ export class Walk {
     }
   }
 
+  /** Saved photos were deleted: drop what is shown and cached. */
+  forget(): void { this.panoTex = null; this.texCache.clear(); this.events.onChange(); }
+
   dispose(): void { this.spots.remove(); this.texCache.forEach((t) => t.dispose()); }
 }

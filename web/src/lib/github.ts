@@ -72,6 +72,30 @@ export async function savePanorama(path: string, image: Blob, key: string, point
   return manifest;
 }
 
+/**
+ * Delete saved panoramas in one commit: removes the images and their manifest entries.
+ * pick(key, point) says which entries go. Returns the updated manifest and how many were removed.
+ */
+export async function deletePanoramas(pick: (key: string, point: string) => boolean, message: string): Promise<{ manifest: PanoManifest; removed: number }> {
+  const manifest = await repoManifest();
+  const gone: string[] = [];
+  for (const [key, pts] of Object.entries(manifest)) {
+    for (const [point, rel] of Object.entries(pts)) if (pick(key, point)) { gone.push(rel.split('?')[0]); delete pts[point]; }
+    if (!Object.keys(pts).length) delete manifest[key];
+  }
+  if (!gone.length) return { manifest, removed: 0 };
+  const ref = await gh<{ object: { sha: string } }>(`/git/ref/heads/${BRANCH}`);
+  const head = await gh<{ tree: { sha: string } }>(`/git/commits/${ref.object.sha}`);
+  const man = await gh<{ sha: string }>('/git/blobs', { method: 'POST', body: JSON.stringify({ content: utf8ToBase64(JSON.stringify(manifest, null, 1)), encoding: 'base64' }) });
+  const tree = await gh<{ sha: string }>('/git/trees', { method: 'POST', body: JSON.stringify({
+    base_tree: head.tree.sha,
+    tree: [...gone.map((path) => ({ path, mode: '100644', type: 'blob', sha: null })), { path: 'pano/index.json', mode: '100644', type: 'blob', sha: man.sha }],
+  }) });
+  const commit = await gh<{ sha: string }>('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [ref.object.sha] }) });
+  await gh(`/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+  return { manifest, removed: gone.length };
+}
+
 /** The published manifest (what other devices see). */
 export async function publishedManifest(): Promise<PanoManifest> {
   try {
