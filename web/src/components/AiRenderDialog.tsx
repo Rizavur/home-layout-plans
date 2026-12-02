@@ -47,11 +47,11 @@ export default function AiRenderDialog({ open, onClose, image, makePrompt, light
   const share = async () => { try { await navigator.share({ files: [file], text: prompt }); } catch { /* cancelled */ } };
 
   return (
-    <div id="aiModal" className="open" onPointerDown={(e) => { if ((e.target as HTMLElement).id === 'aiModal') onClose(); }}>
+    <div id="aiModal" className="open" role="dialog" aria-modal="true" aria-label="AI render" onPointerDown={(e) => { if ((e.target as HTMLElement).id === 'aiModal') onClose(); }}>
       <div className="aibox">
         <header>
           <div><div className="sub">AI render</div><h3>Photo-real image with ChatGPT</h3></div>
-          <button className="iconbtn" title="Close" onClick={onClose}><Icon name="close" /></button>
+          <button className="iconbtn" title="Close" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
         </header>
         <div className="aigrid">
           <div className="aishot">

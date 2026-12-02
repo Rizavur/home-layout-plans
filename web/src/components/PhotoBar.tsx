@@ -20,7 +20,7 @@ export default function PhotoBar({ progress, onSave, onClose }: PhotoBarProps) {
         <div className="pb-bar"><i style={{ width: pct + '%' }} /></div>
       </div>
       <button className="pb-save" onClick={onSave} title="Save the image"><Icon name="download" size={16} /> Save</button>
-      <button className="pb-close" onClick={onClose} title="Back to the normal view"><Icon name="close" size={16} /></button>
+      <button className="pb-close" onClick={onClose} title="Back to the normal view" aria-label="Close Photo"><Icon name="close" size={16} /></button>
     </div>
   );
 }

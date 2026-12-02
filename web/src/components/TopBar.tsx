@@ -18,10 +18,10 @@ interface TopBarProps {
 export default function TopBar({ planKey, room, title, onHome, onPlan, onFullView, onTogglePanel, panelShown }: TopBarProps) {
   return (
     <div id="topbar">
-      <button id="homeBtn" className="glass" title="All plans" onClick={onHome}><Icon name="home" size={19} /></button>
-      <div id="planPills" className="glass">
+      <button id="homeBtn" className="glass" title="All plans" aria-label="All Plans" onClick={onHome}><Icon name="home" size={19} /></button>
+      <div id="planPills" className="glass" role="group" aria-label="Plan">
         {PLANS.map((p) => (
-          <button key={p.key} title={p.title} className={p.key === planKey ? 'on' : ''} onClick={() => onPlan(p.key)}>{p.key.toUpperCase()}</button>
+          <button key={p.key} title={p.title} aria-label={p.title} aria-pressed={p.key === planKey} className={p.key === planKey ? 'on' : ''} onClick={() => onPlan(p.key)}>{p.key.toUpperCase()}</button>
         ))}
       </div>
       <div id="titleWrap" className="glass">
@@ -29,8 +29,8 @@ export default function TopBar({ planKey, room, title, onHome, onPlan, onFullVie
         {/* key restarts the little swap animation whenever the scene changes */}
         <div id="title" key={title} className="swap">{title}</div>
       </div>
-      <button id="fullBtn" className="glass" title="Full view (F)" onClick={onFullView}><Icon name="fullView" /></button>
-      <button id="toggle" className={'glass' + (panelShown ? ' on' : '')} onClick={onTogglePanel}><Icon name="menu" /> Views</button>
+      <button id="fullBtn" className="glass" title="Full view (F)" aria-label="Full View" onClick={onFullView}><Icon name="fullView" /></button>
+      <button id="toggle" className={'glass' + (panelShown ? ' on' : '')} aria-expanded={panelShown} onClick={onTogglePanel}><Icon name="menu" /> Views</button>
     </div>
   );
 }

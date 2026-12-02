@@ -73,7 +73,7 @@ export default function Costs() {
 
   return (
     <section className="costs">
-      <div className="chead"><h2 className="ctitle">Estimated cost</h2><span className="chint">Click any amount for the itemised breakdown</span></div>
+      <div className="chead"><h2 className="ctitle">Estimated cost</h2><span className="chint">Select any amount for its itemised breakdown</span></div>
       <div className="ctable">
         <table>
           <thead><tr><th>Plan</th>{SECTIONS.map((s) => <th key={s.key}>{s.label}</th>)}</tr></thead>
@@ -99,7 +99,7 @@ export default function Costs() {
                 <span className="tag mono">{plan.short}</span>
                 <h3>{plan.title.replace(/^Plan [A-Z] – /, '')}</h3>
               </div>
-              <button className="iconbtn" onClick={() => setSel(null)} aria-label="Close breakdown"><Icon name="close" size={18} /></button>
+              <button className="iconbtn" onClick={() => setSel(null)} aria-label="Close Breakdown"><Icon name="close" size={18} /></button>
             </div>
             <div className="cptabs">
               <div className="seg">{SECTIONS.map((s) => (

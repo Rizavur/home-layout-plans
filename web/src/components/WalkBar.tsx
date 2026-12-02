@@ -83,7 +83,7 @@ export default function WalkBar({ viewer, version, planShort }: WalkBarProps) {
           <b>{here?.name}</b>
           <span className={w.panoTex ? 'wb-chip on' : 'wb-chip'}>{w.panoTex ? 'Saved 360° photo' : 'Live 3D view'}</span>
         </div>
-        <button className="wb-x" title="Leave the 360° walk" onClick={() => w.exit()}><Icon name="close" size={16} /></button>
+        <button className="wb-x" title="Leave the 360° walk" aria-label="Leave 360° Walk" onClick={() => w.exit()}><Icon name="close" size={16} /></button>
       </div>
       <div className="wb-points">
         {w.points.map((p, i) => (
@@ -101,11 +101,11 @@ export default function WalkBar({ viewer, version, planShort }: WalkBarProps) {
           <select value={quality} onChange={(e) => setQuality(e.target.value as Quality)} title="Size and number of passes of the 360° photo">
             {Object.entries(QUALITY).map(([k, q]) => <option key={k} value={k}>{q.label}</option>)}
           </select>
-          <button className="wb-btn" onClick={() => void render([w.idx])} title="Path-trace a 360° photo from this point"><Icon name="camera" size={15} /> Render this point</button>
+          <button className="wb-btn" onClick={() => void render([w.idx])} title="Path-trace a 360° photo from this point"><Icon name="camera" size={15} /> Render This Point</button>
           <button className="wb-btn" onClick={() => void render(missing.length ? missing : w.points.map((_, i) => i))} title="Render every point that has no saved 360° photo yet">
-            <Icon name="globe" size={15} /> Render {missing.length ? `${missing.length} missing` : 'all again'}
+            <Icon name="globe" size={15} /> Render {missing.length ? `${missing.length} Missing` : 'All Again'}
           </button>
-          <button className={'wb-btn icon' + (getToken() ? ' ok' : '')} onClick={() => setKeyOpen((o) => !o)} title="GitHub key for saving 360° photos"><Icon name="key" size={15} /></button>
+          <button className={'wb-btn icon' + (getToken() ? ' ok' : '')} onClick={() => setKeyOpen((o) => !o)} title="GitHub key for saving 360° photos" aria-label="GitHub Key"><Icon name="key" size={15} /></button>
           <span className="wb-count">{saved}/{total} saved for this look</span>
         </div>
       )}
@@ -114,7 +114,7 @@ export default function WalkBar({ viewer, version, planShort }: WalkBarProps) {
           <p>Saving needs a GitHub fine-grained token with <b>Contents: read and write</b> on <span className="mono">{REPO}</span> only. It stays in this browser.</p>
           <div className="wb-keyrow">
             <input type="password" value={keyText} placeholder="github_pat_…" onChange={(e) => setKeyText(e.target.value)} />
-            <button className="wb-btn" onClick={() => void saveKey()}><Icon name="cloudUp" size={15} /> Save key</button>
+            <button className="wb-btn" onClick={() => void saveKey()}><Icon name="cloudUp" size={15} /> Save Key</button>
           </div>
         </div>
       )}
