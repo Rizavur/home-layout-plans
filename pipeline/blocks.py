@@ -98,12 +98,13 @@ def foyer(c, corner='round'):
 def dining9(c):
     B, PRZ, RRECT, CYL = c.B, c.PRZ, c.RRECT, c.CYL
     # 2000 x 1000 table for 8 (3 + 3 + ends); ~810 mm walkway kept on the north side to the bedrooms
-    chairs = [(x, 4880, '-y') for x in (5500, 6150, 6800)] + [(x, 6320, '+y') for x in (5500, 6150, 6800)] + [(4940, 5600, '-x'), (7360, 5600, '+x')]
-    P.dining_set(c, (5150, 7150, 5100, 6100), chairs)
+    # 900 deep (was 1000) and 100 mm further south: about 900 mm behind the north chairs for the main way to the bedrooms
+    chairs = [(x, 4980, '-y') for x in (5500, 6150, 6800)] + [(x, 6320, '+y') for x in (5500, 6150, 6800)] + [(4940, 5650, '-x'), (7360, 5650, '+x')]
+    P.dining_set(c, (5150, 7150, 5200, 6100), chairs)
     it = c.item('Dining_Centrepiece_Vase_and_Bowl', 'Decor')
-    CYL(it, 6000, 5610, 110, 758, 800, 'ceramic', 24); CYL(it, 6320, 5610, 65, 758, 1050, 'ceramic', 20); CYL(it, 6320, 5610, 32, 1050, 1110, 'ceramic', 14)
+    CYL(it, 6000, 5650, 110, 758, 800, 'ceramic', 24); CYL(it, 6320, 5650, 65, 758, 1050, 'ceramic', 20); CYL(it, 6320, 5650, 32, 1050, 1110, 'ceramic', 14)
     it = c.item('Dining_Linear_Pendant', 'Lighting')
-    P.dining_pendant(c, it, 5505, 6805, 5600)
+    P.dining_pendant(c, it, 5505, 6805, 5650)
     # Cooling: an aircon on the walkway beam just north of the pantry mirror, blowing across the table,
     # and a bladeless tower fan in the corner by the kitchen (no ceiling fan: beam + pendant over the table).
     it = c.item('Dining_Aircon_on_Walkway_Beam', 'Aircon'); P.wall_aircon(c, it, '-x', 8400, 4000, 4900, 2250)

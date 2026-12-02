@@ -682,6 +682,7 @@ def station3(c, it, face, cx, cy, D):
     sv = D - 150
     monitor2(c, it, T, f, Rv, sv)
     keyboard2(c, it, T); mouse2(c, it, T)
+    desk_lamp(c, it, T, -430, D - 110)      # task light: the second lighting layer at every desk
     # mug (left of the keyboard, on a coaster) and a notebook – all within the narrowest (850 mm) desk
     p = T(-300, 215)
     c.CYL(it, p[0], p[1], 48, 750, 754, 'walnut', 18); c.CYL(it, p[0], p[1], 38, 754, 850, 'ceramic', 18); c.CYL(it, p[0], p[1], 32, 846, 851, 'walnut', 14)
@@ -804,6 +805,16 @@ def tube(it, pts, r, m, n=10, r1=None):
                    p[1] + rr * (math.cos(2 * math.pi * k / n) * u[1] + math.sin(2 * math.pi * k / n) * v[1]),
                    p[2] + rr * (math.cos(2 * math.pi * k / n) * u[2] + math.sin(2 * math.pi * k / n) * v[2])) for k in range(n)])
     sweep(it, R, m)
+
+def desk_lamp(c, it, T, u, v, z=750):
+    """Slim LED task lamp: weighted round base, angled arm, long head that throws light over the keyboard."""
+    b = T(u, v)
+    ellipsoid(it, b[0], b[1], z + 6, 75, 75, 9, 'metal', 24, 6)
+    top = T(u + 40, v - 60)
+    tube(it, [(b[0], b[1], z + 10), (b[0], b[1], z + 300), (top[0], top[1], z + 430)], 7, 'metal', 8)
+    h0, h1 = T(u + 40, v - 60), T(u + 300, v - 230)
+    tube(it, [(h0[0], h0[1], z + 430), (h1[0], h1[1], z + 420)], 13, 'metal', 10)
+    tube(it, [(h0[0], h0[1], z + 421), (h1[0], h1[1], z + 411)], 7, 'lightw', 8)
 
 def keyboard2(c, it, T, cu=0.0, cv=219.0, z=750):
     """Tenkeyless keyboard: anodised aluminium case with eased edges, sculpted keycaps in six rows (U = 19.05 mm)."""

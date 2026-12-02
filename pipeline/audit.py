@@ -46,7 +46,7 @@ def walls_grid(key):
             continue
         a = array.array('h'); a.frombytes(base64.b64decode(ch['b64']))
         for t in range(0, len(a), 9):
-            p = [(a[t + k * 3], a[t + k * 3 + 1], a[t + k * 3 + 2]) for k in range(3)]
+            p = [(a[t + k * 3], a[t + k * 3 + 2], a[t + k * 3 + 1]) for k in range(3)]     # three.js (x, height, plan y) -> (x, y, z)
             zs = [q[2] for q in p]
             if max(zs) < 300 or min(zs) > 1500: continue
             for i in range(3):
@@ -139,3 +139,105 @@ if __name__ == '__main__':
         res = audit(k)
         print('== Plan %s: %d finding(s)' % (k.upper(), len(res)))
         for r in res: print('  -', r[1])
+
+
+def occupancy(key):
+    """Everything standing on the floor between 150 and 1200 mm high, rasterised from the built model (filled footprints)."""
+    d = json.load(open('../data/plan_%s.json' % key))
+    modes = d.get('modes', {}); first = list(modes.values())[0] if modes else {'hide': []}
+    hide = set(first.get('hide', []))
+    skip = {'Floor', 'Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Curtains', 'Decor', 'Power_Points', 'Aircon_Trunking', 'LED_Strips', 'Windows', 'Aircon', 'Doors'}
+    g = np.zeros((NY, NX), bool)
+    for ch in d['chunks']:
+        lay = ch.get('layer', '')
+        if lay in hide or lay in skip: continue
+        a = np.frombuffer(base64.b64decode(ch['b64']), dtype=np.int16).astype(np.float32).reshape(-1, 3, 3)
+        zmin, zmax = a[:, :, 1].min(1), a[:, :, 1].max(1)          # stored as three.js (x, height, plan y)
+        a = a[(zmax >= 150) & (zmin <= 1200)]
+        for t in a:
+            xs = (t[:, 0] - X0) / CELL; ys = (t[:, 2] - Y0) / CELL
+            c0, c1 = int(max(0, xs.min())), int(min(NX - 1, xs.max() + 1)); r0, r1 = int(max(0, ys.min())), int(min(NY - 1, ys.max() + 1))
+            if c1 < c0 or r1 < r0: continue
+            if (c1 - c0) <= 1 or (r1 - r0) <= 1: g[r0:r1 + 1, c0:c1 + 1] = True; continue
+            area = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (xs[2] - xs[0]) * (ys[1] - ys[0])
+            if abs(area) < 0.5:          # vertical face: a line
+                for i in range(3):
+                    n = int(max(abs(xs[(i + 1) % 3] - xs[i]), abs(ys[(i + 1) % 3] - ys[i])) * 2) + 1
+                    for k in range(n + 1):
+                        x = xs[i] + (xs[(i + 1) % 3] - xs[i]) * k / n; y = ys[i] + (ys[(i + 1) % 3] - ys[i]) * k / n
+                        g[min(NY - 1, max(0, int(y))), min(NX - 1, max(0, int(x)))] = True
+                continue
+            yy, xx = np.mgrid[r0:r1 + 1, c0:c1 + 1] + 0.5
+            def e(i, j): return (xs[j] - xs[i]) * (yy - ys[i]) - (ys[j] - ys[i]) * (xx - xs[i])
+            e0, e1, e2 = e(0, 1), e(1, 2), e(2, 0)
+            inside = ((e0 >= 0) & (e1 >= 0) & (e2 >= 0)) | ((e0 <= 0) & (e1 <= 0) & (e2 <= 0))
+            g[r0:r1 + 1, c0:c1 + 1] |= inside
+    return g
+
+
+def routes(key):
+    """Narrowest clear width (mm) along the best route between room points, walls and furniture (150-1200 mm high) in the way."""
+    occ = occupancy(key)
+    dist = ndimage.distance_transform_edt(~occ) * CELL            # mm to the nearest obstacle
+    pts = {n: (x, y) for (n, x, y) in json.load(open('../data/plan_%s.json' % key))['pano']}
+    def cell(p): return (int((p[1] - Y0) / CELL), int((p[0] - X0) / CELL))
+    def best(a, b):
+        lo, hi = 0, 1600
+        while hi - lo > 25:
+            w = (lo + hi) // 2
+            lab, _ = ndimage.label(dist >= w / 2)
+            ca, cb = cell(a), cell(b)
+            if lab[ca] and lab[ca] == lab[cb]: lo = w
+            else: hi = w
+        return lo
+    # move each point off furniture: the nearest spot within 1.2 m with 450 mm free around it
+    for n, p in list(pts.items()):
+        r, c = cell(p); R = 1200 // CELL
+        r0, c0 = max(0, r - R), max(0, c - R)
+        win = dist[r0:r + R + 1, c0:c + R + 1]
+        yy, xx = np.mgrid[0:win.shape[0], 0:win.shape[1]]
+        d2 = (yy + r0 - r) ** 2 + (xx + c0 - c) ** 2
+        ok = win >= 450
+        if ok.any(): i, j = np.unravel_index(np.argmin(np.where(ok, d2, 1e12)), win.shape)
+        else: i, j = np.unravel_index(np.argmax(win), win.shape)
+        pts[n] = (X0 + (c0 + j + .5) * CELL, Y0 + (r0 + i + .5) * CELL)
+    pairs = [('Foyer', 'Living'), ('Foyer', 'Kitchen'), ('Living', 'Dining'), ('Dining', 'Kitchen'), ('Living', 'Bedroom corridor'),
+             ('Bedroom corridor', 'Master bedroom'), ('Bedroom corridor', 'Bedroom 2 (kids)'), ('Bedroom corridor', 'Bedroom 3'), ('Kitchen', 'Service yard')]
+    out = []
+    for a, b in pairs:
+        ka = next((k for k in pts if k.startswith(a)), None); kb = next((k for k in pts if k.startswith(b)), None)
+        if ka and kb: out.append((ka, kb, best(pts[ka], pts[kb])))
+    return out
+
+
+def bottleneck(key, a, b):
+    """Where the best route from point a to point b is narrowest: (width mm, x, y, nearby things)."""
+    from collections import deque
+    occ = occupancy(key); dist = ndimage.distance_transform_edt(~occ) * CELL
+    pts = {n: (x, y) for (n, x, y) in json.load(open('../data/plan_%s.json' % key))['pano']}
+    w = None
+    for (ka, kb, ww) in routes(key):
+        if ka.startswith(a) and kb.startswith(b): w = ww; pa, pb = ka, kb
+    # repeat the nudging used by routes()
+    def nud(p):
+        r, c = int((p[1] - Y0) / CELL), int((p[0] - X0) / CELL); R = 1200 // CELL
+        r0, c0 = max(0, r - R), max(0, c - R); win = dist[r0:r + R + 1, c0:c + R + 1]
+        yy, xx = np.mgrid[0:win.shape[0], 0:win.shape[1]]; d2 = (yy + r0 - r) ** 2 + (xx + c0 - c) ** 2; ok = win >= 450
+        i, j = np.unravel_index(np.argmin(np.where(ok, d2, 1e12)), win.shape) if ok.any() else np.unravel_index(np.argmax(win), win.shape)
+        return (r0 + i, c0 + j)
+    s, t = nud(pts[pa]), nud(pts[pb])
+    m = dist >= w / 2
+    prev = {s: None}; q = deque([s])
+    while q:
+        u = q.popleft()
+        if u == t: break
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            v = (u[0] + dr, u[1] + dc)
+            if 0 <= v[0] < NY and 0 <= v[1] < NX and m[v] and v not in prev: prev[v] = u; q.append(v)
+    path = []; u = t
+    while u is not None and u in prev: path.append(u); u = prev[u]
+    r, c = min(path, key=lambda p: dist[p])
+    x, y = X0 + (c + .5) * CELL, Y0 + (r + .5) * CELL
+    items, mod = furniture('plan_' + key)
+    near = sorted([(gap(bb, (x, x, y, y)), n) for (n, lay, bb) in items if bb[4] < 1200 and bb[5] > 150 and 'Rug' not in n])[:3]
+    return w, round(x), round(y), [(n, round(g)) for g, n in near]

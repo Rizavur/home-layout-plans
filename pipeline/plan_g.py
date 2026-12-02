@@ -35,9 +35,9 @@ def build(c):
 
     # ---- Living: L-sofa on the bedroom-3 wall, chaise towards the dining side ----
     it = c.item('Living_L_Sofa_on_Bedroom_Wall_Chaise_to_Dining', 'Furniture')
-    c.sofa2(it, '-x', 4500, 2650, 2400, 1000, 3, False, True, (-1200, -400, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))
-    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3450, 2430, 480, 360, 0.7, 400, 'traver', 'walnut', True); CYL(it, 3600, 2400, 100, 400, 450, 'ceramic', 20)
-    it = c.item('Living_Wall_Art_Marble_Diptych_above_Sofa', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1900, 2620, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2680, 3400, 1050, 1950, 'artm')
+    c.sofa2(it, '-x', 4500, 2550, 2200, 1000, 3, False, True, (-1100, -300, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))   # 2.2 m: ~800 mm clear past the dining chairs
+    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3450, 2330, 480, 360, 0.7, 400, 'traver', 'walnut', True); CYL(it, 3600, 2300, 100, 400, 450, 'ceramic', 20)
+    it = c.item('Living_Wall_Art_Marble_Diptych_above_Sofa', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1800, 2520, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2580, 3300, 1050, 1950, 'artm')
     it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 2080, 5550, 1375, 420, 420, 5, 2540)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 5300, 4050)
     WA = c.wave(3800, 2900, 1300, 950, 0.4, 0.14)

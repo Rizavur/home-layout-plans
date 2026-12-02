@@ -7,10 +7,10 @@ def build(c):
     # ---- Living from the screenshot ----
     it = c.item('Living_Window_Seats_x3_Modular', 'Furniture')
     for cx in (1150, 2450, 3750): c.sofa2(it, '+y', cx, 2400, 1050, 800, 1, False, False, None, 'sofa', 'sofa2', ('pil1', 'pil2'))
-    it = c.item('Living_West_Sofa_Facing_East', 'Furniture'); c.sofa2(it, '+x', 1880, 3520, 1700, 950, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))   # 300 mm closer: a conversation distance across the table
+    it = c.item('Living_West_Sofa_Facing_East', 'Furniture'); c.sofa2(it, '+x', 1580, 3520, 1700, 950, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
     it = c.item('Living_East_Long_Sofa_Facing_West', 'Furniture'); c.sofa2(it, '-x', 4480, 2770, 2400, 950, 3, True, True, None, 'sofa', 'sofa2', ('pil1', 'pil2'))
     it = c.item('Living_Round_Coffee_Table_Travertine', 'Furniture')
-    cx, cy = 3180, 3350          # oval 1600 x 800: about 500 mm from both facing sofas
+    cx, cy = 3030, 3350          # oval 1600 x 800: about 650 mm from both facing sofas, walkway to the dining kept
     P.ppebble(c, it, cx, cy, 800, 400, 0.7, 400, 'traver', 'walnut', True)
     CYL(it, cx + 120, cy - 60, 90, 400, 450, 'ceramic', 20); B(it, cx - 200, cx + 20, cy - 40, cy + 120, 400, 440, 'artbg')
     # angled corner TV wall with full-height storage behind the TV (fixed to west wall; free-standing 50 mm off the shelter wall)
