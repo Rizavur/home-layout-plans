@@ -131,7 +131,7 @@ export class PhotoRenderer {
     scene.environment = this.sky; scene.background = this.sky;
     // ambient / hemisphere / fill lights are fakes for the raster view: the sky does that job now
     this.lights.hemi.intensity = 0; this.lights.amb.intensity = 0; this.lights.fill.intensity = 0;
-    this.renderer.toneMappingExposure = this.night ? 1.6 : 1.1;
+    this.renderer.toneMappingExposure = this.night ? 1.6 : 1.2;
 
     const physical: Record<string, THREE.Material> = {};
     scene.traverseVisible((o) => {
@@ -145,7 +145,7 @@ export class PhotoRenderer {
         if (m.transparent && m.opacity < 1) {
           // glass: real transmission instead of see-through alpha
           const frosted = /Fluted|Frosted|Smoked|Opal|Curtain/.test(name);
-          rep = new THREE.MeshPhysicalMaterial({ color: m.color, transmission: 1, ior: 1.5, thickness: 0, roughness: frosted ? (/Curtain/.test(name) ? 0.7 : 0.35) : 0.0, metalness: 0, side: THREE.DoubleSide });
+          rep = new THREE.MeshPhysicalMaterial({ color: frosted ? m.color : m.color.clone().lerp(new THREE.Color(0xffffff), 0.75), transmission: 1, ior: 1.5, thickness: 0, roughness: frosted ? (/Curtain/.test(name) ? 0.7 : 0.35) : 0.0, metalness: 0, side: THREE.DoubleSide });
         } else if (/Mirror/.test(name)) {
           rep = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.02, side: THREE.DoubleSide });
         } else {
@@ -169,7 +169,7 @@ export class PhotoRenderer {
       this.portals = windowPortals(this.scene, box.getCenter(new THREE.Vector3()), this.equirectAt || this.camera.position);
     }
     const t = new mod.WebGLPathTracer(this.renderer);
-    t.bounces = 5; t.filteredGlossyFactor = 0.5; t.minSamples = 1; t.fadeDuration = 0; t.renderScale = 1;
+    t.bounces = this.equirectAt ? 7 : 5; t.filteredGlossyFactor = 0.6; t.minSamples = 1; t.fadeDuration = 0; t.renderScale = 1;
     t.tiles.set(2, 2); t.renderToCanvas = true;
     if (this.mobile && !this.equirectAt) {
       // phones: smaller texture atlas and fewer pixels, so it fits in graphics memory and each frame stays short
@@ -183,7 +183,9 @@ export class PhotoRenderer {
     t.renderToCanvasCallback = (target, renderer, quad) => {
       const q = this.denoise!, m = q.material as THREE.ShaderMaterial & Record<string, number | THREE.Texture | null>;
       const k = Math.min(1, t.samples / this.target);
-      m.sigma = 4.5 - 2.5 * k; m.kSigma = 1.0; m.threshold = 0.06 - 0.03 * k;
+      // denoise strength follows the absolute pass count too: a short render keeps more smoothing at the end
+      const n = t.samples, left = 1 - k, few = Math.max(0, 1 - n / 600);
+      m.sigma = 2.2 + 2.6 * left + 1.6 * few; m.kSigma = 1.0; m.threshold = 0.035 + 0.04 * left + 0.04 * few;
       m.opacity = (quad.material as THREE.Material).opacity;
       const auto = renderer.autoClear; renderer.autoClear = false;
       m.map = target.texture; q.render(renderer); renderer.autoClear = auto;
