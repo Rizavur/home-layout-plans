@@ -393,7 +393,7 @@ def bifold(c, it, x0, x1, yc, z0, z1, n, state, stack_end='+x', glass='glass'):
     w = (x1 - x0) / float(n); t = 22; fr = 28
     if state == 'closed':
         for i in range(n):
-            a = x0 + i * w + 2; b = x0 + (i + 1) * w - 2
+            a = x0 + i * w; b = x0 + (i + 1) * w           # panels butt together: no gaps between them
             B(it, a, b, yc - t / 2, yc + t / 2, z0, z0 + fr, 'metal'); B(it, a, b, yc - t / 2, yc + t / 2, z1 - fr, z1, 'metal')
             B(it, a, a + fr, yc - t / 2, yc + t / 2, z0 + fr, z1 - fr, 'metal'); B(it, b - fr, b, yc - t / 2, yc + t / 2, z0 + fr, z1 - fr, 'metal')
             B(it, a + fr, b - fr, yc - 4, yc + 4, z0 + fr, z1 - fr, glass)
