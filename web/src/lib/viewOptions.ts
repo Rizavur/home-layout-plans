@@ -2,11 +2,30 @@
 //   night scenes   -> night mood on (and off again for other scenes)
 //   services views -> power points and aircon trunking on
 //   some scenes    -> a particular layout option (e.g. open kitchen, wall bed down)
-import type { Mode, View, ViewOptions } from '../types';
+import type { Mode, ModeGroup, View, ViewOptions } from '../types';
 
-export function optionsForView(view: View, current: ViewOptions, modes: Record<string, Mode>): ViewOptions {
+/** The mode key for a choice in every group. */
+export function modeKey(groups: ModeGroup[], sel: number[]): string {
+  return groups.map((g, i) => g.options[sel[i]]?.part ?? '').join('');
+}
+
+/** The mode with one group's option changed (the others kept). */
+export function withOption(groups: ModeGroup[], modes: Record<string, Mode>, current: string, group: number, option: number): string {
+  const sel = [...(modes[current]?.sel || groups.map(() => 0))];
+  sel[group] = option;
+  const k = modeKey(groups, sel);
+  return modes[k] ? k : current;
+}
+
+export function optionsForView(view: View, current: ViewOptions, modes: Record<string, Mode>, groups?: ModeGroup[] | null): ViewOptions {
   const next: ViewOptions = { ...current, night: view.tag === 'night' };
-  if (view.mode && modes[view.mode]) next.mode = view.mode;
+  if (view.sel && groups && modes[current.mode]?.sel) {
+    // only the groups this scene is about change: an open kitchen view keeps the sofa bed you picked
+    const sel = [...modes[current.mode].sel!];
+    for (const [g, o] of Object.entries(view.sel)) sel[+g] = o;
+    const k = modeKey(groups, sel);
+    if (modes[k]) next.mode = k;
+  } else if (view.mode && modes[view.mode]) next.mode = view.mode;
   if (view.tag === 'services') { next.pwr = true; next.ac = true; }
   return next;
 }

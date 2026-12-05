@@ -62,9 +62,10 @@ def build(c):
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     K.power_common(c, [('f', 1900, 0, 4700, 0), ('f', 2880, 0, 3350, 0), ('x', 290, 1, 2700, 300), ('x', 5550, -1, 2000, 300), ('x', 4940, 1, 7200, 1150), ('x', 8535, -1, 1750, 1050, True)])
     K.trunking_common(c, [])
-MODES = {}
-for k, v in VC.KMODES.items(): MODES[k] = {'label': v['label'] + ' · BR3 queen bed', 'hide': v['hide'] + ['Option_B_Bedroom3_Desks']}
-MODES['br3desk'] = {'label': 'Bedroom 3 as study (open kitchen)', 'hide': VC.KMODES['open']['hide'] + ['Option_A_Bedroom3_Bed']}
+GROUPS = [VC.KITCHEN,
+          ('Bedroom 3', [('', 'Queen bed', ['Option_B_Bedroom3_Desks']), ('.br3desk', 'Study with 2 standing desks', ['Option_A_Bedroom3_Bed'])]),
+          VC.BR2]
+MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – lounge seating from the TV corner', (1750, 4950, 1600), (3300, 2500, 700), 80, ''),
  ('Living – angled TV wall with storage behind', (3600, 2700, 1500), (1256, 5380, 1200), 75, ''),
@@ -75,7 +76,7 @@ VIEWS = VC.HEAD + [
  ('Dining – table for 8 outside kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
  ('Bedroom 3 – queen bed', (8350, 3450, 1650), (5850, 1450, 1200), 88, '', 'open'),
- ('Bedroom 3 – as study (2 standing desks)', (6450, 2950, 1650), (8550, 1300, 700), 85, '', 'br3desk'),
+ ('Bedroom 3 – as study (2 standing desks)', (6450, 2950, 1650), (8550, 1300, 700), 85, '', '.br3desk'),
  ('Bedroom 3 – towards the door', (6150, 700, 1600), (8100, 3300, 1000), 85, '', 'open'),
 ] + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2880, 3000), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3', 7000, 1500)]

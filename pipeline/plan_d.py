@@ -76,10 +76,10 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(MX0 + 30, MX1 - 30, MY0 + 30, MY0 + 900, 40, 4), 100, 150, 'duvet', 25, 2)    # blanket over the feet end
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('y', 350, 1, 6450, 1050, True), ('y', 350, 1, 7550, 1050), ('x', 8550, -1, 3100, 650), ('x', 4940, 1, 7200, 1150)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
-MODES = {}
-for k, v in VC.KMODES.items():
-    MODES[k] = {'label': v['label'], 'hide': v['hide'] + ['Yard_Mattress_Night']}
-MODES['mat'] = {'label': 'Night · helper mattress laid out in the yard (open kitchen)', 'hide': VC.KMODES['open']['hide'] + ['Yard_Mattress_Day']}
+GROUPS = [VC.KITCHEN,
+          ('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night']), ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day'])]),
+          VC.BR2]
+MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofas, pebble table, rug', (5300, 4400, 1650), (300, 1300, 700), 88, ''),
  ('Living – seamless marble TV wall', (3900, 2580, 1350), (296, 2580, 950), 75, ''),
@@ -91,8 +91,8 @@ VIEWS = VC.HEAD + [
  ('Bedroom 3 study – from window side', (7000, 1450, 1650), (6800, 3400, 900), 85, '', 'open'),
  ('Yard – stacked washer and dryer', (8250, 7750, 1550), (8960, 9100, 1000), 80, ''),
  ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
- ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', 'mat'),
- ('Yard – mattress, feet under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', 'mat'),
+ ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat'),
+ ('Yard – mattress, feet under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat'),
 ] + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3 = study', 7000, 2000)]
 DIMS = [((9285, 6965), (9285, 8640), 'Helper mattress 800 × 1675 (night)'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]

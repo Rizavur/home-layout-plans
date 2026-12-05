@@ -16,10 +16,15 @@ export interface View {
   tag: ViewTag;
   /** layout option the scene switches to, e.g. 'open' kitchen */
   mode: string | null;
+  /** the option groups the scene sets (group index -> option index); the others stay as they are */
+  sel?: Record<string, number>;
 }
 
 /** A layout option (e.g. "Open kitchen – glass folded away"): which model layers it hides. */
-export interface Mode { label: string; hide: string[] }
+export interface Mode { label: string; hide: string[]; /** option index in each group */ sel?: number[] }
+
+/** Layout options that mix and match: one choice per group; the chosen parts joined make the mode key. */
+export interface ModeGroup { label: string; options: { part: string; label: string }[] }
 
 /** Material: colour [r, g, b] 0–255, opacity a 0–1, e = glows. */
 export interface Material { c: Vec3; a: number; e?: boolean | number }
@@ -45,6 +50,7 @@ export interface PlanData {
   mats: Record<string, Material>;
   views: View[];
   modes: Record<string, Mode>;
+  groups?: ModeGroup[] | null;
   modeLabel?: string;
   /** room names: [text, x, y] */
   labels: [string, number, number][];

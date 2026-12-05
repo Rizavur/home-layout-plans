@@ -138,10 +138,12 @@ def bedrooms(c, br3='bed'):
         it = c.item('Bedroom3_Queen_Bed', 'Furniture'); P.bed2(c, it, 5850, 7850, 700, 2230, '-x', 2)
         it = c.item('Bedroom3_Painting_above_Bed', 'Decor'); P.painting(c, it, 'x', 5850, 1, 850, 2100, 1300, 2000, 'artw')
         it = c.item('Bedroom3_Rug', 'Decor'); PRZ(it, RRECT(6450, 8250, 500, 2500, 60, 4), 0, 10, 'rug2')
-    # Bedroom 2 (kids floor bed)
+    # Bedroom 2: kids floor bed, or (Design > Bedroom 2) a sofa bed – shown as a sofa or pulled out as a bed
+    n0 = len(c.ITEMS)
     kids_floor_bed(c)
     it = c.item('Bedroom2_Painting_above_Bed', 'Decor'); P.painting(c, it, 'x', 11350, -1, 940, 1840, 950, 1550, 'artw')
-    it = c.item('Bedroom2_Kids_Rug', 'Decor'); PRZ(it, RRECT(9200, 10200, 1100, 2600, 60, 4), 0, 10, 'rug2')
+    for it in c.ITEMS[n0:]: it['layer'] = 'BR2_Kids_Bed'
+    haven_sofa_bed(c)
     it = c.item('Bedroom2_Wardrobe', 'Furniture'); cabinet(it, '-y', 9700, 11350, 3200, 600, 0, 2650, 3, WM, 100, [2250], 'bar', hm=WHM)
     # Master
     it = c.item('Master_King_Bed', 'Furniture'); P.bed2(c, it, 12300, 14350, 1840, 3690, '+x', 2)   # 600 mm free on both long sides (skill: bed side clearance)
@@ -333,6 +335,30 @@ def trunking_common(c, extra=()):
     P.trunking(c, it, [(9200, 3700), (9200, 3950)])
     P.trunking(c, it, [(7900, 3950), (7900, 4400), (5340, 4400)])
     for pts in extra: P.trunking(c, it, pts)
+
+
+def haven_sofa_bed(c):
+    """Castlery Haven 3 Seater Sofa Bed (queen) against bedroom 2's east wall, facing the room.
+    As a sofa W188 x D112 x H92.5 cm, seat 48 cm high; pulled out D201 cm, H63.5 cm, on a 150 x 190 cm memory-foam mattress."""
+    B, RRECT, CYL = c.B, c.RRECT, c.CYL
+    xw, cy, W, D, DO = 11350, 1420, 1880, 1120, 2010
+    y0, y1 = cy - W / 2, cy + W / 2
+    it = c.item('Bedroom2_Haven_3_Seater_Sofa_Bed', 'BR2_Sofa_Bed')
+    c.sofa2(it, '-x', xw - D, cy, W, D, 3, True, True, None, 'sofa', 'sofa2', ('pil1', 'pil2'))
+    it = c.item('Bedroom2_Art_above_Sofa_Bed', 'BR2_Sofa_Bed_Art'); P.painting(c, it, 'x', xw, -1, cy - 450, cy + 450, 1150, 1750, 'artw')
+    # pulled out: arms and back stay at the wall, the slatted deck slides out, the mattress lies 63.5 cm high
+    it = c.item('Bedroom2_Haven_Sofa_Bed_Pulled_Out', 'BR2_Sofa_Bed_Open')
+    arm = 170
+    for (a0, a1) in ((y0, y0 + arm), (y1 - arm, y1)):
+        P.soft_slab(c, it, RRECT(xw - D, xw - 10, a0, a1, 75, 5), 30, 660, 'sofa', 18, 3)
+    P.soft_slab(c, it, RRECT(xw - 230, xw - 10, y0 + arm, y1 - arm, 60, 4), 30, 635, 'sofa', 14, 3)
+    B(it, xw - DO + 40, xw - 230, y0 + arm + 20, y1 - arm - 20, 110, 460, 'sofa2')
+    for yy in (y0 + arm + 80, y1 - arm - 80): CYL(it, xw - DO + 110, yy, 22, 0, 110, 'walnut', 12)
+    mx0, mx1 = xw - DO + 50, xw - DO + 50 + 1900; my0, my1 = cy - 750, cy + 750
+    P.soft_slab(c, it, RRECT(mx0, mx1, my0, my1, 60, 5), 460, 620, 'linen', 30, 3)
+    P.soft_slab(c, it, RRECT(mx0 - 20, mx0 + 1300, my0 - 20, my1 + 20, 40, 4), 600, 640, 'duvet', 20, 2)
+    for (a0, a1) in ((my0 + 60, cy - 30), (cy + 30, my1 - 60)):
+        P.soft_slab(c, it, RRECT(mx1 - 520, mx1 - 80, a0, a1, 70, 5), 620, 740, 'linen2', 45, 3)
 
 
 def kids_floor_bed(c):

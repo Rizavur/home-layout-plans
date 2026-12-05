@@ -83,6 +83,7 @@ F = {
     'tv75':       (1299, 'LG 75-inch UHD 4K, Harvey Norman'),
     'sofa_l':     (2497, 'Castlery Lena L-shape sectional'),
     'sofa_3':     (1199, 'Castlery Adams 3-seater'),
+    'sofa_bed':   (2199, 'Castlery Haven 3 Seater Sofa Bed (queen, 150 x 190 cm mattress), castlery.com/sg'),
     'sofa_2':     (999, '2-seater / loveseat (estimate)'),
     'sofa_mod':   (749, 'Castlery Tovi armless module'),
     'coffee':     (500, 'Coffee table (estimate)'),
@@ -269,6 +270,10 @@ def estimate(key):
     opt = []
     for k, label in (('grille_living', 'Invisible grille, living'), ('grille_beds', 'Invisible grilles, 3 bedrooms'), ('wifi', 'Wi-Fi access points + set-up'), ('fridge_kerb', 'Kerb for fridge')):
         r, unit, src = R[k]; opt.append({'cat': 'Optional', 'item': label, 'qty': 1, 'unit': unit, 'rate': r, 'amount': r, 'source': src, 'note': ''})
+    if 'Bedroom2_Haven_3_Seater_Sofa_Bed' in names:    # Design > Bedroom 2: sofa bed in place of the kids floor bed + mattress
+        r, src = F['sofa_bed']; kid = F['ss_bed'][0] + F['ss_mat'][0]
+        opt.append({'cat': 'Optional', 'item': 'Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$%s, less S$%s for the floor bed + mattress)' % (format(r, ','), format(kid, ',')),
+                    'qty': 1, 'unit': 'each', 'rate': r - kid, 'amount': r - kid, 'source': src, 'note': ''})
 
     # ---------------------------------------------------------------- furniture & appliances
     buy('Appliances', 'Washing machine', 'washer'); buy('Appliances', 'Dryer', 'dryer')

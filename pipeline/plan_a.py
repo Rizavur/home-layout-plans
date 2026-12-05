@@ -80,11 +80,13 @@ def build(c):
     K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_baths(c)
     K.power_common(c, [('x', 293, 1, 2350, 300, True), ('x', 293, 1, 3050, 300), ('y', 6685, -1, 5900, 1050, True), ('y', 6685, -1, 7500, 1050), ('x', 8535, -1, 1750, 1050, True)])
     K.trunking_common(c, [[(6850, 5320), (6850, 4400)], [(360, 2750), (360, 4400), (5340, 4400)]])
-MODES = {
-    'optA': {'label': 'Option A – study room with 2 desks · bedroom 3 queen bed', 'hide': ['Option_B_Study_Single_Bed', 'Option_B_Bedroom3_Desks', 'Kitchen_Door_Closed']},
-    'optB': {'label': 'Option B – study as single bedroom · bedroom 3 as study', 'hide': ['Option_A_Study_Desks', 'Option_A_Bedroom3_Bed', 'Kitchen_Door_Closed']},
-    'optA_door': {'label': 'Option A – kitchen door shut', 'hide': ['Option_B_Study_Single_Bed', 'Option_B_Bedroom3_Desks', 'Kitchen_Door_Open']},
-}
+GROUPS = [
+    ('Study room and bedroom 3', [('optA', 'Study room with 2 desks · bedroom 3 queen bed', ['Option_B_Study_Single_Bed', 'Option_B_Bedroom3_Desks']),
+                                  ('optB', 'Study as a single bedroom · bedroom 3 as study', ['Option_A_Study_Desks', 'Option_A_Bedroom3_Bed'])]),
+    ('Kitchen door', [('', 'Open', ['Kitchen_Door_Closed']), ('_door', 'Shut', ['Kitchen_Door_Open'])]),
+    VC.BR2,
+]
+MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofas, pebble table, rug', (5300, 4400, 1650), (300, 1300, 700), 88, ''),
  ('Living – TV wall and console', (3900, 2670, 1350), (290, 2670, 950), 75, ''),

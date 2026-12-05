@@ -1,6 +1,7 @@
 import math
 import json, base64, struct, sys, importlib, math
 import core, mesh, planlib
+import views_common as VC
 EMISSIVE = {'Paper_Shade_Washi', 'Cove_Wash_Warm', 'Cove_Wash_Soft', 'LED_Strip_Warm_3000K', 'Cove_Light_Warm', 'Light_Diffuser_Opal', 'Onyx_Backlit_Honey'}
 
 import re as _re
@@ -21,6 +22,19 @@ def norm_name(n):
         n = head + ' – ' + tail
     return _SIMPLE.get(n, n)
 
+def _mode_key(mod, tag):
+    """A view's layout tag (possibly naming only some option groups) as a full mode key."""
+    if getattr(mod, 'GROUPS', None): return VC.full_key(mod.GROUPS, tag)
+    return tag or list(mod.MODES.keys())[0]
+
+
+def _view_json(mod, v):
+    tag = v[5] if len(v) > 5 else None
+    out = {'name': norm_name(v[0]), 'eye': v[1], 'target': v[2], 'fov': v[3], 'tag': v[4], 'mode': _mode_key(mod, tag) if tag else None}
+    if tag and getattr(mod, 'GROUPS', None): out['sel'] = {str(k): o for k, o in VC.view_sel(mod.GROUPS, tag).items()}
+    return out
+
+
 def build_plan(modname, style='lux', only=None, ceil='wave'):
     planlib.STYLE = style; planlib.CEIL = ceil; SIG = {}
     core.CAPTURE[:] = []
@@ -30,6 +44,9 @@ def build_plan(modname, style='lux', only=None, ceil='wave'):
     L['ITEMS'][:] = []
     mod = importlib.import_module(modname)
     mod.build(c)
+    # no rugs or carpets on the floors (the rug materials still cover cushions and pillows)
+    for it in L['ITEMS']:
+        it['prisms'] = [p for p in it['prisms'] if not (p[4] in ('rug1', 'rug2') and p[3] <= 15)]
     M = L['MATS']
     chunks = {}   # (layer, matname) -> list of floats
     mats = {}
@@ -115,7 +132,7 @@ def cam_check(views, boxes, mod):
     for v in views:
         e = v[1]
         if e[2] > 5000: continue
-        hid = set(mod.MODES[v[5] if len(v) > 5 and v[5] else list(mod.MODES.keys())[0]]['hide'])
+        hid = set(mod.MODES[_mode_key(mod, v[5] if len(v) > 5 else None)]['hide'])
         for nm, b, lay in boxes:
             if lay in hid: continue
             if b[0] - 120 < e[0] < b[1] + 120 and b[2] - 120 < e[1] < b[3] + 120 and b[4] - 120 < e[2] < b[5] + 120:
@@ -126,7 +143,7 @@ if __name__ == '__main__':
     import os
     if len(sys.argv) > 2:      # test mode: full model in one furniture family -> /tmp/st_<family>_<plan>.json
         chunks, mats, boxes, mod = build_plan(modname, sys.argv[2], ceil=(sys.argv[3] if len(sys.argv) > 3 else 'wave')); data, ntri = pack(chunks, mats, mod)
-        data['views'] = [{'name': norm_name(v[0]), 'eye': v[1], 'target': v[2], 'fov': v[3], 'tag': v[4], 'mode': (v[5] if len(v) > 5 else None)} for v in mod.VIEWS]; data['modes'] = mod.MODES
+        data['views'] = [_view_json(mod, v) for v in mod.VIEWS]; data['modes'] = mod.MODES
         open('/tmp/st_%s_%s.json' % (sys.argv[3] if len(sys.argv) > 3 else sys.argv[2], modname), 'w').write(json.dumps(data)); sys.exit()
     fams = [f for f in FAMILIES if os.path.exists('style_%s.py' % f)]
     build_plan(modname); base = dict(build_plan.sig); sigs = {}
@@ -148,8 +165,8 @@ if __name__ == '__main__':
     print('triangles', ntri, 'chunks', len(data['chunks']))
     bad = cam_check(mod.VIEWS, boxes, mod)
     for b in bad: print('CAMERA CLASH', b)
-    data['views'] = [{'name': norm_name(v[0]), 'eye': v[1], 'target': v[2], 'fov': v[3], 'tag': v[4], 'mode': (v[5] if len(v) > 5 else None)} for v in mod.VIEWS]
-    data['modeLabel'] = getattr(mod, 'MODE_LABEL', 'Layout option'); data['labels'] = mod.LABELS; data['dims'] = mod.DIMS; data['info'] = mod.INFO; data['modes'] = mod.MODES; data['hideDefault'] = []; data['families'] = fams; data['ceils'] = ceils
+    data['views'] = [_view_json(mod, v) for v in mod.VIEWS]
+    data['modeLabel'] = getattr(mod, 'MODE_LABEL', 'Layout option'); data['labels'] = mod.LABELS; data['dims'] = mod.DIMS; data['info'] = mod.INFO; data['modes'] = mod.MODES; data['groups'] = getattr(mod, 'MODE_GROUPS', None); data['hideDefault'] = []; data['families'] = fams; data['ceils'] = ceils
     data['pano'] = pano_points(mod, build_plan.items)
     s = json.dumps(data, separators=(',', ':'))
     open(modname + '.json', 'w').write(s)

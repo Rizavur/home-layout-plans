@@ -80,7 +80,8 @@ def build(c):
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)], [(1870, 2950), (1870, 4400)]])
 
 
-MODES = VC.KMODES
+GROUPS = [VC.KITCHEN, VC.BR2]
+MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – TV feature wall', (5000, 2500, 1350), (2100, 2450, 950), 75, ''),
  ('Living – L-sofa on the bedroom wall', (2600, 1700, 1600), (5300, 3500, 700), 85, ''),

@@ -82,7 +82,7 @@ export default function App() {
   const goView = useCallback((i: number, { instant = false }: { instant?: boolean } = {}) => {
     const { plan: p, opts: o, planKey: key } = live.current; const v = viewerRef.current; if (!p || !v) return;
     const view = p.views[i];
-    const next = optionsForView(view, o, p.modes);
+    const next = optionsForView(view, o, p.modes, p.groups);
     setOpts(next); v.setOptions(next);
     v.showView(view, { instant });
     setViewIndex(i);

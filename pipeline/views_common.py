@@ -19,6 +19,8 @@ def tail(br3_view=True):
                        ('Bedroom 3 – towards the door', (6150, 700, 1600), (8100, 3300, 1000), 85, '')]
     v += [
      ('Bedroom 2 – kids floor bed', (9200, 3300, 1600), (11300, 1700, 900), 78, ''),
+     ('Bedroom 2 – Haven sofa bed', (9100, 3000, 1550), (11300, 1450, 650), 80, '', '.sofabed'),
+     ('Bedroom 2 – sofa bed pulled out', (9050, 3100, 1700), (10600, 1450, 300), 82, '', '.sofabed_open'),
      ('Bedroom 2 – towards the door', (9800, 650, 1600), (10300, 3500, 900), 85, ''),
      ('Master – bed, painting, wall lights', (11950, 2560, 1550), (14350, 2560, 1450), 85, ''),
      ('Master – organic wave mirror', (13300, 2300, 1500), (11450, 850, 1050), 70, ''),
@@ -50,5 +52,52 @@ KMODES = {
     'closed': {'label': 'Closed kitchen (door open)', 'hide': ['Kitchen_Door_Closed', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
     'closed_door': {'label': 'Closed kitchen (door shut)', 'hide': ['Kitchen_Door_Open', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
 }
+# ---------------------------------------------------------------- layout options that mix and match
+# A plan lists GROUPS: (label, [(key part, option label, layers it hides), ...]). Every combination is a mode; its key is
+# the parts joined (so 'open' or 'optA_door' stay the keys they always were while the other groups are on their first
+# option). A view may name a partial key ('closed', '.sofabed'): only the groups it names change.
+KITCHEN = ('Kitchen', [(k, v['label'], v['hide']) for k, v in KMODES.items()])
+BR2_SOFA = ['BR2_Sofa_Bed', 'BR2_Sofa_Bed_Open', 'BR2_Sofa_Bed_Art']
+BR2 = ('Bedroom 2', [
+    ('', 'Kids floor bed', ['BR2_Sofa_Bed', 'BR2_Sofa_Bed_Open', 'BR2_Sofa_Bed_Art']),
+    ('.sofabed', 'Haven 3-seater sofa bed', ['BR2_Kids_Bed', 'BR2_Sofa_Bed_Open']),
+    ('.sofabed_open', 'Sofa bed pulled out for a guest', ['BR2_Kids_Bed', 'BR2_Sofa_Bed']),
+])
+
+
+def combine(groups):
+    """-> (MODES, groups for the page). MODES[key] = {'label', 'hide', 'sel': [option index per group]}; the first is all defaults."""
+    import itertools
+    modes = {}
+    for sel in itertools.product(*[range(len(g[1])) for g in groups]):
+        opts = [groups[i][1][j] for i, j in enumerate(sel)]
+        key = ''.join(o[0] for o in opts)
+        hide = []
+        for o in opts:
+            for h in o[2]:
+                if h not in hide: hide.append(h)
+        modes[key] = {'label': ' · '.join(o[1] for o in opts), 'hide': hide, 'sel': list(sel)}
+    page = [{'label': g[0], 'options': [{'part': o[0], 'label': o[1]} for o in g[1]]} for g in groups]
+    return modes, page
+
+
+def view_sel(groups, tag):
+    """Which option of which group a view's mode tag names: {group index: option index}. Parts are matched in group order."""
+    out = {}; rest = tag or ''
+    for gi, (_, opts) in enumerate(groups):
+        best = None
+        for oi, o in enumerate(opts):
+            if o[0] and rest.startswith(o[0]) and (best is None or len(o[0]) > len(opts[best][0])): best = oi
+        if best is not None: out[gi] = best; rest = rest[len(opts[best][0]):]
+    assert not rest, 'unknown layout tag %r' % tag
+    return out
+
+
+def full_key(groups, tag):
+    sel = [0] * len(groups)
+    for gi, oi in view_sel(groups, tag).items(): sel[gi] = oi
+    return ''.join(groups[i][1][j][0] for i, j in enumerate(sel))
+
+
 COMMON_LABELS = [('Kitchen', 5900, 8000), ('Service yard', 8900, 8000), ('Foyer', 2700, 7500), ('Household shelter', 900, 7600),
  ('Bedroom 2 (kids)', 10000, 1800), ('Master bedroom', 12900, 2600), ('Common bath', 9900, 6000), ('Ensuite', 12000, 6000)]

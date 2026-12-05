@@ -3,6 +3,7 @@ import Icon from './Icon';
 import ViewList from './ViewList';
 import { THEMES, CEILINGS } from '../config/data';
 import type { PlanData, ViewOptions } from '../types';
+import { withOption } from '../lib/viewOptions';
 
 /** Display switches, grouped by what they affect. */
 const SHOW: { title: string; items: [keyof ViewOptions, string, string?][] }[] = [
@@ -74,7 +75,23 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
 
         {tab === 'design' && (
           <>
-            {plan && Object.keys(plan.modes).length > 1 && (
+            {plan && plan.groups && plan.groups.map((g, gi) => g.options.length > 1 && (
+              <div key={g.label} className="optgroup">
+                <div className="sec">{g.label}</div>
+                <div className="rows" role="radiogroup" aria-label={g.label}>
+                  {g.options.map((o, oi) => {
+                    const on = (plan.modes[opts.mode]?.sel || [])[gi] === oi;
+                    return (
+                      <button key={o.label} role="radio" aria-checked={on} className={on ? 'on' : ''}
+                        onClick={() => onOption({ mode: withOption(plan.groups!, plan.modes, opts.mode, gi, oi) })}>
+                        <span>{o.label}</span>{on && <Icon name="check" size={18} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            {plan && !plan.groups && Object.keys(plan.modes).length > 1 && (
               <>
                 <div className="sec">{plan.modeLabel || 'Layout'}</div>
                 <div className="rows" role="radiogroup" aria-label={plan.modeLabel || 'Layout'}>

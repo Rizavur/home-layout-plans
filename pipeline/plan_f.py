@@ -46,7 +46,8 @@ def build(c):
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050), ('x', 8550, -1, 3100, 650), ('x', 4940, 1, 7200, 1150)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 
-MODES = VC.KMODES
+GROUPS = [VC.KITCHEN, VC.BR2]
+MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofas', (5300, 4400, 1650), (300, 1300, 700), 88, ''),
  ('Living – marble TV wall', (3900, 2580, 1350), (296, 2580, 950), 75, ''),
