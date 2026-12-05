@@ -65,6 +65,7 @@ def build(c):
 GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS,
           ('Bedroom 3', [('', 'Queen bed', ['Option_B_Bedroom3_Desks']), ('.br3desk', 'Study with 2 standing desks', ['Option_A_Bedroom3_Bed'])]),
           VC.BR2]
+GROUPS = GROUPS + [VC.YARD_DOOR]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – lounge seating from the TV corner', (1750, 4950, 1600), (3300, 2500, 700), 80, ''),

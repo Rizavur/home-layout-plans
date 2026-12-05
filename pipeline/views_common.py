@@ -69,6 +69,11 @@ BR2 = ('Bedroom 2', [
 ])
 
 
+# The yard door as built is a two-leaf glazed bi-fold folding into the yard by the pipes; the alternative is one
+# glazed leaf sliding on a top track along the yard face of the wall, behind the end of the yard counter.
+YARD_DOOR = ('Service yard door', [('', 'Bi-fold (as built)', ['Yard_Door_Sliding']), ('.slide', 'Sliding, behind the yard counter', ['Yard_Door_Bifold'])])
+
+
 def combine(groups):
     """-> (MODES, groups for the page). MODES[key] = {'label', 'hide', 'sel': [option index per group]}; the first is all defaults."""
     import itertools

@@ -26,6 +26,16 @@
    "unit": "lump",
    "source": "Q2 #29d (Q1 #5 $400)"
   },
+  "washer_shelf": {
+   "rate": 450,
+   "unit": "lump",
+   "source": "estimate: RC shelf cast into the yard walls, 400 mm high"
+  },
+  "dryer_point": {
+   "rate": 200,
+   "unit": "lump",
+   "source": "estimate: 13 A socket + condensate hose to the floor trap"
+  },
   "remove_yard": {
    "rate": 500,
    "unit": "lump",
@@ -3798,6 +3808,26 @@
     },
     {
      "cat": "Kitchen & yard",
+     "item": "Concrete washer shelf, 400 mm high, legroom under it",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "estimate: RC shelf cast into the yard walls, 400 mm high",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Dryer on the yard counter: socket + condensate hose",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 200,
+     "amount": 200,
+     "source": "estimate: 13 A socket + condensate hose to the floor trap",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
      "item": "Counter facing dining, half height",
      "qty": 7.6,
      "unit": "ft",
@@ -3838,11 +3868,11 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 1.7,
+     "item": "Yard: bottom cabinet beside the legroom bay",
+     "qty": 1.5,
      "unit": "ft",
      "rate": 305,
-     "amount": 519,
+     "amount": 458,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -4146,15 +4176,6 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
-     "note": ""
-    },
-    {
-     "cat": "Appliances",
-     "item": "Stacking kit",
-     "qty": 1,
-     "price": 60,
-     "amount": 60,
-     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -4500,9 +4521,9 @@
      "note": ""
     }
    ],
-   "reno_total": 75395,
+   "reno_total": 75984,
    "optional_total": 5689,
-   "furn_total": 32658
+   "furn_total": 32598
   },
   "e": {
    "reno": [
@@ -8514,11 +8535,11 @@
    "optional": 5689
   },
   "d": {
-   "reno": 75395,
-   "items": 32658,
-   "appliances": 9051,
+   "reno": 75984,
+   "items": 32598,
+   "appliances": 8991,
    "furniture": 23607,
-   "total": 108053,
+   "total": 108582,
    "optional": 5689
   },
   "e": {

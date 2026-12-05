@@ -60,6 +60,50 @@ GLASS_SETS = [(4940, 7240, 4, '+x'), (3990, 4939, 2, '-x')]     # open-kitchen b
 GLASS_YC, GLASS_FOLD = 6750, math.radians(86)
 
 
+def _glazed_leaf(x0, x1, y0, y1, z0, z1):
+    """A grey aluminium glazed door leaf standing across y (thin in x): stiles, bottom, mid and top rails, two panes."""
+    fr = [_box_tris(x0, x1, y0, y0 + 60, z0, z1), _box_tris(x0, x1, y1 - 60, y1, z0, z1),
+          _box_tris(x0, x1, y0 + 60, y1 - 60, z0, z0 + 100), _box_tris(x0, x1, y0 + 60, y1 - 60, 1170, 1230),
+          _box_tris(x0, x1, y0 + 60, y1 - 60, z1 - 60, z1)]
+    xm = (x0 + x1) // 2
+    gl = [_box_tris(xm - 4, xm + 4, y0 + 60, y1 - 60, z0 + 100, 1170), _box_tris(xm - 4, xm + 4, y0 + 60, y1 - 60, 1230, z1 - 60)]
+    return np.concatenate(fr), np.concatenate(gl)
+
+
+def _lever(xf, s, yc, z):
+    """A lever handle on the face x = xf, sticking out towards s (±1), pointing along y."""
+    xa, xb = sorted([xf, xf + s * 12]); xc, xd = sorted([xf + s * 12, xf + s * 55]); xe, xg = sorted([xf + s * 45, xf + s * 60])
+    return np.concatenate([_box_tris(xa, xb, yc - 20, yc + 20, z - 70, z + 70), _box_tris(xc, xd, yc - 9, yc + 9, z - 9, z + 9),
+                           _box_tris(xe, xg, yc - 9, yc + 110, z - 9, z + 9)])
+
+
+YD_Y0, YD_Y1, YD_Z0, YD_Z1, YD_FOLD = 7679, 8524, 10, 2240, math.radians(86)
+
+
+def _yard_door(d, out):
+    """Service yard door, two options (Design tab): the as-built two-leaf glazed bi-fold, hinged by the pipes and folding
+    into the yard; or one glazed leaf on a top track along the yard face of the wall, sliding north behind the end of
+    the yard counter (695 mm of wall there, so about 670 mm clear)."""
+    def add(layer, mat, tris, door=None):
+        ch = {'layer': layer, 'v': 0, 'mat': mat, 'n': int(len(tris) * 3), 'b64': _encode(tris), 'synth': True}
+        if door is not None: ch['door'] = door
+        out.append(ch)
+    mid = (YD_Y0 + YD_Y1) // 2
+    a = len(d['doors'])
+    d['doors'].append({'name': 'Service yard', 'kind': 'door', 'p': [7890, YD_Y1], 'a': round(-YD_FOLD, 4), 'layer': 'Yard_Door_Bifold'})
+    d['doors'].append({'name': 'Service yard leaf', 'kind': 'door', 'p': [7890, mid], 'a': round(YD_FOLD, 4), 'parent': a, 'link': a})
+    for k, (y0, y1) in enumerate(((mid + 1, YD_Y1), (YD_Y0, mid - 1))):
+        fr, gl = _glazed_leaf(7868, 7912, y0, y1, YD_Z0, YD_Z1)
+        if k == 1: fr = np.concatenate([fr, _lever(7868, -1, y0 + 100, 1050), _lever(7912, 1, y0 + 100, 1050)])
+        add('Yard_Door_Bifold', FRAME_MAT, fr, a + k); add('Yard_Door_Bifold', 'Glass', gl, a + k)
+    sl = len(d['doors'])
+    d['doors'].append({'name': 'Service yard', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [0, -695], 'layer': 'Yard_Door_Sliding'})
+    fr, gl = _glazed_leaf(7946, 7986, 7650, 8550, 15, 2235)
+    fr = np.concatenate([fr, _lever(7946, -1, 8450, 1050), _lever(7986, 1, 8450, 1050)])
+    add('Yard_Door_Sliding', FRAME_MAT, fr, sl); add('Yard_Door_Sliding', 'Glass', gl, sl)
+    add('Yard_Door_Sliding', FRAME_MAT, _box_tris(7942, 7992, 6950, 8560, 2240, 2290))      # top track on the wall face
+
+
 def _kitchen_glass(d, out):
     """Split the closed bi-fold glass into its panels and hang them as folding chains: each set folds into the kitchen
     and stacks at one end. One opening, 'Kitchen glass'; each tint has its own chain (a pivot sits in one layer)."""
@@ -261,7 +305,7 @@ def apply(key, verbose=True):
     d = json.load(open(path))
     # undo an earlier run, so the split starts from the plain layer
     old = d.get('doors') or []
-    old_win = [i for i, x in enumerate(old) if x.get('kind') == 'window' or x.get('name') == 'Service yard']
+    old_win = [i for i, x in enumerate(old) if x.get('kind') == 'window' or x.get('name', '').startswith('Service yard')]
     for ch in d['chunks']:
         if not ch.get('synth'): ch.pop('door', None)
     d['doors'] = []
@@ -305,17 +349,21 @@ def apply(key, verbose=True):
         for ch in kd: ch['door'] = i
     if any(ch.get('synth') for ch in out):        # windows were split by an earlier run: keep them, renumbered after the doors
         base = len(d['doors']); remap = {o: base + j for j, o in enumerate(old_win)}
-        d['doors'] += [old[o] for o in old_win]
+        for o in old_win:
+            e = dict(old[o])
+            for key in ('parent', 'link'):
+                if e.get(key) is not None and e[key] >= 0: e[key] = remap[e[key]]
+            d['doors'].append(e)
         for ch in out:
-            if ch.get('synth'): ch['door'] = remap[ch['door']]
+            if ch.get('synth') and ch.get('door') is not None: ch['door'] = remap[ch['door']]
         d['chunks'] = out
         open(path, 'w').write(json.dumps(d, separators=(',', ':')))
         return d['doors']
     out, wins = _windows(out)
     for k, v in NEW_MATS.items(): d['mats'].setdefault(k, v)
     for (entry, parts) in wins:
-        if entry['room'] == 'Service yard door':          # a door, not a window: swings 90° on the hinge at its outer face
-            entry.update(name='Service yard', kind='door', p=[7912, 8524], a=round(-math.radians(90), 4)); entry.pop('room')
+        if entry['room'] == 'Service yard door':          # the model's single leaf is replaced by the two door options
+            _yard_door(d, out); continue
         i = len(d['doors']); d['doors'].append(entry)
         for mat, arr in sorted(parts.items()):
             out.append({'layer': 'Windows', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': i, 'synth': True})

@@ -231,8 +231,30 @@ def kitchen_closed(c, lay='Kitchen_Closed'):
         B(it, x0 + 45, x1 - 45, 6860, 6890, 10, 100, 'charcoal'); B(it, x0 + 45, x1 - 45, 6860, 6890, 2010, 2100, 'charcoal')
         B(it, x0 + 45, x1 - 45, 6869, 6881, 100, 2010, 'fglass'); B(it, x0 + 12, x0 + 30, 6855, 6860, 850, 1250, 'gold'); B(it, x0 + 12, x0 + 30, 6890, 6895, 850, 1250, 'gold')
 
-def kitchen_common(c, stack=False):
-    """stack=True: washer and dryer stacked in the south-east yard corner, freeing the space under the north yard counter."""
+def drying_rack(c, lay, r0, r1, cleat):
+    """Pulley ceiling drying rack along the yard window (as in the show flat): two pulley brackets on the ceiling, cords
+    down to a frame carrying five rods, and a cord channel to a cleat on the wall. cleat: 'north' | 'south' wall."""
+    B, CYLY = c.B, c.CYLY
+    it = c.item('Pulley_Ceiling_Drying_Rack', lay)
+    zr = 2250                                                        # rods, raised
+    for yc in (r0 + 60, r1 - 60):
+        B(it, 8760, 9240, yc - 35, yc + 35, 2635, 2650, 'white')     # ceiling plate
+        for xc in (8800, 9200):
+            B(it, xc - 22, xc + 22, yc - 18, yc + 18, 2585, 2635, 'white')   # pulley housing
+            B(it, xc - 2, xc + 2, yc - 2, yc + 2, zr + 30, 2585, 'charcoal')  # cord
+        B(it, 8790, 9210, yc - 15, yc + 15, zr + 20, zr + 34, 'steel')   # carrier bar the rods sit on
+    for xc in (8830, 8915, 9000, 9085, 9170): CYLY(it, xc, zr, 14, r0, r1, 'steel', 12)
+    if cleat == 'north':
+        B(it, 9205, 9235, 6950, r0 + 25, 2625, 2650, 'white'); B(it, 9205, 9235, 6950, 6975, 1380, 2625, 'white')
+        B(it, 9200, 9240, 6950, 6985, 1300, 1380, 'steel')
+    else:
+        B(it, 9205, 9235, r1 - 25, 9300, 2625, 2650, 'white'); B(it, 9205, 9235, 9275, 9300, 1480, 2625, 'white')
+        B(it, 9200, 9240, 9265, 9300, 1400, 1480, 'steel')
+
+
+def kitchen_common(c, stack=False, stack_lay='Kitchen'):
+    """stack=True: washer and dryer stacked in the south-east yard corner, freeing the space under the north yard counter.
+    The stack, its wall cabinet and the drying rack go on stack_lay (Plan D offers yard_laundry_split as the other way)."""
     B, V, cabinet, krun, CYL, CYLY, PRZ, RRECT = c.B, c.V, c.cabinet, c.krun, c.CYL, c.CYLY, c.PRZ, c.RRECT
     it = c.item('Kitchen_Base_Hob_Oven_Sink_Dishwasher', 'Kitchen')
     krun(it, '-y', 8700, 600, 0, 870, 150, [(4810, 5410, 'drawers4'), (5410, 6010, 'drawers'), (6010, 6610, 'skip'), (6610, 6790, 'door'), (6790, 7390, 'door2'), (7390, 7840, 'door')], 'top')
@@ -259,7 +281,7 @@ def kitchen_common(c, stack=False):
     B(it, 4000, 4800, 8600, 9280, 0, 20, 'metal'); B(it, 4000, 4800, 8600, 9280, 20, 1800, 'silver'); B(it, 4000, 4398, 8580, 8600, 1000, 1800, 'silver'); B(it, 4402, 4800, 8580, 8600, 1000, 1800, 'silver'); B(it, 4000, 4800, 8580, 8600, 60, 996, 'silver')
     it = c.item('Gas_Water_Heater_Wall_Mounted', 'Kitchen'); B(it, 8035, 8535, 6950, 7370, 1550, 2300, 'appl')
     if stack:
-        it = c.item('Washer_and_Dryer_Stacked', 'Kitchen')
+        it = c.item('Washer_and_Dryer_Stacked', stack_lay)
         for (z0, z1) in ((0, 850), (880, 1730)):
             B(it, 8660, 9260, 8690, 9290, z0, z1, 'appl')
             CYLY(it, 8960, z0 + 430, 170, 8690, 8665, 'steel', 28); CYLY(it, 8960, z0 + 430, 130, 8665, 8660, 'screen', 28)
@@ -270,28 +292,38 @@ def kitchen_common(c, stack=False):
             CYLY(it, 8960, 430, 170, fy, fy + s * 25, 'steel', 28); CYLY(it, 8960, 430, 130, fy + s * 25, fy + s * 30, 'screen', 28)
     it = c.item('Yard_Pipe_Boxup', 'Kitchen'); B(it, 7940, 8630, 8650, 9300, 0, 2650, 'white')
     it = c.item('Yard_Cabinets_and_Tabletops', 'Kitchen')
+    # the counter stands 55 mm off the kitchen wall, so a sliding yard door can run behind its end
     # stack=True: the base cabinet is narrowed so the open space under the counter is 820 wide – the helper's mattress feet go in there at night
-    cabinet(it, '+y', 7940, 8450 if stack else 8640, 7560, 610, 0, 870, 1, 'white', 150, None, 'bar', base='mortar_y')
-    B(it, 7940, 9290, 6950, 7580, 870, 900, 'quartz')
+    cabinet(it, '+y', 7995, 8450 if stack else 8640, 7560, 610, 0, 870, 1, 'white', 150, None, 'bar', base='mortar_y')
+    B(it, 7995, 9290, 6950, 7580, 870, 900, 'quartz')
     if not stack: B(it, 8640, 9290, 8670, 9300, 870, 900, 'quartz')
     # no wall cabinet over the yard counter: the drying rack runs the length of the window and needs the room to come down
+    it = c.item('Yard_Wall_Cabinet_over_Washer', stack_lay if stack else 'Kitchen')
     cabinet(it, '-y', 8640, 9290, 8950, 350, 1800 if stack else 1500, 2650, 1, 'white', 0, [2250], 'bar')
-    # Pulley ceiling drying rack along the window (as in the show flat): two pulley brackets screwed to the ceiling,
-    # cords down to a frame that carries five rods, and a cleat on the wall for the cord. Nothing above or below it
-    # in the way: it starts 150 mm off the north wall and stops 150 mm short of the wall cabinet / stacked washer-dryer.
-    it = c.item('Pulley_Ceiling_Drying_Rack', 'Kitchen')
-    r0, r1 = (7100, 8540) if stack else (7100, 8800)
-    zr = 2250                                                        # rods, raised
-    for yc in (r0 + 60, r1 - 60):
-        B(it, 8760, 9240, yc - 35, yc + 35, 2635, 2650, 'white')     # ceiling plate
-        for xc in (8800, 9200):
-            B(it, xc - 22, xc + 22, yc - 18, yc + 18, 2585, 2635, 'white')   # pulley housing
-            B(it, xc - 2, xc + 2, yc - 2, yc + 2, zr + 30, 2585, 'charcoal')  # cord
-        B(it, 8790, 9210, yc - 15, yc + 15, zr + 20, zr + 34, 'steel')   # carrier bar the rods sit on
-    for xc in (8830, 8915, 9000, 9085, 9170): CYLY(it, xc, zr, 14, r0, r1, 'steel', 12)
-    B(it, 9205, 9235, 6950, r0 + 25, 2625, 2650, 'white')             # cord channel along the ceiling to the north wall
-    B(it, 9205, 9235, 6950, 6975, 1380, 2625, 'white')                 # and down it, above the counter
-    B(it, 9200, 9240, 6950, 6985, 1300, 1380, 'steel')                 # wall cleat
+    # the rack keeps 150 mm off the north wall and short of the wall cabinet / stacked washer-dryer
+    drying_rack(c, stack_lay if stack else 'Kitchen', 7100, 8540 if stack else 8800, 'north')
+
+
+def yard_laundry_split(c, lay='Yard_Laundry_Split'):
+    """Plan D's other yard laundry: the dryer stands on the north counter (door at 1.3 m) and drains along the wall
+    to the floor trap; the washer stands alone by the pipes on a 400 mm concrete shelf, with legroom under it."""
+    B, CYLY = c.B, c.CYLY
+    it = c.item('Dryer_on_Yard_Counter', lay)
+    B(it, 8660, 9260, 6960, 7560, 900, 1750, 'appl')
+    CYLY(it, 8960, 1330, 170, 7560, 7585, 'steel', 28); CYLY(it, 8960, 1330, 130, 7585, 7590, 'screen', 28)
+    it = c.item('Dryer_Socket_and_Condensate_Hose_to_Floor_Trap', lay)
+    B(it, 8540, 8620, 6950, 6962, 1100, 1180, 'white')                                # new 13 A socket above the counter
+    B(it, 9262, 9282, 7000, 7020, 120, 1000, 'white')                                   # hose down behind the dryer ...
+    B(it, 9262, 9282, 7000, 9270, 100, 120, 'white')                                    # ... along the skirting ...
+    B(it, 8640, 9282, 9250, 9270, 100, 120, 'white')                                    # ... under the shelf to the trap
+    it = c.item('Washer_Concrete_Shelf_400_with_Legroom', lay)
+    B(it, 8630, 9290, 8690, 9290, 350, 450, 'mortar_y')                                 # RC slab cast into the south and east walls
+    B(it, 8630, 8645, 8690, 9290, 300, 350, 'steel')                                    # steel angle on the box-up side
+    it = c.item('Washing_Machine_on_Shelf', lay)
+    B(it, 8660, 9260, 8690, 9290, 450, 1300, 'appl')
+    CYLY(it, 8960, 880, 170, 8690, 8665, 'steel', 28); CYLY(it, 8960, 880, 130, 8665, 8660, 'screen', 28)
+    # no wall cabinet over the washer: the rack runs from past the dryer to 150 mm off the south wall, over the washer
+    drying_rack(c, lay, 7710, 9150, 'south')
 
 def kitchen_open(c, lay='Kitchen_Open'):
     B, cabinet, krun, CYL, PRZ, RRECT = c.B, c.cabinet, c.krun, c.CYL, c.PRZ, c.RRECT
