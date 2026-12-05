@@ -114,7 +114,7 @@ def dining9(c):
     c.cabinet(it, '-x', 5010, 5537, 7920, 480, 480, 850, 1, WM, 0, None, 'bar', hm=WHM)
     B(it, 7920, 8400, 5010, 5030, 0, 480, WM); B(it, 7920, 8400, 5517, 5537, 0, 480, WM)
     B(it, 7930, 8390, 5030, 5517, 470, 480, 'charcoal'); B(it, 7970, 8370, 5040, 5507, 466, 470, 'led')
-    B(it, 8250, 8390, 5140, 5400, 0, 420, 'metal'); CYL(it, 8115, 5270, 160, 0, 92, 'metal', 32); CYL(it, 8115, 5270, 153, 92, 95, 'charcoal2', 32)
+    B(it, 8250, 8390, 5140, 5400, 0, 420, 'metal'); CYL(it, 8115, 5270, 160, 0, 92, 'metal', 32); CYL(it, 8115, 5270, 153, 86, 98, 'charcoal2', 32)   # top disc sunk into the body, 6 mm proud
     B(it, 7910, 8400, 5010, 6690, 850, 880, 'sintered'); B(it, 8378, 8400, 5040, 6660, 900, 2615, 'mirror')
     B(it, 8370, 8400, 5020, 5040, 880, 2635, 'gold'); B(it, 8370, 8400, 6660, 6680, 880, 2635, 'gold'); B(it, 8370, 8400, 5040, 6660, 2615, 2635, 'gold')
     it = c.item('False_Ceiling_Dining_Coffer', 'False_Ceiling')
@@ -292,10 +292,10 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
             CYLY(it, 8960, 430, 170, fy, fy + s * 25, 'steel', 28); CYLY(it, 8960, 430, 130, fy + s * 25, fy + s * 30, 'screen', 28)
     it = c.item('Yard_Pipe_Boxup', 'Kitchen'); B(it, 7940, 8630, 8650, 9300, 0, 2650, 'white')
     it = c.item('Yard_Cabinets_and_Tabletops', 'Kitchen')
-    # the counter stands 55 mm off the kitchen wall, so a sliding yard door can run behind its end
+    # the counter stands 95 mm off the kitchen wall, so the two panels of a sliding yard door can run behind its end
     # stack=True: the base cabinet is narrowed so the open space under the counter is 820 wide – the helper's mattress feet go in there at night
-    cabinet(it, '+y', 7995, 8450 if stack else 8640, 7560, 610, 0, 870, 1, 'white', 150, None, 'bar', base='mortar_y')
-    B(it, 7995, 9290, 6950, 7580, 870, 900, 'quartz')
+    cabinet(it, '+y', 8035, 8450 if stack else 8640, 7560, 610, 0, 870, 1, 'white', 150, None, 'bar', base='mortar_y')
+    B(it, 8035, 9290, 6950, 7580, 870, 900, 'quartz')
     if not stack: B(it, 8640, 9290, 8670, 9300, 870, 900, 'quartz')
     # no wall cabinet over the yard counter: the drying rack runs the length of the window and needs the room to come down
     it = c.item('Yard_Wall_Cabinet_over_Washer', stack_lay if stack else 'Kitchen')

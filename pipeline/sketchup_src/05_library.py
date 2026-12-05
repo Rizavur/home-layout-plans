@@ -173,9 +173,7 @@ def build_fixtures():
     for s, pl in ((-1, 5030), (1, 5070)):
         B(it, 9740, 9780, pl, pl + s * 45, 980, 1020, 'steel')
         B(it, 11450, 11490, pl, pl + s * 45, 980, 1020, 'steel')
-    for s, pl in ((-1, 7868), (1, 7912)):
-        B(it, pl + s * 0, pl + s * 50, 7760, 7775, 900, 915, 'steel'); B(it, pl, pl + s * 50, 7760, 7775, 1285, 1300, 'steel')
-        B(it, pl + s * 50, pl + s * 70, 7755, 7780, 880, 1320, 'steel')
+    # (the yard door's own handles come with its two options, in doors.py)
     it = item('Yard_Casement_Windows', 'Windows')
     F0, F1 = 9320, 9390
     B(it, F0, F1, 7100, 7150, 1000, 2400, 'frame'); B(it, F0, F1, 9150, 9200, 1000, 2400, 'frame')

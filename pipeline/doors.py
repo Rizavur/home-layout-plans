@@ -96,12 +96,17 @@ def _yard_door(d, out):
         fr, gl = _glazed_leaf(7868, 7912, y0, y1, YD_Z0, YD_Z1)
         if k == 1: fr = np.concatenate([fr, _lever(7868, -1, y0 + 100, 1050), _lever(7912, 1, y0 + 100, 1050)])
         add('Yard_Door_Bifold', FRAME_MAT, fr, a + k); add('Yard_Door_Bifold', 'Glass', gl, a + k)
+    # Sliding option: two glazed panels on a double top track (telescopic), so both stack in the 700 mm of wall between
+    # the opening and the north wall, behind the end of the yard counter, and the whole opening clears.
     sl = len(d['doors'])
-    d['doors'].append({'name': 'Service yard', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [0, -695], 'layer': 'Yard_Door_Sliding'})
-    fr, gl = _glazed_leaf(7946, 7986, 7650, 8550, 15, 2235)
-    fr = np.concatenate([fr, _lever(7946, -1, 8450, 1050), _lever(7986, 1, 8450, 1050)])
-    add('Yard_Door_Sliding', FRAME_MAT, fr, sl); add('Yard_Door_Sliding', 'Glass', gl, sl)
-    add('Yard_Door_Sliding', FRAME_MAT, _box_tris(7942, 7992, 6950, 8560, 2240, 2290))      # top track on the wall face
+    d['doors'].append({'name': 'Service yard', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [0, -905], 'layer': 'Yard_Door_Sliding'})
+    d['doors'].append({'name': 'Service yard panel', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [0, -470], 'parent': sl})
+    fr, gl = _glazed_leaf(7989, 8029, 8085, 8550, 15, 2235)                 # outer panel: closes the south half
+    pull = np.concatenate([_box_tris(8029, 8037, 8470, 8490, 950, 1150), _box_tris(7986, 7989, 8475, 8485, 960, 1140)])
+    add('Yard_Door_Sliding', FRAME_MAT, np.concatenate([fr, pull]), sl); add('Yard_Door_Sliding', 'Glass', gl, sl)
+    fr, gl = _glazed_leaf(7945, 7985, 7650, 8105, 15, 2235)                 # inner panel: the north half, pulled along
+    add('Yard_Door_Sliding', FRAME_MAT, fr, sl + 1); add('Yard_Door_Sliding', 'Glass', gl, sl + 1)
+    add('Yard_Door_Sliding', FRAME_MAT, _box_tris(7942, 8032, 7150, 8560, 2240, 2290))      # double top track on the wall face
 
 
 def _kitchen_glass(d, out):

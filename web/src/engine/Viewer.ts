@@ -430,7 +430,7 @@ export class Viewer {
       const key = name + '@' + rank;
       if (this.materials[key]) return this.materials[key];
       const mat = this._material(name, 2).clone(); mat.name = name;
-      mat.polygonOffset = true; mat.polygonOffsetFactor = 2 - rank; mat.polygonOffsetUnits = (2 - rank) * 2;
+      mat.polygonOffset = true; mat.polygonOffsetFactor = (2 - rank) * 0.5; mat.polygonOffsetUnits = (2 - rank) * 2;   // small: a few mm of real gap must still win
       if (this.plan!.mats[name]?.e) this.emissive.push(mat);
       this.materials[key] = mat; return mat;
     }
@@ -781,6 +781,6 @@ function depthRank(layer: string, mat: string): number {
   if (layer === 'Floor') return /Homogeneous|Concrete/.test(mat) ? 0 : 1;
   if (layer === 'Partitions' || layer === 'False_Ceiling' || layer === 'Ceiling_Wood' || layer === 'Toilet_Pipe_Boxups') return 1;
   if (layer === 'Doors' || layer === 'Windows' || layer === 'Lighting' || layer === 'Power_Points' || layer === 'LED_Strips') return 3;
-  if (/Gold|Steel|Chrome|Brass|Metal|LED|Cove|Mirror|Art_|Handle|Shadow_Gap|Cushion|Linen|Diffuser|Grille|Trim|Reveal/.test(mat)) return 3;
+  if (/Gold|Steel|Chrome|Brass|LED|Cove|Mirror|Art_|Handle|Shadow_Gap|Cushion|Linen|Diffuser|Grille|Trim|Reveal/.test(mat)) return 3;
   return 2;
 }
