@@ -292,10 +292,9 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
             CYLY(it, 8960, 430, 170, fy, fy + s * 25, 'steel', 28); CYLY(it, 8960, 430, 130, fy + s * 25, fy + s * 30, 'screen', 28)
     it = c.item('Yard_Pipe_Boxup', 'Kitchen'); B(it, 7940, 8630, 8650, 9300, 0, 2650, 'white')
     it = c.item('Yard_Cabinets_and_Tabletops', 'Kitchen')
-    # the counter stands 95 mm off the kitchen wall, so the two panels of a sliding yard door can run behind its end
     # stack=True: the base cabinet is narrowed so the open space under the counter is 820 wide – the helper's mattress feet go in there at night
-    cabinet(it, '+y', 8035, 8450 if stack else 8640, 7560, 610, 0, 870, 1, 'white', 150, None, 'bar', base='mortar_y')
-    B(it, 8035, 9290, 6950, 7580, 870, 900, 'quartz')
+    cabinet(c.item('Yard_Base_Cabinet', stack_lay) if stack else it, '+y', 7940, 8450 if stack else 8640, 7560, 610, 0, 870, 1, 'white', 150, None, 'bar', base='mortar_y')
+    B(it, 7940, 9290, 6950, 7580, 870, 900, 'quartz')
     if not stack: B(it, 8640, 9290, 8670, 9300, 870, 900, 'quartz')
     # no wall cabinet over the yard counter: the drying rack runs the length of the window and needs the room to come down
     it = c.item('Yard_Wall_Cabinet_over_Washer', stack_lay if stack else 'Kitchen')
@@ -305,25 +304,26 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
 
 
 def yard_laundry_split(c, lay='Yard_Laundry_Split'):
-    """Plan D's other yard laundry: the dryer stands on the north counter (door at 1.3 m) and drains along the wall
-    to the floor trap; the washer stands alone by the pipes on a 400 mm concrete shelf, with legroom under it."""
+    """Plan D's yard laundry: the dryer stands on the floor under the counter by the yard door, beside the helper's
+    mattress, and drains along the skirting to the floor trap; the washer stands alone by the pipes on a 400 mm concrete
+    shelf, with legroom under it for the mattress's foot end."""
     B, CYLY = c.B, c.CYLY
-    it = c.item('Dryer_on_Yard_Counter', lay)
-    B(it, 8660, 9260, 6960, 7560, 900, 1750, 'appl')
-    CYLY(it, 8960, 1330, 170, 7560, 7585, 'steel', 28); CYLY(it, 8960, 1330, 130, 7585, 7590, 'screen', 28)
+    it = c.item('Dryer_under_Yard_Counter', lay)
+    B(it, 7950, 8550, 6960, 7560, 0, 850, 'appl')
+    CYLY(it, 8250, 430, 170, 7560, 7585, 'steel', 28); CYLY(it, 8250, 430, 130, 7585, 7590, 'screen', 28)
     it = c.item('Dryer_Socket_and_Condensate_Hose_to_Floor_Trap', lay)
-    B(it, 8540, 8620, 6950, 6962, 1100, 1180, 'white')                                # new 13 A socket above the counter
-    B(it, 9262, 9282, 7000, 7020, 120, 1000, 'white')                                   # hose down behind the dryer ...
-    B(it, 9262, 9282, 7000, 9270, 100, 120, 'white')                                    # ... along the skirting ...
-    B(it, 8640, 9282, 9250, 9270, 100, 120, 'white')                                    # ... under the shelf to the trap
+    B(it, 8570, 8650, 6950, 6962, 300, 380, 'white')                                    # new 13 A socket under the counter
+    B(it, 8550, 9282, 6955, 6975, 100, 120, 'white')                                    # hose along the north skirting ...
+    B(it, 9262, 9282, 6975, 9270, 100, 120, 'white')                                    # ... the east skirting ...
+    B(it, 8640, 9282, 9250, 9270, 100, 120, 'white')                                    # ... and under the shelf to the trap
     it = c.item('Washer_Concrete_Shelf_400_with_Legroom', lay)
     B(it, 8630, 9290, 8690, 9290, 350, 450, 'mortar_y')                                 # RC slab cast into the south and east walls
     B(it, 8630, 8645, 8690, 9290, 300, 350, 'steel')                                    # steel angle on the box-up side
     it = c.item('Washing_Machine_on_Shelf', lay)
     B(it, 8660, 9260, 8690, 9290, 450, 1300, 'appl')
     CYLY(it, 8960, 880, 170, 8690, 8665, 'steel', 28); CYLY(it, 8960, 880, 130, 8665, 8660, 'screen', 28)
-    # no wall cabinet over the washer: the rack runs from past the dryer to 150 mm off the south wall, over the washer
-    drying_rack(c, lay, 7710, 9150, 'south')
+    # no wall cabinets: the rack runs from the north wall over the counter and the washer
+    drying_rack(c, lay, 7100, 9150, 'north')
 
 def kitchen_open(c, lay='Kitchen_Open'):
     B, cabinet, krun, CYL, PRZ, RRECT = c.B, c.cabinet, c.krun, c.CYL, c.PRZ, c.RRECT

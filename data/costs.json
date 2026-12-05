@@ -393,6 +393,10 @@
    "price": 122,
    "source": "Princebed Para Foam 3-fold single, 4 inch"
   },
+  "okemia": {
+   "price": 45,
+   "source": "JIJI.SG OKEMIA foldable mattress, 2 inch, 70 x 180 cm, with pillow (jiji.sg)"
+  },
   "bedside": {
    "price": 449,
    "source": "Castlery Vento bedside table"
@@ -3818,7 +3822,7 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Dryer on the yard counter: socket + condensate hose",
+     "item": "Dryer under the yard counter: socket + condensate hose",
      "qty": 1,
      "unit": "lump",
      "rate": 200,
@@ -3868,7 +3872,7 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: bottom cabinet beside the legroom bay",
+     "item": "Yard: counter top over the dryer and the mattress bay",
      "qty": 1.5,
      "unit": "ft",
      "rate": 305,
@@ -4369,11 +4373,11 @@
     },
     {
      "cat": "Bedrooms",
-     "item": "Helper tri-fold mattress (yard, trimmed to 1675 long)",
+     "item": "Helper foldable mattress (yard)",
      "qty": 1,
-     "price": 122,
-     "amount": 122,
-     "source": "Princebed Para Foam 3-fold single, 4 inch",
+     "price": 45,
+     "amount": 45,
+     "source": "JIJI.SG OKEMIA foldable mattress, 2 inch, 70 x 180 cm, with pillow (jiji.sg)",
      "note": ""
     },
     {
@@ -4523,7 +4527,7 @@
    ],
    "reno_total": 75984,
    "optional_total": 5689,
-   "furn_total": 32598
+   "furn_total": 32521
   },
   "e": {
    "reno": [
@@ -8536,10 +8540,10 @@
   },
   "d": {
    "reno": 75984,
-   "items": 32598,
+   "items": 32521,
    "appliances": 8991,
-   "furniture": 23607,
-   "total": 108582,
+   "furniture": 23530,
+   "total": 108505,
    "optional": 5689
   },
   "e": {

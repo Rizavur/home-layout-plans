@@ -81,7 +81,6 @@ def build(c):
 
 
 GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS, VC.BR2]
-GROUPS = GROUPS + [VC.YARD_DOOR]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – TV feature wall', (5000, 2500, 1350), (2100, 2450, 950), 75, ''),

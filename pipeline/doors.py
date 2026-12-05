@@ -81,9 +81,7 @@ YD_Y0, YD_Y1, YD_Z0, YD_Z1, YD_FOLD = 7679, 8524, 10, 2240, math.radians(86)
 
 
 def _yard_door(d, out):
-    """Service yard door, two options (Design tab): the as-built two-leaf glazed bi-fold, hinged by the pipes and folding
-    into the yard; or one glazed leaf on a top track along the yard face of the wall, sliding north behind the end of
-    the yard counter (695 mm of wall there, so about 670 mm clear)."""
+    """Service yard door as built: a two-leaf glazed bi-fold, hinged by the pipes and folding into the yard."""
     def add(layer, mat, tris, door=None):
         ch = {'layer': layer, 'v': 0, 'mat': mat, 'n': int(len(tris) * 3), 'b64': _encode(tris), 'synth': True}
         if door is not None: ch['door'] = door
@@ -96,17 +94,6 @@ def _yard_door(d, out):
         fr, gl = _glazed_leaf(7868, 7912, y0, y1, YD_Z0, YD_Z1)
         if k == 1: fr = np.concatenate([fr, _lever(7868, -1, y0 + 100, 1050), _lever(7912, 1, y0 + 100, 1050)])
         add('Yard_Door_Bifold', FRAME_MAT, fr, a + k); add('Yard_Door_Bifold', 'Glass', gl, a + k)
-    # Sliding option: two glazed panels on a double top track (telescopic), so both stack in the 700 mm of wall between
-    # the opening and the north wall, behind the end of the yard counter, and the whole opening clears.
-    sl = len(d['doors'])
-    d['doors'].append({'name': 'Service yard', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [0, -905], 'layer': 'Yard_Door_Sliding'})
-    d['doors'].append({'name': 'Service yard panel', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [0, -470], 'parent': sl})
-    fr, gl = _glazed_leaf(7989, 8029, 8085, 8550, 15, 2235)                 # outer panel: closes the south half
-    pull = np.concatenate([_box_tris(8029, 8037, 8470, 8490, 950, 1150), _box_tris(7986, 7989, 8475, 8485, 960, 1140)])
-    add('Yard_Door_Sliding', FRAME_MAT, np.concatenate([fr, pull]), sl); add('Yard_Door_Sliding', 'Glass', gl, sl)
-    fr, gl = _glazed_leaf(7945, 7985, 7650, 8105, 15, 2235)                 # inner panel: the north half, pulled along
-    add('Yard_Door_Sliding', FRAME_MAT, fr, sl + 1); add('Yard_Door_Sliding', 'Glass', gl, sl + 1)
-    add('Yard_Door_Sliding', FRAME_MAT, _box_tris(7942, 8032, 7150, 8560, 2240, 2290))      # double top track on the wall face
 
 
 def _kitchen_glass(d, out):

@@ -70,10 +70,10 @@
   "tint": "green",
   "cost": {
    "reno": 75984,
-   "items": 32598,
+   "items": 32521,
    "appliances": 8991,
-   "furniture": 23607,
-   "total": 108582,
+   "furniture": 23530,
+   "total": 108505,
    "optional": 5689
   }
  },

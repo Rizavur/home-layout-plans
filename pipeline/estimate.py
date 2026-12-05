@@ -102,6 +102,7 @@ F = {
     'single_bed': (300, 'Single bed frame (estimate)'),
     'single_mat': (730, 'Princebed Imperial Deluxe, single'),
     'trifold':    (122, 'Princebed Para Foam 3-fold single, 4 inch'),
+    'okemia':     (45, 'JIJI.SG OKEMIA foldable mattress, 2 inch, 70 x 180 cm, with pillow (jiji.sg)'),
     'bedside':    (449, 'Castlery Vento bedside table'),
     'desk':       (599, 'TTRacing Titus electric standing desk'),
     'chair':      (350, 'Mid-range ergonomic chair'),
@@ -210,7 +211,7 @@ def estimate(key):
     add('Kitchen & yard', 'Sintered stone top + backsplash, hob/sink wall', 'sint_tb', base)
     if 'Washer_Concrete_Shelf_400_with_Legroom' in by:
         add('Kitchen & yard', 'Concrete washer shelf, 400 mm high, legroom under it', 'washer_shelf')
-        add('Kitchen & yard', 'Dryer on the yard counter: socket + condensate hose', 'dryer_point')
+        add('Kitchen & yard', 'Dryer under the yard counter: socket + condensate hose', 'dryer_point')
     if open_k:
         add('Kitchen & yard', 'Counter facing dining, half height', 'half', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))
         add('Kitchen & yard', 'Sintered stone top for the counter', 'sint_top', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))
@@ -221,7 +222,7 @@ def estimate(key):
         add('Kitchen & yard', 'Dining-wall top + bottom cabinets', 'kitchen_tb', dw)
         add('Kitchen & yard', 'Sintered stone top + backsplash, dining wall', 'sint_tb', dw)
         add('Kitchen & yard', 'Tall larder with microwave', 'tall', L(by['Kitchen_Tall_Larder_Dry_Goods_with_Microwave_and_Door_Pocket']))
-    if 'Washer_Concrete_Shelf_400_with_Legroom' in by: add('Kitchen & yard', 'Yard: bottom cabinet beside the legroom bay', 'kitchen_tb', 1.5)
+    if 'Washer_Concrete_Shelf_400_with_Legroom' in by: add('Kitchen & yard', 'Yard: counter top over the dryer and the mattress bay', 'kitchen_tb', 1.5)
     else: add('Kitchen & yard', 'Yard: top + bottom cabinet', 'kitchen_tb', 1.7 if 'Washer_and_Dryer_Stacked' in by else 2.3)
     add('Kitchen & yard', 'Yard: top cabinet over gas heater', 'top', 2.1)
     add('Kitchen & yard', 'Yard: sintered stone tops', 'sint_top', 4.4)
@@ -306,7 +307,7 @@ def estimate(key):
     buy('Bedrooms', 'Super-single floor bed (bedroom 2)', 'ss_bed'); buy('Bedrooms', 'Super-single mattress', 'ss_mat')
     if has('Maid_Room_Single_Bed'): buy('Bedrooms', 'Single bed frame (maid room)', 'single_bed'); buy('Bedrooms', 'Single mattress (maid room)', 'single_mat')
     buy('Bedrooms', 'Helper tri-fold mattress (shelter)', 'trifold')
-    if has('Yard_Trifold_Mattress_Folded_under_Counter'): buy('Bedrooms', 'Helper tri-fold mattress (yard, trimmed to 1675 long)', 'trifold')
+    if has('Yard_Foldable_Mattress_Folded_under_Counter'): buy('Bedrooms', 'Helper foldable mattress (yard)', 'okemia')
     desks = 2 if any(has(n) for n in ('Study_Two_Standing_Desks_on_West_Wall', 'Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Study_Nook_Two_Standing_Desks_on_West_Wall', 'OptA_Study_Two_Standing_Desks')) else 0
     buy('Study', 'Electric standing desks', 'desk', desks); buy('Study', 'Ergonomic chairs', 'chair', desks); buy('Study', '27-inch 4K monitors', 'monitor', desks)
     fans = len([n for n in shown if n.startswith('Ceiling_Fan')])
