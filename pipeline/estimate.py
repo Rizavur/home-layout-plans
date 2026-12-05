@@ -221,6 +221,7 @@ def estimate(key):
         add('Kitchen & yard', 'Sintered stone top + backsplash, dining wall', 'sint_tb', dw)
         add('Kitchen & yard', 'Tall larder with microwave', 'tall', L(by['Kitchen_Tall_Larder_Dry_Goods_with_Microwave_and_Door_Pocket']))
     if 'Dryer_under_Yard_Counter' in by: add('Kitchen & yard', 'Yard: counter top over the dryer and the mattress bay', 'kitchen_tb', 1.5)
+    if 'Yard_Table_Top_over_Washer' in by: add('Kitchen & yard', 'Yard: table top over the washer', 'kitchen_tb', 0.5)
     else: add('Kitchen & yard', 'Yard: top + bottom cabinet', 'kitchen_tb', 1.7 if 'Washer_and_Dryer_Stacked' in by else 2.3)
     add('Kitchen & yard', 'Yard: top cabinet over gas heater', 'top', 2.1)
     add('Kitchen & yard', 'Yard: sintered stone tops', 'sint_top', 4.4)

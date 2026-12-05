@@ -19,7 +19,7 @@ def build(c):
     tx, ty = (290 + X2) / 2.0, (Y1 + YS) / 2.0
     tri = [(290, Y1), (X2, YS), (290, YS)]
     it = c.item('Living_Corner_TV_Wall_with_Storage_Behind', 'Furniture')
-    PRZ(it, c.inset(tri, 45), 0, 100, 'charcoal'); PRZ(it, tri, 100, 2550, K.WM)
+    PRZ(it, c.inset(tri, 60), 0, 100, K.WM); PRZ(it, tri, 100, 2550, K.WM)
     for s in (-1, 1):
         for k in range(2):
             du = s * (L / 2.0 - 225 - k * 0) if k == 0 else None

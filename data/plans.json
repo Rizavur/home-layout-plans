@@ -10,11 +10,11 @@
    "Closed kitchen, walls kept as built"
   ],
   "cost": {
-   "reno": 76572,
+   "reno": 76579,
    "items": 33584,
    "appliances": 8391,
    "furniture": 25193,
-   "total": 110156,
+   "total": 110163,
    "optional": 5689
   }
  },
@@ -29,11 +29,11 @@
    "Open or closed kitchen with bi-fold glass"
   ],
   "cost": {
-   "reno": 81817,
+   "reno": 81825,
    "items": 35595,
    "appliances": 8991,
    "furniture": 26604,
-   "total": 117412,
+   "total": 117420,
    "optional": 5689
   }
  },
@@ -49,11 +49,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 78806,
+   "reno": 78816,
    "items": 34565,
    "appliances": 8991,
    "furniture": 25574,
-   "total": 113371,
+   "total": 113381,
    "optional": 5689
   }
  },
@@ -69,11 +69,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 75534,
+   "reno": 75882,
    "items": 32521,
    "appliances": 8991,
    "furniture": 23530,
-   "total": 108055,
+   "total": 108403,
    "optional": 5689
   }
  },
@@ -89,11 +89,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 74876,
+   "reno": 74883,
    "items": 32718,
    "appliances": 8991,
    "furniture": 23727,
-   "total": 107594,
+   "total": 107601,
    "optional": 5689
   }
  },
@@ -109,11 +109,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 74035,
+   "reno": 74045,
    "items": 34565,
    "appliances": 8991,
    "furniture": 25574,
-   "total": 108600,
+   "total": 108610,
    "optional": 5689
   }
  },
@@ -129,11 +129,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 82804,
+   "reno": 82811,
    "items": 34996,
    "appliances": 8991,
    "furniture": 26005,
-   "total": 117800,
+   "total": 117807,
    "optional": 5689
   }
  },
@@ -148,11 +148,11 @@
    "Study room by the kitchen, bedroom 3 bed or desks"
   ],
   "cost": {
-   "reno": 76570,
+   "reno": 76576,
    "items": 31417,
    "appliances": 8391,
    "furniture": 23026,
-   "total": 107987,
+   "total": 107993,
    "optional": 5689
   }
  }

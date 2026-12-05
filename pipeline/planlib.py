@@ -826,17 +826,19 @@ def keyboard2(c, it, T, cu=0.0, cv=219.0, z=750):
     # case: slightly wedge-shaped (thicker at the back), rounded edges
     case = c.LP(T, c.RRECT(cu - W / 2 - 9, cu + W / 2 + 9, cv - H / 2 - 9, cv + H / 2 + 9, 9, 4))
     soft_slab(c, it, case, z, z + 16, 'alu', 4, 3)
-    c.PRZ(it, c.LP(T, c.RRECT(cu - W / 2 - 1, cu + W / 2 + 1, cv - H / 2 - 1, cv + H / 2 + 1, 3, 2)), z + 15, z + 16.5, 'rubber')    # key well
+    # whole millimetres only (the model is stored in mm): key well 1 mm proud of the case, keycaps standing on it, so no
+    # two faces share a height and nothing shimmers
+    c.PRZ(it, c.LP(T, c.RRECT(cu - W / 2 - 1, cu + W / 2 + 1, cv - H / 2 - 1, cv + H / 2 + 1, 3, 2)), z + 15, z + 17, 'rubber')    # key well
     for (j, row) in enumerate(rows):
         v0 = cv + H / 2 - (j + 1) * U + (2 if j == 0 else 0)    # function row furthest from the user (user sits at v < 0)
         u = cu - W / 2
         for w in row:
             if w < 0: u += -w * U; continue
-            a0, a1, b0, b1 = u + 0.8, u + w * U - 0.8, v0 + 0.8, v0 + U - 0.8
-            base = c.LP(T, c.RRECT(a0, a1, b0, b1, 2.2, 2))
-            top = c.LP(T, c.RRECT(a0 + 2.4, a1 - 2.4, b0 + 2.2, b1 - 3.0, 2.0, 2))
-            zt = z + 23.5 + (j - 3) * 0.6
-            sweep(it, [[(x, y, z + 16) for (x, y) in base], [(x, y, zt - 1.2) for (x, y) in _offset(base, -1.6)], [(x, y, zt) for (x, y) in top]], 'keycap')
+            a0, a1, b0, b1 = u + 1, u + w * U - 1, v0 + 1, v0 + U - 1
+            base = c.LP(T, c.RRECT(a0, a1, b0, b1, 2, 2))
+            top = c.LP(T, c.RRECT(a0 + 2, a1 - 2, b0 + 2, b1 - 3, 2, 2))
+            zt = z + 24 + (1 if j < 2 else 0)
+            sweep(it, [[(x, y, z + 18) for (x, y) in base], [(x, y, zt) for (x, y) in top]], 'keycap')
             u += w * U
 
 def mouse2(c, it, T, cu=330.0, cv=225.0, z=750):

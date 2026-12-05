@@ -42,7 +42,7 @@ def run_box(it, face, a0, a1, front, d0, d1, z0, z1, m):
 def cabinet(it, face, a0, a1, front, depth, z0, z1, ndoors, m='white', kick=100, tiers=None, handle=None, hm='steel', gap=3, base=None):
     zc = z0 + kick
     run_box(it, face, a0, a1, front, 20, depth, zc, z1, m)
-    if kick > 0 and base is None: run_box(it, face, a0 + 20, a1 - 20, front, 60, depth, z0, zc, m)
+    if kick > 0 and base is None: run_box(it, face, a0, a1, front, 60, depth, z0, zc, m)     # full width: runs side by side read as one plinth
     if kick > 0 and base is not None: run_box(it, face, a0, a1, front, 40, depth, z0, zc, base)
     zs = [zc] + (tiers or []) + [z1]
     L = (a1 - a0 - gap * (ndoors - 1)) / float(ndoors)

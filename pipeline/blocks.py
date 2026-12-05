@@ -9,6 +9,53 @@ def fixtures(c):
 def kitchen_front_wall(c, lay='Kitchen_Closed'):
     it = c.item('Kitchen_Front_Wall_x4940_7840_removable', lay); c.B(it, 4940, 7840, 6700, 6800, 0, 2250, 'wallk')
 
+SHOE_MATS = {'shoe_cognac': ('Shoe_Leather_Cognac', 122, 74, 44, 255), 'shoe_canvas': ('Shoe_Canvas_Off_White', 222, 218, 208, 255),
+             'shoe_sole': ('Shoe_Sole_White_Rubber', 238, 236, 230, 255), 'shoe_inner': ('Shoe_Lining_Dark', 46, 42, 40, 255),
+             'slip_felt': ('Slipper_Felt_Grey', 152, 150, 146, 255), 'slip_sole': ('Slipper_Sole_Cork', 178, 142, 104, 255)}
+
+
+def _foot(cx, cy, L, W, toe, ang, n=28):
+    """Plan outline of one shoe: rounded heel, widest at the ball, toe slightly pointed. toe: +1 / -1 along x."""
+    pts = []
+    ca, sa = math.cos(ang), math.sin(ang)
+    for k in range(n):
+        t = 2 * math.pi * k / n
+        u = math.cos(t)                                    # +1 at the toe, -1 at the heel
+        hw = W / 2.0 * (0.78 + 0.22 * math.sin(math.pi * (u + 1) / 2.0) - 0.15 * max(u, 0) ** 3)
+        x, y = toe * u * L / 2.0, math.sin(t) * hw
+        pts.append((cx + x * ca - y * sa, cy + x * sa + y * ca))
+    return pts
+
+
+def shoe_pair(c, it, cx, cy, z, toe, kind, ang=0.0):
+    """A pair of shoes side by side, toes towards toe (±1 along x). kind: 'sneaker' | 'loafer' | 'slipper'."""
+    c.MATS.update(SHOE_MATS)
+    L, W = (255, 92) if kind == 'slipper' else (270, 98)
+    for side in (-1, 1):
+        a = ang + side * math.radians(3)
+        scx, scy = cx, cy + side * 58
+        out = _foot(scx, scy, L, W, toe, a)
+        along = lambda p: toe * ((p[0] - scx) * math.cos(a) + (p[1] - scy) * math.sin(a))
+        if kind == 'slipper':
+            P.soft_slab(c, it, out, z, z + 22, 'slip_sole', 6, 2)                                          # cork footbed
+            strap = [p for p in P._offset(out, -4) if along(p) > L * 0.02]
+            P.soft_slab(c, it, strap, z + 22, z + 56, 'slip_felt', 14, 3)                                  # felt band over the toes
+            continue
+        up, so, hs = ('shoe_canvas', 'shoe_sole', 26) if kind == 'sneaker' else ('shoe_cognac', 'shoe_inner', 14)
+        top = 68 if kind == 'sneaker' else 54
+        P.soft_slab(c, it, out, z, z + hs, so, 6, 2)                                                      # sole
+        P.soft_slab(c, it, P._offset(out, -5), z + hs, z + hs + 36, up, 14, 3)                            # toe box and vamp
+        heel = [p for p in P._offset(out, -5) if along(p) < L * 0.10]
+        P.soft_slab(c, it, heel, z + hs + 36, z + hs + top, up, 10, 3)                                    # quarters round the heel
+        hx, hy = scx - toe * L * 0.18 * math.cos(a), scy - toe * L * 0.18 * math.sin(a)
+        c.PRZ(it, _foot(hx, hy, L * 0.40, W * 0.60, toe, a, 18), z + hs + top - 1, z + hs + top + 1, 'shoe_inner')   # the opening
+        if kind == 'sneaker':
+            for k in range(4):                                                                             # laces across the vamp
+                d = L * (0.03 + 0.07 * k)
+                c.PRZ(it, _foot(scx + toe * d * math.cos(a), scy + toe * d * math.sin(a), 12, W * 0.5, 1, a + math.pi / 2, 8),
+                      z + hs + 30 + k * 6, z + hs + 40 + k * 6, 'shoe_sole')
+
+
 def foyer(c, corner='round'):
     B, PRZ, ARC, CYL, RRECT, cabinet = c.B, c.PRZ, c.ARC, c.CYL, c.RRECT, c.cabinet
     it = c.item('Foyer_Cabinet_Run_with_Display', 'Furniture')
@@ -26,7 +73,7 @@ def foyer(c, corner='round'):
         B(it, 2078, 2082, 6296, 6300, 100, 2650, 'reveal')
     elif corner == 'niche':
         # straight end panel flush with the study wall, open niche for keys and daily items (Plan C)
-        B(it, 1850, 2080, 6300, 6530, 0, 100, 'charcoal'); B(it, 1850, 2080, 6300, 6530, 2560, 2650, WM)
+        B(it, 1850, 2020, 6300, 6530, 0, 100, WM); B(it, 1850, 2080, 6300, 6530, 2560, 2650, WM)   # plinth set back 60 like the cabinets'
         cabinet(it, '+x', 6300, 6530, 2080, 230, 100, 950, 1, WM, 0, None, None)
         cabinet(it, '+x', 6300, 6530, 2080, 230, 1350, 2560, 1, WM, 0, None, None)
         B(it, 1850, 1880, 6300, 6530, 950, 1350, 'walnut')
@@ -37,7 +84,7 @@ def foyer(c, corner='round'):
         CYL(it, 1965, 6480, 22, 975, 1060, 'ceramic', 14)
     else:
         # square end column, flush with the new entrance partition (Plan B / E)
-        B(it, 1850, 2080, 6300, 6530, 0, 100, 'charcoal'); B(it, 1850, 2080, 6300, 6530, 2560, 2650, WM)
+        B(it, 1850, 2020, 6300, 6530, 0, 100, WM); B(it, 1850, 2080, 6300, 6530, 2560, 2650, WM)   # plinth set back 60 like the cabinets'
         B(it, 1860, 2080, 6300, 6320, 100, 2560, WM); B(it, 1860, 1880, 6320, 6530, 100, 2560, WM)
         for zz in (700, 1450):
             B(it, 1880, 2080, 6320, 6530, zz, zz + 25, 'marble'); B(it, 1885, 2075, 6325, 6345, zz + 25 + 330 - 6, zz + 25 + 330, 'led')
@@ -54,7 +101,7 @@ def foyer(c, corner='round'):
     # Shoe bench (y 6700-7150) + shoe cabinet with grab-and-go niche (y 7150-7550), clear of the DB box (y 7550-8250).
     # Open, floating shoe bench with a curved end (no side boards), y 6718-7140, wall-hung from x 3740.
     it = c.item('Foyer_Shoe_Bench_Curved', 'Furniture')
-    R = 360                                                                                                 # radius of the rounded open end
+    R = 120                                                                                                 # radius of the rounded open end (tight, like the cabinets')
     seat = P._dedupe([(3740, 7140), (3330, 7140)] + c.ARC(3330 + R, 6718 + R, R, 180, 270, 18) + [(3740, 6718)])
     P.soft_slab(c, it, seat, 400, 440, 'walnut', 12, 2)                                                       # seat board
     P.soft_slab(c, it, P._offset(seat, -12), 440, 495, 'fabric', 22, 3)                                      # seat cushion
@@ -67,11 +114,12 @@ def foyer(c, corner='round'):
     c.PRZ(it, top, 1950, 2650, 'white')
     c.PRZ(it, P._offset(top, -25), 1944, 1950, 'led')                                                        # soft light onto the bench
     B(it, 3296, 3300, 6930, 6936, 1960, 2640, 'reveal'); B(it, 3296, 3300, 6700 + R, 7150, 2290, 2296, 'reveal')   # door lines
-    for (cx, cy, z) in ((3560, 6900, 138), (3560, 7040, 138), (3480, 6800, 0)):
-        c.PRZ(it, c.RRECT(cx - 140, cx + 140, cy - 45, cy + 45, 30, 3), z, z + 90, 'charcoal')               # a few pairs of shoes
+    shoe_pair(c, it, 3585, 6985, 138, 1, 'sneaker', 0.03)          # trainers on the tray, heels out
+    shoe_pair(c, it, 3150, 6935, 0, -1, 'slipper', -0.06)          # house slippers in front of the bench, ready to step into
     it = c.item('Foyer_Shoe_Cabinet_with_Grab_and_Go_Niche', 'Furniture')
     cabinet(it, '-x', 7150, 7550, 3290, 450, 150, 1000, 1, 'white', 0, None, None)          # floating shoe cabinet, slipper gap below
     B(it, 3320, 3350, 7160, 7540, 144, 150, 'led')
+    shoe_pair(c, it, 3580, 7350, 0, 1, 'loafer', 0.0)             # loafers in the gap under the floating cabinet
     B(it, 3290, 3740, 7150, 7168, 1000, 1350, 'white'); B(it, 3290, 3740, 7532, 7550, 1000, 1350, 'white')
     B(it, 3720, 3740, 7168, 7532, 1018, 1350, 'walnut'); B(it, 3285, 3720, 7168, 7532, 1000, 1018, 'marble'); B(it, 3320, 3350, 7180, 7520, 1344, 1350, 'led')
     cabinet(it, '-x', 7150, 7550, 3290, 450, 1350, 2650, 1, 'white', 0, [2100], None)
@@ -318,6 +366,7 @@ def yard_laundry_split(c, lay='Yard_Laundry_Split'):
     it = c.item('Washing_Machine', lay)
     B(it, 8660, 9260, 8690, 9290, 0, 850, 'appl')
     CYLY(it, 8960, 430, 170, 8690, 8665, 'steel', 28); CYLY(it, 8960, 430, 130, 8665, 8660, 'screen', 28)
+    it = c.item('Yard_Table_Top_over_Washer', lay); B(it, 8630, 9290, 8670, 9300, 870, 900, 'quartz')   # worktop for folding, on the box-up and the walls
     # no wall cabinets: the rack runs from the north wall over the counter and the washer
     drying_rack(c, lay, 7100, 9150, 'north')
 
