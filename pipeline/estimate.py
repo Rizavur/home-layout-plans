@@ -47,7 +47,7 @@ R = {
     'toilet_door':    (400, 'each', 'Q2 #37 aluminium slide & swing (Q1 $500)'),
     'kitchen_bifold': (2100, 'lump', 'Q1 #27 slide & fold aluminium door + window at kitchen entrance'),
     'kitchen_slide':  (1300, 'lump', 'Q2 #39 glass pocket sliding door'),
-    'glass_slide':    (1200, 'panel', 'Q2 #31a $4,800 / 4 slim-frame fluted glass panels'),
+    'glass_slide':    (1200, 'panel', 'Q2 #31a $4,800 / 4 slim-frame glass panels'),
     'yard_door':      (800, 'lump', 'Q1 #28 sliding door to yard'),
     'yard_glass':     (400, 'lump', 'Q1 #29 fixed glass beside the yard door'),
     'yard_window':    (900, 'lump', 'Q1 #30 yard sliding window'),
@@ -245,8 +245,8 @@ def estimate(key):
     if has('Maid_Room_Concealed_Door_Fluted_Walnut'): add('Doors & windows', 'Maid room door (concealed in fluted wall)', 'bedroom_door', 1)
     add('Doors & windows', 'Bathroom doors', 'toilet_door', 2)
     add('Doors & windows', 'Kitchen bi-fold glass, black or white opaque (open kitchen)' if open_k else 'Kitchen sliding pocket door (closed kitchen)', 'kitchen_bifold' if open_k else 'kitchen_slide')
-    sd = 2 if 'Study_Sliding_Doors_Fluted_Glass' in by else 1 if 'Study_Sliding_Door_Fluted_Glass' in by else 0
-    if sd: add('Doors & windows', 'Study sliding door, fluted glass', 'glass_slide', sd)
+    sd = 2 if 'Study_Sliding_Doors_Fluted_Glass' in by or 'Study_Sliding_Doors_Black_Glass' in by else 1 if 'Study_Sliding_Door_Fluted_Glass' in by else 0
+    if sd: add('Doors & windows', 'Study sliding door, black opaque glass' if 'Study_Sliding_Doors_Black_Glass' in by else 'Study sliding door, fluted glass', 'glass_slide', sd)
     add('Doors & windows', 'Sliding door to yard (no bottom track)', 'yard_door')
     add('Doors & windows', 'Fixed glass beside the yard door', 'yard_glass')
     add('Doors & windows', 'Yard sliding window', 'yard_window')

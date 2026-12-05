@@ -169,7 +169,7 @@
   "glass_slide": {
    "rate": 1200,
    "unit": "panel",
-   "source": "Q2 #31a $4,800 / 4 slim-frame fluted glass panels"
+   "source": "Q2 #31a $4,800 / 4 slim-frame glass panels"
   },
   "yard_door": {
    "rate": 800,
@@ -889,6 +889,16 @@
     },
     {
      "cat": "Doors & windows",
+     "item": "Study sliding door, black opaque glass",
+     "qty": 2,
+     "unit": "panel",
+     "rate": 1200,
+     "amount": 2400,
+     "source": "Q2 #31a $4,800 / 4 slim-frame glass panels",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
      "item": "Sliding door to yard (no bottom track)",
      "qty": 1,
      "unit": "lump",
@@ -1432,7 +1442,7 @@
      "note": ""
     }
    ],
-   "reno_total": 74172,
+   "reno_total": 76572,
    "optional_total": 5689,
    "furn_total": 33584
   },
@@ -1895,7 +1905,7 @@
      "unit": "panel",
      "rate": 1200,
      "amount": 1200,
-     "source": "Q2 #31a $4,800 / 4 slim-frame fluted glass panels",
+     "source": "Q2 #31a $4,800 / 4 slim-frame glass panels",
      "note": ""
     },
     {
@@ -2943,7 +2953,7 @@
      "unit": "panel",
      "rate": 1200,
      "amount": 1200,
-     "source": "Q2 #31a $4,800 / 4 slim-frame fluted glass panels",
+     "source": "Q2 #31a $4,800 / 4 slim-frame glass panels",
      "note": ""
     },
     {
@@ -6935,7 +6945,7 @@
      "unit": "panel",
      "rate": 1200,
      "amount": 1200,
-     "source": "Q2 #31a $4,800 / 4 slim-frame fluted glass panels",
+     "source": "Q2 #31a $4,800 / 4 slim-frame glass panels",
      "note": ""
     },
     {
@@ -7929,6 +7939,16 @@
     },
     {
      "cat": "Doors & windows",
+     "item": "Study sliding door, black opaque glass",
+     "qty": 2,
+     "unit": "panel",
+     "rate": 1200,
+     "amount": 2400,
+     "source": "Q2 #31a $4,800 / 4 slim-frame glass panels",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
      "item": "Sliding door to yard (no bottom track)",
      "qty": 1,
      "unit": "lump",
@@ -8463,18 +8483,18 @@
      "note": ""
     }
    ],
-   "reno_total": 74170,
+   "reno_total": 76570,
    "optional_total": 5689,
    "furn_total": 31417
   }
  },
  "summary": {
   "a": {
-   "reno": 74172,
+   "reno": 76572,
    "items": 33584,
    "appliances": 8391,
    "furniture": 25193,
-   "total": 107756,
+   "total": 110156,
    "optional": 5689
   },
   "b": {
@@ -8526,11 +8546,11 @@
    "optional": 5689
   },
   "h": {
-   "reno": 74170,
+   "reno": 76570,
    "items": 31417,
    "appliances": 8391,
    "furniture": 23026,
-   "total": 105587,
+   "total": 107987,
    "optional": 5689
   }
  }
