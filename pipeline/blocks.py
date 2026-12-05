@@ -274,15 +274,24 @@ def kitchen_common(c, stack=False):
     cabinet(it, '+y', 7940, 8450 if stack else 8640, 7560, 610, 0, 870, 1, 'white', 150, None, 'bar', base='mortar_y')
     B(it, 7940, 9290, 6950, 7580, 870, 900, 'quartz')
     if not stack: B(it, 8640, 9290, 8670, 9300, 870, 900, 'quartz')
-    cabinet(it, '+y', 8640, 9290, 7300, 350, 1500, 2650, 1, 'white', 0, [2250], 'bar'); cabinet(it, '-y', 8640, 9290, 8950, 350, 1800 if stack else 1500, 2650, 1, 'white', 0, [2250], 'bar')
-    # Ceiling drying rack along the window. With the stacked washer and dryer (1730 high, from y 8690) the rack is
-    # 1.2 m and stops 70 mm short of the stack, so it can be lowered to hang clothes without hitting it.
-    it = c.item('Steigen_Ceiling_Drying_Rack', 'Kitchen')
-    r0, r1 = (7380, 8620) if stack else (7380, 8870)
-    for yc in (r0 + 40, r1 - 40):
-        B(it, 8770, 9230, yc - 40, yc + 40, 2630, 2650, 'steel')
-        for xc in (8800, 9200): B(it, xc - 15, xc + 15, yc - 10, yc + 10, 2320, 2630, 'steel')
-    for xc in (8830, 8915, 9000, 9085, 9170): CYLY(it, xc, 2280, 15, r0, r1, 'steel', 12)
+    # no wall cabinet over the yard counter: the drying rack runs the length of the window and needs the room to come down
+    cabinet(it, '-y', 8640, 9290, 8950, 350, 1800 if stack else 1500, 2650, 1, 'white', 0, [2250], 'bar')
+    # Pulley ceiling drying rack along the window (as in the show flat): two pulley brackets screwed to the ceiling,
+    # cords down to a frame that carries five rods, and a cleat on the wall for the cord. Nothing above or below it
+    # in the way: it starts 150 mm off the north wall and stops 150 mm short of the wall cabinet / stacked washer-dryer.
+    it = c.item('Pulley_Ceiling_Drying_Rack', 'Kitchen')
+    r0, r1 = (7100, 8540) if stack else (7100, 8800)
+    zr = 2250                                                        # rods, raised
+    for yc in (r0 + 60, r1 - 60):
+        B(it, 8760, 9240, yc - 35, yc + 35, 2635, 2650, 'white')     # ceiling plate
+        for xc in (8800, 9200):
+            B(it, xc - 22, xc + 22, yc - 18, yc + 18, 2585, 2635, 'white')   # pulley housing
+            B(it, xc - 2, xc + 2, yc - 2, yc + 2, zr + 30, 2585, 'charcoal')  # cord
+        B(it, 8790, 9210, yc - 15, yc + 15, zr + 20, zr + 34, 'steel')   # carrier bar the rods sit on
+    for xc in (8830, 8915, 9000, 9085, 9170): CYLY(it, xc, zr, 14, r0, r1, 'steel', 12)
+    B(it, 9205, 9235, 6950, r0 + 25, 2625, 2650, 'white')             # cord channel along the ceiling to the north wall
+    B(it, 9205, 9235, 6950, 6975, 1380, 2625, 'white')                 # and down it, above the counter
+    B(it, 9200, 9240, 6950, 6985, 1300, 1380, 'steel')                 # wall cleat
 
 def kitchen_open(c, lay='Kitchen_Open'):
     B, cabinet, krun, CYL, PRZ, RRECT = c.B, c.cabinet, c.krun, c.CYL, c.PRZ, c.RRECT
