@@ -73,11 +73,17 @@ def build(c):
         if pillow_at_y0: P.soft_slab(c, it, c.RRECT(x0 + 60, x1 - 60, y0 + 30, y0 + 380, 60, 4), 50, 160, 'linen2', 45, 3)
         else: P.soft_slab(c, it, c.RRECT(x0 + 60, x1 - 60, y1 - 380, y1 - 30, 60, 4), 50, 160, 'linen2', 45, 3)
         return y1
-    # Dryer under the counter, slim washer on the floor: legs under the counter (bay x 8550-9290, 870 high), head at the
-    # washer. Between the box-up and the wall the head end has 660 mm, so the mattress is squeezed 40 mm there.
-    it = c.item('Yard_Mattress_700x1800_Head_at_Washer_Legs_under_Counter', 'Yard_Mattress_Night_Split')
-    okemia(it, 8628, 9290, 6958, False)
-    P.soft_slab(c, it, c.RRECT(8660, 9260, 6990, 7900, 40, 4), 50, 100, 'duvet', 20, 2)
+    # Dryer under the counter, standard washer (600 deep) on the floor: head at the washer, legs under the counter
+    # (bay x 8550-9290, 870 high). The yard leaves 1735 mm, so the last 65 mm at the feet turns up against the north
+    # wall. Between the box-up and the wall the head end has 660 mm, so the mattress is squeezed 40 mm there.
+    it = c.item('Yard_Mattress_700x1800_Head_at_Washer_Feet_Turned_up_under_Counter', 'Yard_Mattress_Night_Split')
+    y1 = 8688
+    for k in range(4):
+        a, b = y1 - (k + 1) * 450 + (2 if k < 3 else 0), y1 - k * 450 - (2 if k else 0)
+        P.soft_slab(c, it, c.RRECT(8628, 9290, max(a, 7008), b, 25, 3), 0, 50, 'matf', 15, 2)
+    c.B(it, 8640, 9278, 6958, 7008, 0, 115, 'matf')                                              # the end turned up at the wall
+    P.soft_slab(c, it, c.RRECT(8688, 9230, y1 - 380, y1 - 30, 60, 4), 50, 160, 'linen2', 45, 3)  # pillow at the washer
+    P.soft_slab(c, it, c.RRECT(8660, 9260, 7010, 7900, 40, 4), 50, 100, 'duvet', 20, 2)
     # Washer and dryer stacked in the corner: the stack leaves 1675 mm from the north wall, 125 mm short of the 1800 mm
     # mattress, so its last section folds up against the stack. Head under the counter.
     it = c.item('Yard_Mattress_700x1800_Head_under_Counter_Last_Section_Folded', 'Yard_Mattress_Night')
@@ -91,7 +97,7 @@ def build(c):
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS,
           ('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split']), ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day'])]),
-          ('Washer & dryer', [('', 'Dryer under the counter, slim washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night']),
+          ('Washer & dryer', [('', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night']),
                               ('.stack', 'Stacked in the corner', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split'])]),
           VC.BR2]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
@@ -104,7 +110,7 @@ VIEWS = VC.HEAD + [
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
  ('Bedroom 3 study – from window side', (7000, 1450, 1650), (6800, 3400, 900), 85, '', 'open'),
- ('Yard – slim washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
+ ('Yard – washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
  ('Yard – dryer under the counter', (8700, 8600, 1500), (8250, 7100, 450), 80, ''),
  ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
  ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat'),
@@ -117,6 +123,6 @@ DIMS = [((9285, 6965), (9285, 8640), 'Helper mattress 700 × 1800'), ((5850, 140
 INFO = ("Plan D. No study room – bedroom 3 is the study with two 1000 mm standing desks facing the window, and no bed. Hall tall cabinets and the seamless marble TV wall as in the earlier design "
         "(rebuilt from their dimensions, so details are simplified). Kitchen: closed or open with bi-fold glass; open keeps the stove-side top cabinets and a ducted hood. "
         "Removing the kitchen front wall must be confirmed with HDB / your ID. Power points and trunking are indicative."
-        " Service yard: the dryer stands on the floor under the yard counter and drains along the skirting to the floor trap; a slim washer (530 mm deep) stands on the floor by the pipes."
-        " The helper's foldable mattress (700 × 1800 × 50) folds away under the counter by day; at night it lies along the window, head at the washer and legs under the counter."
+        " Service yard: the dryer stands on the floor under the yard counter and drains along the skirting to the floor trap; the washer stands on the floor by the pipes."
+        " The helper's foldable mattress (700 × 1800 × 50) folds away under the counter by day; at night it lies along the window, head at the washer and legs under the counter, the last few centimetres turned up against the wall."
         " The old way, washer and dryer stacked in the corner, is under Design.")
