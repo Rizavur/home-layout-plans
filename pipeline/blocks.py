@@ -275,11 +275,14 @@ def kitchen_common(c, stack=False):
     B(it, 7940, 9290, 6950, 7580, 870, 900, 'quartz')
     if not stack: B(it, 8640, 9290, 8670, 9300, 870, 900, 'quartz')
     cabinet(it, '+y', 8640, 9290, 7300, 350, 1500, 2650, 1, 'white', 0, [2250], 'bar'); cabinet(it, '-y', 8640, 9290, 8950, 350, 1800 if stack else 1500, 2650, 1, 'white', 0, [2250], 'bar')
+    # Ceiling drying rack along the window. With the stacked washer and dryer (1730 high, from y 8690) the rack is
+    # 1.2 m and stops 70 mm short of the stack, so it can be lowered to hang clothes without hitting it.
     it = c.item('Steigen_Ceiling_Drying_Rack', 'Kitchen')
-    for yc in (7420, 8830):
+    r0, r1 = (7380, 8620) if stack else (7380, 8870)
+    for yc in (r0 + 40, r1 - 40):
         B(it, 8770, 9230, yc - 40, yc + 40, 2630, 2650, 'steel')
         for xc in (8800, 9200): B(it, xc - 15, xc + 15, yc - 10, yc + 10, 2320, 2630, 'steel')
-    for xc in (8830, 8915, 9000, 9085, 9170): CYLY(it, xc, 2280, 15, 7380, 8870, 'steel', 12)
+    for xc in (8830, 8915, 9000, 9085, 9170): CYLY(it, xc, 2280, 15, r0, r1, 'steel', 12)
 
 def kitchen_open(c, lay='Kitchen_Open'):
     B, cabinet, krun, CYL, PRZ, RRECT = c.B, c.cabinet, c.krun, c.CYL, c.PRZ, c.RRECT
