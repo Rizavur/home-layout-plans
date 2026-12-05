@@ -109,8 +109,7 @@ def build(c):
 HIDE_DEF = ['Ceiling', 'Beams_Highlight', 'Structural_Highlight', 'Kitchen_Door_Closed', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed', 'Power_Points', 'Aircon_Trunking']
 _KITCHEN_B = {
     'closed': {'label': 'Closed kitchen', 'hide': ['Kitchen_Door_Open', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
-    'open': {'label': 'Open kitchen – glass folded away', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open', 'Kitchen_Glass_Closed']},
-    'open_glass': {'label': 'Open kitchen – glass closed', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open', 'Kitchen_Glass_Open']},
+    'open': {'label': 'Open kitchen', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open']},
 }
 GROUPS = [('Kitchen', [(k, v['label'], v['hide']) for k, v in _KITCHEN_B.items()]), VC.KITCHEN_GLASS, VC.BR2]
 MODES, MODE_GROUPS = VC.combine(GROUPS)

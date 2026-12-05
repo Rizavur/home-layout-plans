@@ -32,6 +32,7 @@ def _view_json(mod, v):
     tag = v[5] if len(v) > 5 else None
     out = {'name': norm_name(v[0]), 'eye': v[1], 'target': v[2], 'fov': v[3], 'tag': v[4], 'mode': _mode_key(mod, tag) if tag else None}
     if tag and getattr(mod, 'GROUPS', None): out['sel'] = {str(k): o for k, o in VC.view_sel(mod.GROUPS, tag).items()}
+    if len(v) > 6: out['openings'] = v[6]
     return out
 
 

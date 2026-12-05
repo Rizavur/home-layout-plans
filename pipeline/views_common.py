@@ -35,8 +35,8 @@ def tail(br3_view=True):
     ]
     return v
 KITCHEN_OPEN_VIEWS = [
- ('OPEN kitchen – glass folded away', (5800, 4300, 1650), (6300, 8500, 900), 80, '', 'open'),
- ('OPEN kitchen – glass closed (cooking)', (5800, 4300, 1650), (6300, 8500, 900), 80, '', 'open_glass'),
+ ('OPEN kitchen – glass folded away', (5800, 4300, 1650), (6300, 8500, 900), 80, '', 'open', {'d:Kitchen glass': True}),
+ ('OPEN kitchen – glass closed (cooking)', (5800, 4300, 1650), (6300, 8500, 900), 80, '', 'open', {'d:Kitchen glass': False}),
  ('OPEN kitchen – counter and tall units', (5300, 7300, 1650), (7700, 7100, 1100), 80, '', 'open'),
  ('OPEN kitchen – stove side top cabinets', (6000, 7550, 1650), (6200, 9300, 1400), 80, '', 'open'),
  ('OPEN kitchen – towards dining and living', (6600, 8550, 1600), (4800, 4600, 1000), 85, '', 'open'),
@@ -47,8 +47,7 @@ KITCHEN_OPEN_VIEWS = [
  ('Kitchen (closed) – from the dining side', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'closed'),
 ]
 KMODES = {
-    'open': {'label': 'Open kitchen – glass folded away', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open', 'Kitchen_Glass_Closed']},
-    'open_glass': {'label': 'Open kitchen – glass closed', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open', 'Kitchen_Glass_Open']},
+    'open': {'label': 'Open kitchen', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open']},
     'closed': {'label': 'Closed kitchen', 'hide': ['Kitchen_Door_Open', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
 }
 # ---------------------------------------------------------------- layout options that mix and match

@@ -27,6 +27,11 @@ export function optionsForView(view: View, current: ViewOptions, modes: Record<s
     if (modes[k]) next.mode = k;
   } else if (view.mode && modes[view.mode]) next.mode = view.mode;
   if (view.tag === 'services') { next.pwr = true; next.ac = true; }
+  if (view.openings) {
+    const open = new Set(next.open || []);
+    for (const [k, on] of Object.entries(view.openings)) { if (on) open.add(k); else open.delete(k); }
+    next.open = [...open];
+  }
   return next;
 }
 

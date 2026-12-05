@@ -93,7 +93,7 @@ export class Viewer {
   /** time of the last camera movement; ambient occlusion is added once the view has been still for a moment */
   private lastMove = 0;
   private aoDone = false;
-  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: [] };
+  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass'] };
   viewTag: ViewTag = '';
   currentView: View | null = null;
   theme = 'lux';
@@ -573,6 +573,7 @@ export class Viewer {
     if (!o.cur || tag === 'plan') hide.add('Curtains');
     const doors = this.plan?.doors || [], open = new Set(o.open || []);
     const goal = doors.map((_, i) => (open.has(openingKey(doors, i)) ? 1 : 0));
+    doors.forEach((d, i) => { if (d.swap) for (const l of goal[i] ? d.swap.shut : d.swap.open) hide.add(l); });
     if (goal.length !== this.doorGoal.length || goal.some((g, i) => g !== this.doorGoal[i])) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }
     for (const [name, grp] of Object.entries(this.layers)) grp.visible = !hide.has(name);
     this.dimGroup.visible = o.lab;

@@ -261,6 +261,10 @@ def apply(key, verbose=True):
     # kitchen pocket door (closed kitchen plans): the shut leaf slides 930 mm into the pocket; the separate
     # "in the pocket" copy is no longer needed
     out = [ch for ch in out if ch['layer'] != 'Kitchen_Door_Open']
+    if any(ch['layer'].startswith('Kitchen_Glass_Closed') for ch in out):
+        d['doors'].append({'name': 'Kitchen glass', 'kind': 'door', 'p': [0, 0], 'a': 0, 'layer': 'Kitchen_Open',
+                           'swap': {'shut': ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Closed_White'],
+                                    'open': ['Kitchen_Glass_Open_Black', 'Kitchen_Glass_Open_White']}})
     kd = [ch for ch in out if ch['layer'] == 'Kitchen_Door_Closed']
     if kd:
         i = len(d['doors'])
