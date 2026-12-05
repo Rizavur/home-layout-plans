@@ -14,13 +14,13 @@ import numpy as np
 #  bedroom doors swing into the bedrooms, bathroom bi-folds fold into the bathrooms.
 #  Hinge sides follow the handles in the base model (sketchup_src/05_library.py build_fixtures).
 LEAVES = [
-    ('Bedroom 3', (7549, 8450, 3830, 3870), 'x1', '-y', 'hinged'),
-    ('Bedroom 2', (8750, 9650, 3830, 3870), 'x0', '-y', 'hinged'),
-    ('Master', (10180, 10220, 4050, 4850), 'y0', '+x', 'hinged'),
-    ('Common bath', ((8875, 9350), (9350, 9825), 5030, 5070), 'x0', '+y', 'bifold'),
-    ('Ensuite', ((11865, 12340), (11390, 11865), 5030, 5070), 'x1', '+y', 'bifold'),
+    ('Bedroom 3', (7550, 8449, 3830, 3870), 'x1', '-y', 'hinged'),
+    ('Bedroom 2', (8751, 9649, 3830, 3870), 'x0', '-y', 'hinged'),
+    ('Master', (10180, 10220, 4051, 4849), 'y0', '+x', 'hinged'),
+    ('Common bath', ((8876, 9349), (9351, 9824), 5030, 5070), 'x0', '+y', 'bifold'),
+    ('Ensuite', ((11866, 12339), (11391, 11864), 5030, 5070), 'x1', '+y', 'bifold'),
 ]
-TARGET = {'hinged': math.radians(90), 'bifold': math.radians(80)}
+TARGET = {'hinged': math.radians(90), 'bifold': math.radians(88)}
 
 # Openable windows: every casement opens out by 70° and every top-row pane is top-hung and tilts out 30°, as in
 # the show flat; only the frosted bottom row of the living-room windows is fixed.
