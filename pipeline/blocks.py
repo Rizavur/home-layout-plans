@@ -305,8 +305,8 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
 
 def yard_laundry_split(c, lay='Yard_Laundry_Split'):
     """Plan D's yard laundry: the dryer stands on the floor under the counter by the yard door, beside the helper's
-    mattress, and drains along the skirting to the floor trap; the washer stands alone by the pipes on a 400 mm concrete
-    shelf, with legroom under it for the mattress's foot end."""
+    mattress, and drains along the skirting to the floor trap; a slim washer (530 deep) stands on the floor by the pipes,
+    leaving the 1800 mm for the mattress, head at the washer and legs under the counter."""
     B, CYLY = c.B, c.CYLY
     it = c.item('Dryer_under_Yard_Counter', lay)
     B(it, 7950, 8550, 6960, 7560, 0, 850, 'appl')
@@ -314,14 +314,10 @@ def yard_laundry_split(c, lay='Yard_Laundry_Split'):
     it = c.item('Dryer_Socket_and_Condensate_Hose_to_Floor_Trap', lay)
     B(it, 8570, 8650, 6950, 6962, 300, 380, 'white')                                    # new 13 A socket under the counter
     B(it, 8550, 9282, 6955, 6975, 100, 120, 'white')                                    # hose along the north skirting ...
-    B(it, 9262, 9282, 6975, 9270, 100, 120, 'white')                                    # ... the east skirting ...
-    B(it, 8640, 9282, 9250, 9270, 100, 120, 'white')                                    # ... and under the shelf to the trap
-    it = c.item('Washer_Concrete_Shelf_400_with_Legroom', lay)
-    B(it, 8630, 9290, 8690, 9290, 350, 450, 'mortar_y')                                 # RC slab cast into the south and east walls
-    B(it, 8630, 8645, 8690, 9290, 300, 350, 'steel')                                    # steel angle on the box-up side
-    it = c.item('Washing_Machine_on_Shelf', lay)
-    B(it, 8660, 9260, 8690, 9290, 450, 1300, 'appl')
-    CYLY(it, 8960, 880, 170, 8690, 8665, 'steel', 28); CYLY(it, 8960, 880, 130, 8665, 8660, 'screen', 28)
+    B(it, 9262, 9282, 6975, 8760, 100, 120, 'white')                                    # ... and the east skirting to the washer
+    it = c.item('Slim_Washing_Machine_530_deep', lay)
+    B(it, 8660, 9260, 8760, 9290, 0, 850, 'appl')
+    CYLY(it, 8960, 430, 170, 8760, 8735, 'steel', 28); CYLY(it, 8960, 430, 130, 8735, 8730, 'screen', 28)
     # no wall cabinets: the rack runs from the north wall over the counter and the washer
     drying_rack(c, lay, 7100, 9150, 'north')
 

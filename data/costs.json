@@ -26,11 +26,6 @@
    "unit": "lump",
    "source": "Q2 #29d (Q1 #5 $400)"
   },
-  "washer_shelf": {
-   "rate": 450,
-   "unit": "lump",
-   "source": "estimate: RC shelf cast into the yard walls, 400 mm high"
-  },
   "dryer_point": {
    "rate": 200,
    "unit": "lump",
@@ -3812,16 +3807,6 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Concrete washer shelf, 400 mm high, legroom under it",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 450,
-     "amount": 450,
-     "source": "estimate: RC shelf cast into the yard walls, 400 mm high",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
      "item": "Dryer under the yard counter: socket + condensate hose",
      "qty": 1,
      "unit": "lump",
@@ -4525,7 +4510,7 @@
      "note": ""
     }
    ],
-   "reno_total": 75984,
+   "reno_total": 75534,
    "optional_total": 5689,
    "furn_total": 32521
   },
@@ -8539,11 +8524,11 @@
    "optional": 5689
   },
   "d": {
-   "reno": 75984,
+   "reno": 75534,
    "items": 32521,
    "appliances": 8991,
    "furniture": 23530,
-   "total": 108505,
+   "total": 108055,
    "optional": 5689
   },
   "e": {
