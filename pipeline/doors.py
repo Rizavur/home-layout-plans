@@ -49,7 +49,9 @@ WINDOWS = (_south('Living – west window', [(600, 1092), (1142, 1658), (1708, 2
               ('Service yard', (9320, 9390, 8175, 8638, 1050, 2350), 'y1', '+x', False),
               ('Service yard', (9320, 9390, 8689, 9148, 1052, 2348), 'y1', '+x', True),
               ('Kitchen side lights', (7865, 7915, 7338, 7574, 1052, 2248), 'y0', '+x', 'handle'),
-              ('Kitchen side lights', (7865, 7915, 8629, 8865, 1052, 2248), 'y1', '+x', 'handle')])
+              ('Kitchen side lights', (7865, 7915, 8629, 8865, 1052, 2248), 'y1', '+x', 'handle'),
+              # the glazed yard door (its lever sticks out to x 7950): hinged by the pipes, opens into the yard
+              ('Service yard door', (7868, 7952, 7679, 8524, 10, 2247), 'y1', '+x', True)])
 FRAME_MAT, HANDLE_MAT = 'Window_Frame_Powder_Coat_Grey', 'Window_Handle_Dark_Grey'
 NEW_MATS = {HANDLE_MAT: {'c': [52, 54, 57], 'a': 1.0, 'e': False}}
 
@@ -259,7 +261,7 @@ def apply(key, verbose=True):
     d = json.load(open(path))
     # undo an earlier run, so the split starts from the plain layer
     old = d.get('doors') or []
-    old_win = [i for i, x in enumerate(old) if x.get('kind') == 'window']
+    old_win = [i for i, x in enumerate(old) if x.get('kind') == 'window' or x.get('name') == 'Service yard']
     for ch in d['chunks']:
         if not ch.get('synth'): ch.pop('door', None)
     d['doors'] = []
@@ -312,6 +314,8 @@ def apply(key, verbose=True):
     out, wins = _windows(out)
     for k, v in NEW_MATS.items(): d['mats'].setdefault(k, v)
     for (entry, parts) in wins:
+        if entry['room'] == 'Service yard door':          # a door, not a window: swings 90° on the hinge at its outer face
+            entry.update(name='Service yard', kind='door', p=[7912, 8524], a=round(-math.radians(90), 4)); entry.pop('room')
         i = len(d['doors']); d['doors'].append(entry)
         for mat, arr in sorted(parts.items()):
             out.append({'layer': 'Windows', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': i, 'synth': True})
