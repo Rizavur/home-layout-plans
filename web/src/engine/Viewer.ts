@@ -435,7 +435,7 @@ export class Viewer {
     const frosted = /Fluted|Frosted|Opal/.test(name);
     const mat = new THREE.MeshStandardMaterial({
       color: colour, roughness, metalness: metal ? 0.8 : 0, side: THREE.DoubleSide, envMapIntensity: 0.9,
-      transparent: glassy, opacity: glassy ? (frosted ? 0.82 : Math.max(0.12, m.a * 0.55)) : 1, depthWrite: !glassy,
+      transparent: glassy, opacity: glassy ? (frosted ? 0.82 : /Tinted/.test(name) ? 0.72 : Math.max(0.12, m.a * 0.55)) : 1, depthWrite: !glassy,
     });
     mat.name = name;
     if (frosted) { mat.roughness = 0.4; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.22; }   // frosted glass glows with the light passing through it

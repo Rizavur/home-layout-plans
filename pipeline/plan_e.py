@@ -62,7 +62,7 @@ def build(c):
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     K.power_common(c, [('f', 1900, 0, 4700, 0), ('f', 2880, 0, 3350, 0), ('x', 290, 1, 2700, 300), ('x', 5550, -1, 2000, 300), ('x', 4940, 1, 7200, 1150), ('x', 8535, -1, 1750, 1050, True)])
     K.trunking_common(c, [])
-GROUPS = [VC.KITCHEN,
+GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS,
           ('Bedroom 3', [('', 'Queen bed', ['Option_B_Bedroom3_Desks']), ('.br3desk', 'Study with 2 standing desks', ['Option_A_Bedroom3_Bed'])]),
           VC.BR2]
 MODES, MODE_GROUPS = VC.combine(GROUPS)

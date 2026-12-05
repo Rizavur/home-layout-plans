@@ -76,7 +76,7 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(MX0 + 30, MX1 - 30, MY0 + 30, MY0 + 900, 40, 4), 100, 150, 'duvet', 25, 2)    # blanket over the feet end
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('y', 350, 1, 6450, 1050, True), ('y', 350, 1, 7550, 1050), ('x', 8550, -1, 3100, 650), ('x', 4940, 1, 7200, 1150)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
-GROUPS = [VC.KITCHEN,
+GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS,
           ('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night']), ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day'])]),
           VC.BR2]
 MODES, MODE_GROUPS = VC.combine(GROUPS)

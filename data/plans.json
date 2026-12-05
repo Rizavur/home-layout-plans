@@ -10,11 +10,11 @@
    "Closed kitchen, walls kept as built"
   ],
   "cost": {
-   "reno": 76620,
+   "reno": 76572,
    "items": 33584,
    "appliances": 8391,
    "furniture": 25193,
-   "total": 110204,
+   "total": 110156,
    "optional": 5689
   }
  },
@@ -29,11 +29,11 @@
    "Open or closed kitchen with bi-fold glass"
   ],
   "cost": {
-   "reno": 81865,
+   "reno": 81817,
    "items": 35595,
    "appliances": 8991,
    "furniture": 26604,
-   "total": 117460,
+   "total": 117412,
    "optional": 5689
   }
  },
@@ -148,11 +148,11 @@
    "Study room by the kitchen, bedroom 3 bed or desks"
   ],
   "cost": {
-   "reno": 76618,
+   "reno": 76570,
    "items": 31417,
    "appliances": 8391,
    "furniture": 23026,
-   "total": 108035,
+   "total": 107987,
    "optional": 5689
   }
  }

@@ -730,20 +730,20 @@
     {
      "cat": "Kitchen & yard",
      "item": "Dining-wall top + bottom cabinets",
-     "qty": 6.4,
+     "qty": 6.3,
      "unit": "ft",
      "rate": 305,
-     "amount": 1952,
+     "amount": 1922,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, dining wall",
-     "qty": 6.4,
+     "qty": 6.3,
      "unit": "ft",
      "rate": 178,
-     "amount": 1139,
+     "amount": 1121,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -1442,7 +1442,7 @@
      "note": ""
     }
    ],
-   "reno_total": 76620,
+   "reno_total": 76572,
    "optional_total": 5689,
    "furn_total": 33584
   },
@@ -1721,20 +1721,20 @@
     {
      "cat": "Kitchen & yard",
      "item": "Dining-wall top + bottom cabinets",
-     "qty": 6.4,
+     "qty": 6.3,
      "unit": "ft",
      "rate": 305,
-     "amount": 1952,
+     "amount": 1922,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, dining wall",
-     "qty": 6.4,
+     "qty": 6.3,
      "unit": "ft",
      "rate": 178,
-     "amount": 1139,
+     "amount": 1121,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -2480,7 +2480,7 @@
      "note": ""
     }
    ],
-   "reno_total": 81865,
+   "reno_total": 81817,
    "optional_total": 5689,
    "furn_total": 35595
   },
@@ -2778,7 +2778,7 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Fluted laminate back panel on the counter",
+     "item": "White laminate back panel on the counter",
      "qty": 1,
      "unit": "lump",
      "rate": 1000,
@@ -2938,7 +2938,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -3818,7 +3818,7 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Fluted laminate back panel on the counter",
+     "item": "White laminate back panel on the counter",
      "qty": 1,
      "unit": "lump",
      "rate": 1000,
@@ -3948,7 +3948,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -4798,7 +4798,7 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Fluted laminate back panel on the counter",
+     "item": "White laminate back panel on the counter",
      "qty": 1,
      "unit": "lump",
      "rate": 1000,
@@ -4938,7 +4938,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -5780,7 +5780,7 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Fluted laminate back panel on the counter",
+     "item": "White laminate back panel on the counter",
      "qty": 1,
      "unit": "lump",
      "rate": 1000,
@@ -5910,7 +5910,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -6770,7 +6770,7 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Fluted laminate back panel on the counter",
+     "item": "White laminate back panel on the counter",
      "qty": 1,
      "unit": "lump",
      "rate": 1000,
@@ -6930,7 +6930,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -7780,20 +7780,20 @@
     {
      "cat": "Kitchen & yard",
      "item": "Dining-wall top + bottom cabinets",
-     "qty": 6.4,
+     "qty": 6.3,
      "unit": "ft",
      "rate": 305,
-     "amount": 1952,
+     "amount": 1922,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, dining wall",
-     "qty": 6.4,
+     "qty": 6.3,
      "unit": "ft",
      "rate": 178,
-     "amount": 1139,
+     "amount": 1121,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -8483,26 +8483,26 @@
      "note": ""
     }
    ],
-   "reno_total": 76618,
+   "reno_total": 76570,
    "optional_total": 5689,
    "furn_total": 31417
   }
  },
  "summary": {
   "a": {
-   "reno": 76620,
+   "reno": 76572,
    "items": 33584,
    "appliances": 8391,
    "furniture": 25193,
-   "total": 110204,
+   "total": 110156,
    "optional": 5689
   },
   "b": {
-   "reno": 81865,
+   "reno": 81817,
    "items": 35595,
    "appliances": 8991,
    "furniture": 26604,
-   "total": 117460,
+   "total": 117412,
    "optional": 5689
   },
   "c": {
@@ -8546,11 +8546,11 @@
    "optional": 5689
   },
   "h": {
-   "reno": 76618,
+   "reno": 76570,
    "items": 31417,
    "appliances": 8391,
    "furniture": 23026,
-   "total": 108035,
+   "total": 107987,
    "optional": 5689
   }
  }

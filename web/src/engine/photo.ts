@@ -142,7 +142,10 @@ export class PhotoRenderer {
       let rep = physical[m.uuid];
       if (!rep) {
         const name = m.name || '';
-        if (m.transparent && m.opacity < 1) {
+        if (m.transparent && m.opacity < 1 && /Tinted/.test(name)) {
+          // tinted (smoked) glass: clear and glossy, but dark – only part of the light gets through
+          rep = new THREE.MeshPhysicalMaterial({ color: m.color, transmission: 0.45, ior: 1.5, thickness: 0, roughness: 0.03, metalness: 0, side: THREE.DoubleSide });
+        } else if (m.transparent && m.opacity < 1) {
           // glass: real transmission instead of see-through alpha
           const frosted = /Fluted|Frosted|Smoked|Opal|Curtain/.test(name);
           rep = new THREE.MeshPhysicalMaterial({ color: frosted ? m.color : m.color.clone().lerp(new THREE.Color(0xffffff), 0.75), transmission: 1, ior: 1.5, thickness: 0, roughness: frosted ? (/Curtain/.test(name) ? 0.7 : 0.35) : 0.0, metalness: 0, side: THREE.DoubleSide });

@@ -58,6 +58,12 @@ KMODES = {
 # option). A view may name a partial key ('closed', '.sofabed'): only the groups it names change.
 KITCHEN = ('Kitchen', [(k, v['label'], v['hide']) for k, v in KMODES.items()])
 BR2_SOFA = ['BR2_Sofa_Bed', 'BR2_Sofa_Bed_Open', 'BR2_Sofa_Bed_Art']
+KITCHEN_GLASS = ('Kitchen glass', [
+    ('', 'Black tinted', ['Kitchen_Glass_Closed_White', 'Kitchen_Glass_Open_White']),
+    ('.white', 'White frosted', ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Open_Black']),
+])
+# the kitchen options name the glass layers without a tint: they cover both tints
+_TINTED = {'Kitchen_Glass_Closed': ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Closed_White'], 'Kitchen_Glass_Open': ['Kitchen_Glass_Open_Black', 'Kitchen_Glass_Open_White']}
 BR2 = ('Bedroom 2', [
     ('', 'Kids floor bed', ['BR2_Sofa_Bed', 'BR2_Sofa_Bed_Open', 'BR2_Sofa_Bed_Art']),
     ('.sofabed', 'Haven 3-seater sofa bed', ['BR2_Kids_Bed', 'BR2_Sofa_Bed_Open']),
@@ -75,7 +81,8 @@ def combine(groups):
         hide = []
         for o in opts:
             for h in o[2]:
-                if h not in hide: hide.append(h)
+                for h2 in [h] + _TINTED.get(h, []):
+                    if h2 not in hide: hide.append(h2)
         modes[key] = {'label': ' · '.join(o[1] for o in opts), 'hide': hide, 'sel': list(sel)}
     page = [{'label': g[0], 'options': [{'part': o[0], 'label': o[1]} for o in g[1]]} for g in groups]
     return modes, page

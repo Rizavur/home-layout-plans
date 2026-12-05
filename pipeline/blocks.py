@@ -201,21 +201,28 @@ def led(c, extra):
 def kitchen_closed(c, lay='Kitchen_Closed'):
     B, cabinet, krun, CYL, PRZ, RRECT = c.B, c.cabinet, c.krun, c.CYL, c.PRZ, c.RRECT
     kitchen_front_wall(c, lay)
+    # The entrance side stays low: base drawers and worktop start right at the door, and the sliding door parks in a
+    # slim pocket behind them. The tall larder (with the microwave) stands at the far end, by the yard.
+    it = c.item('Kitchen_Door_Pocket_Lining', lay)
+    B(it, 4940, 5890, 6900, 6915, 0, 2250, 'white'); B(it, 4940, 4955, 6800, 6900, 0, 2105, 'white'); B(it, 4940, 5890, 6800, 6915, 2250, 2650, 'white')
     it = c.item('Kitchen_Tall_Larder_Dry_Goods_with_Microwave_and_Door_Pocket', lay)
-    cabinet(it, '+y', 4940, 5413, 7500, 600, 0, 2650, 1, 'white', 100, [1350, 2250], 'bar', hm='gold')
-    cabinet(it, '+y', 5417, 5890, 7500, 600, 0, 1350, 1, 'white', 100, None, 'bar', hm='gold')
-    B(it, 5417, 5890, 6920, 7460, 1350, 1753, 'white'); B(it, 5440, 5867, 7460, 7498, 1368, 1735, 'appl'); B(it, 5462, 5770, 7497, 7500, 1400, 1700, 'glassblk')
-    cabinet(it, '+y', 5417, 5890, 7500, 600, 1753, 2650, 1, 'white', 0, [2250], 'bar', hm='gold')
+    cabinet(it, '+y', 6890, 7363, 7500, 700, 0, 2650, 1, 'white', 100, [1350, 2250], 'bar', hm='gold')
+    cabinet(it, '+y', 7367, 7840, 7500, 700, 0, 1350, 1, 'white', 100, None, 'bar', hm='gold')
+    B(it, 7367, 7840, 6820, 7460, 1350, 1753, 'white'); B(it, 7390, 7817, 7460, 7498, 1368, 1735, 'appl'); B(it, 7412, 7720, 7497, 7500, 1400, 1700, 'glassblk')
+    cabinet(it, '+y', 7367, 7840, 7500, 700, 1753, 2650, 1, 'white', 0, [2250], 'bar', hm='gold')
     it = c.item('Kitchen_Base_Drawers_Dining_Wall', lay)
-    krun(it, '+y', 7400, 600, 0, 870, 150, [(5890, 6540, 'drawers4'), (6540, 7190, 'drawers'), (7190, 7840, 'drawers')], 'top')
+    krun(it, '+y', 7500, 585, 0, 870, 150, [(4955, 5890, 'drawers4')], 'top')
+    krun(it, '+y', 7500, 700, 0, 870, 150, [(5890, 6390, 'drawers'), (6390, 6890, 'drawers')], 'top')
     it = c.item('Kitchen_Wall_Cabinets_Dining_Wall', lay)
-    krun(it, '+y', 7150, 350, 1500, 2650, 0, [(5890, 6540, 'door2'), (6540, 7190, 'door2'), (7190, 7840, 'door2')], 'bottom')
+    krun(it, '+y', 7250, 335, 1500, 2250, 0, [(4955, 5422, 'door'), (5422, 5890, 'door')], 'bottom')
+    krun(it, '+y', 7250, 450, 1500, 2650, 0, [(5890, 6390, 'door'), (6390, 6890, 'door')], 'bottom')
     it = c.item('Sintered_Stone_Top_and_Backsplash_Dining_Wall', lay)
-    B(it, 5890, 7840, 6800, 7420, 870, 900, 'sintered'); B(it, 5890, 7840, 6800, 6815, 900, 1500, 'sintered')
+    B(it, 4955, 5890, 6915, 7520, 870, 900, 'sintered'); B(it, 5890, 6890, 6800, 7520, 870, 900, 'sintered')
+    B(it, 4955, 5890, 6915, 6930, 900, 1500, 'sintered'); B(it, 5890, 6890, 6800, 6815, 900, 1500, 'sintered')
     it = c.item('Kitchen_Appliance_Garage', lay)
-    B(it, 7190, 7208, 6815, 7150, 900, 1494, 'white'); B(it, 7822, 7840, 6815, 7150, 900, 1494, 'white'); B(it, 7208, 7822, 6815, 6830, 900, 1494, 'walnut')
-    B(it, 7208, 7822, 6830, 7150, 1474, 1494, 'white'); CYL(it, 7300, 6960, 82, 900, 1130, 'steel', 20); CYL(it, 7500, 6975, 135, 900, 1120, 'appl', 24)
-    it = c.item('Kitchen_LED_Dining_Wall', 'LED_Strips' if lay == 'Kitchen' else lay); B(it, 5910, 7180, 7100, 7120, 1494, 1500, 'led')
+    B(it, 6272, 6290, 6815, 7150, 900, 1494, 'white'); B(it, 6872, 6890, 6815, 7150, 900, 1494, 'white'); B(it, 6290, 6872, 6815, 6830, 900, 1494, 'walnut')
+    B(it, 6290, 6872, 6830, 7150, 1474, 1494, 'white'); CYL(it, 6390, 6960, 82, 900, 1130, 'steel', 20); CYL(it, 6600, 6975, 135, 900, 1120, 'appl', 24)
+    it = c.item('Kitchen_LED_Dining_Wall', 'LED_Strips' if lay == 'Kitchen' else lay); B(it, 4975, 6250, 7200, 7220, 1494, 1500, 'led')
     it = c.item('Kitchen_Door_Frame_and_Track', lay)
     B(it, 3990, 4010, 6700, 6850, 0, 2130, 'metal'); B(it, 3990, 4940, 6700, 6850, 2130, 2250, 'white'); B(it, 3990, 5890, 6852, 6898, 2105, 2130, 'metal')
     for (nm, dl, x0) in (('Kitchen_Sliding_Door_CLOSED', 'Kitchen_Door_Closed', 3995), ('Kitchen_Sliding_Door_OPEN_in_pocket', 'Kitchen_Door_Open', 4925)):
@@ -279,10 +286,7 @@ def kitchen_open(c, lay='Kitchen_Open'):
     it = c.item('KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back', lay)
     krun(it, '+y', 7400, 600, 0, 870, 150, [(4940, 5540, 'drawers4'), (5540, 6140, 'drawers'), (6140, 6740, 'door2'), (6740, 7240, 'drawers')], 'top')
     B(it, 4940, 7240, 6705, 6800, 150, 870, 'white'); B(it, 4940, 7240, 6720, 6800, 0, 150, 'mortar_k')
-    B(it, 4940, 7240, 6700, 6712, 100, 870, 'walnut')
-    x = 4955.0
-    while x < 7230:
-        CYL(it, x, 6700, 9, 100, 870, 'walnut2', 6); x += 22
+    B(it, 4940, 7240, 6700, 6712, 100, 870, 'white')          # plain white back to the dining side (no walnut)
     B(it, 4930, 7250, 6690, 7420, 870, 900, 'sintered')
     PRZ(it, RRECT(5300, 5600, 6950, 7150, 30, 3), 900, 915, 'oak'); CYL(it, 6600, 7000, 140, 900, 980, 'ceramic', 24)
     it = c.item('KitchenOpen_Tall_Units_at_Yard_End_Larder_Microwave', lay)
@@ -291,19 +295,20 @@ def kitchen_open(c, lay='Kitchen_Open'):
     B(it, 7244, 7840, 6700, 7380, 1300, 1720, 'white'); B(it, 7270, 7815, 7380, 7398, 1330, 1690, 'appl'); B(it, 7300, 7620, 7397, 7400, 1370, 1660, 'glassblk')
     cabinet(it, '+y', 7244, 7840, 7400, 700, 1720, 2250, 1, 'white', 0, None, 'bar', hm='gold')
     cabinet(it, '+y', 7244, 7840, 7400, 550, 2253, 2650, 1, 'white', 0, None, None)
-    # finished back facing the dining / dry pantry side: fluted walnut like the counter
-    B(it, 7244, 7840, 6700, 6712, 100, 2250, 'walnut')
-    x = 7259.0
-    while x < 7830: CYL(it, x, 6700, 9, 100, 2250, 'walnut2', 6); x += 22
+    # finished back facing the dining / dry pantry side: plain white, like the wall
+    B(it, 7244, 7840, 6700, 6712, 100, 2250, 'white')
     B(it, 7244, 7840, 6712, 6730, 0, 100, 'mortar_k')
     it = c.item('KitchenOpen_LED_Plinth', lay); B(it, 4960, 7220, 6712, 6730, 94, 100, 'led')
 
 def kitchen_glass(c):
     it = c.item('Kitchen_Glass_Track_and_Head', 'Kitchen_Open'); c.B(it, 3990, 7240, 6735, 6765, 2215, 2250, 'metal')
-    it = c.item('Kitchen_Bifold_Glass_CLOSED', 'Kitchen_Glass_Closed')
-    P.bifold(c, it, 4950, 7230, 6750, 905, 2215, 4, 'closed'); P.bifold(c, it, 4000, 4930, 6750, 5, 2215, 2, 'closed', glass='fglass')
-    it = c.item('Kitchen_Bifold_Glass_FOLDED_AWAY', 'Kitchen_Glass_Open')
-    P.bifold(c, it, 4950, 7230, 6750, 905, 2215, 4, 'open', '+x'); P.bifold(c, it, 4000, 4930, 6750, 5, 2215, 2, 'open', '-x', glass='fglass')
+    c.MATS['gl_black'] = ('Kitchen_Glass_Tinted_Black', 38, 40, 43, 205)
+    c.MATS['gl_white'] = ('Kitchen_Glass_Frosted_White', 236, 236, 232, 215)
+    for (tint, gm) in (('Black', 'gl_black'), ('White', 'gl_white')):
+        it = c.item('Kitchen_Bifold_Glass_CLOSED_' + tint, 'Kitchen_Glass_Closed_' + tint)
+        P.bifold(c, it, 4950, 7230, 6750, 905, 2215, 4, 'closed', glass=gm); P.bifold(c, it, 4000, 4930, 6750, 5, 2215, 2, 'closed', glass=gm)
+        it = c.item('Kitchen_Bifold_Glass_FOLDED_AWAY_' + tint, 'Kitchen_Glass_Open_' + tint)
+        P.bifold(c, it, 4950, 7230, 6750, 905, 2215, 4, 'open', '+x', glass=gm); P.bifold(c, it, 4000, 4930, 6750, 5, 2215, 2, 'open', '-x', glass=gm)
 
 def yard_baths(c):
     B, CYL = c.B, c.CYL
