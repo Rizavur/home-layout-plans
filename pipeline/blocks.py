@@ -367,8 +367,18 @@ def yard_laundry_split(c, lay='Yard_Laundry_Split'):
     B(it, 8660, 9260, 8690, 9290, 0, 850, 'appl')
     CYLY(it, 8960, 430, 170, 8690, 8665, 'steel', 28); CYLY(it, 8960, 430, 130, 8665, 8660, 'screen', 28)
     it = c.item('Yard_Table_Top_over_Washer', lay); B(it, 8630, 9290, 8670, 9300, 870, 900, 'quartz')   # worktop for folding, on the box-up and the walls
-    # no wall cabinets: the rack runs from the north wall over the counter and the washer
-    drying_rack(c, lay, 7100, 9150, 'north')
+    # top cabinet over the washer, 300 deep; the rack stops 150 short of it, so it still comes all the way down
+    it = c.item('Yard_Top_Cabinet_over_Washer', lay)
+    c.cabinet(it, '-y', 8640, 9290, 9000, 300, 1600, 2650, 1, 'white', 0, [2250], 'bar')
+    drying_rack(c, lay, 7100, 8850, 'north')
+    # the mattress bay under the counter closes with two sliding panels (telescopic: one pulls the other along) that
+    # stack in front of the dryer when open; a 60 mm nosing on the counter carries their track
+    it = c.item('Yard_Counter_Nosing_and_Track', lay)
+    B(it, 7940, 9290, 7580, 7645, 870, 900, 'quartz'); B(it, 7945, 9290, 7592, 7640, 846, 870, 'steel')
+    for (lay2, y0, x0, x1) in (('Yard_Bay_Door_A', 7596, 8548, 8922), ('Yard_Bay_Door_B', 7618, 8916, 9290)):
+        it = c.item('Mattress_Bay_Sliding_Panel', lay2)
+        B(it, x0, x1, y0, y0 + 18, 15, 842, 'white')
+        if lay2 == 'Yard_Bay_Door_B': B(it, x1 - 60, x1 - 40, y0 + 18, y0 + 20, 300, 560, 'charcoal')   # finger pull
 
 def kitchen_open(c, lay='Kitchen_Open'):
     B, cabinet, krun, CYL, PRZ, RRECT = c.B, c.cabinet, c.krun, c.CYL, c.PRZ, c.RRECT

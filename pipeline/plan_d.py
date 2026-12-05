@@ -100,7 +100,7 @@ def build(c):
 GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS,
           ('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split']), ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day'])]),
           ('Washer & dryer', [('', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night']),
-                              ('.stack', 'Stacked in the corner', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split'])]),
+                              ('.stack', 'Stacked in the corner', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B'])]),
           VC.BR2]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
@@ -115,8 +115,8 @@ VIEWS = VC.HEAD + [
  ('Yard – washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
  ('Yard – dryer under the counter', (8700, 8600, 1500), (8250, 7100, 450), 80, ''),
  ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
- ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat'),
- ('Yard – mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat'),
+ ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
+ ('Yard – mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat', {'d:Mattress cupboard': True}),
  ('Yard – stacked washer and dryer', (8250, 7750, 1550), (8960, 9100, 1000), 80, '', '.stack'),
  ('Yard – stacked: mattress, head under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat.stack'),
 ] + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)

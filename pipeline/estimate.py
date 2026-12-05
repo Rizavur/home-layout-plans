@@ -19,6 +19,8 @@ R = {
     'floor_tiles':    (8100, 'lump', 'Q2 #5 + #5a + #6: tiles $6,000 + resin grout $1,600 + skirting $500 (Q1 #3 $10,000)'),
     'plinth':         (400, 'lump', 'Q1 #4 = Q2 #10'),
     'kerb_washer':    (300, 'lump', 'Q2 #29d (Q1 #5 $400)'),
+    'close_window':   (450, 'lump', 'estimate: remove the frame, brick in, plaster, tile/paint both sides'),
+    'bay_slide':      (380, 'lump', 'estimate: two laminate panels on a top track'),
     'dryer_point':    (200, 'lump', 'estimate: 13 A socket + condensate hose to the floor trap'),
     'remove_yard':    (500, 'lump', 'Q1 #6 (Lakeside scope)'),
     'cb_wall':        (950, 'lump', 'Q1 #7 (Lakeside scope)'),
@@ -156,6 +158,7 @@ def estimate(key):
     add('Tiling & masonry', 'Cement plinth for kitchen cabinets', 'plinth')
     add('Tiling & masonry', 'Kerb for washer and dryer', 'kerb_washer')
     add('Tiling & masonry', 'Remove existing yard door/window, make good', 'remove_yard')
+    add('Tiling & masonry', 'Close up the small kitchen-yard window by the pipes', 'close_window')
     add('Tiling & masonry', 'Brick partition with alcove at common bathroom', 'cb_wall')
     add('Tiling & masonry', 'Overlay master bathroom floor', 'mb_overlay')
     open_k = has('KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back')
@@ -222,6 +225,8 @@ def estimate(key):
         add('Kitchen & yard', 'Tall larder with microwave', 'tall', L(by['Kitchen_Tall_Larder_Dry_Goods_with_Microwave_and_Door_Pocket']))
     if 'Dryer_under_Yard_Counter' in by: add('Kitchen & yard', 'Yard: counter top over the dryer and the mattress bay', 'kitchen_tb', 1.5)
     if 'Yard_Table_Top_over_Washer' in by: add('Kitchen & yard', 'Yard: table top over the washer', 'kitchen_tb', 0.5)
+    if 'Yard_Top_Cabinet_over_Washer' in by: add('Kitchen & yard', 'Yard: top cabinet over the washer', 'kitchen_tb', 1.0)
+    if 'Mattress_Bay_Sliding_Panel' in by: add('Kitchen & yard', 'Yard: sliding panels closing the mattress bay', 'bay_slide')
     else: add('Kitchen & yard', 'Yard: top + bottom cabinet', 'kitchen_tb', 1.7 if 'Washer_and_Dryer_Stacked' in by else 2.3)
     add('Kitchen & yard', 'Yard: top cabinet over gas heater', 'top', 2.1)
     add('Kitchen & yard', 'Yard: sintered stone tops', 'sint_top', 4.4)

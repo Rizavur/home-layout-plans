@@ -49,7 +49,6 @@ WINDOWS = (_south('Living – west window', [(600, 1092), (1142, 1658), (1708, 2
               ('Service yard', (9320, 9390, 8175, 8638, 1050, 2350), 'y1', '+x', False),
               ('Service yard', (9320, 9390, 8689, 9148, 1052, 2348), 'y1', '+x', True),
               ('Kitchen side lights', (7865, 7915, 7338, 7574, 1052, 2248), 'y0', '+x', 'handle'),
-              ('Kitchen side lights', (7865, 7915, 8629, 8865, 1052, 2248), 'y1', '+x', 'handle'),
               # the glazed yard door (its lever sticks out to x 7950): hinged by the pipes, opens into the yard
               ('Service yard door', (7868, 7952, 7679, 8524, 10, 2247), 'y1', '+x', True)])
 FRAME_MAT, HANDLE_MAT = 'Window_Frame_Powder_Coat_Grey', 'Window_Handle_Dark_Grey'
@@ -94,6 +93,28 @@ def _yard_door(d, out):
         fr, gl = _glazed_leaf(7868, 7912, y0, y1, YD_Z0, YD_Z1)
         if k == 1: fr = np.concatenate([fr, _lever(7868, -1, y0 + 100, 1050), _lever(7912, 1, y0 + 100, 1050)])
         add('Yard_Door_Bifold', FRAME_MAT, fr, a + k); add('Yard_Door_Bifold', 'Glass', gl, a + k)
+
+
+SMALL_WINDOW = (7850, 7930, 8575, 8920, 1045, 2305)     # the kitchen-yard side light by the pipes: it opened into the box-up
+
+
+def _close_small_window(out):
+    """Remove the small kitchen-yard window beside the pipe box-up (its sash could not open: the box-up is right behind
+    it) and brick the opening in: tiled on the kitchen side, painted on the yard side."""
+    x0, x1, y0, y1, z0, z1 = SMALL_WINDOW
+    keep = []
+    for ch in out:
+        if ch['layer'] != 'Windows' or ch.get('door') is not None: keep.append(ch); continue
+        a = _decode(ch)
+        inside = ((a[:, :, 0].min(1) >= x0) & (a[:, :, 0].max(1) <= x1) & (a[:, :, 2].min(1) >= y0) & (a[:, :, 2].max(1) <= y1)
+                  & (a[:, :, 1].min(1) >= z0) & (a[:, :, 1].max(1) <= z1))
+        if inside.all(): continue
+        keep.append(dict(ch, b64=_encode(a[~inside]), n=int((~inside).sum() * 3)) if inside.any() else ch)
+    if any(ch['layer'] == 'Walls_and_Beams' for ch in keep) and not any(ch.get('fill') for ch in keep):
+        for (mat, xa, xb) in (('Wall_Kitchen_Tile_300x600', 7840, 7842), ('Wall_Paint_White', 7842, 7940)):
+            t = _box_tris(xa, xb, 8577, 8917, 1050, 2300)
+            keep.append({'layer': 'Walls_and_Beams', 'v': 0, 'mat': mat, 'n': int(len(t) * 3), 'b64': _encode(t), 'fill': True})   # not 'synth': that marks a re-run
+    return keep
 
 
 def _kitchen_glass(d, out):
@@ -334,6 +355,14 @@ def apply(key, verbose=True):
     # "in the pocket" copy is no longer needed
     out = [ch for ch in out if ch['layer'] != 'Kitchen_Door_Open']
     out = _kitchen_glass(d, out)
+    out = _close_small_window(out)
+    if any(ch['layer'] == 'Yard_Bay_Door_B' for ch in out):          # Plan D: sliding panels of the mattress bay
+        i = len(d['doors'])
+        d['doors'].append({'name': 'Mattress cupboard', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [-745, 0], 'layer': 'Yard_Bay_Door_B'})
+        d['doors'].append({'name': 'Mattress cupboard panel', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [-375, 0], 'parent': i})
+        for ch in out:
+            if ch['layer'] == 'Yard_Bay_Door_B': ch['door'] = i
+            elif ch['layer'] == 'Yard_Bay_Door_A': ch['door'] = i + 1
     kd = [ch for ch in out if ch['layer'] == 'Kitchen_Door_Closed']
     if kd:
         i = len(d['doors'])

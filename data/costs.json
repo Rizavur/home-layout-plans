@@ -26,6 +26,16 @@
    "unit": "lump",
    "source": "Q2 #29d (Q1 #5 $400)"
   },
+  "close_window": {
+   "rate": 450,
+   "unit": "lump",
+   "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides"
+  },
+  "bay_slide": {
+   "rate": 380,
+   "unit": "lump",
+   "source": "estimate: two laminate panels on a top track"
+  },
   "dryer_point": {
    "rate": 200,
    "unit": "lump",
@@ -534,6 +544,16 @@
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Close up the small kitchen-yard window by the pipes",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -1451,7 +1471,7 @@
      "note": ""
     }
    ],
-   "reno_total": 76579,
+   "reno_total": 77029,
    "optional_total": 5689,
    "furn_total": 33584
   },
@@ -1515,6 +1535,16 @@
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Close up the small kitchen-yard window by the pipes",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -2489,7 +2519,7 @@
      "note": ""
     }
    ],
-   "reno_total": 81825,
+   "reno_total": 82275,
    "optional_total": 5689,
    "furn_total": 35595
   },
@@ -2553,6 +2583,16 @@
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Close up the small kitchen-yard window by the pipes",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -3519,7 +3559,7 @@
      "note": ""
     }
    ],
-   "reno_total": 78816,
+   "reno_total": 79266,
    "optional_total": 5689,
    "furn_total": 34565
   },
@@ -3583,6 +3623,16 @@
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Close up the small kitchen-yard window by the pipes",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -3873,6 +3923,26 @@
      "rate": 305,
      "amount": 153,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: top cabinet over the washer",
+     "qty": 1.0,
+     "unit": "ft",
+     "rate": 305,
+     "amount": 305,
+     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: sliding panels closing the mattress bay",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 380,
+     "amount": 380,
+     "source": "estimate: two laminate panels on a top track",
      "note": ""
     },
     {
@@ -4520,7 +4590,7 @@
      "note": ""
     }
    ],
-   "reno_total": 75882,
+   "reno_total": 77017,
    "optional_total": 5689,
    "furn_total": 32521
   },
@@ -4584,6 +4654,16 @@
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Close up the small kitchen-yard window by the pipes",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -5492,7 +5572,7 @@
      "note": ""
     }
    ],
-   "reno_total": 74883,
+   "reno_total": 75333,
    "optional_total": 5689,
    "furn_total": 32718
   },
@@ -5556,6 +5636,16 @@
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Close up the small kitchen-yard window by the pipes",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -6482,7 +6572,7 @@
      "note": ""
     }
    ],
-   "reno_total": 74045,
+   "reno_total": 74495,
    "optional_total": 5689,
    "furn_total": 34565
   },
@@ -6546,6 +6636,16 @@
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Close up the small kitchen-yard window by the pipes",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -7531,7 +7631,7 @@
      "note": ""
     }
    ],
-   "reno_total": 82811,
+   "reno_total": 83261,
    "optional_total": 5689,
    "furn_total": 34996
   },
@@ -7595,6 +7695,16 @@
      "rate": 500,
      "amount": 500,
      "source": "Q1 #6 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "Close up the small kitchen-yard window by the pipes",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 450,
+     "amount": 450,
+     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -8503,74 +8613,74 @@
      "note": ""
     }
    ],
-   "reno_total": 76576,
+   "reno_total": 77026,
    "optional_total": 5689,
    "furn_total": 31417
   }
  },
  "summary": {
   "a": {
-   "reno": 76579,
+   "reno": 77029,
    "items": 33584,
    "appliances": 8391,
    "furniture": 25193,
-   "total": 110163,
+   "total": 110613,
    "optional": 5689
   },
   "b": {
-   "reno": 81825,
+   "reno": 82275,
    "items": 35595,
    "appliances": 8991,
    "furniture": 26604,
-   "total": 117420,
+   "total": 117870,
    "optional": 5689
   },
   "c": {
-   "reno": 78816,
+   "reno": 79266,
    "items": 34565,
    "appliances": 8991,
    "furniture": 25574,
-   "total": 113381,
+   "total": 113831,
    "optional": 5689
   },
   "d": {
-   "reno": 75882,
+   "reno": 77017,
    "items": 32521,
    "appliances": 8991,
    "furniture": 23530,
-   "total": 108403,
+   "total": 109538,
    "optional": 5689
   },
   "e": {
-   "reno": 74883,
+   "reno": 75333,
    "items": 32718,
    "appliances": 8991,
    "furniture": 23727,
-   "total": 107601,
+   "total": 108051,
    "optional": 5689
   },
   "f": {
-   "reno": 74045,
+   "reno": 74495,
    "items": 34565,
    "appliances": 8991,
    "furniture": 25574,
-   "total": 108610,
+   "total": 109060,
    "optional": 5689
   },
   "g": {
-   "reno": 82811,
+   "reno": 83261,
    "items": 34996,
    "appliances": 8991,
    "furniture": 26005,
-   "total": 117807,
+   "total": 118257,
    "optional": 5689
   },
   "h": {
-   "reno": 76576,
+   "reno": 77026,
    "items": 31417,
    "appliances": 8391,
    "furniture": 23026,
-   "total": 107993,
+   "total": 108443,
    "optional": 5689
   }
  }
