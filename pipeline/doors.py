@@ -22,27 +22,55 @@ LEAVES = [
 ]
 TARGET = {'hinged': math.radians(90), 'bifold': math.radians(80)}
 
-# Openable windows (casements open out by 70°, the bathroom windows are top-hung and tilt out 30°).
+# Openable windows: every casement opens out by 70° and every top-row pane is top-hung and tilts out 30°, as in
+# the show flat; only the frosted bottom row of the living-room windows is fixed.
 # (room, pane box x0, x1, y0, y1, z0, z1, hinge side, outward side, has its own sash frame in the model)
-#   south windows: the glass is drawn straight into the fixed frame, so each opening pane gets a slim black sash frame
-#   and a handle here; the yard casements and the bathroom windows already have sashes.
-WINDOWS = [
-    ('Living – west window', (600, 1092, 1060, 1130, 1085, 1815), 'x0', '-y', False),
-    ('Living – west window', (1708, 2200, 1060, 1130, 1085, 1815), 'x1', '-y', False),
-    ('Living – east window', (2870, 3335, 1060, 1130, 1085, 1815), 'x0', '-y', False),
-    ('Living – east window', (4465, 4930, 1060, 1130, 1085, 1815), 'x1', '-y', False),
-    ('Bedroom 3', (6200, 6725, 40, 110, 1050, 1815), 'x0', '-y', False),
-    ('Bedroom 3', (7375, 7900, 40, 110, 1050, 1815), 'x1', '-y', False),
-    ('Bedroom 2', (9400, 9925, 40, 110, 1050, 1815), 'x0', '-y', False),
-    ('Bedroom 2', (10575, 11100, 40, 110, 1050, 1815), 'x1', '-y', False),
-    ('Master bedroom', (12050, 12575, 40, 110, 1050, 1815), 'x0', '-y', False),
-    ('Master bedroom', (13225, 13750, 40, 110, 1050, 1815), 'x1', '-y', False),
-    ('Common bath', (10172, 10668, 6875, 6925, 1652, 2098), 'top', '+y', True),
-    ('Ensuite', (11792, 12288, 6875, 6925, 1652, 2098), 'top', '+y', True),
-    ('Service yard', (9320, 9390, 7152, 7611, 1052, 2348), 'y0', '+x', True),
-    ('Service yard', (9320, 9390, 8689, 9148, 1052, 2348), 'y1', '+x', True),
-]
-FRAME_MAT, HANDLE_MAT = 'Window_Frame_Aluminium_Black', 'Brushed_Steel'
+#   south windows and the middle yard panes: the glass sits straight in the fixed frame, so each opening pane gets a
+#   slim sash frame and a handle here; the outer yard casements, the kitchen side lights and the bathroom windows
+#   already have sashes (the side lights get a handle here).
+def _south(room, cols, y0, y1, rows):
+    out = []
+    for i, (x0, x1) in enumerate(cols):
+        hinge = 'x0' if i < (len(cols) + 1) // 2 else 'x1'
+        for (z0, z1, kind) in rows:
+            out.append((room, (x0, x1, y0, y1, z0, z1), hinge if kind == 'casement' else 'top', '-y', False))
+    return out
+_LIV_ROWS = [(1085, 1815, 'casement'), (1865, 2200, 'top')]
+_BED_ROWS = [(1050, 1815, 'casement'), (1865, 2200, 'top')]
+WINDOWS = (_south('Living – west window', [(600, 1092), (1142, 1658), (1708, 2200)], 1060, 1130, _LIV_ROWS)
+           + _south('Living – east window', [(2870, 3335), (3385, 3875), (3925, 4415), (4465, 4930)], 1060, 1130, _LIV_ROWS)
+           + _south('Bedroom 3', [(6200, 6725), (6775, 7325), (7375, 7900)], 40, 110, _BED_ROWS)
+           + _south('Bedroom 2', [(9400, 9925), (9975, 10525), (10575, 11100)], 40, 110, _BED_ROWS)
+           + _south('Master bedroom', [(12050, 12575), (12625, 13175), (13225, 13750)], 40, 110, _BED_ROWS)
+           + [('Common bath', (10172, 10668, 6875, 6925, 1652, 2098), 'top', '+y', True),
+              ('Ensuite', (11792, 12288, 6875, 6925, 1652, 2098), 'top', '+y', True),
+              ('Service yard', (9320, 9390, 7152, 7611, 1052, 2348), 'y0', '+x', True),
+              ('Service yard', (9320, 9390, 7662, 8125, 1050, 2350), 'y0', '+x', False),
+              ('Service yard', (9320, 9390, 8175, 8638, 1050, 2350), 'y1', '+x', False),
+              ('Service yard', (9320, 9390, 8689, 9148, 1052, 2348), 'y1', '+x', True),
+              ('Kitchen side lights', (7865, 7915, 7338, 7574, 1052, 2248), 'y0', '+x', 'handle'),
+              ('Kitchen side lights', (7865, 7915, 8629, 8865, 1052, 2248), 'y1', '+x', 'handle')])
+FRAME_MAT, HANDLE_MAT = 'Window_Frame_Powder_Coat_Grey', 'Window_Handle_Dark_Grey'
+NEW_MATS = {HANDLE_MAT: {'c': [52, 54, 57], 'a': 1.0, 'e': False}}
+
+
+def _handle(side, hinge, x0, x1, y0, y1, z0, z1, face):
+    """Casement handle on the inside face of the free stile (plate, boss and a lever turned down), or for a
+    top-hung pane a cockspur on the bottom rail. face: the inside face coordinate (y for south panes, x for the yard)."""
+    s = 1 if face > (y1 if side == '-y' else x0) - 1 else -1
+    if side == '-y':
+        if hinge == 'top':
+            hx = x1 - 90
+            return np.concatenate([_box_tris(hx - 12, hx + 12, face, face + 8, z0 + 30, z0 + 90), _box_tris(hx - 8, hx + 8, face + 8, face + 30, z0 + 50, z0 + 66),
+                                   _box_tris(hx - 8, hx + 80, face + 22, face + 34, z0 + 52, z0 + 64)])
+        hx = (x1 - 60) if hinge == 'x0' else (x0 + 36)
+        zc = (z0 + z1) // 2
+        return np.concatenate([_box_tris(hx, hx + 24, face, face + 8, zc - 45, zc + 55), _box_tris(hx + 4, hx + 20, face + 8, face + 30, zc + 22, zc + 38),
+                               _box_tris(hx + 5, hx + 19, face + 22, face + 34, zc - 80, zc + 36)])
+    hy = (y1 - 60) if hinge == 'y0' else (y0 + 36)
+    zc = (z0 + z1) // 2
+    return np.concatenate([_box_tris(face - 8, face, hy, hy + 24, zc - 45, zc + 55), _box_tris(face - 30, face - 8, hy + 4, hy + 20, zc + 22, zc + 38),
+                           _box_tris(face - 34, face - 22, hy + 5, hy + 19, zc - 80, zc + 36)])
 
 
 def _box_tris(x0, x1, y0, y1, z0, z1):
@@ -68,7 +96,7 @@ def _windows(chunks):
         for k, (room, (x0, x1, y0, y1, z0, z1), hinge, side, sash) in enumerate(WINDOWS):
             pad = 80 if side in ('+x', '-x') else 3     # yard: the handles stand off the inside face
             m = (x.min(1) >= x0 - (65 if side == '+x' else 3)) & (x.max(1) <= x1 + 3) & (y.min(1) >= y0 - 3) & (y.max(1) <= y1 + 3) & (z.min(1) >= z0 - 3) & (z.max(1) <= z1 + 3) & keep
-            if side in ('-y', '+y') and not sash:
+            if sash is False:
                 m &= (ch['mat'] == 'Glass')
             if not m.any(): continue
             found[k].setdefault(ch['mat'], []).append(a[m]); keep &= ~m
@@ -78,15 +106,25 @@ def _windows(chunks):
     for k, (room, (x0, x1, y0, y1, z0, z1), hinge, side, sash) in enumerate(WINDOWS):
         parts = found[k]
         if not parts: continue
-        if not sash:          # slim sash frame round the glass, and a handle on the inside at the free edge
+        if sash is False and side in ('-y', '+y'):      # slim sash frame round the glass, and a handle inside
             g = np.concatenate(parts.get('Glass', [np.zeros((0, 3, 3), np.int16)]))
             gy0, gy1 = int(g[:, :, 2].min()), int(g[:, :, 2].max())
             fy0, fy1, w = gy0 - 14, gy1 + 14, 38
             fr = [_box_tris(x0, x1, fy0, fy1, z0, z0 + w), _box_tris(x0, x1, fy0, fy1, z1 - w, z1),
                   _box_tris(x0, x0 + w, fy0, fy1, z0 + w, z1 - w), _box_tris(x1 - w, x1, fy0, fy1, z0 + w, z1 - w)]
             parts.setdefault(FRAME_MAT, []).append(np.concatenate(fr))
-            hx = (x1 - 70) if hinge == 'x0' else (x0 + 50)
-            parts.setdefault(HANDLE_MAT, []).append(np.concatenate([_box_tris(hx, hx + 20, fy1, fy1 + 45, 1380, 1400), _box_tris(hx, hx + 20, fy1 + 25, fy1 + 45, 1250, 1400)]))
+            parts.setdefault(HANDLE_MAT, []).append(_handle(side, hinge, x0, x1, y0, y1, z0, z1, fy1))
+            y0, y1 = fy0, fy1
+        elif sash is False:                               # yard panes glazed straight into the frame
+            g = np.concatenate(parts.get('Glass', [np.zeros((0, 3, 3), np.int16)]))
+            gx0, gx1 = int(g[:, :, 0].min()), int(g[:, :, 0].max())
+            fx0, fx1, w = gx0 - 14, gx1 + 14, 40
+            fr = [_box_tris(fx0, fx1, y0, y1, z0, z0 + w), _box_tris(fx0, fx1, y0, y1, z1 - w, z1),
+                  _box_tris(fx0, fx1, y0, y0 + w, z0 + w, z1 - w), _box_tris(fx0, fx1, y1 - w, y1, z0 + w, z1 - w)]
+            parts.setdefault(FRAME_MAT, []).append(np.concatenate(fr))
+            parts.setdefault(HANDLE_MAT, []).append(_handle(side, hinge, x0, x1, y0, y1, z0, z1, fx0))
+        elif sash == 'handle':
+            parts.setdefault(HANDLE_MAT, []).append(_handle(side, hinge, x0, x1, y0, y1, z0, z1, x0))
         if hinge == 'top':
             entry = {'name': room, 'room': room, 'kind': 'window', 'ax': 'x', 'p': [x0, y1 if side == '+y' else y0], 'h': z1, 'a': round(-math.radians(30) if side == '+y' else math.radians(30), 4)}
         elif side in ('-y', '+y'):
@@ -229,6 +267,7 @@ def apply(key, verbose=True):
         open(path, 'w').write(json.dumps(d, separators=(',', ':')))
         return d['doors']
     out, wins = _windows(out)
+    for k, v in NEW_MATS.items(): d['mats'].setdefault(k, v)
     for (entry, parts) in wins:
         i = len(d['doors']); d['doors'].append(entry)
         for mat, arr in sorted(parts.items()):

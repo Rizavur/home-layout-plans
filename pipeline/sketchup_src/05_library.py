@@ -141,6 +141,25 @@ def shower_set(it, axis, wall, s, u):
 def nightstand(it, x0, x1, y0, y1):
     B(it, x0, x1, y0, y1, 150, 520, 'greige'); B(it, x0, x1, y0, y1, 520, 532, 'gold')
     B(it, x0 + 3, x1 - 3, y0 + 3, y1 - 3, 335, 337, 'charcoal')
+def main_door_hardware():
+    # As in the show flat: stainless lever on a tall backplate with a key cylinder below, door viewer at eye level,
+    # overhead closer on the hinge side (inside), stainless butt hinges on both leaves.
+    it = item('Main_Door_Hardware', 'Doors')
+    for s, pl in ((-1, 8270), (1, 8320)):
+        B(it, 2458, 2502, pl, pl + s * 8, 860, 1190, 'steel')
+        lever(it, 'y', pl + s * 8, s, 2480, 1080, 1, 'steel')
+        CYLY(it, 2480, 925, 15, pl + s * 8, pl + s * 20, 'steel', 20)
+        B(it, 2477, 2483, pl + s * 20, pl + s * 22, 912, 938, 'charcoal')
+        CYLY(it, 2804, 1520, 18, pl + s * 0, pl + s * 7, 'steel', 20)
+        CYLY(it, 2804, 1520, 7, pl + s * 7, pl + s * 9, 'glassblk', 12)
+    B(it, 2930, 3160, 8212, 8270, 1978, 2032, 'steel')
+    B(it, 2952, 2972, 8222, 8242, 2032, 2064, 'steel'); B(it, 2962, 3120, 8226, 8240, 2058, 2068, 'steel')
+    B(it, 3100, 3170, 8232, 8250, 2054, 2088, 'steel')
+    for z in (220, 1000, 1780):
+        CYL(it, 3200, 8266, 8, z, z + 100, 'steel', 12)
+        CYL(it, 2090, 8266, 8, z, z + 100, 'steel', 12)
+    for z in (40, 1990):
+        B(it, 2380, 2398, 8264, 8270, z, z + 160 if z < 100 else z + 50, 'steel')
 def build_fixtures():
     it = item('Door_Handles', 'Doors')
     for s, pl in ((-1, 3830), (1, 3870)):
@@ -148,8 +167,7 @@ def build_fixtures():
         lever(it, 'y', pl, s, 9580, 1000, -1)
     for s, pl in ((-1, 10180), (1, 10220)):
         lever(it, 'x', pl, s, 4780, 1000, -1)
-    for s, pl in ((-1, 8270), (1, 8320)):
-        lever(it, 'y', pl, s, 2480, 1000, 1)
+    main_door_hardware()
     for s, pl in ((-1, 1705), (1, 1745)):
         lever(it, 'x', pl, s, 6780, 1000, 1)
     for s, pl in ((-1, 5030), (1, 5070)):
@@ -184,7 +202,7 @@ MATS = {'white': ('Joinery_White_Matt', 238, 236, 231, 255), 'oak': ('Light_Oak'
         'ceramic': ('Ceramic_White', 250, 250, 250, 255), 'ceramic2': ('Ceramic_Seat_White', 242, 242, 242, 255), 'mirror': ('Mirror', 205, 218, 224, 255),
         'quartz': ('Quartz_Top_White', 230, 229, 225, 255), 'glassblk': ('Hob_Black_Glass', 25, 25, 28, 255), 'appl': ('Appliance_White', 236, 236, 234, 255),
         'silver': ('Fridge_Silver', 188, 190, 193, 255), 'screen': ('Screen_Black', 18, 18, 20, 255), 'curtain': ('Curtain_Light_Grey', 214, 212, 206, 255),
-        'seat': ('Dining_Seat_Velvet_Taupe', 142, 126, 112, 255), 'chrome': ('Chrome', 200, 202, 206, 255), 'frame': ('Window_Frame_Aluminium_Black', 58, 60, 63, 255),
+        'seat': ('Dining_Seat_Velvet_Taupe', 142, 126, 112, 255), 'chrome': ('Chrome', 200, 202, 206, 255), 'frame': ('Window_Frame_Powder_Coat_Grey', 118, 121, 125, 255),
         'glass': ('Glass', 175, 205, 218, 85), 'lightw': ('Light_Diffuser_Opal', 252, 252, 248, 255),
         'mortar_k': ('Mortar_Base_Kitchen_Tile', 214, 211, 205, 255), 'mortar_y': ('Mortar_Base_Yard_Tile', 206, 205, 201, 255),
         'art1': ('Art_Canvas_Sage', 152, 163, 140, 255), 'art2': ('Art_Canvas_Sand', 205, 185, 150, 255), 'art3': ('Art_Canvas_Terracotta', 176, 120, 95, 255),
@@ -307,5 +325,5 @@ def item_faces(it, vx_mesh, vx_clusters):
         if m not in pf: pf[m] = []
         pf[m] += slab_faces(o, h, z0, z1, m, mh)
     return res, pf
-session_state['L'] = {'ARC': ARC, 'B': B, 'CYL': CYL, 'CYLY': CYLY, 'PR3': PR3, 'PRZ': PRZ, 'RRECT': RRECT, 'SLABH': SLABH, 'V': V, 'aircon': aircon, 'bed': bed, 'build_fixtures': build_fixtures, 'cabinet': cabinet, 'curtain': curtain, 'downlights': downlights, 'fan': fan, 'item': item, 'item_faces': item_faces, 'lever': lever, 'nightstand': nightstand, 'run_box': run_box, 'run_void': run_void, 'shower_set': shower_set, 'wall_front': wall_front, 'wc': wc, 'ITEMS': ITEMS, 'MATS': MATS}
+session_state['L'] = {'ARC': ARC, 'B': B, 'CYL': CYL, 'CYLY': CYLY, 'PR3': PR3, 'PRZ': PRZ, 'RRECT': RRECT, 'SLABH': SLABH, 'V': V, 'aircon': aircon, 'bed': bed, 'build_fixtures': build_fixtures, 'cabinet': cabinet, 'curtain': curtain, 'downlights': downlights, 'fan': fan, 'item': item, 'item_faces': item_faces, 'lever': lever, 'main_door_hardware': main_door_hardware, 'nightstand': nightstand, 'run_box': run_box, 'run_void': run_void, 'shower_set': shower_set, 'wall_front': wall_front, 'wc': wc, 'ITEMS': ITEMS, 'MATS': MATS}
 result = {'ok': 1}
