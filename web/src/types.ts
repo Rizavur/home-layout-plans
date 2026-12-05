@@ -43,7 +43,35 @@ export interface Chunk {
 }
 
 /** An openable door leaf: hinge point (plan mm) and the angle it turns to when open (radians about the vertical). */
-export interface Door { name: string; p: Vec2; a: number; /** bi-fold second leaf: carried by this leaf's free end */ parent?: number }
+export interface Door {
+  name: string; p: Vec2; a: number;
+  /** bi-fold second leaf: carried by this leaf's free end */ parent?: number;
+  /** 'window' (casement or top-hung) or 'door' */ kind?: 'door' | 'window';
+  /** room a window belongs to (its panes open together) */ room?: string;
+  /** 'x': turns about a level hinge along x at height h (top-hung window); default: about a vertical hinge */ ax?: 'x'; h?: number;
+}
+
+/** What the page offers to open: one switch per door, one per room's windows. */
+export interface Opening { key: string; label: string; kind: 'door' | 'window' }
+
+/** Doors and windows of a plan, grouped into switches (a bi-fold's leaves, a room's window panes together). */
+export function openingsOf(doors: Door[] | undefined): Opening[] {
+  const out: Opening[] = []; const seen = new Set<string>();
+  for (const d of doors || []) {
+    if (d.parent != null) continue;
+    const kind = d.kind === 'window' ? 'window' : 'door';
+    const key = (kind === 'window' ? 'w:' : 'd:') + (kind === 'window' ? d.room || d.name : d.name);
+    if (seen.has(key)) continue; seen.add(key);
+    out.push({ key, kind, label: kind === 'window' ? d.room || d.name : d.name });
+  }
+  return out;
+}
+
+/** The switch a door leaf or window pane answers to. */
+export function openingKey(doors: Door[], i: number): string {
+  const d = doors[i]; const top = d.parent != null ? doors[d.parent] : d;
+  return top.kind === 'window' ? 'w:' + (top.room || top.name) : 'd:' + top.name;
+}
 
 export interface PlanData {
   chunks: Chunk[];
@@ -101,8 +129,8 @@ export interface ViewOptions {
   night: boolean;
   /** timber slats lining the false-ceiling recesses */
   wood: boolean;
-  /** bedroom and bathroom doors open */
-  doors: boolean;
+  /** doors and windows that are open: Opening keys ('d:Bedroom 3', 'w:Master bedroom', ...) */
+  open: string[];
 }
 
 export type Tool = 'look' | 'orbit' | 'pan' | 'zoom' | 'tape';

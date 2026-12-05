@@ -44,7 +44,7 @@ export class Walk {
 
   /** Key of the current look (plan, theme, ceiling design, layout option, day/night): a panorama only matches its own look. */
   setupKey(): string {
-    const v = this.v; return [v.planKey, v.theme, v.ceiling, v.opts.mode, v.opts.night ? 'night' : 'day', ...(v.opts.doors ? ['doors'] : [])].join('|');
+    const v = this.v; return [v.planKey, v.theme, v.ceiling, v.opts.mode, v.opts.night ? 'night' : 'day', ...(v.opts.open?.length ? ['o' + [...v.opts.open].sort().map((k) => k.replace(/[^A-Za-z0-9]/g, '')).join('.')] : [])].join('|');
   }
   /** Path in the repository for the current point's panorama. */
   filePath(i = this.idx): string { return `pano/${this.v.planKey}/${hash(this.setupKey())}/${slugify(this.points[i].name)}.jpg`; }

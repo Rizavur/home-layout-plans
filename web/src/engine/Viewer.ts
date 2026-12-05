@@ -16,6 +16,7 @@ import { Outdoors } from './context';
 import { Walk, EYE_HEIGHT } from './walk';
 import { THEMES, planUrl } from '../config/data';
 import type { Chunk, PlanData, Tool, VariantData, View, ViewOptions, ViewTag } from '../types';
+import { openingKey } from '../types';
 
 const DAY_BG = 0xeae6df, NIGHT_BG = 0x14120f;
 const CEILING_HEIGHT = 2600;     // camera above this = looking from above (plan views)
@@ -92,7 +93,7 @@ export class Viewer {
   /** time of the last camera movement; ambient occlusion is added once the view has been still for a moment */
   private lastMove = 0;
   private aoDone = false;
-  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, doors: false };
+  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: [] };
   viewTag: ViewTag = '';
   currentView: View | null = null;
   theme = 'lux';
@@ -115,7 +116,7 @@ export class Viewer {
   /** door leaves: one pivot group per leaf, at its hinge */
   private doorPivots: THREE.Group[] = [];
   /** how far the doors are open now (0..1), and where they are heading */
-  private doorOpen = 0; private doorGoal = 0;
+  private doorOpen: number[] = []; private doorGoal: number[] = [];
   materials: Record<string, THREE.MeshStandardMaterial> = {};
   emissive: THREE.MeshStandardMaterial[] = [];
   loadedVariants = new Set<string>();
@@ -193,7 +194,7 @@ export class Viewer {
     this.root = new THREE.Group(); scene.add(this.root);           // the model, one group per layer
     this.dimGroup = new THREE.Group(); scene.add(this.dimGroup);   // dimension lines
     this.lineMat = new THREE.LineBasicMaterial({ color: 0xc0631a });
-    this.layers = {}; this.materials = {}; this.emissive = []; this.doorPivots = [];
+    this.layers = {}; this.materials = {}; this.emissive = []; this.doorPivots = []; this.doorOpen = []; this.doorGoal = [];
     this.loadedVariants = new Set(); this.activeFamily = 'lux'; this.activeCeiling = 'wave';
     this.labelEls = [];
   }
@@ -231,9 +232,9 @@ export class Viewer {
         else if (this.photo.samples >= this.photo.target) this.events.onPhoto(this.photo.target, this.photo.target);
         return;
       }
-      if (this.doorOpen !== this.doorGoal) {      // doors swinging (about 0.7 s)
-        const step = Math.min(1, dt / 700), d = this.doorGoal - this.doorOpen;
-        this.doorOpen = Math.abs(d) <= step ? this.doorGoal : this.doorOpen + Math.sign(d) * step;
+      if (this.doorGoal.some((g, i) => (this.doorOpen[i] || 0) !== g)) {      // doors and windows swinging (about 0.7 s)
+        const step = Math.min(1, dt / 700);
+        this.doorGoal.forEach((g, i) => { const c = this.doorOpen[i] || 0, d = g - c; this.doorOpen[i] = Math.abs(d) <= step ? g : c + Math.sign(d) * step; });
         this._poseDoors(); this.renderer.shadowMap.needsUpdate = true; this.dirty = true; this.aoDone = false;
       }
       if (moved) {
@@ -410,7 +411,7 @@ export class Viewer {
     this.root.traverse((o) => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
     Object.values(this.materials).forEach((m) => m.dispose());
     this.root.clear(); this.dimGroup.clear();
-    this.layers = {}; this.materials = {}; this.emissive = []; this.doorPivots = [];
+    this.layers = {}; this.materials = {}; this.emissive = []; this.doorPivots = []; this.doorOpen = []; this.doorGoal = [];
     this.loadedVariants = new Set(); this.activeFamily = 'lux'; this.activeCeiling = 'wave';
   }
 
@@ -468,7 +469,7 @@ export class Viewer {
     if (door) {                                   // door leaf: hang it on a pivot at the hinge so it can swing
       let pivot = this.doorPivots[chunk.door!];
       if (!pivot) { pivot = new THREE.Group(); pivot.name = 'Door: ' + door.name; this.doorPivots[chunk.door!] = pivot; this.layers[chunk.layer].add(pivot); }
-      mesh.position.set(-door.p[0], 0, -door.p[1]); pivot.add(mesh);
+      mesh.position.set(door.ax === 'x' ? 0 : -door.p[0], door.ax === 'x' ? -(door.h || 0) : 0, -door.p[1]); pivot.add(mesh);
       this._poseDoors();
     } else this.layers[chunk.layer].add(mesh);
   }
@@ -476,9 +477,10 @@ export class Viewer {
   /** Put every door leaf where the current opening (0..1) puts it; a bi-fold's second leaf rides on the first one's free end. */
   private _poseDoors(): void {
     const doors = this.plan?.doors; if (!doors) return;
-    const f = this.doorOpen;
     doors.forEach((d, i) => {
       const g = this.doorPivots[i]; if (!g) return;
+      const f = this.doorOpen[d.parent ?? i] || 0;
+      if (d.ax === 'x') { g.rotation.x = d.a * f; g.position.set(0, d.h || 0, d.p[1]); return; }   // top-hung window
       g.rotation.y = d.a * f;
       if (d.parent == null) { g.position.set(d.p[0], 0, d.p[1]); return; }
       const P = doors[d.parent], phi = P.a * f, dx = d.p[0] - P.p[0], dz = d.p[1] - P.p[1];
@@ -488,8 +490,8 @@ export class Viewer {
 
   /** Finish any door swing at once (before a photo or a 360° render). */
   settleDoors(): void {
-    if (this.doorOpen === this.doorGoal) return;
-    this.doorOpen = this.doorGoal; this._poseDoors(); this.root.updateMatrixWorld(true); this.renderer.shadowMap.needsUpdate = true; this.invalidate();
+    if (this.doorGoal.every((g, i) => (this.doorOpen[i] || 0) === g)) return;
+    this.doorOpen = [...this.doorGoal]; this._poseDoors(); this.root.updateMatrixWorld(true); this.renderer.shadowMap.needsUpdate = true; this.invalidate();
   }
 
   // ---------------------------------------------------------------- themes, furniture families, ceilings
@@ -557,8 +559,9 @@ export class Viewer {
     if (!o.pwr) hide.add('Power_Points');
     if (!o.ac) hide.add('Aircon_Trunking');
     if (!o.cur || tag === 'plan') hide.add('Curtains');
-    const goal = o.doors ? 1 : 0;
-    if (goal !== this.doorGoal) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }
+    const doors = this.plan?.doors || [], open = new Set(o.open || []);
+    const goal = doors.map((_, i) => (open.has(openingKey(doors, i)) ? 1 : 0));
+    if (goal.length !== this.doorGoal.length || goal.some((g, i) => g !== this.doorGoal[i])) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }
     for (const [name, grp] of Object.entries(this.layers)) grp.visible = !hide.has(name);
     this.dimGroup.visible = o.lab;
 
@@ -636,6 +639,72 @@ export class Viewer {
   }
 
   setTool(tool: Tool): void { this.nav.setTool(tool); }
+
+  // ---------------------------------------------------------------- street view: stand where the person is dropped
+  private standMarker: THREE.Mesh | null = null;
+  private _ray = new THREE.Raycaster();
+
+  /** Floor point (plan mm) under a screen point, inside the flat. */
+  private _floorAt(cx: number, cy: number): THREE.Vector3 | null {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return null;
+    const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    this._ray.setFromCamera(ndc, this.camera);
+    const p = new THREE.Vector3();
+    if (!this._ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) return null;
+    if (p.x < 0 || p.x > 14600 || p.z < 0 || p.z > 9550) return null;
+    return p;
+  }
+
+  private _solid(): THREE.Object3D[] {
+    const skip = new Set(['Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Lighting', 'Floor', 'Curtains', 'Decor', 'Power_Points', 'Aircon_Trunking', 'Beams_Highlight', 'Structural_Highlight']);
+    return Object.entries(this.layers).filter(([n, g]) => g.visible && !skip.has(n)).map(([, g]) => g);
+  }
+
+  /** Clear floor near p (nothing standing there between knee and head height): the nearest spot within 900 mm. */
+  private _standSpot(p: THREE.Vector3, objs: THREE.Object3D[]): THREE.Vector3 {
+    const down = new THREE.Vector3(0, -1, 0);
+    for (let r = 0; r <= 900; r += 150) {
+      const n = r === 0 ? 1 : Math.round((2 * Math.PI * r) / 150);
+      for (let k = 0; k < n; k++) {
+        const a = (2 * Math.PI * k) / n, q = new THREE.Vector3(p.x + r * Math.cos(a), 1750, p.z + r * Math.sin(a));
+        this._ray.set(q, down); this._ray.far = 1750;
+        const hit = this._ray.intersectObjects(objs, true)[0];
+        if (!hit || hit.point.y < 250) { q.y = 0; return q; }
+      }
+    }
+    return p.clone();
+  }
+
+  /** Show where the person would stand (a ring on the floor), or hide it (null). */
+  previewStand(cx: number | null, cy: number | null): void {
+    const p = cx == null || cy == null ? null : this._floorAt(cx, cy);
+    if (!this.standMarker) {
+      this.standMarker = new THREE.Mesh(new THREE.RingGeometry(170, 230, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0b6670, transparent: true, opacity: 0.85, depthTest: false }));
+      this.standMarker.renderOrder = 10; this.scene.add(this.standMarker);
+    }
+    this.standMarker.visible = !!p;
+    if (p) this.standMarker.position.set(p.x, 15, p.z);
+    this.invalidate();
+  }
+
+  /** Street view: stand at eye height where the person was dropped, facing the longest open view. Returns false if off the flat. */
+  standAt(cx: number, cy: number): boolean {
+    this.previewStand(null, null);
+    const p = this._floorAt(cx, cy); if (!p || !this.plan) return false;
+    const objs = this._solid(), spot = this._standSpot(p, objs);
+    let best = 0, dir = new THREE.Vector3(0, 0, -1);
+    for (let k = 0; k < 24; k++) {
+      const a = (2 * Math.PI * k) / 24, d = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+      this._ray.set(new THREE.Vector3(spot.x, 1500, spot.z), d); this._ray.far = 20000;
+      const hit = this._ray.intersectObjects(objs, true)[0], dist = hit ? hit.distance : 20000;
+      if (dist > best) { best = dist; dir = d; }
+    }
+    this._ray.far = Infinity;
+    const t = spot.clone().addScaledVector(dir, Math.min(best, 3000));
+    this.showView({ name: 'Street view', eye: [spot.x, spot.z, 1600], target: [t.x, t.z, 1350], fov: 80, tag: '', mode: null });
+    return true;
+  }
   /** Remove all tape measurements. */
   clearMeasurements(): void { this.tape.clear(); }
   zoomExtents(): void { this.nav.zoomExtents(new THREE.Box3().setFromObject(this.root)); this.applyVisibility(); }

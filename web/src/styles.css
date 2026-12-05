@@ -366,3 +366,11 @@ body.nopanel #panel { display:none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
 }
+
+/* Street view: the person you drag onto the plan */
+#tools .person { cursor: grab; touch-action: none; }
+#tools .person:active { cursor: grabbing; }
+#personGhost { position: fixed; z-index: 60; transform: translate(-50%, -85%); pointer-events: none; color: var(--acc);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+#personTip { position: fixed; z-index: 55; left: 50%; top: 84px; transform: translateX(-50%); padding: 8px 14px; border-radius: 12px; font-size: 14px; }
+#panel label.tg.sub span { padding-left: 14px; font-weight: 400; }

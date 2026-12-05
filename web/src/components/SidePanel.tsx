@@ -3,11 +3,12 @@ import Icon from './Icon';
 import ViewList from './ViewList';
 import { THEMES, CEILINGS } from '../config/data';
 import type { PlanData, ViewOptions } from '../types';
+import { openingsOf } from '../types';
 import { withOption } from '../lib/viewOptions';
 
 /** Display switches, grouped by what they affect. */
 const SHOW: { title: string; items: [keyof ViewOptions, string, string?][] }[] = [
-  { title: 'Room', items: [['night', 'Night', 'Evening light with lamps on'], ['cur', 'Curtains'], ['doors', 'Doors open', 'Bedroom and bathroom doors, for more daylight in the rooms']] },
+  { title: 'Room', items: [['night', 'Night', 'Evening light with lamps on'], ['cur', 'Curtains']] },
   { title: 'Ceiling', items: [['fc', 'False ceiling and lights'], ['wood', 'Wood slats in the ceiling recess']] },
   { title: 'Planning overlays', items: [['lab', 'Room names and sizes'], ['pwr', 'Power points'], ['ac', 'Aircon trunking']] },
 ];
@@ -34,6 +35,7 @@ interface SidePanelProps {
 
 /** Right-hand panel: theme, false-ceiling design, layout option, what to show, scenes by room, notes. */
 export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, onCeiling, opts, onOption, hq, onHq, viewIndex, onView, onClose }: SidePanelProps) {
+  const openings = openingsOf(plan?.doors);
   const ceilings = Object.entries(CEILINGS).filter(([k]) => k === 'wave' || plan?.ceils?.includes(k));
   const [tab, setTab] = useState<Tab>(() => { try { return (sessionStorage.getItem('lvp.tab') as Tab) || 'views'; } catch { return 'views'; } });
   const pickTab = (t: Tab) => { setTab(t); try { sessionStorage.setItem('lvp.tab', t); } catch { /* ignore */ } };
@@ -129,7 +131,34 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
 
         {tab === 'show' && (
           <>
-            {SHOW.map((g) => (
+            {SHOW.slice(0, 1).map((g) => (
+              <div key={g.title}>
+                <div className="sec">{g.title}</div>
+                <div className="switches">
+                  {g.items.map(([k, label, note]) => (
+                    <label key={k} className="tg"><span>{label}{note && <small>{note}</small>}</span><input type="checkbox" role="switch" checked={!!opts[k]} onChange={(e) => onOption({ [k]: e.target.checked })} /></label>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {(['door', 'window'] as const).map((kind) => {
+              const list = openings.filter((o) => o.kind === kind); if (!list.length) return null;
+              const all = list.every((o) => opts.open.includes(o.key));
+              const set = (keys: string[], on: boolean) => onOption({ open: on ? [...new Set([...opts.open, ...keys])] : opts.open.filter((k) => !keys.includes(k)) });
+              return (
+                <div key={kind}>
+                  <div className="sec">{kind === 'door' ? 'Open doors' : 'Open windows'}</div>
+                  <div className="switches">
+                    <label className="tg"><span>{kind === 'door' ? 'All doors' : 'All windows'}<small>{kind === 'door' ? 'Bedroom doors swing in, bathroom bi-folds fold in' : 'Casements swing out, bathroom windows tilt out'}</small></span>
+                      <input type="checkbox" role="switch" checked={all} onChange={(e) => set(list.map((o) => o.key), e.target.checked)} /></label>
+                    {list.map((o) => (
+                      <label key={o.key} className="tg sub"><span>{o.label}</span><input type="checkbox" role="switch" checked={opts.open.includes(o.key)} onChange={(e) => set([o.key], e.target.checked)} /></label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            {SHOW.slice(1).map((g) => (
               <div key={g.title}>
                 <div className="sec">{g.title}</div>
                 <div className="switches">

@@ -27,9 +27,58 @@ interface ToolbarProps {
   onZip: () => void;
   onPhoto: () => void;
   onWalk: () => void;
+  /** Street view: called while the person is dragged (null = left the view) and once when dropped */
+  onPersonMove: (x: number, y: number) => void;
+  onPersonDrop: (x: number, y: number) => boolean;
+  onPersonCancel: () => void;
 }
 
-export default function Toolbar({ tool, onTool, onFit, onAiRender, onZip, onPhoto, onWalk }: ToolbarProps) {
+/** The person you drag onto the plan to stand there (like Street View). Also works by tapping it, then the floor. */
+function PersonButton({ onMove, onDrop, onCancel }: { onMove: (x: number, y: number) => void; onDrop: (x: number, y: number) => boolean; onCancel: () => void }) {
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const [armed, setArmed] = useState(false);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const down = (e: React.PointerEvent) => {
+    e.preventDefault(); (e.target as Element).setPointerCapture?.(e.pointerId);
+    start.current = { x: e.clientX, y: e.clientY };
+  };
+  const move = (e: React.PointerEvent) => {
+    if (!start.current) return;
+    if (!drag && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) < 6) return;
+    setDrag({ x: e.clientX, y: e.clientY }); onMove(e.clientX, e.clientY);
+  };
+  const up = (e: React.PointerEvent) => {
+    const s = start.current; start.current = null;
+    if (!s) return;
+    if (drag) { setDrag(null); if (!onDrop(e.clientX, e.clientY)) onCancel(); return; }
+    setArmed((a) => !a);       // a tap: the next tap on the floor puts you there
+  };
+  useEffect(() => {
+    if (!armed) return;
+    const tap = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest('#tools, #panel, header, nav, .stepper')) return;
+      if ((e.target as HTMLElement).tagName !== 'CANVAS') return;
+      e.preventDefault(); e.stopPropagation();
+      setArmed(false); if (!onDrop(e.clientX, e.clientY)) onCancel();
+    };
+    const hover = (e: PointerEvent) => { if ((e.target as HTMLElement).tagName === 'CANVAS') onMove(e.clientX, e.clientY); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setArmed(false); onCancel(); } };
+    window.addEventListener('pointerdown', tap, true); window.addEventListener('pointermove', hover); window.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('pointerdown', tap, true); window.removeEventListener('pointermove', hover); window.removeEventListener('keydown', esc); };
+  }, [armed, onDrop, onMove, onCancel]);
+  return (
+    <>
+      <button className={'person' + (armed ? ' on' : '')} title="Street view: drag the person onto the plan (or tap it, then tap the floor) to stand there"
+        aria-label="Street view" aria-pressed={armed} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { start.current = null; setDrag(null); onCancel(); }}>
+        <Icon name="person" size={18} /> <span className="t">Stand here</span>
+      </button>
+      {drag && <div id="personGhost" style={{ left: drag.x, top: drag.y }} aria-hidden="true"><Icon name="person" size={26} /></div>}
+      {armed && <div id="personTip" className="glass" role="status">Tap the floor where you want to stand · Esc to cancel</div>}
+    </>
+  );
+}
+
+export default function Toolbar({ tool, onTool, onFit, onAiRender, onZip, onPhoto, onWalk, onPersonMove, onPersonDrop, onPersonCancel }: ToolbarProps) {
   // On phones only the most used tools stay in the bar; the rest move into a More menu (opt = optional in the bar).
   const [more, setMore] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -59,6 +108,7 @@ export default function Toolbar({ tool, onTool, onFit, onAiRender, onZip, onPhot
         ))}
         <button className="opt" title="Zoom extents (Shift+Z)" aria-label="Zoom to Fit" onClick={onFit}><Icon name="fit" size={18} /> <span className="t">Fit</span> <kbd>⇧Z</kbd></button>
         <span className="sep" aria-hidden="true" />
+        <PersonButton onMove={onPersonMove} onDrop={onPersonDrop} onCancel={onPersonCancel} />
         <button className="ai" title="360° walk: stand in each room, look all around, tap the floor circles to move" aria-label="360° Walk" onClick={onWalk}><Icon name="globe" size={18} /> <span className="t">360° Walk</span></button>
         <button className="ai opt" title="Photo: path-trace this view in the browser (real light bounces, glass, reflections)" aria-label="Photo" onClick={onPhoto}><Icon name="camera" size={18} /> <span className="t">Photo</span></button>
         <button className="ai opt" title="Photo-real render with AI" aria-label="AI Render" onClick={onAiRender}><Icon name="sparkles" size={18} /> <span className="t">AI Render</span></button>

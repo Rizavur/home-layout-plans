@@ -22,7 +22,7 @@ import type { Screenshot } from './components/AiRenderDialog';
 import type { Lighting, PlanData, Tool, ViewOptions } from './types';
 import type { StartAt } from './lib/viewOptions';
 
-const DEFAULT_OPTIONS: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, doors: false };
+const DEFAULT_OPTIONS: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: [] };
 const PLAN_HASH = /^#([a-z])(?:-(\d+))?$/;   // #c or #c-12 (plan C, scene 12)
 
 export default function App() {
@@ -35,6 +35,8 @@ export default function App() {
   const [viewIndex, setViewIndex] = useState(0);
   const [opts, setOpts] = useState(DEFAULT_OPTIONS);
   const [tool, setTool] = useState<Tool>('look');
+  /** street view: the camera stands where the person was dropped (no saved scene) */
+  const [street, setStreet] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
   const [photo, setPhoto] = useState<{ samples: number; target: number } | null>(null);
   const [walkVersion, setWalkVersion] = useState(0);
@@ -80,6 +82,7 @@ export default function App() {
 
   // ---------------------------------------------------------------- scenes
   const goView = useCallback((i: number, { instant = false }: { instant?: boolean } = {}) => {
+    setStreet(false);
     const { plan: p, opts: o, planKey: key } = live.current; const v = viewerRef.current; if (!p || !v) return;
     const view = p.views[i];
     const next = optionsForView(view, o, p.modes, p.groups);
@@ -195,13 +198,15 @@ export default function App() {
       <div id="app">
         <div id="stage" ref={stageRef} onPointerDown={() => { if (isNarrow()) setPanelOpen(false); }}>
           <div id="loading" style={{ display: loading ? 'flex' : 'none' }}>{loading}</div>
-          <TopBar planKey={planKey} room={view ? roomOf(view.name) : ''} title={view ? shortName(view.name) : ''}
+          <TopBar planKey={planKey} room={street ? 'Street view' : view ? roomOf(view.name) : ''} title={street ? 'Standing where you dropped the person' : view ? shortName(view.name) : ''}
             onHome={goHome} onPlan={switchPlan} onFullView={() => setFullView(true)} onTogglePanel={togglePanel}
             panelShown={isNarrow() ? panelOpen : !panelHidden} />
           <div id="labels" ref={labelsRef} />
           <Stepper index={viewIndex} total={plan?.views.length || 0} onStep={stepView} />
           <Toolbar tool={tool} onTool={(t) => viewerRef.current?.setTool(t)} onFit={() => viewerRef.current?.zoomExtents()}
-            onAiRender={() => void openAiRender()} onZip={() => void exportZip()} onPhoto={() => void startPhoto()} onWalk={() => viewerRef.current?.walk.enter()} />
+            onAiRender={() => void openAiRender()} onZip={() => void exportZip()} onPhoto={() => void startPhoto()} onWalk={() => viewerRef.current?.walk.enter()}
+            onPersonMove={(x, y) => viewerRef.current?.previewStand(x, y)} onPersonCancel={() => viewerRef.current?.previewStand(null, null)}
+            onPersonDrop={(x, y) => { const ok = !!viewerRef.current?.standAt(x, y); if (ok) setStreet(true); return ok; }} />
           <ToolHint tool={tool} />
           <WalkBar viewer={viewerRef.current} version={walkVersion} planShort={PLANS.find((p) => p.key === planKey)?.short || 'Plan'} onOpenPlan={(k) => openPlan(k)} />
           <PhotoBar progress={photo} onSave={savePhoto} onClose={() => viewerRef.current?.stopPhoto()} />

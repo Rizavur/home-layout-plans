@@ -22,6 +22,84 @@ LEAVES = [
 ]
 TARGET = {'hinged': math.radians(90), 'bifold': math.radians(80)}
 
+# Openable windows (casements open out by 70°, the bathroom windows are top-hung and tilt out 30°).
+# (room, pane box x0, x1, y0, y1, z0, z1, hinge side, outward side, has its own sash frame in the model)
+#   south windows: the glass is drawn straight into the fixed frame, so each opening pane gets a slim black sash frame
+#   and a handle here; the yard casements and the bathroom windows already have sashes.
+WINDOWS = [
+    ('Living – west window', (600, 1092, 1060, 1130, 1085, 1815), 'x0', '-y', False),
+    ('Living – west window', (1708, 2200, 1060, 1130, 1085, 1815), 'x1', '-y', False),
+    ('Living – east window', (2870, 3335, 1060, 1130, 1085, 1815), 'x0', '-y', False),
+    ('Living – east window', (4465, 4930, 1060, 1130, 1085, 1815), 'x1', '-y', False),
+    ('Bedroom 3', (6200, 6725, 40, 110, 1050, 1815), 'x0', '-y', False),
+    ('Bedroom 3', (7375, 7900, 40, 110, 1050, 1815), 'x1', '-y', False),
+    ('Bedroom 2', (9400, 9925, 40, 110, 1050, 1815), 'x0', '-y', False),
+    ('Bedroom 2', (10575, 11100, 40, 110, 1050, 1815), 'x1', '-y', False),
+    ('Master bedroom', (12050, 12575, 40, 110, 1050, 1815), 'x0', '-y', False),
+    ('Master bedroom', (13225, 13750, 40, 110, 1050, 1815), 'x1', '-y', False),
+    ('Common bath', (10172, 10668, 6875, 6925, 1652, 2098), 'top', '+y', True),
+    ('Ensuite', (11792, 12288, 6875, 6925, 1652, 2098), 'top', '+y', True),
+    ('Service yard', (9320, 9390, 7152, 7611, 1052, 2348), 'y0', '+x', True),
+    ('Service yard', (9320, 9390, 8689, 9148, 1052, 2348), 'y1', '+x', True),
+]
+FRAME_MAT, HANDLE_MAT = 'Window_Frame_Aluminium_Black', 'Brushed_Steel'
+
+
+def _box_tris(x0, x1, y0, y1, z0, z1):
+    """12 triangles of a box, as (tri, vertex, (x, height, plan y)) like the chunks."""
+    v = lambda x, y, z: (x, z, y)
+    q = [((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)), ((x0, y0, z1), (x0, y1, z1), (x1, y1, z1), (x1, y0, z1)),
+         ((x0, y0, z0), (x0, y0, z1), (x1, y0, z1), (x1, y0, z0)), ((x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)),
+         ((x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)), ((x1, y0, z0), (x1, y0, z1), (x1, y1, z1), (x1, y1, z0))]
+    t = []
+    for (a, b, c, d) in q: t += [(v(*a), v(*b), v(*c)), (v(*a), v(*c), v(*d))]
+    return np.array(t, dtype=np.int16)
+
+
+def _windows(chunks):
+    """Split the opening panes out of the Windows chunks. -> (chunks, [(door entry, {mat: tris})])."""
+    found = [dict() for _ in WINDOWS]
+    out = []
+    for ch in chunks:
+        if ch['layer'] != 'Windows' or ch.get('v'):
+            out.append(ch); continue
+        a = _decode(ch); keep = np.ones(len(a), bool)
+        x, y, z = a[:, :, 0], a[:, :, 2], a[:, :, 1]
+        for k, (room, (x0, x1, y0, y1, z0, z1), hinge, side, sash) in enumerate(WINDOWS):
+            pad = 80 if side in ('+x', '-x') else 3     # yard: the handles stand off the inside face
+            m = (x.min(1) >= x0 - (65 if side == '+x' else 3)) & (x.max(1) <= x1 + 3) & (y.min(1) >= y0 - 3) & (y.max(1) <= y1 + 3) & (z.min(1) >= z0 - 3) & (z.max(1) <= z1 + 3) & keep
+            if side in ('-y', '+y') and not sash:
+                m &= (ch['mat'] == 'Glass')
+            if not m.any(): continue
+            found[k].setdefault(ch['mat'], []).append(a[m]); keep &= ~m
+        if keep.any():
+            ch = dict(ch); ch['b64'] = _encode(a[keep]); ch['n'] = int(keep.sum() * 3); out.append(ch)
+    res = []
+    for k, (room, (x0, x1, y0, y1, z0, z1), hinge, side, sash) in enumerate(WINDOWS):
+        parts = found[k]
+        if not parts: continue
+        if not sash:          # slim sash frame round the glass, and a handle on the inside at the free edge
+            g = np.concatenate(parts.get('Glass', [np.zeros((0, 3, 3), np.int16)]))
+            gy0, gy1 = int(g[:, :, 2].min()), int(g[:, :, 2].max())
+            fy0, fy1, w = gy0 - 14, gy1 + 14, 38
+            fr = [_box_tris(x0, x1, fy0, fy1, z0, z0 + w), _box_tris(x0, x1, fy0, fy1, z1 - w, z1),
+                  _box_tris(x0, x0 + w, fy0, fy1, z0 + w, z1 - w), _box_tris(x1 - w, x1, fy0, fy1, z0 + w, z1 - w)]
+            parts.setdefault(FRAME_MAT, []).append(np.concatenate(fr))
+            hx = (x1 - 70) if hinge == 'x0' else (x0 + 50)
+            parts.setdefault(HANDLE_MAT, []).append(np.concatenate([_box_tris(hx, hx + 20, fy1, fy1 + 45, 1380, 1400), _box_tris(hx, hx + 20, fy1 + 25, fy1 + 45, 1250, 1400)]))
+        if hinge == 'top':
+            entry = {'name': room, 'room': room, 'kind': 'window', 'ax': 'x', 'p': [x0, y1 if side == '+y' else y0], 'h': z1, 'a': round(-math.radians(30) if side == '+y' else math.radians(30), 4)}
+        elif side in ('-y', '+y'):
+            P = (x0 if hinge == 'x0' else x1, y0 if side == '-y' else y1)
+            th = (-1 if hinge == 'x0' else 1) * (1 if side == '-y' else -1)
+            entry = {'name': room, 'room': room, 'kind': 'window', 'p': list(P), 'a': round(-th * math.radians(70), 4)}
+        else:
+            P = (x1 if side == '+x' else x0, y0 if hinge == 'y0' else y1)
+            th = (-1 if hinge == 'y0' else 1) * (1 if side == '+x' else -1)
+            entry = {'name': room, 'room': room, 'kind': 'window', 'p': list(P), 'a': round(-th * math.radians(70), 4)}
+        res.append((entry, {m: np.concatenate(v) for m, v in parts.items()}))
+    return out, res
+
 
 def _decode(ch):
     return np.frombuffer(base64.b64decode(ch['b64']), dtype=np.int16).reshape(-1, 3, 3)   # tri, vertex, (x, height, plan y)
@@ -108,8 +186,10 @@ def apply(key, verbose=True):
     path = '../data/plan_%s.json' % key
     d = json.load(open(path))
     # undo an earlier run, so the split starts from the plain layer
-    if d.get('doors'):
-        for ch in d['chunks']: ch.pop('door', None)
+    old = d.get('doors') or []
+    old_win = [i for i, x in enumerate(old) if x.get('kind') == 'window']
+    for ch in d['chunks']:
+        if not ch.get('synth'): ch.pop('door', None)
     d['doors'] = []
     specs = _leaf_specs()
     occ = audit.occupancy(key, all_modes=True)
@@ -139,6 +219,20 @@ def apply(key, verbose=True):
             if kk != k: continue
             arr = np.concatenate(arrs)
             out.append({'layer': 'Doors', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': k})
+    for dd in d['doors']: dd.setdefault('kind', 'door')
+    if any(ch.get('synth') for ch in out):        # windows were split by an earlier run: keep them, renumbered after the doors
+        base = len(d['doors']); remap = {o: base + j for j, o in enumerate(old_win)}
+        d['doors'] += [old[o] for o in old_win]
+        for ch in out:
+            if ch.get('synth'): ch['door'] = remap[ch['door']]
+        d['chunks'] = out
+        open(path, 'w').write(json.dumps(d, separators=(',', ':')))
+        return d['doors']
+    out, wins = _windows(out)
+    for (entry, parts) in wins:
+        i = len(d['doors']); d['doors'].append(entry)
+        for mat, arr in sorted(parts.items()):
+            out.append({'layer': 'Windows', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': i, 'synth': True})
     d['chunks'] = out
     open(path, 'w').write(json.dumps(d, separators=(',', ':')))
     if verbose:
