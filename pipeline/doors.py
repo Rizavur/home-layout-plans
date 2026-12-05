@@ -95,7 +95,7 @@ def _yard_door(d, out):
         add('Yard_Door_Bifold', FRAME_MAT, fr, a + k); add('Yard_Door_Bifold', 'Glass', gl, a + k)
 
 
-SMALL_WINDOW = (7850, 7930, 8575, 8920, 1045, 2305)     # the kitchen-yard side light by the pipes: it opened into the box-up
+SMALL_WINDOW = (7850, 7930, 8575, 8920, 995, 2305)     # the kitchen-yard side light by the pipes: it opened into the box-up
 
 
 def _close_small_window(out):
@@ -112,7 +112,7 @@ def _close_small_window(out):
         keep.append(dict(ch, b64=_encode(a[~inside]), n=int((~inside).sum() * 3)) if inside.any() else ch)
     if any(ch['layer'] == 'Walls_and_Beams' for ch in keep) and not any(ch.get('fill') for ch in keep):
         for (mat, xa, xb) in (('Wall_Kitchen_Tile_300x600', 7840, 7842), ('Wall_Paint_White', 7842, 7940)):
-            t = _box_tris(xa, xb, 8577, 8917, 1050, 2300)
+            t = _box_tris(xa, xb, 8577, 8917, 1000, 2300)
             keep.append({'layer': 'Walls_and_Beams', 'v': 0, 'mat': mat, 'n': int(len(t) * 3), 'b64': _encode(t), 'fill': True})   # not 'synth': that marks a re-run
     return keep
 
