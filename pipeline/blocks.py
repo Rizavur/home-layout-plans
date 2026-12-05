@@ -307,9 +307,8 @@ def kitchen_glass(c):
     for (tint, gm) in (('Black', 'gl_black'), ('White', 'gl_white')):
         it = c.item('Kitchen_Bifold_Glass_CLOSED_' + tint, 'Kitchen_Glass_Closed_' + tint)
         # one continuous run from wall to wall: doorway pair 3990-4940, counter set 4940-7240 sitting right on the worktop
-        P.bifold(c, it, 4940, 7240, 6750, 900, 2215, 4, 'closed', glass=gm); P.bifold(c, it, 3990, 4940, 6750, 0, 2215, 2, 'closed', glass=gm)
-        it = c.item('Kitchen_Bifold_Glass_FOLDED_AWAY_' + tint, 'Kitchen_Glass_Open_' + tint)
-        P.bifold(c, it, 4950, 7230, 6750, 905, 2215, 4, 'open', '+x', glass=gm); P.bifold(c, it, 4000, 4930, 6750, 5, 2215, 2, 'open', '-x', glass=gm)
+        # drawn closed; the viewer folds the panels (counter set to the tall units, doorway pair to the wall)
+        P.bifold(c, it, 4940, 7240, 6750, 900, 2215, 4, 'closed', glass=gm); P.bifold(c, it, 3990, 4939, 6750, 0, 2215, 2, 'closed', glass=gm)
 
 def yard_baths(c):
     B, CYL = c.B, c.CYL

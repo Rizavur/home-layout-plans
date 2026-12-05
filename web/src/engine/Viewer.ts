@@ -493,9 +493,11 @@ export class Viewer {
       if (d.slide) { g.position.set(d.slide[0] * f, 0, d.slide[1] * f); return; }   // sliding (pocket) door
       if (d.ax === 'x') { g.rotation.x = d.a * f; g.position.set(0, d.h || 0, d.p[1]); return; }   // top-hung window
       g.rotation.y = d.a * f;
-      if (d.parent == null) { g.position.set(d.p[0], 0, d.p[1]); return; }
-      const P = doors[d.parent], phi = P.a * f, dx = d.p[0] - P.p[0], dz = d.p[1] - P.p[1];
-      g.position.set(P.p[0] + dx * Math.cos(phi) + dz * Math.sin(phi), 0, P.p[1] - dx * Math.sin(phi) + dz * Math.cos(phi));
+      // a chained leaf hangs from the end of the leaf before it (bi-folds); link -1 = its own fixed hinge
+      const L = d.link ?? d.parent;
+      if (L == null || L < 0 || !this.doorPivots[L]) { g.position.set(d.p[0], 0, d.p[1]); return; }
+      const P = doors[L], at = this.doorPivots[L].position, phi = P.a * f, dx = d.p[0] - P.p[0], dz = d.p[1] - P.p[1];
+      g.position.set(at.x + dx * Math.cos(phi) + dz * Math.sin(phi), 0, at.z - dx * Math.sin(phi) + dz * Math.cos(phi));
     });
   }
 
@@ -573,7 +575,6 @@ export class Viewer {
     if (!o.cur || tag === 'plan') hide.add('Curtains');
     const doors = this.plan?.doors || [], open = new Set(o.open || []);
     const goal = doors.map((_, i) => (open.has(openingKey(doors, i)) ? 1 : 0));
-    doors.forEach((d, i) => { if (d.swap) for (const l of goal[i] ? d.swap.shut : d.swap.open) hide.add(l); });
     if (goal.length !== this.doorGoal.length || goal.some((g, i) => g !== this.doorGoal[i])) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }
     for (const [name, grp] of Object.entries(this.layers)) grp.visible = !hide.has(name);
     this.dimGroup.visible = o.lab;

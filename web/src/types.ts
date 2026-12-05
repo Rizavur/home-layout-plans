@@ -52,7 +52,7 @@ export interface Door {
   /** room a window belongs to (its panes open together) */ room?: string;
   /** 'x': turns about a level hinge along x at height h (top-hung window); default: about a vertical hinge */ ax?: 'x'; h?: number;
   /** sliding door: how far it travels (plan mm) when fully open */ slide?: Vec2;
-  /** an opening drawn in two states (the kitchen bi-fold glass): layers shown when shut / when open */ swap?: { shut: string[]; open: string[] };
+  /** the leaf this one hangs from, in a folding chain (-1: its own fixed hinge); default: the parent */ link?: number;
   /** layer the leaf is drawn on: the switch is hidden when the layout hides it */ layer?: string;
 }
 
