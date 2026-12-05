@@ -38,9 +38,9 @@ def build(c):
     it = c.item('Study_Partition_Walls', 'Partitions')
     B(it, 5550, 5650, 5000, 6700, 0, 2650, 'wallp'); B(it, 5650, 5850, 5000, 5100, 0, 2250, 'wallp')
     B(it, 5850, 6280, 5000, 5100, 0, 2650, 'wallp'); B(it, 7600, 8400, 5000, 5100, 0, 2650, 'wallp'); B(it, 6280, 7600, 5000, 5100, 2100, 2650, 'wallp')
-    it = c.item('Study_Sliding_Doors_Fluted_Glass', 'Partitions'); B(it, 6280, 7600, 5025, 5075, 2085, 2100, 'metal')
+    it = c.item('Study_Sliding_Doors_Black_Glass', 'Partitions'); c.MATS['gl_study'] = ('Study_Glass_Black_Opaque', 30, 31, 34, 255); B(it, 6280, 7600, 5025, 5075, 2085, 2100, 'metal')
     for (a0, a1, y0) in ((6285, 6960, 5030), (6920, 7595, 5050)):
-        B(it, a0, a1, y0, y0 + 18, 10, 2080, 'fglass'); B(it, a0, a0 + 30, y0 - 1, y0 + 19, 10, 2080, 'charcoal'); B(it, a1 - 30, a1, y0 - 1, y0 + 19, 10, 2080, 'charcoal')
+        B(it, a0, a1, y0, y0 + 18, 10, 2080, 'gl_study'); B(it, a0, a0 + 30, y0 - 1, y0 + 19, 10, 2080, 'charcoal'); B(it, a1 - 30, a1, y0 - 1, y0 + 19, 10, 2080, 'charcoal')
         B(it, a0 + 30, a1 - 30, y0 - 1, y0 + 19, 10, 40, 'charcoal'); B(it, a0 + 30, a1 - 30, y0 - 1, y0 + 19, 2050, 2080, 'charcoal')
     it = c.item('Study_Full_Height_Cabinet_Sliding_Doors', 'Furniture')
     B(it, 7820, 8400, 5110, 6700, 100, 2650, K.WM); B(it, 7860, 8400, 5110, 6700, 0, 100, 'charcoal'); B(it, 7800, 7820, 5112, 5935, 100, 2620, K.WM); B(it, 7778, 7798, 5885, 6698, 100, 2620, K.WM)
@@ -83,7 +83,6 @@ def build(c):
 GROUPS = [
     ('Study room and bedroom 3', [('optA', 'Study room with 2 desks · bedroom 3 queen bed', ['Option_B_Study_Single_Bed', 'Option_B_Bedroom3_Desks']),
                                   ('optB', 'Study as a single bedroom · bedroom 3 as study', ['Option_A_Study_Desks', 'Option_A_Bedroom3_Bed'])]),
-    ('Kitchen door', [('', 'Open', ['Kitchen_Door_Closed']), ('_door', 'Shut', ['Kitchen_Door_Open'])]),
     VC.BR2,
 ]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
@@ -102,7 +101,7 @@ VIEWS = VC.HEAD + [
  ('Kitchen (closed) – inside', (4300, 7150, 1650), (7800, 9250, 800), 88, '', 'optA'),
  ('Kitchen – towards the door', (7300, 8600, 1600), (4300, 6800, 1000), 85, '', 'optA'),
  ('Kitchen – from the service yard end', (7550, 8050, 1600), (3900, 7600, 1000), 85, '', 'optA'),
- ('Kitchen – door shut', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'optA_door'),
+ ('Kitchen – from the dining side', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'optA'),
 ] + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Dining', 1150, 5065), ('Study room', 6950, 5900), ('Dry pantry', 5300, 5850), ('Bedroom 3', 7000, 1500)]
 DIMS = [((2715, 5065), (5090, 5065), 'Dining chair → pantry ≈ 2370'), ((340, 4510), (2240, 4510), 'Table 1900 × 1000'), ((5650, 5900), (7800, 5900), 'Study room width 2150'), ((5850, 2700), (8400, 2700), 'Bedroom 3 width 2550')]

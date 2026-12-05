@@ -302,8 +302,8 @@ def kitchen_open(c, lay='Kitchen_Open'):
 
 def kitchen_glass(c):
     it = c.item('Kitchen_Glass_Track_and_Head', 'Kitchen_Open'); c.B(it, 3990, 7240, 6735, 6765, 2215, 2250, 'metal')
-    c.MATS['gl_black'] = ('Kitchen_Glass_Tinted_Black', 38, 40, 43, 205)
-    c.MATS['gl_white'] = ('Kitchen_Glass_Frosted_White', 236, 236, 232, 215)
+    c.MATS['gl_black'] = ('Kitchen_Glass_Black_Opaque', 30, 31, 34, 255)
+    c.MATS['gl_white'] = ('Kitchen_Glass_White_Opaque', 240, 240, 237, 255)
     for (tint, gm) in (('Black', 'gl_black'), ('White', 'gl_white')):
         it = c.item('Kitchen_Bifold_Glass_CLOSED_' + tint, 'Kitchen_Glass_Closed_' + tint)
         # one continuous run from wall to wall: doorway pair 3990-4940, counter set 4940-7240 sitting right on the worktop

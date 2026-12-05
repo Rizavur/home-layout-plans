@@ -10,11 +10,11 @@
    "Closed kitchen, walls kept as built"
   ],
   "cost": {
-   "reno": 76572,
+   "reno": 74172,
    "items": 33584,
    "appliances": 8391,
    "furniture": 25193,
-   "total": 110156,
+   "total": 107756,
    "optional": 5689
   }
  },
@@ -148,11 +148,11 @@
    "Study room by the kitchen, bedroom 3 bed or desks"
   ],
   "cost": {
-   "reno": 76570,
+   "reno": 74170,
    "items": 31417,
    "appliances": 8391,
    "furniture": 23026,
-   "total": 107987,
+   "total": 105587,
    "optional": 5689
   }
  }

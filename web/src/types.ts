@@ -49,16 +49,18 @@ export interface Door {
   /** 'window' (casement or top-hung) or 'door' */ kind?: 'door' | 'window';
   /** room a window belongs to (its panes open together) */ room?: string;
   /** 'x': turns about a level hinge along x at height h (top-hung window); default: about a vertical hinge */ ax?: 'x'; h?: number;
+  /** sliding door: how far it travels (plan mm) when fully open */ slide?: Vec2;
+  /** layer the leaf is drawn on: the switch is hidden when the layout hides it */ layer?: string;
 }
 
 /** What the page offers to open: one switch per door, one per room's windows. */
 export interface Opening { key: string; label: string; kind: 'door' | 'window' }
 
 /** Doors and windows of a plan, grouped into switches (a bi-fold's leaves, a room's window panes together). */
-export function openingsOf(doors: Door[] | undefined): Opening[] {
+export function openingsOf(doors: Door[] | undefined, hidden?: string[]): Opening[] {
   const out: Opening[] = []; const seen = new Set<string>();
   for (const d of doors || []) {
-    if (d.parent != null) continue;
+    if (d.parent != null || (d.layer && hidden?.includes(d.layer))) continue;
     const kind = d.kind === 'window' ? 'window' : 'door';
     const key = (kind === 'window' ? 'w:' : 'd:') + (kind === 'window' ? d.room || d.name : d.name);
     if (seen.has(key)) continue; seen.add(key);

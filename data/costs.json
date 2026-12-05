@@ -889,16 +889,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Study sliding door, fluted glass",
-     "qty": 2,
-     "unit": "panel",
-     "rate": 1200,
-     "amount": 2400,
-     "source": "Q2 #31a $4,800 / 4 slim-frame fluted glass panels",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Sliding door to yard (no bottom track)",
      "qty": 1,
      "unit": "lump",
@@ -1442,7 +1432,7 @@
      "note": ""
     }
    ],
-   "reno_total": 76572,
+   "reno_total": 74172,
    "optional_total": 5689,
    "furn_total": 33584
   },
@@ -2938,7 +2928,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white opaque (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -3948,7 +3938,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white opaque (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -4938,7 +4928,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white opaque (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -5910,7 +5900,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white opaque (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -6930,7 +6920,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass, black or white tinted (open kitchen)",
+     "item": "Kitchen bi-fold glass, black or white opaque (open kitchen)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -7939,16 +7929,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Study sliding door, fluted glass",
-     "qty": 2,
-     "unit": "panel",
-     "rate": 1200,
-     "amount": 2400,
-     "source": "Q2 #31a $4,800 / 4 slim-frame fluted glass panels",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Sliding door to yard (no bottom track)",
      "qty": 1,
      "unit": "lump",
@@ -8483,18 +8463,18 @@
      "note": ""
     }
    ],
-   "reno_total": 76570,
+   "reno_total": 74170,
    "optional_total": 5689,
    "furn_total": 31417
   }
  },
  "summary": {
   "a": {
-   "reno": 76572,
+   "reno": 74172,
    "items": 33584,
    "appliances": 8391,
    "furniture": 25193,
-   "total": 110156,
+   "total": 107756,
    "optional": 5689
   },
   "b": {
@@ -8546,11 +8526,11 @@
    "optional": 5689
   },
   "h": {
-   "reno": 76570,
+   "reno": 74170,
    "items": 31417,
    "appliances": 8391,
    "furniture": 23026,
-   "total": 107987,
+   "total": 105587,
    "optional": 5689
   }
  }

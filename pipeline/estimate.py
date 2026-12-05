@@ -244,7 +244,7 @@ def estimate(key):
     add('Doors & windows', 'Bedroom doors (master, bedroom 2, bedroom 3)', 'bedroom_door', 3)
     if has('Maid_Room_Concealed_Door_Fluted_Walnut'): add('Doors & windows', 'Maid room door (concealed in fluted wall)', 'bedroom_door', 1)
     add('Doors & windows', 'Bathroom doors', 'toilet_door', 2)
-    add('Doors & windows', 'Kitchen bi-fold glass, black or white tinted (open kitchen)' if open_k else 'Kitchen sliding pocket door (closed kitchen)', 'kitchen_bifold' if open_k else 'kitchen_slide')
+    add('Doors & windows', 'Kitchen bi-fold glass, black or white opaque (open kitchen)' if open_k else 'Kitchen sliding pocket door (closed kitchen)', 'kitchen_bifold' if open_k else 'kitchen_slide')
     sd = 2 if 'Study_Sliding_Doors_Fluted_Glass' in by else 1 if 'Study_Sliding_Door_Fluted_Glass' in by else 0
     if sd: add('Doors & windows', 'Study sliding door, fluted glass', 'glass_slide', sd)
     add('Doors & windows', 'Sliding door to yard (no bottom track)', 'yard_door')

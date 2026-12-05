@@ -14,11 +14,11 @@ import numpy as np
 #  bedroom doors swing into the bedrooms, bathroom bi-folds fold into the bathrooms.
 #  Hinge sides follow the handles in the base model (sketchup_src/05_library.py build_fixtures).
 LEAVES = [
-    ('Bedroom 3', (7552, 8447, 3830, 3870), 'x1', '-y', 'hinged'),
-    ('Bedroom 2', (8753, 9647, 3830, 3870), 'x0', '-y', 'hinged'),
-    ('Master', (10180, 10220, 4053, 4847), 'y0', '+x', 'hinged'),
-    ('Common bath', ((8903, 9348), (9352, 9797), 5030, 5070), 'x0', '+y', 'bifold'),
-    ('Ensuite', ((11866, 12312), (11418, 11864), 5030, 5070), 'x1', '+y', 'bifold'),
+    ('Bedroom 3', (7549, 8450, 3830, 3870), 'x1', '-y', 'hinged'),
+    ('Bedroom 2', (8750, 9650, 3830, 3870), 'x0', '-y', 'hinged'),
+    ('Master', (10180, 10220, 4050, 4850), 'y0', '+x', 'hinged'),
+    ('Common bath', ((8875, 9350), (9350, 9825), 5030, 5070), 'x0', '+y', 'bifold'),
+    ('Ensuite', ((11865, 12340), (11390, 11865), 5030, 5070), 'x1', '+y', 'bifold'),
 ]
 TARGET = {'hinged': math.radians(90), 'bifold': math.radians(80)}
 
@@ -242,7 +242,7 @@ def apply(key, verbose=True):
         a = _decode(ch); keep = np.ones(len(a), bool)
         x, y, z = a[:, :, 0], a[:, :, 2], a[:, :, 1]
         for k, (name, (x0, x1, y0, y1), P, th, parent, kind) in enumerate(specs):
-            m = ((x.min(1) >= x0 - 3) & (x.max(1) <= x1 + 3) & (y.min(1) >= y0 - 110) & (y.max(1) <= y1 + 110) & (z.max(1) <= 2074) & (z.min(1) >= 5)) & keep
+            m = ((x.min(1) >= x0 - 3) & (x.max(1) <= x1 + 3) & (y.min(1) >= y0 - 110) & (y.max(1) <= y1 + 110) & (z.max(1) <= 2078) & (z.min(1) >= 5)) & keep
             if not m.any(): continue
             pieces.setdefault((k, ch['mat']), []).append(a[m]); keep &= ~m
         if keep.any():
@@ -258,6 +258,14 @@ def apply(key, verbose=True):
             arr = np.concatenate(arrs)
             out.append({'layer': 'Doors', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': k})
     for dd in d['doors']: dd.setdefault('kind', 'door')
+    # kitchen pocket door (closed kitchen plans): the shut leaf slides 930 mm into the pocket; the separate
+    # "in the pocket" copy is no longer needed
+    out = [ch for ch in out if ch['layer'] != 'Kitchen_Door_Open']
+    kd = [ch for ch in out if ch['layer'] == 'Kitchen_Door_Closed']
+    if kd:
+        i = len(d['doors'])
+        d['doors'].append({'name': 'Kitchen', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [930, 0], 'layer': 'Kitchen_Door_Closed'})
+        for ch in kd: ch['door'] = i
     if any(ch.get('synth') for ch in out):        # windows were split by an earlier run: keep them, renumbered after the doors
         base = len(d['doors']); remap = {o: base + j for j, o in enumerate(old_win)}
         d['doors'] += [old[o] for o in old_win]

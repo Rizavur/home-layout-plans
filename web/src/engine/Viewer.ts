@@ -423,7 +423,17 @@ export class Viewer {
     mat.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace).multiplyScalar(g);
   }
 
-  private _material(name: string): THREE.MeshStandardMaterial {
+  private _material(name: string, rank = 2): THREE.MeshStandardMaterial {
+    if (rank !== 2) {
+      // same material, nudged in depth so faces lying exactly on top of each other (a frame flush with a wall,
+      // a trim on a panel) always resolve the same way instead of flickering
+      const key = name + '@' + rank;
+      if (this.materials[key]) return this.materials[key];
+      const mat = this._material(name, 2).clone(); mat.name = name;
+      mat.polygonOffset = true; mat.polygonOffsetFactor = 2 - rank; mat.polygonOffsetUnits = (2 - rank) * 2;
+      if (this.plan!.mats[name]?.e) this.emissive.push(mat);
+      this.materials[key] = mat; return mat;
+    }
     if (this.materials[name]) return this.materials[name];
     const m = this.plan!.mats[name]; const rgb = this._themeColour(name);
     const colour = new THREE.Color().setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
@@ -460,7 +470,7 @@ export class Viewer {
     try { g = toCreasedNormals(g, Math.PI / 5); } catch { g.computeVertexNormals(); }
     const tx = this.hq ? textureFor(chunk.mat) : null; if (tx) addBoxUVs(g, tx.mm);
     const info = this.plan!.mats[chunk.mat];
-    const mesh = new THREE.Mesh(g, this._material(chunk.mat));
+    const mesh = new THREE.Mesh(g, this._material(chunk.mat, depthRank(chunk.layer, chunk.mat)));
     if (info.a < 0.99) { mesh.renderOrder = 2; mesh.castShadow = false; } else mesh.castShadow = this.hq;
     mesh.receiveShadow = this.hq && !info.e;
     if (variant) { mesh.userData.variant = variant; mesh.visible = this._variantVisible(variant); }
@@ -480,6 +490,7 @@ export class Viewer {
     doors.forEach((d, i) => {
       const g = this.doorPivots[i]; if (!g) return;
       const f = this.doorOpen[d.parent ?? i] || 0;
+      if (d.slide) { g.position.set(d.slide[0] * f, 0, d.slide[1] * f); return; }   // sliding (pocket) door
       if (d.ax === 'x') { g.rotation.x = d.a * f; g.position.set(0, d.h || 0, d.p[1]); return; }   // top-hung window
       g.rotation.y = d.a * f;
       if (d.parent == null) { g.position.set(d.p[0], 0, d.p[1]); return; }
@@ -504,7 +515,8 @@ export class Viewer {
   setTheme(key: string): void {
     this.theme = key;
     const plan = this.plan; if (!plan) return;
-    for (const [name, mat] of Object.entries(this.materials)) {
+    for (const [key, mat] of Object.entries(this.materials)) {
+      const name = key.split('@')[0];
       if (!plan.mats[name]) continue;
       this._applyColour(mat, name);
       if (plan.mats[name].e) { const c = this._themeColour(name); mat.emissive.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace); }
@@ -758,4 +770,15 @@ export class Viewer {
     document.removeEventListener('visibilitychange', this._onVisible);
     this.tape.dispose(); this.nav.dispose(); this._clearModel(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
+}
+
+/** Depth priority for faces that coincide exactly: 0 shell (walls, floor, ceiling) … 3 details (doors, windows, trims).
+ *  Higher wins, so a door frame flush with a wall or a trim flush with a cabinet never flickers. */
+function depthRank(layer: string, mat: string): number {
+  if (layer === 'Walls_and_Beams' || layer === 'Ceiling' || layer === 'Structural_Highlight' || layer === 'Beams_Highlight') return 0;
+  if (layer === 'Floor') return /Homogeneous|Concrete/.test(mat) ? 0 : 1;
+  if (layer === 'Partitions' || layer === 'False_Ceiling' || layer === 'Ceiling_Wood' || layer === 'Toilet_Pipe_Boxups') return 1;
+  if (layer === 'Doors' || layer === 'Windows' || layer === 'Lighting' || layer === 'Power_Points' || layer === 'LED_Strips') return 3;
+  if (/Gold|Steel|Chrome|Brass|Metal|LED|Cove|Mirror|Art_|Handle|Shadow_Gap|Cushion|Linen|Diffuser|Grille|Trim|Reveal/.test(mat)) return 3;
+  return 2;
 }

@@ -44,13 +44,12 @@ KITCHEN_OPEN_VIEWS = [
  ('Kitchen (closed) – inside', (4250, 7650, 1650), (7800, 9050, 800), 88, '', 'closed'),
  ('Kitchen (closed) – from the service yard end', (7550, 8050, 1600), (3900, 7600, 1000), 85, '', 'closed'),
  ('Kitchen (closed) – towards the door', (7300, 8600, 1600), (4300, 6800, 1000), 85, '', 'closed'),
- ('Kitchen (closed) – door shut', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'closed_door'),
+ ('Kitchen (closed) – from the dining side', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'closed'),
 ]
 KMODES = {
     'open': {'label': 'Open kitchen – glass folded away', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open', 'Kitchen_Glass_Closed']},
     'open_glass': {'label': 'Open kitchen – glass closed', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open', 'Kitchen_Glass_Open']},
-    'closed': {'label': 'Closed kitchen (door open)', 'hide': ['Kitchen_Door_Closed', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
-    'closed_door': {'label': 'Closed kitchen (door shut)', 'hide': ['Kitchen_Door_Open', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
+    'closed': {'label': 'Closed kitchen', 'hide': ['Kitchen_Door_Open', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
 }
 # ---------------------------------------------------------------- layout options that mix and match
 # A plan lists GROUPS: (label, [(key part, option label, layers it hides), ...]). Every combination is a mode; its key is
@@ -59,8 +58,8 @@ KMODES = {
 KITCHEN = ('Kitchen', [(k, v['label'], v['hide']) for k, v in KMODES.items()])
 BR2_SOFA = ['BR2_Sofa_Bed', 'BR2_Sofa_Bed_Open', 'BR2_Sofa_Bed_Art']
 KITCHEN_GLASS = ('Kitchen glass', [
-    ('', 'Black tinted', ['Kitchen_Glass_Closed_White', 'Kitchen_Glass_Open_White']),
-    ('.white', 'White frosted', ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Open_Black']),
+    ('', 'Black glass', ['Kitchen_Glass_Closed_White', 'Kitchen_Glass_Open_White']),
+    ('.white', 'White glass', ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Open_Black']),
 ])
 # the kitchen options name the glass layers without a tint: they cover both tints
 _TINTED = {'Kitchen_Glass_Closed': ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Closed_White'], 'Kitchen_Glass_Open': ['Kitchen_Glass_Open_Black', 'Kitchen_Glass_Open_White']}

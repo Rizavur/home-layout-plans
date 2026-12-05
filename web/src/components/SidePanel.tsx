@@ -35,7 +35,7 @@ interface SidePanelProps {
 
 /** Right-hand panel: theme, false-ceiling design, layout option, what to show, scenes by room, notes. */
 export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, onCeiling, opts, onOption, hq, onHq, viewIndex, onView, onClose }: SidePanelProps) {
-  const openings = openingsOf(plan?.doors);
+  const openings = openingsOf(plan?.doors, plan?.modes[opts.mode]?.hide);
   const ceilings = Object.entries(CEILINGS).filter(([k]) => k === 'wave' || plan?.ceils?.includes(k));
   const [tab, setTab] = useState<Tab>(() => { try { return (sessionStorage.getItem('lvp.tab') as Tab) || 'views'; } catch { return 'views'; } });
   const pickTab = (t: Tab) => { setTab(t); try { sessionStorage.setItem('lvp.tab', t); } catch { /* ignore */ } };
