@@ -6,7 +6,7 @@ cabinet = LB['cabinet']; run_box = LB['run_box']; run_void = LB['run_void']; wal
 def hbar(it, face, c, front, z, L, m='gold'):
     run_box(it, face, c - L / 2.0, c + L / 2.0, front, -20, 2, z, z + 14, m)
 
-def krun(it, face, front, depth, z0, z1, kick, segs, hpos, base='mortar_k', m='white', carcass=True):
+def krun(it, face, front, depth, z0, z1, kick, segs, hpos, base='mortar_k', m='greige', carcass=True):   # kitchen in the same greige as all the joinery
     a0 = segs[0][0]; a1 = segs[-1][1]
     zc = z0 + kick
     if carcass:

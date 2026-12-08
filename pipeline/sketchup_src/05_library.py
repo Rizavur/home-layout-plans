@@ -207,7 +207,7 @@ MATS = {'white': ('Joinery_White_Matt', 238, 236, 231, 255), 'oak': ('Light_Oak'
         'fceil': ('False_Ceiling_White', 248, 248, 246, 255), 'cove': ('Cove_Light_Warm', 255, 240, 210, 255),
         'rug1': ('Rug_Border_Taupe', 150, 136, 118, 255), 'rug2': ('Rug_Field_Oatmeal', 204, 194, 176, 255),
         'gold': ('Champagne_Gold_Brushed', 196, 168, 116, 255), 'marble': ('Marble_Calacatta_White', 236, 233, 228, 255), 'charcoal': ('Lux_Charcoal_Matt', 58, 56, 55, 255),
-        'charcoal2': ('Lux_Charcoal_Fluted', 74, 71, 69, 255), 'greige': ('Lux_Greige', 150, 142, 134, 255), 'smoke': ('Smoked_Glass', 88, 90, 94, 150),
+        'charcoal2': ('Lux_Charcoal_Fluted', 74, 71, 69, 255), 'greige': ('Lux_Greige', 168, 159, 148, 255), 'smoke': ('Smoked_Glass', 88, 90, 94, 150),
         'fglass': ('Fluted_Glass_Frosted', 214, 222, 224, 165), 'artbg': ('Art_Canvas_Ivory', 234, 228, 218, 255)}
 MATS['brass'] = MATS['gold']
 MATS['wallp'] = ('Wall_Paint_Partition', 243, 243, 241, 255)

@@ -11,7 +11,7 @@ def build(c):
     it = c.item('Study_Nook_Two_Standing_Desks_on_West_Wall', 'Furniture')
     for cy in (4875, 5825): P.sdesk(c, it, '-x', 890, cy, 850, 585); c.station(it, '-x', 890, cy, 585)
     it = c.item('Study_Nook_Wall_Cabinets_and_Shelf', 'Furniture')
-    c.cabinet(it, '+x', 4440, 6240, 640, 350, 1650, 2550, 4, 'white', 0, None, 'bar', hm='gold'); B(it, 610, 630, 4460, 6220, 1644, 1650, 'led')
+    c.cabinet(it, '+x', 4440, 6240, 640, 350, 1650, 2550, 4, K.WM, 0, None, 'bar', hm='gold'); B(it, 610, 630, 4460, 6220, 1644, 1650, 'led')
     B(it, 296, 520, 4440, 6240, 1380, 1405, 'walnut')
     for (cy, h) in ((4700, 220), (5050, 180), (5950, 240)): B(it, 330, 500, cy, cy + 40 + h // 6, 1405, 1405 + h, 'linen2')
     CYL(it, 420, 6100, 60, 1405, 1560, 'ceramic', 16)

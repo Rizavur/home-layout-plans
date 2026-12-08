@@ -36,7 +36,7 @@ def build(c):
     B(it, 2089, 2109, 5290, 5320, 10, 2075, 'charcoal'); B(it, 2089, 2109, 6200, 6230, 10, 2075, 'charcoal'); B(it, 2089, 2109, 5320, 6200, 10, 40, 'charcoal'); B(it, 2089, 2109, 5320, 6200, 2045, 2075, 'charcoal')
     it = c.item('Study_Two_Standing_Desks_on_West_Wall', 'Furniture')
     for cy in (4875, 5825): P.sdesk(c, it, '-x', 890, cy, 850, 585); c.station(it, '-x', 890, cy, 585)
-    c.cabinet(it, '+x', 4440, 6240, 640, 350, 1650, 2550, 4, 'white', 0, None, 'bar', hm='gold'); B(it, 610, 630, 4460, 6220, 1644, 1650, 'led')
+    c.cabinet(it, '+x', 4440, 6240, 640, 350, 1650, 2550, 4, K.WM, 0, None, 'bar', hm='gold'); B(it, 610, 630, 4460, 6220, 1644, 1650, 'led')
     it = c.item('Study_Chairs_x2', 'Furniture'); c.chair2(it, '-x', 1290, 4875); c.chair2(it, '-x', 1290, 5825)
     it = c.item('Aircon_Study_on_East_Wall', 'Aircon'); P.aircon2(c, it, 'x', 1980, -1, 4500, 5200, 2230)
     it = c.item('False_Ceiling_Study', 'False_Ceiling'); SLABH(it, [(290, 4400), (1980, 4400), (1980, 6300), (290, 6300)], RRECT(800, 1830, 4700, 6000, 150, 6), 2550, 2650, 'fceil', 'cove')

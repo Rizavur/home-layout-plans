@@ -21,7 +21,7 @@ def build(c):
     B(it, 1265, 1280, d0 + 24, d0 + 44, 900, 1250, 'gold'); B(it, 1265, 1280, d0 - 15, d0 + 4, 900, 1250, 'gold')
     it = c.item('Study_Two_Standing_Desks_on_West_Wall', 'Furniture')
     for cy in (1960, 2890): P.sdesk(c, it, '-x', 843, cy, 900, 585); c.station(it, '-x', 843, cy, 585)
-    c.cabinet(it, '+x', 1480, 3340, 600, 350, 1500, 2550, 4, 'white', 0, None, 'bar', hm='gold'); B(it, 555, 575, 1500, 3320, 1494, 1500, 'led')
+    c.cabinet(it, '+x', 1480, 3340, 600, 350, 1500, 2550, 4, K.WM, 0, None, 'bar', hm='gold'); B(it, 555, 575, 1500, 3320, 1494, 1500, 'led')
     it = c.item('Study_Chairs_x2', 'Furniture'); c.chair2(it, '-x', 1250, 1960); c.chair2(it, '-x', 1250, 2890)
     it = c.item('Aircon_Study', 'Aircon'); P.aircon2(c, it, 'x', 2250, -1, 2100, 3000, 2230)
     K.curtain_set(c, 'Curtains_Study', 'Curtains_Study', 250, 2250, ((1395, 1430), (1445, 1490)), 2540, 20)

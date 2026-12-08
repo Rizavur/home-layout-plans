@@ -47,8 +47,8 @@ def build(c):
 
     # ---- Maid room (north half, has the window) ----
     it = c.item('Maid_Room_Single_Bed', 'Furniture'); P.bed2(c, it, 300, 1300, 2290, 4290, '+y', 1)
-    it = c.item('Maid_Room_Wardrobe', 'Furniture'); c.cabinet(it, '-x', 1450, 2450, 1380, 600, 0, 2550, 2, 'white', 100, None, 'bar', hm='gold')
-    it = c.item('Maid_Room_Wall_Shelf_and_Hooks', 'Furniture'); B(it, 290, 520, 1600, 2150, 1100, 1125, 'oak')
+    it = c.item('Maid_Room_Wardrobe', 'Furniture'); c.cabinet(it, '-x', 1450, 2450, 1380, 600, 0, 2550, 2, K.WM, 100, None, 'bar', hm='gold')
+    it = c.item('Maid_Room_Wall_Shelf_and_Hooks', 'Furniture'); B(it, 290, 520, 1600, 2150, 1100, 1125, 'walnut')
     for y in (3550, 3750, 3950): CYL(it, 1975, y, 12, 1600, 1610, 'gold', 8)
     it = c.item('Aircon_Maid_Room', 'Aircon'); P.aircon2(c, it, 'x', 1980, -1, 2550, 3350, 2230)
     K.curtain_set(c, 'Curtains_Maid_Room', 'Curtains_Maid_Room', 290, 1980, ((1395, 1430), (1445, 1490)), 2540, 20)
@@ -61,7 +61,7 @@ def build(c):
     B(it, 2089, 2109, 5290, 5320, 10, 2075, 'charcoal'); B(it, 2089, 2109, 6200, 6230, 10, 2075, 'charcoal'); B(it, 2089, 2109, 5320, 6200, 10, 40, 'charcoal'); B(it, 2089, 2109, 5320, 6200, 2045, 2075, 'charcoal')
     it = c.item('Study_Two_Standing_Desks_on_West_Wall', 'Furniture')
     for cy in (4875, 5825): P.sdesk(c, it, '-x', 890, cy, 850, 585); c.station(it, '-x', 890, cy, 585)
-    c.cabinet(it, '+x', 4440, 6240, 640, 350, 1650, 2550, 4, 'white', 0, None, 'bar', hm='gold'); B(it, 610, 630, 4460, 6220, 1644, 1650, 'led')
+    c.cabinet(it, '+x', 4440, 6240, 640, 350, 1650, 2550, 4, K.WM, 0, None, 'bar', hm='gold'); B(it, 610, 630, 4460, 6220, 1644, 1650, 'led')
     it = c.item('Study_Chairs_x2', 'Furniture'); c.chair2(it, '-x', 1290, 4875); c.chair2(it, '-x', 1290, 5825)
     it = c.item('Aircon_Study_on_East_Wall', 'Aircon'); P.aircon2(c, it, 'x', 1980, -1, 4500, 5200, 2230)
     it = c.item('False_Ceiling_Study', 'False_Ceiling'); SLABH(it, [(290, 4400), (1980, 4400), (1980, 6300), (290, 6300)], RRECT(800, 1830, 4700, 6000, 150, 6), 2550, 2650, 'fceil', 'cove')
