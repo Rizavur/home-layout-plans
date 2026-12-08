@@ -479,7 +479,7 @@ export class Viewer {
     if (door) {                                   // door leaf: hang it on a pivot at the hinge so it can swing
       let pivot = this.doorPivots[chunk.door!];
       if (!pivot) { pivot = new THREE.Group(); pivot.name = 'Door: ' + door.name; this.doorPivots[chunk.door!] = pivot; this.layers[chunk.layer].add(pivot); }
-      mesh.position.set(door.ax === 'x' ? 0 : -door.p[0], door.ax === 'x' ? -(door.h || 0) : 0, -door.p[1]); pivot.add(mesh);
+      mesh.position.set(door.ax === 'x' ? 0 : -door.p[0], door.ax === 'x' || door.sqax === 'z' ? -(door.h || 0) : 0, -door.p[1]); pivot.add(mesh);
       this._poseDoors();
     } else this.layers[chunk.layer].add(mesh);
   }
@@ -491,6 +491,10 @@ export class Viewer {
       const g = this.doorPivots[i]; if (!g) return;
       const f = this.doorOpen[d.parent ?? i] || 0;
       if (d.slide) { g.position.set(d.slide[0] * f, 0, d.slide[1] * f); return; }   // sliding (pocket) door
+      if (d.squash != null) {                      // curtain half gathered to its end (f 0) or drawn (f 1); blind rolled up or down
+        const s = d.squash + (1 - d.squash) * f;
+        g.position.set(d.p[0], d.sqax === 'z' ? d.h || 0 : 0, d.p[1]); g.scale.set(d.sqax === 'z' ? 1 : s, d.sqax === 'z' ? s : 1, 1); return;
+      }
       if (d.ax === 'x') { g.rotation.x = d.a * f; g.position.set(0, d.h || 0, d.p[1]); return; }   // top-hung window
       g.rotation.y = d.a * f;
       // a chained leaf hangs from the end of the leaf before it (bi-folds); link -1 = its own fixed hinge

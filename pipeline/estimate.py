@@ -6,6 +6,7 @@ Furniture & appliances: Singapore retail prices (mid-range), Nov 2026.
 
 python3 estimate.py   -> writes ../data/costs.json (full breakdown) and prints the totals
 """
+import blocks as K
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import quantities
@@ -281,6 +282,12 @@ def estimate(key):
     opt = []
     for k, label in (('grille_living', 'Invisible grille, living'), ('grille_beds', 'Invisible grilles, 3 bedrooms'), ('wifi', 'Wi-Fi access points + set-up'), ('fridge_kerb', 'Kerb for fridge')):
         r, unit, src = R[k]; opt.append({'cat': 'Optional', 'item': label, 'qty': 1, 'unit': unit, 'rate': r, 'amount': r, 'source': src, 'note': ''})
+    if any(n.startswith('Ledge_Cabinet_under_Window_') for n in names):   # Design > Bedroom windows
+        ft = round(sum(x1 - x0 for (_, x0, x1, _) in K.BED_WINDOWS) / 304.8, 1)
+        opt.append({'cat': 'Optional', 'item': 'Bedroom windows: ledge cabinets under all 3 windows (1 m high, 200 deep, small doors, timber ledge)', 'qty': ft, 'unit': 'ft',
+                    'rate': 160, 'amount': round(160 * ft), 'source': 'estimate: low laminate cabinet, per foot run', 'note': ''})
+        opt.append({'cat': 'Optional', 'item': 'Bedroom windows: day + night roller blinds instead of curtains (3 windows)', 'qty': 3, 'unit': 'pair',
+                    'rate': 280, 'amount': 840, 'source': 'estimate: screen + blackout roller blind pair per window', 'note': 'about the same as curtains'})
     if 'Bedroom2_Haven_3_Seater_Sofa_Bed' in names:    # Design > Bedroom 2: sofa bed in place of the kids floor bed + mattress
         r, src = F['sofa_bed']; kid = F['ss_bed'][0] + F['ss_mat'][0]
         opt.append({'cat': 'Optional', 'item': 'Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$%s, less S$%s for the floor bed + mattress)' % (format(r, ','), format(kid, ',')),

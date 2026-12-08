@@ -38,7 +38,7 @@ def build(c):
     c.sofa2(it, '-x', 4500, 2550, 2200, 1000, 3, False, True, (-1100, -300, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))   # 2.2 m: ~800 mm clear past the dining chairs
     it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3450, 2330, 480, 360, 0.7, 400, 'traver', 'walnut', True); CYL(it, 3600, 2300, 100, 400, 450, 'ceramic', 20)
     it = c.item('Living_Wall_Art_Marble_Diptych_above_Sofa', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1800, 2520, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2580, 3300, 1050, 1950, 'artm')
-    it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 2080, 5550, 1375, 420, 420, 5, 2540)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 2080, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 5300, 4050)
     WA = c.wave(3800, 2900, 1300, 950, 0.4, 0.14)
     it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
@@ -51,7 +51,7 @@ def build(c):
     it = c.item('Maid_Room_Wall_Shelf_and_Hooks', 'Furniture'); B(it, 290, 520, 1600, 2150, 1100, 1125, 'oak')
     for y in (3550, 3750, 3950): CYL(it, 1975, y, 12, 1600, 1610, 'gold', 8)
     it = c.item('Aircon_Maid_Room', 'Aircon'); P.aircon2(c, it, 'x', 1980, -1, 2550, 3350, 2230)
-    it = c.item('Curtains_Maid_Room', 'Curtains'); c.curtain_full(it, 290, 1980, 1375, 300, 300, 4, 2540)
+    K.curtain_set(c, 'Curtains_Maid_Room', 'Curtains_Maid_Room', 290, 1980, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('False_Ceiling_Maid_Room', 'False_Ceiling'); SLABH(it, [(290, 1510), (1980, 1510), (1980, 4300), (290, 4300)], RRECT(700, 1580, 2000, 3800, 150, 6), 2550, 2650, 'fceil', 'cove')
     c.downlights(it, [(500, 1700), (1800, 1700), (1800, 4100)], 2550)
 
@@ -81,6 +81,7 @@ def build(c):
 
 
 GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS, VC.BR2]
+GROUPS = GROUPS + [VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – TV feature wall', (5000, 2500, 1350), (2100, 2450, 950), 75, ''),

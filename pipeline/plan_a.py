@@ -22,7 +22,7 @@ def build(c):
     it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3080, 3050, 420, 360, 0.7, 400, 'traver', 'walnut', True)   # ~450 mm from the loveseat, a hand's width from the chaise
     CYL(it, 3100, 2950, 100, 400, 450, 'ceramic', 20)
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1050, 1950, 'artm')
-    it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 290, 5550, 1375, 420, 420, 6, 2540)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 5150, 1700)
     # ---- Dining by the shelter ----
     # 1900 x 1000 table for 7
@@ -85,6 +85,7 @@ GROUPS = [
                                   ('optB', 'Study as a single bedroom · bedroom 3 as study', ['Option_A_Study_Desks', 'Option_A_Bedroom3_Bed'])]),
     VC.BR2,
 ]
+GROUPS = GROUPS + [VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofas, pebble table, rug', (5300, 4400, 1650), (300, 1300, 700), 88, ''),

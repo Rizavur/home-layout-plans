@@ -35,7 +35,7 @@ def build(c):
     P.rbox(c, it, tx, ty, 80, 80, ang, 540, 760, 'ceramic', 600, -230)
     it = c.item('TV_75_inch', 'Furniture'); P.rbox(c, it, tx, ty, 1660, 30, ang, 900, 1835, 'screen', 0, -40)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 560, 2700)
-    it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 290, 5550, 1375, 420, 420, 6, 2540)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1300, 2150, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1300, 2150, 'artm')
     # entrance half-glass partition (same as Plan B)
     it = c.item('Entry_Glass_Partition_Flush_with_Shelter_Wall', 'Partitions')
@@ -65,6 +65,7 @@ def build(c):
 GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS,
           ('Bedroom 3', [('', 'Queen bed', ['Option_B_Bedroom3_Desks']), ('.br3desk', 'Study with 2 standing desks', ['Option_A_Bedroom3_Bed'])]),
           VC.BR2]
+GROUPS = GROUPS + [VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – lounge seating from the TV corner', (1750, 4950, 1600), (3300, 2500, 700), 80, ''),

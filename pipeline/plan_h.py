@@ -25,7 +25,7 @@ def build(c):
     it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3490, 3050, 480, 350, 0.7, 400, 'traver', 'walnut', True)   # 450 mm from the loveseat and from the sofa
     CYL(it, 3350, 3000, 100, 400, 450, 'ceramic', 20)
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1050, 1950, 'artm')
-    it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 290, 5550, 1375, 420, 420, 6, 2540)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 2050, 1750)        # reading light beside the loveseat
     # ---- Dining for 6 by the shelter ----
     # 1800 x 900 table, 500 mm off the west wall; 900 mm from each long side to the TV console / hall cabinets,
@@ -89,6 +89,7 @@ GROUPS = [
                                   ('optB', 'Study as a single bedroom · bedroom 3 as study', ['Option_A_Study_Desks', 'Option_A_Bedroom3_Bed'])]),
     VC.BR2,
 ]
+GROUPS = GROUPS + [VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofa and loveseat', (5300, 4400, 1650), (300, 1300, 700), 88, ''),

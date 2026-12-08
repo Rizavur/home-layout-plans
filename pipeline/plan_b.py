@@ -24,7 +24,7 @@ def build(c):
     c.cabinet(it, '+x', 1480, 3340, 600, 350, 1500, 2550, 4, 'white', 0, None, 'bar', hm='gold'); B(it, 555, 575, 1500, 3320, 1494, 1500, 'led')
     it = c.item('Study_Chairs_x2', 'Furniture'); c.chair2(it, '-x', 1250, 1960); c.chair2(it, '-x', 1250, 2890)
     it = c.item('Aircon_Study', 'Aircon'); P.aircon2(c, it, 'x', 2250, -1, 2100, 3000, 2230)
-    it = c.item('Curtains_Study', 'Curtains'); c.curtain_full(it, 250, 2250, 1375, 300, 300, 5, 2540)
+    K.curtain_set(c, 'Curtains_Study', 'Curtains_Study', 250, 2250, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('False_Ceiling_Study', 'False_Ceiling')
     SLABH(it, [(250, 1510), (2250, 1510), (2250, SW0), (250, SW0)], RRECT(800, 1850, 1800, 3050, 200, 6), 2550, 2650, 'fceil', 'cove')
     c.downlights(it, [(2080, 1700), (420, 1700), (1300, 1660), (1300, 3200), (420, 3200)], 2550)
@@ -54,7 +54,7 @@ def build(c):
     B(it, cx - 150, cx + 90, cy - 120, cy + 40, 400, 440, 'artbg'); CYL(it, cx + 170, cy + 120, 100, 400, 450, 'ceramic', 20)
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor')
     P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1050, 1950, 'artm')
-    it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 2400, 5550, 1375, 360, 360, 5, 2540)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 2400, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 2990, 1600)
     # ---------- NEW: hall lounge (cabinets removed) – kept south of a clear path to the study door ----------
     LX, LY = 1500, 5000          # lounge centre
@@ -112,6 +112,7 @@ _KITCHEN_B = {
     'open': {'label': 'Open kitchen', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open']},
 }
 GROUPS = [('Kitchen', [(k, v['label'], v['hide']) for k, v in _KITCHEN_B.items()]), VC.KITCHEN_GLASS, VC.BR2]
+GROUPS = GROUPS + [VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = [
  ('Overview', (-3500, 14500, 15500), (7300, 4800, 0), 40, 'top'),

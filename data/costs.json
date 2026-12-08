@@ -1100,6 +1100,26 @@
     },
     {
      "cat": "Optional",
+     "item": "Bedroom windows: ledge cabinets under all 3 windows (1 m high, 200 deep, small doors, timber ledge)",
+     "qty": 24.3,
+     "unit": "ft",
+     "rate": 160,
+     "amount": 3888,
+     "source": "estimate: low laminate cabinet, per foot run",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Bedroom windows: day + night roller blinds instead of curtains (3 windows)",
+     "qty": 3,
+     "unit": "pair",
+     "rate": 280,
+     "amount": 840,
+     "source": "estimate: screen + blackout roller blind pair per window",
+     "note": "about the same as curtains"
+    },
+    {
+     "cat": "Optional",
      "item": "Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$2,199, less S$1,410 for the floor bed + mattress)",
      "qty": 1,
      "unit": "each",
@@ -1472,7 +1492,7 @@
     }
    ],
    "reno_total": 77029,
-   "optional_total": 5689,
+   "optional_total": 10417,
    "furn_total": 33584
   },
   "b": {
@@ -2121,6 +2141,26 @@
     },
     {
      "cat": "Optional",
+     "item": "Bedroom windows: ledge cabinets under all 3 windows (1 m high, 200 deep, small doors, timber ledge)",
+     "qty": 24.3,
+     "unit": "ft",
+     "rate": 160,
+     "amount": 3888,
+     "source": "estimate: low laminate cabinet, per foot run",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Bedroom windows: day + night roller blinds instead of curtains (3 windows)",
+     "qty": 3,
+     "unit": "pair",
+     "rate": 280,
+     "amount": 840,
+     "source": "estimate: screen + blackout roller blind pair per window",
+     "note": "about the same as curtains"
+    },
+    {
+     "cat": "Optional",
      "item": "Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$2,199, less S$1,410 for the floor bed + mattress)",
      "qty": 1,
      "unit": "each",
@@ -2520,7 +2560,7 @@
     }
    ],
    "reno_total": 82275,
-   "optional_total": 5689,
+   "optional_total": 10417,
    "furn_total": 35595
   },
   "c": {
@@ -3179,6 +3219,26 @@
     },
     {
      "cat": "Optional",
+     "item": "Bedroom windows: ledge cabinets under all 3 windows (1 m high, 200 deep, small doors, timber ledge)",
+     "qty": 24.3,
+     "unit": "ft",
+     "rate": 160,
+     "amount": 3888,
+     "source": "estimate: low laminate cabinet, per foot run",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Bedroom windows: day + night roller blinds instead of curtains (3 windows)",
+     "qty": 3,
+     "unit": "pair",
+     "rate": 280,
+     "amount": 840,
+     "source": "estimate: screen + blackout roller blind pair per window",
+     "note": "about the same as curtains"
+    },
+    {
+     "cat": "Optional",
      "item": "Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$2,199, less S$1,410 for the floor bed + mattress)",
      "qty": 1,
      "unit": "each",
@@ -3560,7 +3620,7 @@
     }
    ],
    "reno_total": 79266,
-   "optional_total": 5689,
+   "optional_total": 10417,
    "furn_total": 34565
   },
   "d": {
@@ -4219,6 +4279,26 @@
     },
     {
      "cat": "Optional",
+     "item": "Bedroom windows: ledge cabinets under all 3 windows (1 m high, 200 deep, small doors, timber ledge)",
+     "qty": 24.3,
+     "unit": "ft",
+     "rate": 160,
+     "amount": 3888,
+     "source": "estimate: low laminate cabinet, per foot run",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Bedroom windows: day + night roller blinds instead of curtains (3 windows)",
+     "qty": 3,
+     "unit": "pair",
+     "rate": 280,
+     "amount": 840,
+     "source": "estimate: screen + blackout roller blind pair per window",
+     "note": "about the same as curtains"
+    },
+    {
+     "cat": "Optional",
      "item": "Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$2,199, less S$1,410 for the floor bed + mattress)",
      "qty": 1,
      "unit": "each",
@@ -4591,7 +4671,7 @@
     }
    ],
    "reno_total": 77017,
-   "optional_total": 5689,
+   "optional_total": 10417,
    "furn_total": 32521
   },
   "e": {
@@ -5210,6 +5290,26 @@
     },
     {
      "cat": "Optional",
+     "item": "Bedroom windows: ledge cabinets under all 3 windows (1 m high, 200 deep, small doors, timber ledge)",
+     "qty": 24.3,
+     "unit": "ft",
+     "rate": 160,
+     "amount": 3888,
+     "source": "estimate: low laminate cabinet, per foot run",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Bedroom windows: day + night roller blinds instead of curtains (3 windows)",
+     "qty": 3,
+     "unit": "pair",
+     "rate": 280,
+     "amount": 840,
+     "source": "estimate: screen + blackout roller blind pair per window",
+     "note": "about the same as curtains"
+    },
+    {
+     "cat": "Optional",
      "item": "Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$2,199, less S$1,410 for the floor bed + mattress)",
      "qty": 1,
      "unit": "each",
@@ -5573,7 +5673,7 @@
     }
    ],
    "reno_total": 75333,
-   "optional_total": 5689,
+   "optional_total": 10417,
    "furn_total": 32718
   },
   "f": {
@@ -6192,6 +6292,26 @@
     },
     {
      "cat": "Optional",
+     "item": "Bedroom windows: ledge cabinets under all 3 windows (1 m high, 200 deep, small doors, timber ledge)",
+     "qty": 24.3,
+     "unit": "ft",
+     "rate": 160,
+     "amount": 3888,
+     "source": "estimate: low laminate cabinet, per foot run",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Bedroom windows: day + night roller blinds instead of curtains (3 windows)",
+     "qty": 3,
+     "unit": "pair",
+     "rate": 280,
+     "amount": 840,
+     "source": "estimate: screen + blackout roller blind pair per window",
+     "note": "about the same as curtains"
+    },
+    {
+     "cat": "Optional",
      "item": "Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$2,199, less S$1,410 for the floor bed + mattress)",
      "qty": 1,
      "unit": "each",
@@ -6573,7 +6693,7 @@
     }
    ],
    "reno_total": 74495,
-   "optional_total": 5689,
+   "optional_total": 10417,
    "furn_total": 34565
   },
   "g": {
@@ -7242,6 +7362,26 @@
     },
     {
      "cat": "Optional",
+     "item": "Bedroom windows: ledge cabinets under all 3 windows (1 m high, 200 deep, small doors, timber ledge)",
+     "qty": 24.3,
+     "unit": "ft",
+     "rate": 160,
+     "amount": 3888,
+     "source": "estimate: low laminate cabinet, per foot run",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Bedroom windows: day + night roller blinds instead of curtains (3 windows)",
+     "qty": 3,
+     "unit": "pair",
+     "rate": 280,
+     "amount": 840,
+     "source": "estimate: screen + blackout roller blind pair per window",
+     "note": "about the same as curtains"
+    },
+    {
+     "cat": "Optional",
      "item": "Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$2,199, less S$1,410 for the floor bed + mattress)",
      "qty": 1,
      "unit": "each",
@@ -7632,7 +7772,7 @@
     }
    ],
    "reno_total": 83261,
-   "optional_total": 5689,
+   "optional_total": 10417,
    "furn_total": 34996
   },
   "h": {
@@ -8251,6 +8391,26 @@
     },
     {
      "cat": "Optional",
+     "item": "Bedroom windows: ledge cabinets under all 3 windows (1 m high, 200 deep, small doors, timber ledge)",
+     "qty": 24.3,
+     "unit": "ft",
+     "rate": 160,
+     "amount": 3888,
+     "source": "estimate: low laminate cabinet, per foot run",
+     "note": ""
+    },
+    {
+     "cat": "Optional",
+     "item": "Bedroom windows: day + night roller blinds instead of curtains (3 windows)",
+     "qty": 3,
+     "unit": "pair",
+     "rate": 280,
+     "amount": 840,
+     "source": "estimate: screen + blackout roller blind pair per window",
+     "note": "about the same as curtains"
+    },
+    {
+     "cat": "Optional",
      "item": "Bedroom 2: Haven 3-seater sofa bed instead of the kids floor bed (S$2,199, less S$1,410 for the floor bed + mattress)",
      "qty": 1,
      "unit": "each",
@@ -8614,7 +8774,7 @@
     }
    ],
    "reno_total": 77026,
-   "optional_total": 5689,
+   "optional_total": 10417,
    "furn_total": 31417
   }
  },
@@ -8625,7 +8785,7 @@
    "appliances": 8391,
    "furniture": 25193,
    "total": 110613,
-   "optional": 5689
+   "optional": 10417
   },
   "b": {
    "reno": 82275,
@@ -8633,7 +8793,7 @@
    "appliances": 8991,
    "furniture": 26604,
    "total": 117870,
-   "optional": 5689
+   "optional": 10417
   },
   "c": {
    "reno": 79266,
@@ -8641,7 +8801,7 @@
    "appliances": 8991,
    "furniture": 25574,
    "total": 113831,
-   "optional": 5689
+   "optional": 10417
   },
   "d": {
    "reno": 77017,
@@ -8649,7 +8809,7 @@
    "appliances": 8991,
    "furniture": 23530,
    "total": 109538,
-   "optional": 5689
+   "optional": 10417
   },
   "e": {
    "reno": 75333,
@@ -8657,7 +8817,7 @@
    "appliances": 8991,
    "furniture": 23727,
    "total": 108051,
-   "optional": 5689
+   "optional": 10417
   },
   "f": {
    "reno": 74495,
@@ -8665,7 +8825,7 @@
    "appliances": 8991,
    "furniture": 25574,
    "total": 109060,
-   "optional": 5689
+   "optional": 10417
   },
   "g": {
    "reno": 83261,
@@ -8673,7 +8833,7 @@
    "appliances": 8991,
    "furniture": 26005,
    "total": 118257,
-   "optional": 5689
+   "optional": 10417
   },
   "h": {
    "reno": 77026,
@@ -8681,7 +8841,7 @@
    "appliances": 8391,
    "furniture": 23026,
    "total": 108443,
-   "optional": 5689
+   "optional": 10417
   }
  }
 }

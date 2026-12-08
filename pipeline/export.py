@@ -85,7 +85,7 @@ def pano_points(mod, items):
     skip = {'Ceiling', 'False_Ceiling', 'Lighting', 'Curtains', 'Aircon_Trunking', 'Power_Points', 'Ceiling_Wood', 'Windows', 'Walls_and_Beams', 'Decor'}
     obs = []
     for it in items:
-        if it['layer'] in hide or it['layer'] in skip: continue
+        if it['layer'] in hide or it['layer'] in skip or it['layer'].startswith(('Curtains_', 'Win_')): continue
         xs, ys, zs = [], [], []
         for bs in it['boxes'].values():
             for b in bs: xs += [b[0], b[1]]; ys += [b[2], b[3]]; zs += [b[4], b[5]]

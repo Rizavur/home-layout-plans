@@ -214,10 +214,59 @@ def bedrooms(c, br3='bed'):
     c.PR3(it, gl, O2, (0, 1, 0), (0, 0, 1), (1, 0, 0), 0, 2, 'cove'); c.PR3(it, mp, O2, (0, 1, 0), (0, 0, 1), (1, 0, 0), 22, 28, 'mirror')
     c.PR3(it, [(840 + (u - 840) * 0.55, 1070 + (v - 1070) * 0.6) for (u, v) in mp], O2, (0, 1, 0), (0, 0, 1), (1, 0, 0), 2, 22, 'charcoal')
 
+CURTAIN_MATS = {'sheer': ('Curtain_Sheer_Light', 242, 238, 230, 150), 'blackout': ('Curtain_Blackout_Dark', 118, 110, 101, 255),
+                'blind_l': ('Blind_Light_Screen', 238, 234, 226, 205), 'blind_d': ('Blind_Dark_Blackout', 92, 88, 84, 255)}
+
+
+def curtain_set(c, lay, name, x0, x1, bands, ztop, zbot):
+    """A day (sheer) and a night (blackout) curtain on their own rails, each in two halves meeting in the middle. Drawn
+    closed here; the viewer gathers each half to its side (the 'Curtains' switches in the Show tab).
+    bands: ((ya, yb) sheer, (ya, yb) blackout) – the depth each curtain's pleats take."""
+    c.MATS.update(CURTAIN_MATS)
+    it = c.item(name, lay)
+    xm = (x0 + x1) / 2.0
+    for (ya, yb), mat in zip(bands, ('sheer', 'blackout')):
+        c.B(it, x0, x1, (ya + yb) / 2.0 - 6, (ya + yb) / 2.0 + 6, ztop - 12, ztop, 'steel')               # rail
+        d = (yb - ya) / 2.0
+        for (a, b) in ((x0 + 5, xm - 3), (xm + 3, x1 - 5)):
+            n = max(4, int(round((b - a) / 110.0)))
+            w = (b - a) / n
+            for k in range(n):
+                y = ya + (d if k % 2 else 0)
+                c.B(it, a + k * w, a + (k + 1) * w, y, y + d, zbot, ztop - 14, mat)
+
+
+def blind_set(c, lay, name, x0, x1, bands, ztop, zbot):
+    """A day (screen) and a night (blackout) roller blind under the beam; the viewer rolls each up into the cassette."""
+    c.MATS.update(CURTAIN_MATS)
+    it = c.item(name, lay)
+    c.B(it, x0, x1, bands[0][0] - 12, bands[1][1] + 12, ztop, ztop + 55, 'white')                       # cassette
+    for (ya, yb), mat in zip(bands, ('blind_l', 'blind_d')):
+        c.B(it, x0 + 15, x1 - 15, ya, yb, zbot + 25, ztop, mat)
+        c.B(it, x0 + 15, x1 - 15, ya - 3, yb + 3, zbot, zbot + 25, mat)                                   # bottom bar
+
+
+BED_WINDOWS = (('BR3', 5850, 8150, 8150), ('BR2', 9150, 11350, 11350), ('MBR', 11450, 14350, 13750))   # room, wall to wall, ceiling curtain end
+
+
 def curtains_bed(c):
-    # track fixed under the window beam (beam y 0-350, underside 2250) - curtains sit inside the recess
-    for (nm, x0, x1) in (('Curtains_Bedroom3', 5850, 8150), ('Curtains_Bedroom2', 9150, 11350), ('Curtains_Master', 11450, 14350)):
-        it = c.item(nm, 'Curtains'); c.curtain_full(it, x0, x1, 180, 300, 300, 5, 2245)
+    """Bedroom windows, four ways (Design > Bedroom windows). The window wall is y 0-150 below the sill (1000), the beam
+    y 0-350 with its underside at 2250, so there is a 200 mm recess under the beam.
+      Win_*_V1  curtains to the floor on a track under the beam (as before)
+      Ledge_*   ledge cabinet in the recess: 1 m high, small doors, a timber ledge level with the sill
+      Win_*_V2  with the ledge: curtains from the ceiling just past the beam, to the floor, covering the cabinet
+      Win_*_V3  with the ledge: curtains under the beam, down to the ledge
+      Win_*_V4  with the ledge: day + night roller blinds under the beam, down to the ledge"""
+    for (R, x0, x1, xc) in BED_WINDOWS:
+        nm = {'BR3': 'Bedroom3', 'BR2': 'Bedroom2', 'MBR': 'Master'}[R]
+        curtain_set(c, 'Win_%s_V1' % R, 'Curtains_%s' % nm, x0, x1, ((195, 230), (245, 295)), 2245, 20)
+        it = c.item('Ledge_Cabinet_under_Window_%s' % nm, 'Ledge_%s' % R)
+        n = max(2, int(round((x1 - x0) / 450.0)))
+        c.cabinet(it, '+y', x0, x1, 350, 200, 0, 1000, n, WM, 80, None, 'bar', hm='gold')
+        c.B(it, x0, x1, 140, 362, 1000, 1025, 'oak')                                                      # ledge, level with the sill
+        curtain_set(c, 'Win_%s_V2' % R, 'Curtains_%s_from_Ceiling' % nm, x0, xc, ((353, 365), (367, 379)), 2555, 20)
+        curtain_set(c, 'Win_%s_V3' % R, 'Curtains_%s_under_Beam_to_Ledge' % nm, x0, x1, ((195, 230), (245, 295)), 2245, 1035)
+        blind_set(c, 'Win_%s_V4' % R, 'Roller_Blinds_%s' % nm, x0, x1, ((292, 298), (310, 316)), 2190, 1035)
 
 def fans_ac(c, living_fan):
     for (nm, cx, cy) in (('Living_near_Sofas',) + tuple(living_fan), ('Bedroom3', 6800, 1500), ('Bedroom2', 9900, 1800), ('Master', 13100, 2560)):

@@ -15,7 +15,7 @@
    "appliances": 8391,
    "furniture": 25193,
    "total": 110613,
-   "optional": 5689
+   "optional": 10417
   }
  },
  {
@@ -34,7 +34,7 @@
    "appliances": 8991,
    "furniture": 26604,
    "total": 117870,
-   "optional": 5689
+   "optional": 10417
   }
  },
  {
@@ -54,7 +54,7 @@
    "appliances": 8991,
    "furniture": 25574,
    "total": 113831,
-   "optional": 5689
+   "optional": 10417
   }
  },
  {
@@ -74,7 +74,7 @@
    "appliances": 8991,
    "furniture": 23530,
    "total": 109538,
-   "optional": 5689
+   "optional": 10417
   }
  },
  {
@@ -94,7 +94,7 @@
    "appliances": 8991,
    "furniture": 23727,
    "total": 108051,
-   "optional": 5689
+   "optional": 10417
   }
  },
  {
@@ -114,7 +114,7 @@
    "appliances": 8991,
    "furniture": 25574,
    "total": 109060,
-   "optional": 5689
+   "optional": 10417
   }
  },
  {
@@ -134,7 +134,7 @@
    "appliances": 8991,
    "furniture": 26005,
    "total": 118257,
-   "optional": 5689
+   "optional": 10417
   }
  },
  {
@@ -153,7 +153,7 @@
    "appliances": 8391,
    "furniture": 23026,
    "total": 108443,
-   "optional": 5689
+   "optional": 10417
   }
  }
 ]

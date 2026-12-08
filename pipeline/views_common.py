@@ -69,6 +69,16 @@ BR2 = ('Bedroom 2', [
 ])
 
 
+# Bedroom windows, for all three bedrooms (blocks.curtains_bed builds every version)
+_BW = {v: ['Win_%s_%s' % (r, v) for r in ('BR3', 'BR2', 'MBR')] for v in ('V1', 'V2', 'V3', 'V4')}
+_LEDGE = ['Ledge_BR3', 'Ledge_BR2', 'Ledge_MBR']
+BED_WINDOWS = ('Bedroom windows', [
+    ('', 'Curtains to the floor, under the beam', _BW['V2'] + _BW['V3'] + _BW['V4'] + _LEDGE),
+    ('.ledge', 'Ledge cabinets, curtains from the ceiling over them', _BW['V1'] + _BW['V3'] + _BW['V4']),
+    ('.ledge_beam', 'Ledge cabinets, short curtains under the beam', _BW['V1'] + _BW['V2'] + _BW['V4']),
+    ('.ledge_blind', 'Ledge cabinets, roller blinds under the beam', _BW['V1'] + _BW['V2'] + _BW['V3'])])
+
+
 def combine(groups):
     """-> (MODES, groups for the page). MODES[key] = {'label', 'hide', 'sel': [option index per group]}; the first is all defaults."""
     import itertools

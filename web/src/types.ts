@@ -48,7 +48,8 @@ export interface Chunk {
 export interface Door {
   name: string; p: Vec2; a: number;
   /** bi-fold second leaf: carried by this leaf's free end */ parent?: number;
-  /** 'window' (casement or top-hung) or 'door' */ kind?: 'door' | 'window';
+  /** 'window' (casement or top-hung), 'door', or 'curtain' (a curtain half or a roller blind) */ kind?: 'door' | 'window' | 'curtain';
+  /** curtain / blind: squeezed to this scale when open (gathered to its pivot end, or rolled up); sqax 'z' = a blind */ squash?: number; sqax?: 'z';
   /** room a window belongs to (its panes open together) */ room?: string;
   /** 'x': turns about a level hinge along x at height h (top-hung window); default: about a vertical hinge */ ax?: 'x'; h?: number;
   /** sliding door: how far it travels (plan mm) when fully open */ slide?: Vec2;
@@ -57,15 +58,15 @@ export interface Door {
 }
 
 /** What the page offers to open: one switch per door, one per room's windows. */
-export interface Opening { key: string; label: string; kind: 'door' | 'window' }
+export interface Opening { key: string; label: string; kind: 'door' | 'window' | 'curtain' }
 
 /** Doors and windows of a plan, grouped into switches (a bi-fold's leaves, a room's window panes together). */
 export function openingsOf(doors: Door[] | undefined, hidden?: string[]): Opening[] {
   const out: Opening[] = []; const seen = new Set<string>();
   for (const d of doors || []) {
     if (d.parent != null || (d.layer && hidden?.includes(d.layer))) continue;
-    const kind = d.kind === 'window' ? 'window' : 'door';
-    const key = (kind === 'window' ? 'w:' : 'd:') + (kind === 'window' ? d.room || d.name : d.name);
+    const kind = d.kind === 'window' ? 'window' : d.kind === 'curtain' ? 'curtain' : 'door';
+    const key = (kind === 'window' ? 'w:' : kind === 'curtain' ? 'c:' : 'd:') + (kind === 'window' ? d.room || d.name : d.name);
     if (seen.has(key)) continue; seen.add(key);
     out.push({ key, kind, label: kind === 'window' ? d.room || d.name : d.name });
   }
@@ -75,7 +76,7 @@ export function openingsOf(doors: Door[] | undefined, hidden?: string[]): Openin
 /** The switch a door leaf or window pane answers to. */
 export function openingKey(doors: Door[], i: number): string {
   const d = doors[i]; const top = d.parent != null ? doors[d.parent] : d;
-  return top.kind === 'window' ? 'w:' + (top.room || top.name) : 'd:' + top.name;
+  return top.kind === 'window' ? 'w:' + (top.room || top.name) : top.kind === 'curtain' ? 'c:' + top.name : 'd:' + top.name;
 }
 
 export interface PlanData {

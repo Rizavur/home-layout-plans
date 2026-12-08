@@ -117,6 +117,47 @@ def _close_small_window(out):
     return keep
 
 
+CURTAIN_TONE = {'Curtain_Sheer_Light': ('light curtain', 'x'), 'Curtain_Blackout_Dark': ('dark curtain', 'x'),
+                'Blind_Light_Screen': ('light blind', 'z'), 'Blind_Dark_Blackout': ('dark blind', 'z')}
+CURTAIN_ROOM = {'BR3': 'Bedroom 3', 'BR2': 'Bedroom 2', 'MBR': 'Master bedroom', 'Curtains_Living': 'Living room',
+                'Curtains_Study': 'Study', 'Curtains_Maid_Room': 'Maid room'}
+
+
+def _curtains(d, out):
+    """Curtains and blinds are drawn closed in the model. Each half curtain hangs on a pivot at its outer end and the
+    viewer squeezes it towards that end (gathered open); a blind squeezes up into its cassette. Switches: one per
+    curtain (the light and the dark separately) per room; switched on = drawn closed."""
+    groups = {}
+    keep = []
+    for ch in out:
+        if ch['mat'] in CURTAIN_TONE and (ch['layer'].startswith('Win_') or ch['layer'].startswith('Curtains_')):
+            groups.setdefault((ch['layer'], ch['mat']), []).append(ch)
+        else: keep.append(ch)
+    order = lambda kv: (kv[0][0], 0 if ('Sheer' in kv[0][1] or 'Light' in kv[0][1]) else 1)   # light before dark
+    for (lay, mat), chs in sorted(groups.items(), key=order):
+        tone, ax = CURTAIN_TONE[mat]
+        room = CURTAIN_ROOM.get(lay.split('_')[1] if lay.startswith('Win_') else lay, lay)
+        a = np.concatenate([_decode(ch) for ch in chs])
+        x0, x1 = int(a[:, :, 0].min()), int(a[:, :, 0].max()); yc = round(float(a[:, :, 2].mean()), 1)
+        base = dict(chs[0])
+        name = '%s – %s' % (room, tone)
+        if ax == 'z':
+            zt = int(a[:, :, 1].max())
+            i = len(d['doors'])
+            d['doors'].append({'name': name, 'kind': 'curtain', 'p': [x0, yc], 'h': zt, 'a': 0, 'squash': 0.04, 'sqax': 'z', 'layer': lay})
+            keep.append(dict(base, b64=_encode(a), n=int(len(a) * 3), door=i))
+            continue
+        half = (x1 - x0) / 2.0
+        s = round(min(max(0.25 * half, 260), 450) / half, 3)
+        cx = a[:, :, 0].mean(1)
+        i = len(d['doors'])
+        d['doors'].append({'name': name, 'kind': 'curtain', 'p': [x0, yc], 'a': 0, 'squash': s, 'layer': lay})
+        d['doors'].append({'name': name + ' (right)', 'kind': 'curtain', 'p': [x1, yc], 'a': 0, 'squash': s, 'parent': i})
+        for k, m in enumerate((cx < (x0 + x1) / 2.0, cx >= (x0 + x1) / 2.0)):
+            keep.append(dict(base, b64=_encode(a[m]), n=int(m.sum() * 3), door=i + k))
+    return keep
+
+
 def _kitchen_glass(d, out):
     """Split the closed bi-fold glass into its panels and hang them as folding chains: each set folds into the kitchen
     and stacks at one end. One opening, 'Kitchen glass'; each tint has its own chain (a pivot sits in one layer)."""
@@ -355,6 +396,7 @@ def apply(key, verbose=True):
     # "in the pocket" copy is no longer needed
     out = [ch for ch in out if ch['layer'] != 'Kitchen_Door_Open']
     out = _kitchen_glass(d, out)
+    out = _curtains(d, out)
     out = _close_small_window(out)
     if any(ch['layer'] == 'Yard_Bay_Door_B' for ch in out):          # Plan D: sliding panels of the mattress bay
         i = len(d['doors'])

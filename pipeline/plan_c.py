@@ -22,7 +22,7 @@ def build(c):
     it = c.item('Living_Loveseat_by_Window', 'Furniture'); c.sofa2(it, '+y', 2900, 2250, 1600, 820, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
     it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 2650, 3050, 420, 360, 0.7, 400, 'traver', 'walnut', True); CYL(it, 2800, 3000, 100, 400, 450, 'ceramic', 20)   # ~450 mm from the loveseat, beside the chaise
     it = c.item('Living_Wall_Art_Marble_Diptych_above_Sofa', 'Decor'); P.painting(c, it, 'x', 290, 1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 290, 1, 2790, 3530, 1050, 1950, 'artm')
-    it = c.item('Curtains_Living', 'Curtains'); c.curtain_full(it, 290, 5550, 1375, 420, 420, 6, 2540)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 1750, 1700)
     # ---- Study by the shelter ----
     it = c.item('Study_North_Half_Glass_Wall_Framed', 'Partitions')
@@ -57,6 +57,7 @@ def build(c):
                        ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050), ('x', 4940, 1, 7200, 1150)])
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)]])
 GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS, VC.BR2]
+GROUPS = GROUPS + [VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – TV wall now on the east side', (1500, 2700, 1350), (5500, 2700, 950), 75, ''),

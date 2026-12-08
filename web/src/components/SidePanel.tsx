@@ -158,6 +158,23 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
                 </div>
               );
             })}
+            {(() => {
+              // curtains and blinds: switched on = open (gathered / rolled up); a key in opts.open means drawn closed
+              const list = openings.filter((o) => o.kind === 'curtain'); if (!list.length) return null;
+              const shut = (keys: string[], on: boolean) => onOption({ open: on ? [...new Set([...opts.open, ...keys])] : opts.open.filter((k) => !keys.includes(k)) });
+              return (
+                <div>
+                  <div className="sec">Open curtains</div>
+                  <div className="switches">
+                    <label className="tg"><span>All curtains and blinds<small>Light and dark separately below</small></span>
+                      <input type="checkbox" role="switch" checked={list.every((o) => !opts.open.includes(o.key))} onChange={(e) => shut(list.map((o) => o.key), !e.target.checked)} /></label>
+                    {list.map((o) => (
+                      <label key={o.key} className="tg sub"><span>{o.label}</span><input type="checkbox" role="switch" checked={!opts.open.includes(o.key)} onChange={(e) => shut([o.key], !e.target.checked)} /></label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
             {SHOW.slice(1).map((g) => (
               <div key={g.title}>
                 <div className="sec">{g.title}</div>

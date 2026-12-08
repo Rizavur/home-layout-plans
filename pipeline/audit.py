@@ -64,7 +64,7 @@ def furniture(modname):
     modes = getattr(mod, 'MODES', {}); hide = set(list(modes.values())[0]['hide']) if modes else set()
     out = []
     for it in export.build_plan.items:
-        if it['layer'] in hide or it['layer'] in SKIP_LAYERS: continue
+        if it['layer'] in hide or it['layer'] in SKIP_LAYERS or it['layer'].startswith(('Curtains_', 'Win_')): continue
         b = bbox(it)
         if b: out.append((it['name'], it['layer'], b))
     return out, mod
@@ -151,7 +151,7 @@ def occupancy(key, all_modes=False):
     g = np.zeros((NY, NX), bool)
     for ch in d['chunks']:
         lay = ch.get('layer', '')
-        if lay in hide or lay in skip: continue
+        if lay in hide or lay in skip or lay.startswith(('Curtains_', 'Win_')): continue
         a = np.frombuffer(base64.b64decode(ch['b64']), dtype=np.int16).astype(np.float32).reshape(-1, 3, 3)
         zmin, zmax = a[:, :, 1].min(1), a[:, :, 1].max(1)          # stored as three.js (x, height, plan y)
         a = a[(zmax >= 150) & (zmin <= 1200)]
