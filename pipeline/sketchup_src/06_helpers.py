@@ -34,7 +34,7 @@ def krun(it, face, front, depth, z0, z1, kick, segs, hpos, base='mortar_k', m='g
                 run_box(it, face, u0, u1, front, 2, 20, zc, z1, m); continue
             if hpos == 'top':      # base unit: door stops short of the worktop, gola channel behind the gap
                 run_box(it, face, u0, u1, front, 2, 20, zc, z1 - 30, m)
-                run_box(it, face, u0 - (1.5 if i == 0 else 0), u1 + 3, front, 19, 21, z1 - 30, z1, 'charcoal')
+                run_box(it, face, u0 - (1.5 if i == 0 else 0), u1 + (1.5 if i == n - 1 else 3), front, 19, 21, z1 - 30, z1, 'charcoal')
             else:                  # wall unit: door drops 20 below the carcass as a finger lip
                 run_box(it, face, u0, u1, front, 2, 20, zc - 20, z1, m)
 
