@@ -31,12 +31,13 @@ def build(c):
     # 1800 x 900 table, 500 mm off the west wall; 900 mm from each long side to the TV console / hall cabinets,
     # nothing fixed to the shelter walls, and the way from the foyer to the living room passes the open east end.
     chairs = [(x, 4280, '-y') for x in (1100, 1700, 2300)] + [(x, 5620, '+y') for x in (1100, 1700, 2300)]
-    P.dining_set(c, (800, 2600, 4500, 5400), chairs)
-    it = c.item('Dining_Linear_Pendant', 'Lighting'); P.dining_pendant(c, it, 1100, 2300, 4950)
+    P.dining_set(c, (800, 2600, 4500, 5400), chairs, lay=K.DIN_L)
+    it = c.item('Dining_Linear_Pendant', K.DIN_L); P.dining_pendant(c, it, 1100, 2300, 4950)
     CYL(it, 1240, 4950, 3, 1690, 2550, 'metal', 6); CYL(it, 2160, 4950, 3, 1690, 2550, 'metal', 6)
     it = c.item('Ceiling_Fan_Hall_42in', 'Lighting'); c.fan(it, 3800, 5450, 2300, 2550, 530)
     it = c.item('Dining_Wall_Aircon_West_Wall', 'Fixtures'); P.wall_aircon(c, it, '+x', 250, 4450, 5450, 2180)
-    it = c.item('Dining_Centrepiece', 'Decor'); CYL(it, 1700, 4950, 110, 758, 800, 'ceramic', 24); CYL(it, 1700, 4950, 55, 800, 1020, 'ceramic', 18)
+    it = c.item('Dining_Centrepiece', K.DIN_L); CYL(it, 1700, 4950, 110, 758, 800, 'ceramic', 24); CYL(it, 1700, 4950, 55, 800, 1020, 'ceramic', 18)
+    K.dining6(c, 1700, 4950, 0, 0)                     # option: 1.6 m table for 6
     # ---- Study room beside the kitchen, with options ----
     it = c.item('Study_Partition_Walls', 'Partitions')
     B(it, 5550, 5650, 5000, 6700, 0, 2650, 'wallp'); B(it, 5650, 5850, 5000, 5100, 0, 2250, 'wallp')
@@ -89,7 +90,7 @@ GROUPS = [
                                   ('optB', 'Study as a single bedroom · bedroom 3 as study', ['Option_A_Study_Desks', 'Option_A_Bedroom3_Bed'])]),
     VC.BR2,
 ]
-GROUPS = GROUPS + [VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.dining('Table 1.8 m for 6'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofa and loveseat', (5300, 4400, 1650), (300, 1300, 700), 88, ''),

@@ -27,13 +27,14 @@ def build(c):
     # ---- Dining by the shelter ----
     # 1900 x 1000 table for 7
     chairs = [(x, 4335, '-y') for x in (700, 1300, 1900)] + [(x, 5795, '+y') for x in (700, 1300, 1900)] + [(2490, 5065, '+x')]
-    P.dining_set(c, (340, 2240, 4565, 5565), chairs)
-    it = c.item('Dining_Linear_Pendant', 'Lighting'); P.dining_pendant(c, it, 650, 1930, 5065)
+    P.dining_set(c, (340, 2240, 4565, 5565), chairs, lay=K.DIN_L)
+    it = c.item('Dining_Linear_Pendant', K.DIN_L); P.dining_pendant(c, it, 650, 1930, 5065)
     CYL(it, 790, 5065, 3, 1690, 2550, 'metal', 6); CYL(it, 1790, 5065, 3, 1690, 2550, 'metal', 6)
     it = c.item('Ceiling_Fan_Dining_42in', 'Lighting'); c.fan(it, 2950, 5300, 2300, 2550, 530)
     it = c.item('Dining_Wall_Aircon_West_Wall', 'Fixtures'); P.wall_aircon(c, it, '+x', 250, 4565, 5565, 2180)
     it = c.item('Dining_Bladeless_Tower_Fan', 'Furniture'); P.bladeless_fan(c, it, 2180, 6170, 1290, 5065)
-    it = c.item('Dining_Centrepiece', 'Decor'); CYL(it, 1290, 5065, 110, 758, 800, 'ceramic', 24); CYL(it, 1290, 5065, 55, 800, 1020, 'ceramic', 18)
+    it = c.item('Dining_Centrepiece', K.DIN_L); CYL(it, 1290, 5065, 110, 758, 800, 'ceramic', 24); CYL(it, 1290, 5065, 55, 800, 1020, 'ceramic', 18)
+    K.dining6(c, 1140, 5065, 0, 0)                     # option: 1.6 m table for 6
     # ---- Study room beside the kitchen, with options ----
     it = c.item('Study_Partition_Walls', 'Partitions')
     B(it, 5550, 5650, 5000, 6700, 0, 2650, 'wallp'); B(it, 5650, 5850, 5000, 5100, 0, 2250, 'wallp')
@@ -85,7 +86,7 @@ GROUPS = [
                                   ('optB', 'Study as a single bedroom · bedroom 3 as study', ['Option_A_Study_Desks', 'Option_A_Bedroom3_Bed'])]),
     VC.BR2,
 ]
-GROUPS = GROUPS + [VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.dining('Table 1.9 m for 7'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofas, pebble table, rug', (5300, 4400, 1650), (300, 1300, 700), 88, ''),

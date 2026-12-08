@@ -79,6 +79,11 @@ BED_WINDOWS = ('Bedroom windows', [
     ('.ledge_blind', 'Ledge cabinets, roller blinds under the beam', _BW['V1'] + _BW['V2'] + _BW['V3'])])
 
 
+def dining(big):
+    """Dining table option: the plan's own table, or a 1.6 m table for 6 (blocks.dining6)."""
+    return ('Dining', [('', big, ['Dining_Small']), ('.dining6', 'Table 1.6 m for 6', ['Dining_Large'])])
+
+
 def combine(groups):
     """-> (MODES, groups for the page). MODES[key] = {'label', 'hide', 'sel': [option index per group]}; the first is all defaults."""
     import itertools

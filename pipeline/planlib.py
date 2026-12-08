@@ -734,11 +734,11 @@ def dchair3(c, it, cx, cy, back):
         c.PRZ(it, band(205 + e, 262 - e, 78 - (k + 1) * 1.5), z0, z1, 'seat')
     c.PRZ(it, band(260, 266, 70), 600, 615, 'gold')          # brass trim line on the back
 
-def dining_set(c, table, chairs, pendant=None):
-    it = c.item('Dining_Table_Marble_Walnut_Trestle', 'Furniture'); (_sty('dining_table') or dining_table)(c, it, *table)
-    it = c.item('Dining_Chairs_Upholstered_Walnut', 'Furniture')
+def dining_set(c, table, chairs, pendant=None, lay='Furniture', sfx=''):
+    it = c.item('Dining_Table_Marble_Walnut_Trestle' + sfx, lay); (_sty('dining_table') or dining_table)(c, it, *table)
+    it = c.item('Dining_Chairs_Upholstered_Walnut' + sfx, lay)
     for (cx, cy, back) in chairs: (_sty('dchair') or dchair4)(c, it, cx, cy, back)
-    it = c.item('Dining_Place_Settings', 'Decor')
+    it = c.item('Dining_Place_Settings' + sfx, 'Decor' if lay == 'Furniture' else lay)
     for (cx, cy, back) in chairs:
         bd = {'-y': (0, -1), '+y': (0, 1), '-x': (-1, 0), '+x': (1, 0)}[back]
         place_setting(c, it, cx - bd[0] * 400, cy - bd[1] * 400)

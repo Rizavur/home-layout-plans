@@ -57,7 +57,7 @@ def build(c):
                        ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050), ('x', 4940, 1, 7200, 1150)])
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)]])
 GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS, VC.BR2]
-GROUPS = GROUPS + [VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – TV wall now on the east side', (1500, 2700, 1350), (5500, 2700, 950), 75, ''),

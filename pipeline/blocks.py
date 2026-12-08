@@ -143,16 +143,32 @@ def foyer(c, corner='round'):
     P.soft_slab(c, it, c.RRECT(MX0 + 90, MX1 - 90, MY0 + 50, MY0 + 400, 70, 5), 100, 230, 'linen2', 55, 3)
     P.soft_slab(c, it, c.RRECT(MX0 + 30, MX1 - 30, MY1 - 560, MY1 - 60, 40, 4), 100, 160, 'duvet', 25, 2)
 
+DIN_L, DIN_S = 'Dining_Large', 'Dining_Small'      # option layers: the plan's own table, or the 1.6 m table for 6
+
+
+def dining6(c, xc, yc, y0, y1):
+    """Option: a 1600 x 900 table for 6 (3 + 3) centred on (xc, yc), with a shorter pendant over it."""
+    t = (xc - 800, xc + 800, yc - 450, yc + 450)
+    dy0, dy1 = yc - 450 - 220, yc + 450 + 220                               # chairs tucked as at the big table
+    chairs = [(x, dy0, '-y') for x in (xc - 530, xc, xc + 530)] + [(x, dy1, '+y') for x in (xc - 530, xc, xc + 530)]
+    P.dining_set(c, t, chairs, lay=DIN_S, sfx='_1600')
+    it = c.item('Dining_Centrepiece_1600', DIN_S)
+    c.CYL(it, xc - 120, yc, 110, 758, 800, 'ceramic', 24); c.CYL(it, xc + 170, yc, 65, 758, 1050, 'ceramic', 20); c.CYL(it, xc + 170, yc, 32, 1050, 1110, 'ceramic', 14)
+    it = c.item('Dining_Linear_Pendant_1600', DIN_S)
+    P.dining_pendant(c, it, xc - 500, xc + 500, yc)
+
+
 def dining9(c):
     B, PRZ, RRECT, CYL = c.B, c.PRZ, c.RRECT, c.CYL
     # 2000 x 1000 table for 8 (3 + 3 + ends); ~810 mm walkway kept on the north side to the bedrooms
     # 900 deep (was 1000) and 100 mm further south: about 900 mm behind the north chairs for the main way to the bedrooms
     chairs = [(x, 4980, '-y') for x in (5500, 6150, 6800)] + [(x, 6320, '+y') for x in (5500, 6150, 6800)] + [(4940, 5650, '-x'), (7360, 5650, '+x')]
-    P.dining_set(c, (5150, 7150, 5200, 6100), chairs)
-    it = c.item('Dining_Centrepiece_Vase_and_Bowl', 'Decor')
+    P.dining_set(c, (5150, 7150, 5200, 6100), chairs, lay=DIN_L)
+    it = c.item('Dining_Centrepiece_Vase_and_Bowl', DIN_L)
     CYL(it, 6000, 5650, 110, 758, 800, 'ceramic', 24); CYL(it, 6320, 5650, 65, 758, 1050, 'ceramic', 20); CYL(it, 6320, 5650, 32, 1050, 1110, 'ceramic', 14)
-    it = c.item('Dining_Linear_Pendant', 'Lighting')
+    it = c.item('Dining_Linear_Pendant', DIN_L)
     P.dining_pendant(c, it, 5505, 6805, 5650)
+    dining6(c, 6150, 5650, 5200, 6100)
     # Cooling: an aircon on the walkway beam just north of the pantry mirror, blowing across the table,
     # and a bladeless tower fan in the corner by the kitchen (no ceiling fan: beam + pendant over the table).
     it = c.item('Dining_Aircon_on_Walkway_Beam', 'Aircon'); P.wall_aircon(c, it, '-x', 8400, 4000, 4900, 2250)
