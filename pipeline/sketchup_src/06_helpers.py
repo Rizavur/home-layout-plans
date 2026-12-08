@@ -22,20 +22,21 @@ def krun(it, face, front, depth, z0, z1, kick, segs, hpos, base='mortar_k', m='g
             zb = zc
             for k in range(nd):
                 zt = zb + (z1 - zc) * hs[k]
-                run_box(it, face, s0 + 1.5, s1 - 1.5, front, 2, 20, zb + (3 if k > 0 else 0), zt, m)
-                hbar(it, face, (s0 + s1) / 2.0, front, zt - 50, min(s1 - s0 - 160, 380))
+                run_box(it, face, s0 + 1.5, s1 - 1.5, front, 2, 20, zb + (3 if k > 0 else 0), zt - 30, m)
+                run_box(it, face, s0, s1, front, 19, 21, zt - 30, zt, 'charcoal')     # gola finger channel above each drawer
                 zb = zt
             continue
         n = 2 if kind == 'door2' else 1
         w = (s1 - s0 - 3 * (n - 1)) / float(n)
         for i in range(n):
             u0 = s0 + i * (w + 3) + (1.5 if i == 0 else 0); u1 = u0 + w - (1.5 if i == n - 1 else 0)
-            run_box(it, face, u0, u1, front, 2, 20, zc, z1, m)
             if kind == 'flat':
-                continue
-            L = min(u1 - u0 - 120, 380)
-            zh = (z1 - 55) if hpos == 'top' else (zc + 40)
-            hbar(it, face, (u0 + u1) / 2.0, front, zh, L)
+                run_box(it, face, u0, u1, front, 2, 20, zc, z1, m); continue
+            if hpos == 'top':      # base unit: door stops short of the worktop, gola channel behind the gap
+                run_box(it, face, u0, u1, front, 2, 20, zc, z1 - 30, m)
+                run_box(it, face, u0 - (1.5 if i == 0 else 0), u1 + 3, front, 19, 21, z1 - 30, z1, 'charcoal')
+            else:                  # wall unit: door drops 20 below the carcass as a finger lip
+                run_box(it, face, u0, u1, front, 2, 20, zc - 20, z1, m)
 
 def RR(x0, x1, y0, y1, r, c=(1, 1, 1, 1), n=6):
     pts = []

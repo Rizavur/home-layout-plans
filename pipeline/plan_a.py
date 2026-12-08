@@ -44,7 +44,7 @@ def build(c):
         B(it, a0 + 30, a1 - 30, y0 - 1, y0 + 19, 10, 40, 'charcoal'); B(it, a0 + 30, a1 - 30, y0 - 1, y0 + 19, 2050, 2080, 'charcoal')
     it = c.item('Study_Full_Height_Cabinet_Sliding_Doors', 'Furniture')
     B(it, 7820, 8400, 5110, 6700, 100, 2650, K.WM); B(it, 7880, 8400, 5110, 6700, 0, 100, K.WM); B(it, 7800, 7820, 5112, 5935, 100, 2620, K.WM); B(it, 7778, 7798, 5885, 6698, 100, 2620, K.WM)
-    B(it, 7794, 7800, 5880, 5900, 850, 1650, 'gold'); B(it, 7772, 7778, 5905, 5925, 850, 1650, 'gold')
+    B(it, 7796, 7800, 5880, 5900, 850, 1650, 'charcoal'); B(it, 7774, 7778, 5905, 5925, 850, 1650, 'charcoal')   # flush recessed grips on the sliding doors
     it = c.item('Study_Ceiling_Light', 'Lighting'); CYL(it, 6975, 5900, 250, 2615, 2650, 'lightw', 32)
     it = c.item('Aircon_Study', 'Aircon'); P.aircon2(c, it, 'y', 5100, 1, 6400, 7300, 2340)
     it = c.item('OptA_Study_Two_Standing_Desks', 'Option_A_Study_Desks')

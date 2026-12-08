@@ -729,10 +729,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 3050,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -749,10 +749,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1780,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -1491,7 +1491,7 @@
      "note": ""
     }
    ],
-   "reno_total": 77029,
+   "reno_total": 77077,
    "optional_total": 10417,
    "furn_total": 33584
   },
@@ -1750,10 +1750,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 3050,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -1770,10 +1770,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1780,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -2559,7 +2559,7 @@
      "note": ""
     }
    ],
-   "reno_total": 82275,
+   "reno_total": 82323,
    "optional_total": 10417,
    "furn_total": 35595
   },
@@ -2818,10 +2818,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 3050,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -2838,10 +2838,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1780,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -3619,7 +3619,7 @@
      "note": ""
     }
    ],
-   "reno_total": 79266,
+   "reno_total": 79314,
    "optional_total": 10417,
    "furn_total": 34565
   },
@@ -3888,10 +3888,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 3050,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -3908,10 +3908,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1780,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -4670,7 +4670,7 @@
      "note": ""
     }
    ],
-   "reno_total": 77017,
+   "reno_total": 77065,
    "optional_total": 10417,
    "furn_total": 32521
   },
@@ -4929,10 +4929,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 3050,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -4949,10 +4949,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1780,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -5672,7 +5672,7 @@
      "note": ""
     }
    ],
-   "reno_total": 75333,
+   "reno_total": 75381,
    "optional_total": 10417,
    "furn_total": 32718
   },
@@ -5941,10 +5941,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 3050,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -5961,10 +5961,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1780,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -6692,7 +6692,7 @@
      "note": ""
     }
    ],
-   "reno_total": 74495,
+   "reno_total": 74543,
    "optional_total": 10417,
    "furn_total": 34565
   },
@@ -6961,10 +6961,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 3050,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -6981,10 +6981,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1780,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -7771,7 +7771,7 @@
      "note": ""
     }
    ],
-   "reno_total": 83261,
+   "reno_total": 83309,
    "optional_total": 10417,
    "furn_total": 34996
   },
@@ -8020,10 +8020,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Hob/sink wall: top + bottom cabinets",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 305,
-     "amount": 3020,
+     "amount": 3050,
      "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
      "note": ""
     },
@@ -8040,10 +8040,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Sintered stone top + backsplash, hob/sink wall",
-     "qty": 9.9,
+     "qty": 10.0,
      "unit": "ft",
      "rate": 178,
-     "amount": 1762,
+     "amount": 1780,
      "source": "Q2 #29a top + backing $1,560 / 8.75 ft (Q1 top + backsplash $240/ft)",
      "note": ""
     },
@@ -8773,74 +8773,74 @@
      "note": ""
     }
    ],
-   "reno_total": 77026,
+   "reno_total": 77074,
    "optional_total": 10417,
    "furn_total": 31417
   }
  },
  "summary": {
   "a": {
-   "reno": 77029,
+   "reno": 77077,
    "items": 33584,
    "appliances": 8391,
    "furniture": 25193,
-   "total": 110613,
+   "total": 110661,
    "optional": 10417
   },
   "b": {
-   "reno": 82275,
+   "reno": 82323,
    "items": 35595,
    "appliances": 8991,
    "furniture": 26604,
-   "total": 117870,
+   "total": 117918,
    "optional": 10417
   },
   "c": {
-   "reno": 79266,
+   "reno": 79314,
    "items": 34565,
    "appliances": 8991,
    "furniture": 25574,
-   "total": 113831,
+   "total": 113879,
    "optional": 10417
   },
   "d": {
-   "reno": 77017,
+   "reno": 77065,
    "items": 32521,
    "appliances": 8991,
    "furniture": 23530,
-   "total": 109538,
+   "total": 109586,
    "optional": 10417
   },
   "e": {
-   "reno": 75333,
+   "reno": 75381,
    "items": 32718,
    "appliances": 8991,
    "furniture": 23727,
-   "total": 108051,
+   "total": 108099,
    "optional": 10417
   },
   "f": {
-   "reno": 74495,
+   "reno": 74543,
    "items": 34565,
    "appliances": 8991,
    "furniture": 25574,
-   "total": 109060,
+   "total": 109108,
    "optional": 10417
   },
   "g": {
-   "reno": 83261,
+   "reno": 83309,
    "items": 34996,
    "appliances": 8991,
    "furniture": 26005,
-   "total": 118257,
+   "total": 118305,
    "optional": 10417
   },
   "h": {
-   "reno": 77026,
+   "reno": 77074,
    "items": 31417,
    "appliances": 8391,
    "furniture": 23026,
-   "total": 108443,
+   "total": 108491,
    "optional": 10417
   }
  }

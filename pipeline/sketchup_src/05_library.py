@@ -39,6 +39,7 @@ def run_box(it, face, a0, a1, front, d0, d1, z0, z1, m):
     if face == '-x': B(it, front + d0, front + d1, a0, a1, z0, z1, m)
     if face == '+y': B(it, a0, a1, front - d1, front - d0, z0, z1, m)
     if face == '-y': B(it, a0, a1, front + d0, front + d1, z0, z1, m)
+HANDLELESS = True   # all joinery is handleless: push-to-open doors, gola channels on the kitchen base units
 def cabinet(it, face, a0, a1, front, depth, z0, z1, ndoors, m='white', kick=100, tiers=None, handle=None, hm='steel', gap=3, base=None):
     zc = z0 + kick
     run_box(it, face, a0, a1, front, 20, depth, zc, z1, m)
@@ -51,7 +52,7 @@ def cabinet(it, face, a0, a1, front, depth, z0, z1, ndoors, m='white', kick=100,
         for i in range(ndoors):
             u0 = a0 + i * (L + gap); u1 = u0 + L
             run_box(it, face, u0, u1, front, 2, 20, zb, zt, m)
-            if handle == 'bar':
+            if handle == 'bar' and not HANDLELESS:
                 hu = (u1 - 40) if i % 2 == 0 else (u0 + 25)
                 if t == len(zs) - 2 and len(zs) > 2 and zt - zb < 600:
                     hz0 = zb + 40; hz1 = zb + 60
