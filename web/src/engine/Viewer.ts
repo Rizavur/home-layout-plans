@@ -55,6 +55,46 @@ function decodePositions(b64: string): Float32Array {
   return pos;
 }
 
+/** Baked daylight for a plan (pipeline/bake.py): lightmap UVs per baked chunk and the lightmap image. */
+interface Probes { x0: number; y0: number; step: number; nx: number; ny: number; z: number[]; emax: number; b64: string; tex?: THREE.Data3DTexture[] }
+interface Lightmap { v: number; size: number; emax: number; uv: Record<string, string>; chk?: Record<string, string>; tex: THREE.Texture; probes?: Probes }
+async function fetchLightmap(key: string): Promise<Lightmap | null> {
+  try {
+    const r = await fetch(`data/lm/plan_${key}.json?v=${__BUILD__}`, { cache: 'no-cache' });
+    if (!r.ok) return null;
+    const lm = await r.json() as Lightmap;
+    lm.tex = await new THREE.TextureLoader().loadAsync(`data/lm/plan_${key}.jpg?v=${__BUILD__}`);
+    lm.tex.colorSpace = THREE.NoColorSpace; lm.tex.channel = 1;
+    lm.tex.generateMipmaps = false; lm.tex.minFilter = THREE.LinearFilter; lm.tex.magFilter = THREE.LinearFilter;   // no mipmaps: they would bleed between UV islands
+    const P = lm.probes;
+    if (P) {
+      // one 3D texture per side (+x, -x, +plan y, -plan y, up, down); source order [z][y][x][side][rgb]
+      const bin = atob(P.b64), n = P.nx * P.ny * P.z.length;
+      P.tex = [0, 1, 2, 3, 4, 5].map((f) => {
+        const d = new Uint8Array(n * 4);
+        for (let c = 0; c < n; c++) for (let k = 0; k < 3; k++) d[c * 4 + k] = bin.charCodeAt((c * 6 + f) * 3 + k);
+        for (let c = 0; c < n; c++) d[c * 4 + 3] = 255;
+        const t = new THREE.Data3DTexture(d, P.nx, P.ny, P.z.length);
+        t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter;
+        t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true;
+        return t;
+      });
+    }
+    return lm;
+  } catch { return null; }
+}
+function decodeUVs(b64: string): Float32Array {
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const q = new Uint16Array(bytes.buffer); const uv = new Float32Array(q.length);
+  for (let i = 0; i < q.length; i++) uv[i] = q[i] / 65535;
+  return uv;
+}
+
+/** Exposure for the baked light: the bake is physical (sun 3, sky about a quarter of that); rooms are lit far less
+ *  than the outdoors, so the camera opens up, as a photographer's would. */
+const LM_GAIN = 14;
+
 const planCache: Record<string, unknown> = {};
 async function fetchJson<T>(file: string): Promise<T> {
   if (!planCache[file]) {
@@ -130,6 +170,14 @@ export class Viewer {
   walk!: Walk;
   /** a 360° panorama is being rendered: the normal render loop stands still */
   private baking = false;
+  /** baked daylight of the current plan, and the shader switches shared by every baked material */
+  private lm: Lightmap | null = null;
+  private bakeU = {
+    uBake: { value: 1 }, uLmGain: { value: LM_GAIN }, uLmEmax: { value: 1 },
+    uPrbO: { value: new THREE.Vector3() }, uPrbStep: { value: new THREE.Vector3(1, 1, 1) }, uPrbN: { value: new THREE.Vector3(1, 1, 1) }, uPrbEmax: { value: 1 },
+    uPrb0: { value: null as THREE.Texture | null }, uPrb1: { value: null as THREE.Texture | null }, uPrb2: { value: null as THREE.Texture | null },
+    uPrb3: { value: null as THREE.Texture | null }, uPrb4: { value: null as THREE.Texture | null }, uPrb5: { value: null as THREE.Texture | null },
+  };
   tape: TapeMeasure;
   tapeLayer: HTMLElement;
   private _onVisible = (): void => this.invalidate();
@@ -387,6 +435,15 @@ export class Viewer {
     try { data = await fetchJson<PlanData>(key); }
     catch (e) { this.events.onLoading(`Could not load this plan (${(e as Error).message}). Please reload the page.`); throw e; }
     if (this.walk?.active) this.walk.exit();
+    this.lm?.tex.dispose(); this.lm = await fetchLightmap(key);
+    if (this.lm) {
+      const U = this.bakeU, P = this.lm.probes; U.uLmEmax.value = this.lm.emax;
+      if (P?.tex) {
+        const zs = P.z.length > 1 ? P.z[1] - P.z[0] : 1000;
+        U.uPrbO.value.set(P.x0, P.z[0], P.y0); U.uPrbStep.value.set(P.step, zs, P.step); U.uPrbN.value.set(P.nx, P.ny, P.z.length); U.uPrbEmax.value = P.emax;
+        [U.uPrb0, U.uPrb1, U.uPrb2, U.uPrb3, U.uPrb4, U.uPrb5].forEach((u, i) => { u.value = P.tex![i]; });
+      }
+    }
     this.plan = data; this.planKey = key; this.tape?.clear();
     this.opts.mode = data.modes.open ? 'open' : Object.keys(data.modes)[0];
     this._rebuild();
@@ -399,7 +456,7 @@ export class Viewer {
     const plan = this.plan!;
     this._clearModel();
     // v = 1: default furniture (swapped by other furniture families); v = 2: default false ceiling (swapped by other designs)
-    for (const ch of plan.chunks) this._addChunk(ch, ch.v === 1 ? 'lux' : ch.v === 2 ? 'c:wave' : null);
+    plan.chunks.forEach((ch, i) => this._addChunk(ch, ch.v === 1 ? 'lux' : ch.v === 2 ? 'c:wave' : null, i));
     for (const [a, b] of plan.dims) {
       const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0], 60, a[1]), new THREE.Vector3(b[0], 60, b[1])]);
       this.dimGroup.add(new THREE.Line(g, this.lineMat));
@@ -423,6 +480,52 @@ export class Viewer {
     mat.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace).multiplyScalar(g);
   }
 
+  /** Parts that are not lightmapped (furniture, doors, curtains, anything an option switches) take their soft light
+   *  from the baked light probes around them: an 'ambient cube' (light from each of six sides) blended between grid points. */
+  private _probeLit(mat: THREE.MeshStandardMaterial): void {
+    if (!this.hq || !this.lm?.probes?.tex) return;
+    const U = this.bakeU;
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'varying vec3 vPrbW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvPrbW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      const maps = THREE.ShaderChunk.lights_fragment_maps.replace('#if defined( RE_IndirectDiffuse )', `#if defined( RE_IndirectDiffuse )
+		{
+			vec3 g = (vPrbW - uPrbO) / uPrbStep;
+			vec3 tc = vec3((g.x + 0.5) / uPrbN.x, (g.z + 0.5) / uPrbN.y, (g.y + 0.5) / uPrbN.z);
+			vec3 wn = inverseTransformDirection(geometryNormal, viewMatrix);
+			vec3 a = wn.x > 0.0 ? texture(uPrb0, tc).rgb : texture(uPrb1, tc).rgb;
+			vec3 b = wn.z > 0.0 ? texture(uPrb2, tc).rgb : texture(uPrb3, tc).rgb;
+			vec3 c = wn.y > 0.0 ? texture(uPrb4, tc).rgb : texture(uPrb5, tc).rgb;
+			vec3 prb = (wn.x * wn.x * a * a + wn.z * wn.z * b * b + wn.y * wn.y * c * c) * uPrbEmax;
+			irradiance = irradiance * (1.0 - uBake) + prb * uLmGain * uBake;
+		}`).replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
+      sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform vec3 uPrbO, uPrbStep, uPrbN;\nuniform float uPrbEmax;\n'
+        + 'uniform highp sampler3D uPrb0, uPrb1, uPrb2, uPrb3, uPrb4, uPrb5;\nvarying vec3 vPrbW;\n'
+        + sh.fragmentShader.replace('#include <lights_fragment_maps>', maps);
+    };
+    mat.customProgramCacheKey = () => 'prb';
+  }
+
+  /** A material that takes its soft light (sky through the windows and every bounce) from the plan's lightmap
+   *  instead of the flat ambient / environment light; the sun stays live. uBake 0 (night) restores the usual light. */
+  private _bakedMaterial(name: string, rank: number): THREE.MeshStandardMaterial {
+    const key = name + '@' + rank + 'lm';
+    if (this.materials[key]) return this.materials[key];
+    const mat = this._material(name, rank).clone(); mat.name = name;
+    mat.lightMap = this.lm!.tex;
+    const U = this.bakeU;
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U);
+      const maps = THREE.ShaderChunk.lights_fragment_maps
+        .replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;',
+          'irradiance *= 1.0 - uBake;\n\t\tvec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.rgb * uLmEmax * uLmGain * uBake;')
+        .replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
+      sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform float uLmEmax;\n' + sh.fragmentShader.replace('#include <lights_fragment_maps>', maps);
+    };
+    mat.customProgramCacheKey = () => 'lm';
+    this.materials[key] = mat; return mat;
+  }
+
   private _material(name: string, rank = 2): THREE.MeshStandardMaterial {
     if (rank !== 2) {
       // same material, nudged in depth so faces lying exactly on top of each other (a frame flush with a wall,
@@ -431,7 +534,7 @@ export class Viewer {
       if (this.materials[key]) return this.materials[key];
       const mat = this._material(name, 2).clone(); mat.name = name;
       mat.polygonOffset = true; mat.polygonOffsetFactor = (2 - rank) * 0.5; mat.polygonOffsetUnits = (2 - rank) * 2;   // small: a few mm of real gap must still win
-      if (this.plan!.mats[name]?.e) this.emissive.push(mat);
+      if (this.plan!.mats[name]?.e) this.emissive.push(mat); else this._probeLit(mat);
       this.materials[key] = mat; return mat;
     }
     if (this.materials[name]) return this.materials[name];
@@ -458,19 +561,25 @@ export class Viewer {
         this._applyColour(mat, name);
       }
     }
-    if (m.e) { mat.emissive = colour.clone(); mat.emissiveIntensity = 0.35; this.emissive.push(mat); }
+    if (m.e) { mat.emissive = colour.clone(); mat.emissiveIntensity = 0.35; this.emissive.push(mat); } else this._probeLit(mat);
     this.materials[name] = mat;
     return mat;
   }
 
   /** @param variant  tag of a swappable group ('lux', 'japandi', 'c:wave', ...) or null */
-  private _addChunk(chunk: Chunk, variant: string | null): void {
+  private _addChunk(chunk: Chunk, variant: string | null, index?: number): void {
     let g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(decodePositions(chunk.b64), 3));
+    let lmUV = this.hq && this.lm && index != null ? this.lm.uv[String(index)] : undefined;
+    const chk = lmUV ? this.lm!.chk?.[String(index)] : undefined;
+    if (chk && chk !== chunk.b64.slice(0, 16) + chunk.b64.slice(-16)) lmUV = undefined;     // the model changed since the bake
+    if (/Mirror|Chrome|Screen/.test(chunk.mat)) lmUV = undefined;          // mirrors and screens: smoother from the probes
+    if (lmUV) g.setAttribute('uv1', new THREE.BufferAttribute(decodeUVs(lmUV), 2));
     try { g = toCreasedNormals(g, Math.PI / 5); } catch { g.computeVertexNormals(); }
     const tx = this.hq ? textureFor(chunk.mat) : null; if (tx) addBoxUVs(g, tx.mm);
     const info = this.plan!.mats[chunk.mat];
-    const mesh = new THREE.Mesh(g, this._material(chunk.mat, depthRank(chunk.layer, chunk.mat)));
+    const rank = depthRank(chunk.layer, chunk.mat);
+    const mesh = new THREE.Mesh(g, lmUV ? this._bakedMaterial(chunk.mat, rank) : this._material(chunk.mat, rank));
     if (info.a < 0.99) { mesh.renderOrder = 2; mesh.castShadow = false; } else mesh.castShadow = this.hq;
     mesh.receiveShadow = this.hq && !info.e;
     if (variant) { mesh.userData.variant = variant; mesh.visible = this._variantVisible(variant); }
@@ -597,6 +706,7 @@ export class Viewer {
     this.amb.intensity = n ? 0.04 : hq ? 0.0 : 0.3;
     for (const L of this.nightLights) { L.intensity = n ? 0.9 : 0; L.visible = n; }
     for (const m of Object.values(this.materials)) m.envMapIntensity = n ? 0.08 : 1.05;
+    this.bakeU.uBake.value = n ? 0 : 1;          // night: the lightmap is daylight
     for (const m of this.emissive) m.emissiveIntensity = n ? 2.4 : 0.35;
     this.renderer.toneMappingExposure = n ? 1.25 : 1.0;
     this.renderer.shadowMap.needsUpdate = true;
