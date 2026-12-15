@@ -43,8 +43,14 @@ def srgb2lin(c):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def pick(plan):
-    """Indices of the chunks to bake."""
+# Only the room's own surfaces get a lightmap: their large, smooth UV islands denoise cleanly. Joinery and small
+# parts (many small islands, each with its own residual noise, read as a patchy, 'rustic' finish) take their light
+# from the probes instead, which blend smoothly; they still block and bounce light in the bake.
+SHELL = {'Walls_and_Beams', 'Floor', 'Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Toilet_Pipe_Boxups'}
+
+
+def pick(plan, shell=True):
+    """Indices of the chunks to bake (shell=True) or of the other fixed parts that only cast and bounce light."""
     opt = set(h for m in plan['modes'].values() for h in m['hide']) | set(plan.get('hideDefault') or [])
     out = []
     for i, ch in enumerate(plan['chunks']):
@@ -52,15 +58,16 @@ def pick(plan):
         if 'door' in ch or ch['layer'] in opt or ch.get('v', 0) == 1: continue
         if ch['layer'] in SMALL_LAYERS or ch['layer'].startswith(('Curtains_', 'Win_')): continue
         if m['a'] < 0.99 or m.get('e'): continue
+        if (ch['layer'] in SHELL) != shell: continue
         out.append(i)
     return out
 
 
-def build(plan, idx):
+def build(plan, idx, name='flat', reset=True):
     import bpy, bmesh
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if reset: bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = {}
-    me = bpy.data.meshes.new('flat'); ob = bpy.data.objects.new('flat', me)
+    me = bpy.data.meshes.new(name); ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     bm = bmesh.new()
     tag = bm.faces.layers.int.new('src')          # original triangle: chunk slot * 2^21 + triangle
@@ -69,7 +76,7 @@ def build(plan, idx):
         P = decode(ch['b64'])
         if ch['mat'] not in mats:
             col = srgb2lin(np.array(plan['mats'][ch['mat']]['c'], float))
-            mt = bpy.data.materials.new(ch['mat']); mt.use_nodes = True
+            mt = bpy.data.materials.new(name + ':' + ch['mat']); mt.use_nodes = True
             bs = mt.node_tree.nodes['Principled BSDF']
             bs.inputs['Base Color'].default_value = (*col, 1); bs.inputs['Roughness'].default_value = 1.0
             ob.data.materials.append(mt); mats[ch['mat']] = len(mats)
@@ -103,7 +110,7 @@ def emitters(plan):
             mt = bpy.data.materials.new('emit_' + ch['mat']); mt.use_nodes = True; nt = mt.node_tree
             for n in list(nt.nodes):
                 if n.type == 'BSDF_PRINCIPLED': nt.nodes.remove(n)
-            em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.8, 0.6, 1); em.inputs['Strength'].default_value = EMIT[ch['mat']]
+            em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.91, 0.80, 1); em.inputs['Strength'].default_value = EMIT[ch['mat']]
             nt.links.new(em.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
             ob.data.materials.append(mt); mats[ch['mat']] = len(mats)
         P = decode(ch['b64'])
@@ -181,8 +188,8 @@ def setup_light(scene):
     mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -1; mr.inputs['From Max'].default_value = 1
     nt.links.new(sep.outputs['Z'], mr.inputs['Value']); nt.links.new(mr.outputs['Result'], ramp.inputs['Fac'])
     cr = ramp.color_ramp; cr.interpolation = 'LINEAR'
-    g = (0.55 * GROUND_R / 0.5, 0.52 * GROUND_R / 0.5, 0.48 * GROUND_R / 0.5, 1)
-    s0 = (0.92 * SKY_R, 0.96 * SKY_R, 1.0 * SKY_R, 1); s1 = (0.78 * SKY_R, 0.87 * SKY_R, 1.05 * SKY_R, 1)
+    g = (GROUND_R, 0.98 * GROUND_R, 0.95 * GROUND_R, 1)
+    s0 = (0.97 * SKY_R, 0.985 * SKY_R, 1.0 * SKY_R, 1); s1 = (0.92 * SKY_R, 0.96 * SKY_R, 1.02 * SKY_R, 1)
     cr.elements[0].position = 0.0; cr.elements[0].color = g
     cr.elements[1].position = 0.49; cr.elements[1].color = g
     e = cr.elements.new(0.51); e.color = s0
@@ -277,6 +284,34 @@ def coverage(ob, size):
     return cov
 
 
+def calm_colour(E, keep=0.4):
+    """Indoor light is close to neutral: keep only part of the colour variation (bounce tints, sky blue), so the bake
+    reads as clean light rather than tinted, dirty patches."""
+    Y = (0.2126 * E[..., 0] + 0.7152 * E[..., 1] + 0.0722 * E[..., 2])[..., None]
+    return Y + keep * (E - Y)
+
+
+def calm(E, cov):
+    """Lightmap: smooth the colour (not the brightness) widely inside each island, then calm it."""
+    Y = (0.2126 * E[..., 0] + 0.7152 * E[..., 1] + 0.0722 * E[..., 2])[..., None]
+    ratio = E / np.maximum(Y, 1e-5)
+    ratio = denoise(denoise(ratio, cov), cov)
+    return calm_colour(Y * ratio)
+
+
+def smooth_probes(pv, n=2):
+    """Average each probe with its six neighbours (light varies slowly in a room; this removes the bake noise)."""
+    for _ in range(n):
+        acc = pv * 2.0; w = 2.0
+        for ax in range(3):
+            for sh in (-1, 1):
+                r = np.roll(pv, sh, axis=ax)
+                idx = [slice(None)] * 5; idx[ax] = 0 if sh == 1 else -1; r[tuple(idx)] = pv[tuple(idx)]
+                acc = acc + r; w += 1.0
+        pv = acc / w
+    return pv
+
+
 def fill_invalid(pv, valid):
     """Give probes inside solids the average of their valid neighbours (repeatedly), so blending never pulls in black."""
     pv = pv.copy(); ok = valid.copy()
@@ -301,7 +336,7 @@ def main():
     idx = pick(plan)
     print('baking %d of %d chunks, %d triangles' % (len(idx), len(plan['chunks']), sum(plan['chunks'][i]['n'] for i in idx) // 3), flush=True)
     import bpy
-    t = time.time(); ob, _ = build(plan, idx); print('mesh %.0fs, %d faces' % (time.time() - t, len(ob.data.polygons)), flush=True)
+    t = time.time(); ob, _ = build(plan, idx); build(plan, pick(plan, shell=False), 'occluders', reset=False); print('mesh %.0fs, %d faces' % (time.time() - t, len(ob.data.polygons)), flush=True)
     t = time.time(); unwrap(ob, 3.0 / size); print('unwrap %.0fs' % (time.time() - t), flush=True)
     scene = bpy.context.scene; sun = setup_light(scene); emitters(plan)
     pob, grid, psize, npr = probes(ob)
@@ -309,7 +344,7 @@ def main():
     E = E[::-1]                                       # top-down image rows
     cov = coverage(ob, size)
     np.save('/tmp/lm_raw_%s.npy' % key, E)
-    E = denoise(denoise_oidn(E), cov) if '--blur' in sys.argv else denoise_oidn(E)
+    E = calm(denoise(denoise_oidn(E), cov), cov)
     # UVs per original triangle corner, per chunk
     me = ob.data; uv = np.array([d.uv for d in me.uv_layers.active.data], np.float64).reshape(-1, 2)
     src = me.attributes['src'].data
@@ -338,7 +373,7 @@ def main():
     grid = dict(x0=round(grid['x0'] * 1000), y0=round(-(grid['y0'] + (grid['ny'] - 1) * PROBE_STEP) * 1000), step=round(PROBE_STEP * 1000),
                 nx=grid['nx'], ny=grid['ny'], z=[round(z * 1000) for z in grid['z']])
     valid = pv.max(axis=(3, 4)) > 2e-4                                           # inside a wall or a closed cabinet: no light at all
-    pv = fill_invalid(pv, valid)
+    pv = fill_invalid(pv, valid); pv = smooth_probes(pv); pv = calm_colour(pv)
     pmax = float(np.percentile(pv, 99.5)) * 1.1
     grid['emax'] = round(pmax, 4)
     grid['b64'] = base64.b64encode(np.round(np.sqrt(np.clip(pv / pmax, 0, 1)) * 255).astype(np.uint8).tobytes()).decode()
@@ -347,7 +382,7 @@ def main():
     os.makedirs(os.path.join(DATA, 'lm'), exist_ok=True)
     import cv2
     enc = np.sqrt(np.clip(E / emax, 0, 1)) * 255
-    cv2.imwrite(os.path.join(DATA, 'lm', 'plan_%s.jpg' % key), cv2.cvtColor(enc.astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 88])
+    cv2.imwrite(os.path.join(DATA, 'lm', 'plan_%s.jpg' % key), cv2.cvtColor(enc.astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 93, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
     json.dump(out, open(os.path.join(DATA, 'lm', 'plan_%s.json' % key), 'w'), separators=(',', ':'))
     print('done: emax %.3f, mean E %.3f' % (emax, float(E[cov > 0].mean())), flush=True)
 
