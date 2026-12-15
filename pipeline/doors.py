@@ -397,7 +397,7 @@ def apply(key, verbose=True):
     out = [ch for ch in out if ch['layer'] != 'Kitchen_Door_Open']
     out = _kitchen_glass(d, out)
     out = _curtains(d, out)
-    out = _close_small_window(out)
+    if key != '0': out = _close_small_window(out)          # the bare unit keeps its original windows
     if any(ch['layer'] == 'Yard_Bay_Door_B' for ch in out):          # Plan D: sliding panels of the mattress bay
         i = len(d['doors'])
         d['doors'].append({'name': 'Mattress cupboard', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [-745, 0], 'layer': 'Yard_Bay_Door_B'})
@@ -425,7 +425,7 @@ def apply(key, verbose=True):
     out, wins = _windows(out)
     for k, v in NEW_MATS.items(): d['mats'].setdefault(k, v)
     for (entry, parts) in wins:
-        if entry['room'] == 'Service yard door':          # the model's single leaf is replaced by the two door options
+        if entry['room'] == 'Service yard door' and key != '0':   # the model's single leaf is replaced by the bi-fold (not in the bare unit)
             _yard_door(d, out); continue
         i = len(d['doors']); d['doors'].append(entry)
         for mat, arr in sorted(parts.items()):

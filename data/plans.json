@@ -1,5 +1,17 @@
 [
  {
+  "key": "0",
+  "short": "Bare unit",
+  "title": "Plan 0 – Bare unit as handed over",
+  "bullets": [
+   "Original walls, kitchen wall in place",
+   "Doors, windows and toilet fittings only",
+   "No furniture, carpentry or false ceilings",
+   "One ceiling light point per room"
+  ],
+  "cost": null
+ },
+ {
   "key": "a",
   "short": "Plan A",
   "title": "Plan A – Study by the kitchen",
