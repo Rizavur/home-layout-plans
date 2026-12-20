@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { N8AOPass } from 'n8ao';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { PhotoRenderer } from './photo';
 import { Navigator } from './navigation';
@@ -129,6 +131,8 @@ export class Viewer {
   /** the running photo (path tracing), if any */
   photo: PhotoRenderer | null = null;
   private composer: EffectComposer | null = null;
+  /** frames while moving (desktop): the scene + the same window glow as the settled frame, so nothing pops when it settles */
+  private moveComposer: EffectComposer | null = null;
   /** time of the last camera movement; ambient occlusion is added once the view has been still for a moment */
   private lastMove = 0;
   private aoDone = false;
@@ -302,7 +306,7 @@ export class Viewer {
       if (this.walk.active) this.walk.place();
       if (this.walk.render()) { this.aoDone = true; }       // standing at a point with a saved 360° photo
       else if (wantAO) { this._renderFinal(); this.aoDone = true; }
-      else { this.renderer.render(this.scene, this.camera); if (!this.hq) this.aoDone = true; }
+      else { this._renderMoving(); if (!this.hq) this.aoDone = true; }
       if (this.opts.lab) this._placeLabels();
       this.tape.place(this.container.clientWidth, this.container.clientHeight);
     });
@@ -314,6 +318,24 @@ export class Viewer {
     const y = Math.abs(this.camera.position.y);
     const near = y < 4000 ? 20 : Math.min(2000, y * 0.01), far = this.outdoors.group.visible ? 2500000 : y < 4000 ? 60000 : Math.max(60000, y * 5);
     if (near !== this.camera.near || far !== this.camera.far) { this.camera.near = near; this.camera.far = far; this.camera.updateProjectionMatrix(); }
+  }
+
+  /** Soft glow around what is brighter than white (windows, lamps): the way a camera lens and sensor see them. */
+  private _bloom(w: number, h: number): UnrealBloomPass {
+    return new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.22, 0.45, 1.6);
+  }
+
+  /** A frame while the camera moves: on desktops in realistic mode the window glow too (no occlusion: too slow). */
+  private _renderMoving(): void {
+    if (!this.hq || MOBILE || this.isAboveCeiling()) { this.renderer.render(this.scene, this.camera); return; }
+    if (!this.moveComposer) {
+      const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
+      const c = this.moveComposer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }));
+      c.setPixelRatio(this.renderer.getPixelRatio()); c.setSize(w, h);
+      c.addPass(new RenderPass(this.scene, this.camera)); c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
+    }
+    this.moveComposer.setPixelRatio(this.renderer.getPixelRatio());
+    this.moveComposer.render();
   }
 
   /** The finished frame: ambient occlusion in realistic mode when looking at rooms, a plain render otherwise. */
@@ -332,7 +354,7 @@ export class Viewer {
       beauty.samples = MOBILE ? 2 : 4; beauty.dispose();          // N8AO renders the scene itself, without MSAA by default: edges would go jagged
       // phones: half resolution and fewer samples (it still runs only once, when the view settles)
       Object.assign(ao.configuration, { aoRadius: 320, distanceFalloff: 0.6, intensity: 2.0, aoSamples: MOBILE ? 16 : 32, denoiseSamples: MOBILE ? 8 : 16, denoiseRadius: 10, halfRes: MOBILE, gammaCorrection: false, screenSpaceRadius: false });
-      c.addPass(ao); c.addPass(new OutputPass());
+      c.addPass(ao); if (!MOBILE) c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
     }
     this.composer.render();
   }
@@ -847,6 +869,7 @@ export class Viewer {
     if (this.currentView) this.camera.fov = this._fovFor(this.currentView);
     this.camera.updateProjectionMatrix();
     if (this.composer) { this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h); }
+    if (this.moveComposer) { this.moveComposer.setPixelRatio(this.renderer.getPixelRatio()); this.moveComposer.setSize(w, h); }
     this.aoDone = false; this.invalidate();
   }
 
