@@ -133,6 +133,9 @@ export class Viewer {
   private composer: EffectComposer | null = null;
   /** frames while moving (desktop): the scene + the same window glow as the settled frame, so nothing pops when it settles */
   private moveComposer: EffectComposer | null = null;
+  /** floor reflections: the scene mirrored in the floor plane, rendered each frame on desktops in realistic mode */
+  private refl = { rt: null as THREE.WebGLRenderTarget | null, cam: new THREE.PerspectiveCamera(), floors: [] as THREE.Mesh[] };
+  private reflU = { uRefl: { value: null as THREE.Texture | null }, uReflMat: { value: new THREE.Matrix4() }, uReflOn: { value: 0 } };
   /** time of the last camera movement; ambient occlusion is added once the view has been still for a moment */
   private lastMove = 0;
   private aoDone = false;
@@ -328,6 +331,7 @@ export class Viewer {
   /** A frame while the camera moves: on desktops in realistic mode the window glow too (no occlusion: too slow). */
   private _renderMoving(): void {
     if (!this.hq || MOBILE || this.isAboveCeiling()) { this.renderer.render(this.scene, this.camera); return; }
+    this._renderReflection();
     if (!this.moveComposer) {
       const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
       const c = this.moveComposer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }));
@@ -341,6 +345,7 @@ export class Viewer {
   /** The finished frame: ambient occlusion in realistic mode when looking at rooms, a plain render otherwise. */
   private _renderFinal(): void {
     if (!this.hq || this.isAboveCeiling()) { this.renderer.render(this.scene, this.camera); return; }
+    this._renderReflection();
     if (!this.composer) {
       const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
       const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 });
@@ -489,6 +494,7 @@ export class Viewer {
   }
 
   private _clearModel(): void {
+    this.refl.floors = [];
     this.root.traverse((o) => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
     Object.values(this.materials).forEach((m) => m.dispose());
     this.root.clear(); this.dimGroup.clear();
@@ -502,6 +508,50 @@ export class Viewer {
   private _applyColour(mat: THREE.MeshStandardMaterial, name: string): void {
     const c = this._themeColour(name), g = (mat.userData.gain as number) || 1;
     mat.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace).multiplyScalar(g);
+  }
+
+  /** Floor tiles reflect the room: where a fragment lies on the floor plane and faces up, its environment reflection
+   *  is replaced by the planar reflection render, blurred by the tile's roughness. */
+  private _floorReflect(sh: THREE.WebGLProgramParametersWithUniforms): void {
+    Object.assign(sh.uniforms, this.reflU);
+    sh.vertexShader = 'uniform mat4 uReflMat;\nvarying vec4 vReflUv;\nvarying float vReflY;\n' + sh.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\n\t{ vec4 rw = modelMatrix * vec4(transformed, 1.0); vReflUv = uReflMat * rw; vReflY = rw.y; }');
+    sh.fragmentShader = 'uniform sampler2D uRefl;\nuniform float uReflOn;\nvarying vec4 vReflUv;\nvarying float vReflY;\n' + sh.fragmentShader.replace(
+      'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',
+      `radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );
+		if ( uReflOn > 0.5 && abs( vReflY ) < 1.5 && inverseTransformDirection( geometryNormal, viewMatrix ).y > 0.9 ) {
+			vec2 ruv = vReflUv.xy / vReflUv.w;
+			// a small disc blur sized by the tile's roughness (no mipmaps: half-float mips are unreliable on some GPUs)
+			float br = 0.002 + material.roughness * 0.014; vec3 acc = textureLod( uRefl, ruv, 0.0 ).rgb;
+			for ( int k = 0; k < 8; k ++ ) { float a = float( k ) * 0.785398; acc += textureLod( uRefl, ruv + br * vec2( cos( a ), sin( a ) * 1.6 ), 0.0 ).rgb + textureLod( uRefl, ruv + 0.5 * br * vec2( cos( a + 0.39 ), sin( a + 0.39 ) * 1.6 ), 0.0 ).rgb; }
+			radiance = acc / 17.0;
+		}`);
+  }
+
+  /** Render the room mirrored in the floor (y = 0) into the reflection target. Off on phones and from above. */
+  private _renderReflection(): void {
+    const on = this.hq && !MOBILE && !this.isAboveCeiling() && this.refl.floors.length > 0 && this.camera.position.y > 50;
+    this.reflU.uReflOn.value = on ? 1 : 0;
+    if (!on) return;
+    const r = this.renderer, cam = this.camera, rc = this.refl.cam;
+    const w = Math.max(2, Math.round(this.container.clientWidth * r.getPixelRatio() / 2)), h = Math.max(2, Math.round(this.container.clientHeight * r.getPixelRatio() / 2));
+    if (!this.refl.rt) {
+      this.refl.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      this.reflU.uRefl.value = this.refl.rt.texture;
+    } else if (this.refl.rt.width !== w || this.refl.rt.height !== h) this.refl.rt.setSize(w, h);
+    // mirror camera (as three's Reflector): position, view direction and up reflected in the plane y = 0
+    cam.updateMatrixWorld();
+    const p = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld), rot = new THREE.Matrix4().extractRotation(cam.matrixWorld);
+    const look = new THREE.Vector3(0, 0, -1).applyMatrix4(rot).add(p), up = new THREE.Vector3(0, 1, 0).applyMatrix4(rot);
+    rc.position.set(p.x, -p.y, p.z); rc.up.set(up.x, -up.y, up.z); rc.lookAt(look.x, -look.y, look.z);
+    rc.near = cam.near; rc.far = cam.far; rc.updateMatrixWorld(); rc.projectionMatrix.copy(cam.projectionMatrix); rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
+    this.reflU.uReflMat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
+    // draw everything above the floor, without the floors themselves
+    for (const m of this.refl.floors) m.visible = false;
+    const clip = r.clippingPlanes; r.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -1)];
+    const prev = r.getRenderTarget(); r.setRenderTarget(this.refl.rt); r.clear(); r.render(this.scene, rc); r.setRenderTarget(prev);
+    r.clippingPlanes = clip;
+    for (const m of this.refl.floors) m.visible = true;
   }
 
   /** Parts that are not lightmapped (furniture, doors, curtains, anything an option switches) take their soft light
@@ -532,8 +582,8 @@ export class Viewer {
 
   /** A material that takes its soft light (sky through the windows and every bounce) from the plan's lightmap
    *  instead of the flat ambient / environment light; the sun stays live. uBake 0 (night) restores the usual light. */
-  private _bakedMaterial(name: string, rank: number): THREE.MeshStandardMaterial {
-    const key = name + '@' + rank + 'lm';
+  private _bakedMaterial(name: string, rank: number, floor = false): THREE.MeshStandardMaterial {
+    const key = name + '@' + rank + 'lm' + (floor ? 'fl' : '');
     if (this.materials[key]) return this.materials[key];
     const mat = this._material(name, rank).clone(); mat.name = name;
     mat.lightMap = this.lm!.tex;
@@ -545,8 +595,9 @@ export class Viewer {
           'irradiance *= 1.0 - uBake;\n\t\tvec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.rgb * uLmEmax * uLmGain * uBake;')
         .replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
       sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform float uLmEmax;\n' + sh.fragmentShader.replace('#include <lights_fragment_maps>', maps);
+      if (floor) this._floorReflect(sh);
     };
-    mat.customProgramCacheKey = () => 'lm';
+    mat.customProgramCacheKey = () => floor ? 'lmfl' : 'lm';
     this.materials[key] = mat; return mat;
   }
 
@@ -603,7 +654,9 @@ export class Viewer {
     const tx = this.hq ? textureFor(chunk.mat) : null; if (tx) addBoxUVs(g, tx.mm);
     const info = this.plan!.mats[chunk.mat];
     const rank = depthRank(chunk.layer, chunk.mat);
-    const mesh = new THREE.Mesh(g, lmUV ? this._bakedMaterial(chunk.mat, rank) : this._material(chunk.mat, rank));
+    const floor = lmUV != null && chunk.layer === 'Floor' && /^Floor_/.test(chunk.mat);
+    const mesh = new THREE.Mesh(g, lmUV ? this._bakedMaterial(chunk.mat, rank, floor) : this._material(chunk.mat, rank));
+    if (floor) this.refl.floors.push(mesh);
     if (info.a < 0.99) { mesh.renderOrder = 2; mesh.castShadow = false; } else mesh.castShadow = this.hq;
     mesh.receiveShadow = this.hq && !info.e;
     if (variant) { mesh.userData.variant = variant; mesh.visible = this._variantVisible(variant); }
