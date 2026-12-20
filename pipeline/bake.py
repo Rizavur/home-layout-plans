@@ -381,8 +381,9 @@ def main():
     out['probes'] = grid
     os.makedirs(os.path.join(DATA, 'lm'), exist_ok=True)
     import cv2
-    enc = np.sqrt(np.clip(E / emax, 0, 1)) * 255
-    cv2.imwrite(os.path.join(DATA, 'lm', 'plan_%s.jpg' % key), cv2.cvtColor(enc.astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 93, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
+    enc = np.round(np.sqrt(np.clip(E / emax, 0, 1)) * 255)
+    cv2.imwrite(os.path.join(DATA, 'lm', 'plan_%s.png' % key), cv2.cvtColor(enc.astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_PNG_COMPRESSION, 9])   # lossless: JPEG noise shows once the viewer brightens indoor light
+    out['img'] = 'plan_%s.png' % key
     json.dump(out, open(os.path.join(DATA, 'lm', 'plan_%s.json' % key), 'w'), separators=(',', ':'))
     print('done: emax %.3f, mean E %.3f' % (emax, float(E[cov > 0].mean())), flush=True)
 

@@ -5,8 +5,7 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { N8AOPass } from 'n8ao';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { PhotoRenderer } from './photo';
 import { Navigator } from './navigation';
@@ -57,13 +56,13 @@ function decodePositions(b64: string): Float32Array {
 
 /** Baked daylight for a plan (pipeline/bake.py): lightmap UVs per baked chunk and the lightmap image. */
 interface Probes { x0: number; y0: number; step: number; nx: number; ny: number; z: number[]; emax: number; b64: string; tex?: THREE.Data3DTexture[] }
-interface Lightmap { v: number; size: number; emax: number; uv: Record<string, string>; chk?: Record<string, string>; tex: THREE.Texture; probes?: Probes }
+interface Lightmap { v: number; size: number; emax: number; img?: string; uv: Record<string, string>; chk?: Record<string, string>; tex: THREE.Texture; probes?: Probes }
 async function fetchLightmap(key: string): Promise<Lightmap | null> {
   try {
     const r = await fetch(`data/lm/plan_${key}.json?v=${__BUILD__}`, { cache: 'no-cache' });
     if (!r.ok) return null;
     const lm = await r.json() as Lightmap;
-    lm.tex = await new THREE.TextureLoader().loadAsync(`data/lm/plan_${key}.jpg?v=${__BUILD__}`);
+    lm.tex = await new THREE.TextureLoader().loadAsync(`data/lm/${lm.img ?? `plan_${key}.jpg`}?v=${__BUILD__}`);   // lossless PNG (older bakes: JPEG)
     lm.tex.colorSpace = THREE.NoColorSpace; lm.tex.channel = 1;
     lm.tex.generateMipmaps = false; lm.tex.minFilter = THREE.LinearFilter; lm.tex.magFilter = THREE.LinearFilter;   // no mipmaps: they would bleed between UV islands
     const P = lm.probes;
@@ -319,17 +318,20 @@ export class Viewer {
 
   /** The finished frame: ambient occlusion in realistic mode when looking at rooms, a plain render otherwise. */
   private _renderFinal(): void {
-    if (!this.hq || this.isAboveCeiling() || MOBILE) { this.renderer.render(this.scene, this.camera); return; }
+    if (!this.hq || this.isAboveCeiling()) { this.renderer.render(this.scene, this.camera); return; }
     if (!this.composer) {
       const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
-      const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
+      const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 });
       const c = this.composer = new EffectComposer(this.renderer, rt);
       c.setPixelRatio(this.renderer.getPixelRatio()); c.setSize(w, h);
-      c.addPass(new RenderPass(this.scene, this.camera));
-      const ao = new GTAOPass(this.scene, this.camera, w, h);
-      ao.updateGtaoMaterial({ radius: 420, distanceExponent: 1.6, thickness: 260, scale: 1.0, samples: 16 });
-      ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-      ao.blendIntensity = 0.85;
+      // contact shading only (the bake already carries the large-scale occlusion). N8AO renders the scene itself;
+      // it runs once when the view settles, so it can afford many samples and a wide, depth-aware denoise:
+      // GTAO's fixed noise left a visible grain on flat walls.
+      const ao = new N8AOPass(this.scene, this.camera, w, h);
+      const beauty = (ao as unknown as { beautyRenderTarget: THREE.WebGLRenderTarget }).beautyRenderTarget;
+      beauty.samples = MOBILE ? 2 : 4; beauty.dispose();          // N8AO renders the scene itself, without MSAA by default: edges would go jagged
+      // phones: half resolution and fewer samples (it still runs only once, when the view settles)
+      Object.assign(ao.configuration, { aoRadius: 320, distanceFalloff: 0.6, intensity: 2.0, aoSamples: MOBILE ? 16 : 32, denoiseSamples: MOBILE ? 8 : 16, denoiseRadius: 10, halfRes: MOBILE, gammaCorrection: false, screenSpaceRadius: false });
       c.addPass(ao); c.addPass(new OutputPass());
     }
     this.composer.render();

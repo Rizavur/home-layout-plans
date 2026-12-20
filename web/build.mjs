@@ -19,6 +19,8 @@ const options = {
   outfile: resolve(root, 'assets/app.js'),
   jsx: 'automatic',
   external: ['three', 'three/addons/*', 'three-gpu-pathtracer'],
+  // n8ao also ships a pass for the 'postprocessing' library, which we don't use: a one-class stub keeps that library out of the bundle
+  alias: { postprocessing: resolve(here, 'src/engine/ppStub.ts') },
   loader: { '.json': 'json' },
   define: { 'process.env.NODE_ENV': watch ? '"development"' : '"production"', __BUILD__: JSON.stringify(build) },
   minify: !watch,
