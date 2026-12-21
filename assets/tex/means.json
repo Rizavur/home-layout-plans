@@ -1,8 +1,8 @@
 {
  "marble": 0.894,
- "sintered": 0.924,
- "quartz": 0.959,
- "travertine": 0.898,
+ "sintered": 0.895,
+ "quartz": 0.897,
+ "travertine": 0.895,
  "walnut": 0.896,
  "oak": 0.895,
  "tile600": 0.956,
@@ -10,7 +10,7 @@
  "tile300": 0.956,
  "paint": 0.99,
  "fabric": 0.896,
- "boucle": 0.86,
+ "boucle": 0.833,
  "rug": 0.88,
  "leather": 0.896,
  "mesh": 0.757
