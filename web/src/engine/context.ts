@@ -212,7 +212,15 @@ export function skyData(night: boolean, scale: number, w = 1024, h = 512): THREE
       const o = (j * w + i) * 4; d[o] = c[0] * scale; d[o + 1] = c[1] * scale; d[o + 2] = c[2] * scale; d[o + 3] = 1;
     }
   }
-  const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType);
+  return halfFloatSky(d, w, h);
+}
+
+/** Half-float sky texture: smooth (linear) filtering of full-float textures is missing on many phones and some GPUs,
+ *  which then draw the sky as a flat grey; half floats filter everywhere WebGL 2 runs. */
+function halfFloatSky(d: Float32Array, w: number, h: number): THREE.DataTexture {
+  const hd = new Uint16Array(d.length);
+  for (let i = 0; i < d.length; i++) hd[i] = THREE.DataUtils.toHalfFloat(d[i]);
+  const t = new THREE.DataTexture(hd, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
   t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return t;
 }
@@ -228,6 +236,22 @@ function skyline(): THREE.BufferGeometry {
     g.translate(7000 + Math.cos(a) * r, -FLOOR_HEIGHT + hgt / 2, 4800 + Math.sin(a) * r); gs.push(g);
   }
   return mergeGeometries(gs);
+}
+
+/** The real daytime sky (assets/sky/day.jpg, from pipeline/sky.py), decoded to linear radiance x scale. */
+export async function realSky(scale: number): Promise<THREE.DataTexture | null> {
+  try {
+    const img = await new THREE.ImageLoader().loadAsync(`assets/sky/day.jpg?v=${__BUILD__}`);
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, c.width, c.height).data, n = c.width * c.height, d = new Float32Array(n * 4);
+    const L = Math.log2(9);
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < 3; k++) d[i * 4 + k] = (Math.pow(2, (px[i * 4 + k] / 255) * L) - 1) * scale;
+      d[i * 4 + 3] = 1;
+    }
+    return halfFloatSky(d, c.width, c.height);
+  } catch { return null; }
 }
 
 export class Outdoors {
@@ -281,9 +305,14 @@ export class Outdoors {
     this.facade.needsUpdate = this.estate.needsUpdate = true;
   }
 
+  /** The photographed day sky, once loaded (until then, and at night, the drawn one). */
+  private realDay: THREE.DataTexture | null = null;
+  /** Load the photographed sky; resolves when it can replace the drawn one. */
+  loadRealSky(): Promise<boolean> { return realSky(1.0).then((t) => { this.realDay = t; return !!t; }); }
+
   /** Sky for the raster view (horizon about 1.0). */
   sky(night: boolean): THREE.DataTexture {
     if (night) return (this.nightSky ||= skyData(true, 1.0, 512, 256));
-    return (this.daySky ||= skyData(false, 1.0));
+    return this.realDay ?? (this.daySky ||= skyData(false, 1.0));
   }
 }

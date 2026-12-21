@@ -4,7 +4,11 @@
 // While a photo is running the normal render loop hands every frame to `tick()`; moving the camera cancels it.
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { skyData } from './context';
+import { skyData, realSky } from './context';
+
+/** the photographed sky at path-tracer brightness, loaded once (photo mode falls back to the drawn sky until then) */
+let REAL_SKY: THREE.DataTexture | null = null;
+realSky(4.4).then((t) => { REAL_SKY = t; });
 
 type PathTracer = {
   bounces: number; filteredGlossyFactor: number; minSamples: number; fadeDuration: number; renderScale: number;
@@ -127,7 +131,7 @@ export class PhotoRenderer {
 
     this.saved = { env: scene.environment, bg: scene.background as THREE.Color | THREE.Texture | null, hemi: this.lights.hemi.intensity,
       amb: this.lights.amb.intensity, fill: this.lights.fill.intensity, exposure: this.renderer.toneMappingExposure };
-    this.sky = this.night ? skyTexture(true) : skyData(false, 4.4, 1024, 512);
+    this.sky = this.night ? skyTexture(true) : (REAL_SKY ?? skyData(false, 4.4, 1024, 512));
     scene.environment = this.sky; scene.background = this.sky;
     // ambient / hemisphere / fill lights are fakes for the raster view: the sky does that job now
     this.lights.hemi.intensity = 0; this.lights.amb.intensity = 0; this.lights.fill.intensity = 0;

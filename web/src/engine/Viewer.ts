@@ -245,6 +245,7 @@ export class Viewer {
       const L = new THREE.PointLight(0xffc27a, 0, 5200, 1.2); L.position.set(x, y, z); L.visible = false; scene.add(L); return L;
     });
     this.outdoors = new Outdoors(); scene.add(this.outdoors.group);
+    this.outdoors.loadRealSky().then((ok) => { if (ok && this.outdoors.group.visible && !this.opts.night) { this.scene.background = this.outdoors.sky(false); this.dirty = true; } });
     this.root = new THREE.Group(); scene.add(this.root);           // the model, one group per layer
     this.dimGroup = new THREE.Group(); scene.add(this.dimGroup);   // dimension lines
     this.lineMat = new THREE.LineBasicMaterial({ color: 0xc0631a });
