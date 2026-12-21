@@ -9,7 +9,7 @@ def fixtures(c):
 def kitchen_front_wall(c, lay='Kitchen_Closed'):
     it = c.item('Kitchen_Front_Wall_x4940_7840_removable', lay); c.B(it, 4940, 7840, 6700, 6800, 0, 2250, 'wallk')
 
-SHOE_MATS = {'shoe_cognac': ('Shoe_Leather_Cognac', 122, 74, 44, 255), 'shoe_canvas': ('Shoe_Canvas_Off_White', 222, 218, 208, 255),
+SHOE_MATS = {'shoe_cognac': ('Shoe_Leather_Cognac', 122, 74, 44, 255), 'shoe_canvas': ('Shoe_Canvas_Off_White', 192, 190, 184, 255),
              'shoe_sole': ('Shoe_Sole_White_Rubber', 238, 236, 230, 255), 'shoe_inner': ('Shoe_Lining_Dark', 46, 42, 40, 255),
              'slip_felt': ('Slipper_Felt_Grey', 152, 150, 146, 255), 'slip_sole': ('Slipper_Sole_Cork', 178, 142, 104, 255)}
 
@@ -27,33 +27,76 @@ def _foot(cx, cy, L, W, toe, ang, n=28):
     return pts
 
 
+def _lerp(xs, ys, x):
+    if x <= xs[0]: return ys[0]
+    for i in range(1, len(xs)):
+        if x <= xs[i]: t = (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[i - 1] + t * (ys[i] - ys[i - 1])
+    return ys[-1]
+
+
+def _half_width(u, W):
+    """Half the width of a foot at u (0 heel .. 1 toe): narrow round heel, widest at the ball, tapering toe."""
+    v = 2 * u - 1
+    return W / 2.0 * (0.80 + 0.22 * math.sin(math.pi * u) - 0.18 * max(v, 0) ** 3) * max(0.0, 1 - v * v) ** 0.32
+
+
 def shoe_pair(c, it, cx, cy, z, toe, kind, ang=0.0):
-    """A pair of shoes side by side, toes towards toe (±1 along x). kind: 'sneaker' | 'loafer' | 'slipper'."""
+    """A pair of shoes side by side, toes towards toe (±1 along x). kind: 'sneaker' | 'loafer' | 'slipper'.
+    The uppers are one moulded surface (cross-sections swept heel to toe), on a soft rubber or cork sole."""
     c.MATS.update(SHOE_MATS)
-    L, W = (255, 92) if kind == 'slipper' else (270, 98)
+    L, W = (255, 94) if kind == 'slipper' else (272, 100)
     for side in (-1, 1):
-        a = ang + side * math.radians(3)
-        scx, scy = cx, cy + side * 58
-        out = _foot(scx, scy, L, W, toe, a)
-        along = lambda p: toe * ((p[0] - scx) * math.cos(a) + (p[1] - scy) * math.sin(a))
+        a = ang + side * math.radians(4)
+        ax, ay = toe * math.cos(a), toe * math.sin(a)                     # along the shoe, towards the toe
+        lx, ly = -ay, ax                                                  # across the shoe
+        scx, scy = cx, cy + side * 60
+        def at(u, s, zz):
+            d = (u - 0.5) * L
+            return (scx + ax * d + lx * s, scy + ay * d + ly * s, zz)
+        out = _foot(scx, scy, L, W, toe, a, 32)
         if kind == 'slipper':
-            P.soft_slab(c, it, out, z, z + 22, 'slip_sole', 6, 2)                                          # cork footbed
-            strap = [p for p in P._offset(out, -4) if along(p) > L * 0.02]
-            P.soft_slab(c, it, strap, z + 22, z + 56, 'slip_felt', 14, 3)                                  # felt band over the toes
+            P.soft_slab(c, it, out, z, z + 9, 'slip_sole', 4, 2)                                          # rubber tread
+            P.soft_slab(c, it, P._offset(out, -2), z + 9, z + 24, 'slip_felt', 6, 2)                      # felt footbed, eased edge
+            us = [0.52 + 0.30 * k / 6.0 for k in range(7)]                                                # felt band arching over the toes
+            rings = []
+            for j in range(15):
+                th = math.pi * j / 14.0
+                def pt(u, inset):
+                    hw = _half_width(u, W) + 2 - inset; H = 44 - 10 * ((u - 0.52) / 0.30) ** 2 - inset
+                    return at(u, hw * math.cos(th), z + 22 + H * max(0.0, math.sin(th)) ** 0.7)
+                rings.append([pt(u, 0) for u in us] + [pt(u, 5) for u in reversed(us)])
+            P.sweep(it, rings, 'slip_felt')
             continue
-        up, so, hs = ('shoe_canvas', 'shoe_sole', 26) if kind == 'sneaker' else ('shoe_cognac', 'shoe_inner', 14)
-        top = 68 if kind == 'sneaker' else 54
-        P.soft_slab(c, it, out, z, z + hs, so, 6, 2)                                                      # sole
-        P.soft_slab(c, it, P._offset(out, -5), z + hs, z + hs + 36, up, 14, 3)                            # toe box and vamp
-        heel = [p for p in P._offset(out, -5) if along(p) < L * 0.10]
-        P.soft_slab(c, it, heel, z + hs + 36, z + hs + top, up, 10, 3)                                    # quarters round the heel
-        hx, hy = scx - toe * L * 0.18 * math.cos(a), scy - toe * L * 0.18 * math.sin(a)
-        c.PRZ(it, _foot(hx, hy, L * 0.40, W * 0.60, toe, a, 18), z + hs + top - 1, z + hs + top + 1, 'shoe_inner')   # the opening
+        upm, solem = ('shoe_canvas', 'shoe_sole') if kind == 'sneaker' else ('shoe_cognac', 'shoe_inner')
+        hs = 24 if kind == 'sneaker' else 12
+        P.soft_slab(c, it, P._offset(out, 2), z, z + hs, solem, 7 if kind == 'sneaker' else 4, 2)        # sole, a touch wider than the upper
         if kind == 'sneaker':
-            for k in range(4):                                                                             # laces across the vamp
-                d = L * (0.03 + 0.07 * k)
-                c.PRZ(it, _foot(scx + toe * d * math.cos(a), scy + toe * d * math.sin(a), 12, W * 0.5, 1, a + math.pi / 2, 8),
-                      z + hs + 30 + k * 6, z + hs + 40 + k * 6, 'shoe_sole')
+            us, hh = [0.0, 0.05, 0.36, 0.48, 0.62, 0.80, 0.93, 1.0], [34, 46, 46, 52, 46, 34, 24, 10]
+        else:
+            us, hh = [0.0, 0.05, 0.36, 0.48, 0.62, 0.80, 0.93, 1.0], [26, 36, 36, 40, 36, 28, 20, 8]
+        zs = z + hs - 2
+        rings = []
+        N = 22
+        for k in range(N + 1):
+            u = 0.015 + 0.975 * k / float(N)
+            hw = max(4.0, _half_width(u, W) - 4); h = _lerp(us, hh, u)
+            rings.append([at(u, hw * math.cos(t), zs + h * math.sin(t) ** 0.35) for t in (math.pi * j / 14.0 for j in range(15))])
+        P.sweep(it, rings, upm)
+        # the opening, with a padded collar round it
+        ring = []
+        for j in range(20):
+            t = 2 * math.pi * j / 20.0
+            u = 0.22 + 0.15 * math.cos(t); hw = (_half_width(u, W) - 4) * 0.66 * abs(math.sin(t)) ** 0.9 * (1 if math.sin(t) >= 0 else -1)
+            ring.append(at(u, hw, zs + hh[1] + 1.5))
+        c.PRZ(it, [(p[0], p[1]) for p in ring], zs + 10, zs + hh[1] + 1.0, 'shoe_inner')               # dark lining seen through the opening
+        P.tube(it, ring + [ring[0]], 5, upm, 8)                                                        # padded collar
+        if kind == 'sneaker':
+            for k in range(5):                                                                             # laces across the tongue
+                u = 0.44 + 0.065 * k; hw = (_half_width(u, W) - 4) * 0.42; h = _lerp(us, hh, u)
+                P.tube(it, [at(u, -hw, zs + h * 0.93), at(u, 0, zs + h + 2.5), at(u, hw, zs + h * 0.93)], 2.2, solem, 6)
+        else:
+            u = 0.62; hw = (_half_width(u, W) - 4) * 0.55; h = _lerp(us, hh, u)                           # loafer strap
+            P.tube(it, [at(u, -hw, zs + h * 0.85), at(u, 0, zs + h + 2), at(u, hw, zs + h * 0.85)], 4, 'shoe_inner', 6)
 
 
 def foyer(c, corner='round'):
@@ -242,14 +285,22 @@ def curtain_set(c, lay, name, x0, x1, bands, ztop, zbot):
     it = c.item(name, lay)
     xm = (x0 + x1) / 2.0
     for (ya, yb), mat in zip(bands, ('sheer', 'blackout')):
-        c.B(it, x0, x1, (ya + yb) / 2.0 - 6, (ya + yb) / 2.0 + 6, ztop - 12, ztop, 'steel')               # rail
-        d = (yb - ya) / 2.0
-        for (a, b) in ((x0 + 5, xm - 3), (xm + 3, x1 - 5)):
-            n = max(4, int(round((b - a) / 110.0)))
-            w = (b - a) / n
-            for k in range(n):
-                y = ya + (d if k % 2 else 0)
-                c.B(it, a + k * w, a + (k + 1) * w, y, y + d, zbot, ztop - 14, mat)
+        yc = (ya + yb) / 2.0
+        c.B(it, x0, x1, yc - 6, yc + 6, ztop - 12, ztop, 'steel')                                         # rail
+        A = max(4.0, (yb - ya) / 2.0 - 3)                                                                  # fold depth either side of the rail line
+        t = 1.6 if mat == 'sheer' else 3.0                                                                 # fabric thickness
+        for (xa, xb) in ((x0 + 5, xm - 3), (xm + 3, x1 - 5)):
+            n = max(4, int(round((xb - xa) / 120.0)))                                                      # folds about 120 mm apart, like a wave heading
+            M = n * 8
+            pts = []
+            for k in range(M + 1):
+                x = xa + (xb - xa) * k / float(M); y = yc + A * math.sin(2 * math.pi * k / 8.0)
+                pts.append((x, y))
+            zs = (zbot, zbot + 28, ztop - 14)
+            for k in range(M):                                                    # one thin strip per step: faces orient from the strip's own middle
+                (xa_, ya_), (xb_, yb_) = pts[k], pts[k + 1]
+                rings = [[(xa_, ya_ - t / 2, zz), (xb_, yb_ - t / 2, zz), (xb_, yb_ + t / 2, zz), (xa_, ya_ + t / 2, zz)] for zz in zs]
+                P.sweep(it, rings, mat, False, False)
 
 
 def blind_set(c, lay, name, x0, x1, bands, ztop, zbot):

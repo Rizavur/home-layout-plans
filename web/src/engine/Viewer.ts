@@ -9,6 +9,7 @@ import { N8AOPass } from 'n8ao';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { PhotoRenderer } from './photo';
 import { Navigator } from './navigation';
 import { textureFor, addBoxUVs, setTextureLoadCallback } from './textures';
@@ -118,6 +119,40 @@ export interface ViewerEvents {
   /** something failed that the user should know about */
   onError?: (msg: string) => void;
 }
+
+/** Sliver triangles (zero area) leave zero-length normals. Desktop GPUs turn those into NaN when lighting them, and the
+ *  window-glow blur then spreads each NaN pixel into a flickering black block. Give them their face's normal, or straight up. */
+function fixNormals(g: THREE.BufferGeometry): void {
+  const n = g.attributes.normal as THREE.BufferAttribute | undefined, p = g.attributes.position as THREE.BufferAttribute;
+  if (!n) return;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), f = new THREE.Vector3();
+  const idx = g.index;
+  const tri = (i: number) => (idx ? [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)] : [i, i + 1, i + 2]);
+  const count = idx ? idx.count : p.count;
+  for (let t = 0; t + 2 < count; t += 3) {
+    const v = tri(t);
+    let bad = false;
+    for (const k of v) { const x = n.getX(k), y = n.getY(k), z = n.getZ(k), l = x * x + y * y + z * z; if (!(l > 1e-8) || !isFinite(l)) { bad = true; break; } }
+    if (!bad) continue;
+    a.fromBufferAttribute(p, v[0]); b.fromBufferAttribute(p, v[1]); c.fromBufferAttribute(p, v[2]);
+    f.subVectors(c, b).cross(b.clone().sub(a).negate());
+    if (!(f.lengthSq() > 1e-12)) f.set(0, 1, 0); else f.normalize();
+    for (const k of v) { const x = n.getX(k), y = n.getY(k), z = n.getZ(k), l = x * x + y * y + z * z; if (!(l > 1e-8) || !isFinite(l)) n.setXYZ(k, f.x, f.y, f.z); }
+  }
+  n.needsUpdate = true;
+}
+
+/** Last line of defence before the glow blur: any NaN or infinite pixel becomes black and very bright pixels are capped,
+ *  so one bad pixel can never bloom into a block. */
+const SANITIZE = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main() { vec4 c = texture2D(tDiffuse, vUv);
+      bvec4 bad = bvec4(c.r != c.r || abs(c.r) > 6e4, c.g != c.g || abs(c.g) > 6e4, c.b != c.b || abs(c.b) > 6e4, c.a != c.a);
+      if (any(bad)) c = vec4(0.0, 0.0, 0.0, 1.0);
+      gl_FragColor = vec4(clamp(c.rgb, 0.0, 64.0), c.a); }`,
+};
 
 export class Viewer {
   container: HTMLElement;
@@ -337,7 +372,7 @@ export class Viewer {
       const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
       const c = this.moveComposer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }));
       c.setPixelRatio(this.renderer.getPixelRatio()); c.setSize(w, h);
-      c.addPass(new RenderPass(this.scene, this.camera)); c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
+      c.addPass(new RenderPass(this.scene, this.camera)); c.addPass(new ShaderPass(SANITIZE)); c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
     }
     this.moveComposer.setPixelRatio(this.renderer.getPixelRatio());
     this.moveComposer.render();
@@ -360,7 +395,7 @@ export class Viewer {
       beauty.samples = MOBILE ? 2 : 4; beauty.dispose();          // N8AO renders the scene itself, without MSAA by default: edges would go jagged
       // phones: half resolution and fewer samples (it still runs only once, when the view settles)
       Object.assign(ao.configuration, { aoRadius: 320, distanceFalloff: 0.6, intensity: 2.0, aoSamples: MOBILE ? 16 : 32, denoiseSamples: MOBILE ? 8 : 16, denoiseRadius: 10, halfRes: MOBILE, gammaCorrection: false, screenSpaceRadius: false });
-      c.addPass(ao); if (!MOBILE) c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
+      c.addPass(ao); c.addPass(new ShaderPass(SANITIZE)); if (!MOBILE) c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
     }
     this.composer.render();
   }
@@ -629,6 +664,8 @@ export class Viewer {
     });
     mat.name = name;
     if (frosted) { mat.roughness = 0.4; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.22; }   // frosted glass glows with the light passing through it
+    // sheer curtains and screen blinds: a milky veil that glows with the daylight behind it, not near-invisible glass
+    if (/Curtain_Sheer|Blind_Light/.test(name)) { mat.opacity = 0.62; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.16; }
     if (this.hq) {
       const tx = textureFor(name);
       if (tx) {
@@ -655,6 +692,7 @@ export class Viewer {
     if (chunk.layer === 'Ceiling') lmUV = undefined;
     if (lmUV) g.setAttribute('uv1', new THREE.BufferAttribute(decodeUVs(lmUV), 2));
     try { g = toCreasedNormals(g, Math.PI / 5); } catch { g.computeVertexNormals(); }
+    fixNormals(g);
     const tx = this.hq ? textureFor(chunk.mat) : null; if (tx) addBoxUVs(g, tx.mm);
     const info = this.plan!.mats[chunk.mat];
     const rank = depthRank(chunk.layer, chunk.mat);
