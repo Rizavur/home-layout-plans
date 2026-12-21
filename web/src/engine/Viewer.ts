@@ -650,6 +650,9 @@ export class Viewer {
     const chk = lmUV ? this.lm!.chk?.[String(index)] : undefined;
     if (chk && chk !== chunk.b64.slice(0, 16) + chunk.b64.slice(-16)) lmUV = undefined;     // the model changed since the bake
     if (/Mirror|Chrome|Screen/.test(chunk.mat)) lmUV = undefined;          // mirrors and screens: smoother from the probes
+    // the structural ceiling: inside the false-ceiling recesses its bake is lit only by cove LEDs that the bake leaves out, so it came
+    // out black there; the probes light it evenly instead
+    if (chunk.layer === 'Ceiling') lmUV = undefined;
     if (lmUV) g.setAttribute('uv1', new THREE.BufferAttribute(decodeUVs(lmUV), 2));
     try { g = toCreasedNormals(g, Math.PI / 5); } catch { g.computeVertexNormals(); }
     const tx = this.hq ? textureFor(chunk.mat) : null; if (tx) addBoxUVs(g, tx.mm);
