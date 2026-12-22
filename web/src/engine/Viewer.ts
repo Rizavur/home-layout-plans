@@ -200,6 +200,10 @@ export class Viewer {
   private doorOpen: number[] = []; private doorGoal: number[] = [];
   materials: Record<string, THREE.MeshStandardMaterial> = {};
   emissive: THREE.MeshStandardMaterial[] = [];
+  /** mirror meshes (realistic mode) and the reflective faces split out of them, each with its own captured reflection */
+  private mirrorMeshes: THREE.Mesh[] = [];
+  private _glassStandIn: THREE.MeshStandardMaterial | null = null;
+  private mirrorFaces: { mesh: THREE.Mesh; rt: THREE.WebGLCubeRenderTarget; cam: THREE.CubeCamera; centre: THREE.Vector3; normal: THREE.Vector3; sig: string; U: Record<string, THREE.IUniform> }[] = [];
   loadedVariants = new Set<string>();
   activeFamily = 'lux';
   activeCeiling = 'wave';
@@ -344,7 +348,7 @@ export class Viewer {
       this._updateClipping();
       if (this.walk.active) this.walk.place();
       if (this.walk.render()) { this.aoDone = true; }       // standing at a point with a saved 360° photo
-      else if (wantAO) { this._renderFinal(); this.aoDone = true; }
+      else if (wantAO) { if (this._captureMirror()) { this.dirty = true; return; } this._renderFinal(); this.aoDone = true; }
       else { this._renderMoving(); if (!this.hq) this.aoDone = true; }
       if (this.opts.lab) this._placeLabels();
       this.tape.place(this.container.clientWidth, this.container.clientHeight);
@@ -529,8 +533,137 @@ export class Viewer {
     this.applyVisibility();
   }
 
+  /** Split every mirror mesh into its flat faces and keep the ones that look into a room (not the back against the wall). */
+  private _splitMirrors(): void {
+    const meshes = this.mirrorMeshes; this.mirrorMeshes = [];
+    const ray = new THREE.Raycaster();
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), m = new THREE.Vector3();
+    for (const mesh of meshes) {
+      mesh.updateMatrixWorld(true);
+      const pos = mesh.geometry.attributes.position as THREE.BufferAttribute;
+      const groups = new Map<string, number[]>();
+      for (let t = 0; t + 2 < pos.count; t += 3) {
+        a.fromBufferAttribute(pos, t); b.fromBufferAttribute(pos, t + 1); c.fromBufferAttribute(pos, t + 2);
+        n.subVectors(c, b).cross(m.subVectors(a, b)); const area = n.length() / 2; if (area < 1) continue;
+        n.normalize(); const d = n.dot(a);
+        const key = [n.x, n.y, n.z].map((x) => Math.round(x * 20)).join(',') + '|' + Math.round(d / 15);
+        (groups.get(key) || groups.set(key, []).get(key)!).push(t);
+      }
+      for (const tris of groups.values()) {
+        // within one plane, separate mirrors that sit apart (two basins' cabinets on the same wall)
+        const boxes = tris.map((t) => new THREE.Box3().setFromPoints([a.fromBufferAttribute(pos, t).clone(), b.fromBufferAttribute(pos, t + 1).clone(), c.fromBufferAttribute(pos, t + 2).clone()]).expandByScalar(30));
+        const label = tris.map((_, i) => i);
+        const find = (i: number): number => (label[i] === i ? i : (label[i] = find(label[i])));
+        for (let i = 0; i < tris.length; i++) for (let j = i + 1; j < tris.length; j++) if (boxes[i].intersectsBox(boxes[j])) label[find(i)] = find(j);
+        const clusters = new Map<number, number[]>();
+        tris.forEach((t, i) => { const r = find(i); (clusters.get(r) || clusters.set(r, []).get(r)!).push(t); });
+        for (const ts of clusters.values()) {
+          const g = new THREE.BufferGeometry(), arr = new Float32Array(ts.length * 9); let area = 0;
+          const box = new THREE.Box3();
+          ts.forEach((t, i) => { for (let k = 0; k < 3; k++) { a.fromBufferAttribute(pos, t + k); arr.set([a.x, a.y, a.z], i * 9 + k * 3); box.expandByPoint(a); } });
+          a.fromBufferAttribute(pos, ts[0]); b.fromBufferAttribute(pos, ts[0] + 1); c.fromBufferAttribute(pos, ts[0] + 2);
+          const nl = new THREE.Vector3().subVectors(c, b).cross(m.subVectors(a, b)).normalize();
+          ts.forEach((t) => { a.fromBufferAttribute(pos, t); b.fromBufferAttribute(pos, t + 1); c.fromBufferAttribute(pos, t + 2); area += n.subVectors(c, b).cross(m.subVectors(a, b)).length() / 2; });
+          if (area < 60000) continue;                                              // edges and small trims stay as they are
+          const centre = box.getCenter(new THREE.Vector3());
+          const wc = centre.clone().applyMatrix4(mesh.matrixWorld), wn = nl.clone().transformDirection(mesh.matrixWorld);
+          // this side faces a wall or the cabinet it hangs on: the mirror's back
+          ray.set(wc.clone().addScaledVector(wn, 3), wn); ray.far = 400;
+          const blocked = ray.intersectObject(this.root, true).some((h) => {
+            if (h.object === mesh || h.object.name === 'Mirror face') return false;
+            for (let o: THREE.Object3D | null = h.object; o; o = o.parent) if (!o.visible && !(o as THREE.Mesh).userData?.variant) return false;
+            return true;
+          });
+          if (blocked) continue;
+          g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+          const nrm = new Float32Array(ts.length * 9); for (let i = 0; i < ts.length * 3; i++) nrm.set([nl.x, nl.y, nl.z], i * 3);
+          g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+          const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: false });
+          const cam = new THREE.CubeCamera(20, 60000, rt);
+          const U = { bpMin: { value: new THREE.Vector3() }, bpMax: { value: new THREE.Vector3() }, bpPos: { value: new THREE.Vector3() } };
+          const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.93, 0.95, 0.94), metalness: 1, roughness: 0.03, envMapIntensity: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+          mat.name = 'Mirror_Face'; this._boxProjected(mat, U);
+          const face = new THREE.Mesh(g, mat); face.name = 'Mirror face'; face.visible = false; face.castShadow = false; face.receiveShadow = false;
+          mesh.add(face);
+          this.mirrorFaces.push({ mesh: face, rt, cam, centre, normal: nl, sig: '', U });
+        }
+      }
+    }
+  }
+
+  /** Reflections that line up with the room: the reflected ray is traced to the room's box before the captured
+   *  reflection is looked up, so near walls and furniture sit where they should as the viewer moves. */
+  private _boxProjected(mat: THREE.MeshStandardMaterial, U: Record<string, THREE.IUniform>): void {
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'varying vec3 vBpW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvBpW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      const pars = THREE.ShaderChunk.envmap_physical_pars_fragment.replace(
+        'reflectVec = inverseTransformDirection( reflectVec, viewMatrix );',
+        'reflectVec = inverseTransformDirection( reflectVec, viewMatrix );\n\t\treflectVec = bpCorrect( reflectVec );');
+      sh.fragmentShader = `uniform vec3 bpMin; uniform vec3 bpMax; uniform vec3 bpPos; varying vec3 vBpW;
+        vec3 bpCorrect(vec3 v) {
+          vec3 d = normalize(v); d = sign(d) * max(abs(d), vec3(1e-4)) + vec3(d.x == 0.0 ? 1e-4 : 0.0, d.y == 0.0 ? 1e-4 : 0.0, d.z == 0.0 ? 1e-4 : 0.0);
+          vec3 t1 = (bpMax - vBpW) / d, t2 = (bpMin - vBpW) / d;
+          vec3 tf = max(t1, t2); float t = max(0.0, min(min(tf.x, tf.y), tf.z));
+          return vBpW + d * t - bpPos;
+        }\n` + sh.fragmentShader.replace('#include <envmap_physical_pars_fragment>', pars);
+    };
+  }
+
+  /** Capture the reflection of one mirror that is out of date and near the camera. Returns true if it did one. */
+  private _captureMirror(): boolean {
+    if (!this.hq || this.isAboveCeiling() || this.photo) return false;
+    if (this.mirrorMeshes.length) this._splitMirrors();
+    if (!this.mirrorFaces.length) return false;
+    const sig = [this.theme, this.activeFamily, this.activeCeiling, this.bakeU.uBake.value, JSON.stringify(this.opts)].join('|');
+    const camPos = this.camera.position;
+    let best: (typeof this.mirrorFaces)[number] | null = null, bestD = 9000;
+    const w = new THREE.Vector3();
+    for (const f of this.mirrorFaces) {
+      if (f.sig === sig) continue;
+      let vis = true; for (let o: THREE.Object3D | null = f.mesh.parent; o; o = o.parent) if (!o.visible) { vis = false; break; }
+      if (!vis) continue;
+      const d = f.mesh.localToWorld(w.copy(f.centre)).distanceTo(camPos);
+      if (d < bestD) { bestD = d; best = f; }
+    }
+    if (!best) return false;
+    const f = best;
+    const wc = f.mesh.localToWorld(f.centre.clone());
+    const wn = f.normal.clone().transformDirection(f.mesh.matrixWorld);
+    // the room's box, found by looking out from just in front of the mirror along the six axes
+    const p = wc.clone().addScaledVector(wn, 250); p.y = Math.min(Math.max(p.y, 900), 1900);
+    const shell: THREE.Object3D[] = ['Walls_and_Beams', 'Floor', 'Ceiling', 'False_Ceiling', 'Windows', 'Doors'].map((k) => this.layers[k]).filter(Boolean);
+    const ray = new THREE.Raycaster(); ray.far = 9000;
+    const ext = [0, 0, 0, 0, 0, 0];
+    const dirs = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1)];
+    dirs.forEach((d, i) => {
+      ray.set(p, d);
+      const hit = ray.intersectObjects(shell, true).find((h) => { for (let o: THREE.Object3D | null = h.object; o; o = o.parent) if (!o.visible) return false; return true; });
+      ext[i] = hit ? hit.distance : 4000;
+    });
+    f.U.bpMin.value.set(p.x - ext[1], p.y - ext[3], p.z - ext[5]);
+    f.U.bpMax.value.set(p.x + ext[0], p.y + ext[2], p.z + ext[4]);
+    f.U.bpPos.value.copy(p);
+    const hidden = this.mirrorFaces.map((m) => m.mesh.visible);
+    this.mirrorFaces.forEach((m) => { m.mesh.visible = false; });
+    // see-through frosted glass needs the screen-sized pass behind it, which a reflection capture doesn't have (it comes out black)
+    const glass: [THREE.Mesh, THREE.Material][] = [];
+    const stand = this._glassStandIn || (this._glassStandIn = new THREE.MeshStandardMaterial({ color: 0xe4e6e4, roughness: 0.4, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, emissive: 0xe4e6e4, emissiveIntensity: 0.2 }));
+    this.root.traverse((o) => { const mm = o as THREE.Mesh; if (mm.isMesh && (mm.material as THREE.MeshPhysicalMaterial).transmission) { glass.push([mm, mm.material as THREE.Material]); mm.material = stand; } });
+    const r = this.renderer, tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping;
+    f.cam.position.copy(p); f.cam.update(r, this.scene);
+    r.toneMapping = tm;
+    this.mirrorFaces.forEach((m, i) => { m.mesh.visible = hidden[i]; }); glass.forEach(([g, m]) => { g.material = m; });
+    f.rt.texture.needsPMREMUpdate = true;
+    const mat = f.mesh.material as THREE.MeshStandardMaterial;
+    if (!mat.envMap) { mat.envMap = f.rt.texture; mat.needsUpdate = true; }
+    f.mesh.visible = true; f.sig = sig;
+    return true;
+  }
+
   private _clearModel(): void {
     this.refl.floors = [];
+    this.mirrorFaces.forEach((f) => { f.rt.dispose(); (f.mesh.material as THREE.Material).dispose(); }); this.mirrorFaces = []; this.mirrorMeshes = [];
     this.root.traverse((o) => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
     Object.values(this.materials).forEach((m) => m.dispose());
     this.root.clear(); this.dimGroup.clear();
@@ -658,12 +791,19 @@ export class Viewer {
     const lacquer = /Lacquer|Joinery|Lux_Charcoal|Lux_Greige|Door_Matt|Appliance|Fridge/.test(name);
     let roughness = shiny ? 0.06 : metal ? 0.3 : polished ? 0.25 : lacquer ? 0.55 : /Walnut|Oak|Travertine/.test(name) ? 0.6 : 0.9;
     const frosted = /Fluted|Frosted|Opal/.test(name);
-    const mat = new THREE.MeshStandardMaterial({
+    // realistic mode: frosted and fluted glass lets a soft blur of what is behind it through, like the real thing
+    const blurGlass = this.hq && !MOBILE && glassy && frosted && /Glass/.test(name) && !/Opal/.test(name);
+    const params = {
       color: colour, roughness, metalness: metal ? 0.8 : 0, side: THREE.DoubleSide, envMapIntensity: 0.9,
       transparent: glassy, opacity: glassy ? (frosted ? 0.82 : /Tinted/.test(name) ? 0.72 : Math.max(0.12, m.a * 0.55)) : 1, depthWrite: !glassy,
-    });
+    };
+    const mat: THREE.MeshStandardMaterial = blurGlass
+      ? new THREE.MeshPhysicalMaterial({ ...params, transparent: false, opacity: 1, depthWrite: true, transmission: 1, thickness: 8, ior: 1.5,
+          roughness: /Fluted/.test(name) ? 0.42 : 0.32, color: colour.clone().lerp(new THREE.Color(1, 1, 1), 0.4), attenuationColor: colour.clone(), attenuationDistance: 60 })
+      : new THREE.MeshStandardMaterial(params);
     mat.name = name;
-    if (frosted) { mat.roughness = 0.4; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.22; }   // frosted glass glows with the light passing through it
+    if (frosted && !blurGlass) { mat.roughness = 0.4; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.22; }   // frosted glass glows with the light passing through it
+    if (blurGlass) { mat.emissive = colour.clone(); mat.emissiveIntensity = 0.05; }
     // sheer curtains and screen blinds: a milky veil that glows with the daylight behind it, not near-invisible glass
     if (/Curtain_Sheer|Blind_Light/.test(name)) { mat.opacity = 0.62; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.16; }
     if (this.hq) {
@@ -699,7 +839,8 @@ export class Viewer {
     const floor = lmUV != null && chunk.layer === 'Floor' && /^Floor_/.test(chunk.mat);
     const mesh = new THREE.Mesh(g, lmUV ? this._bakedMaterial(chunk.mat, rank, floor) : this._material(chunk.mat, rank));
     if (floor) this.refl.floors.push(mesh);
-    if (info.a < 0.99) { mesh.renderOrder = 2; mesh.castShadow = false; } else mesh.castShadow = this.hq;
+    if (this.hq && /Mirror/.test(chunk.mat)) this.mirrorMeshes.push(mesh);
+    if (info.a < 0.99) { mesh.renderOrder = (mesh.material as THREE.MeshPhysicalMaterial).transmission ? 0 : 2; mesh.castShadow = false; } else mesh.castShadow = this.hq;
     mesh.receiveShadow = this.hq && !info.e;
     if (variant) { mesh.userData.variant = variant; mesh.visible = this._variantVisible(variant); }
     if (!this.layers[chunk.layer]) { const grp = new THREE.Group(); grp.name = chunk.layer; this.layers[chunk.layer] = grp; this.root.add(grp); }
