@@ -249,6 +249,15 @@ def bedrooms(c, br3='bed'):
     n0 = len(c.ITEMS)
     kids_floor_bed(c)
     it = c.item('Bedroom2_Painting_above_Bed', 'Decor'); P.painting(c, it, 'x', 11350, -1, 940, 1840, 950, 1550, 'artw')
+    # homework desk under the window beside the floor bed: daylight from the front, ~1.1 m kept to walk to the bed
+    it = c.item('Bedroom2_Kids_Study_Desk_and_Chair', 'Furniture')
+    P.sdesk(c, it, '-y', 950, 9640, 900, 550)            # x 9190-10090: ~200 mm clear of the bed head
+    c.chair2(it, '-y', 9640, 1330)
+    T = c.LF('-y', 9640, 950)
+    P.desk_lamp(c, it, T, -330, 440)
+    for k, (m, hgt) in enumerate((('artbg', 210), ('walnut', 190), ('artbg', 230))):          # a few books upright at the right end
+        q = T(350 - k * 26, 380); B(it, q[0] - 11, q[0] + 11, q[1] - 80, q[1] + 80, 750, 750 + hgt, m)
+    q = T(120, 230); B(it, q[0] - 150, q[0] + 150, q[1] - 105, q[1] + 105, 750, 762, 'artbg')    # exercise book open on the desk
     for it in c.ITEMS[n0:]: it['layer'] = 'BR2_Kids_Bed'
     haven_sofa_bed(c)
     it = c.item('Bedroom2_Wardrobe', 'Furniture'); cabinet(it, '-y', 9700, 11350, 3200, 600, 0, 2650, 3, WM, 100, [2250], 'bar', hm=WHM)
@@ -421,26 +430,36 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     The stack, its wall cabinet and the drying rack go on stack_lay (Plan D offers yard_laundry_split as the other way)."""
     B, V, cabinet, krun, CYL, CYLY, PRZ, RRECT = c.B, c.V, c.cabinet, c.krun, c.CYL, c.CYLY, c.PRZ, c.RRECT
     it = c.item('Kitchen_Base_Hob_Oven_Sink_Dishwasher', 'Kitchen')
-    krun(it, '-y', 8700, 600, 0, 870, 150, [(4810, 5410, 'drawers4'), (5410, 6010, 'drawers'), (6010, 6610, 'skip'), (6610, 6790, 'door'), (6790, 7390, 'door2'), (7390, 7840, 'door')], 'top')
-    V(it, 6820, 7360, 8760, 9220, 700, 870, 'white')
-    B(it, 6013, 6607, 8700, 8720, 150, 230, 'white'); B(it, 6013, 6607, 8700, 8720, 233, 867, 'glassblk'); B(it, 6080, 6540, 8680, 8700, 800, 812, 'steel'); B(it, 6100, 6520, 8698, 8700, 300, 700, 'smoke')
+    # work order fridge - hob - prep - sink: the hob sits one module in from the fridge landing, ~880 mm of worktop to the sink
+    krun(it, '-y', 8700, 600, 0, 870, 150, [(4810, 5410, 'drawers4'), (5410, 6010, 'skip'), (6010, 6610, 'drawers'), (6610, 6850, 'door'), (6850, 7450, 'door2'), (7450, 7840, 'door')], 'top')
+    V(it, 6880, 7420, 8760, 9220, 700, 870, 'white')
+    B(it, 5413, 6007, 8700, 8720, 150, 230, 'white'); B(it, 5413, 6007, 8700, 8720, 233, 867, 'glassblk'); B(it, 5480, 5940, 8680, 8700, 800, 812, 'steel'); B(it, 5500, 5920, 8698, 8700, 300, 700, 'smoke')
     it = c.item('Sintered_Stone_Top_and_Backsplash_Hob_Wall', 'Kitchen')
-    B(it, 4810, 7840, 8680, 9300, 870, 900, 'sintered'); V(it, 6840, 7340, 8780, 9200, 870, 900, 'sintered'); B(it, 4810, 7840, 9285, 9300, 900, 1500, 'sintered')
+    B(it, 4810, 7840, 8680, 9300, 870, 900, 'sintered'); V(it, 6900, 7400, 8780, 9200, 870, 900, 'sintered'); B(it, 4810, 7840, 9285, 9300, 900, 1500, 'sintered')
     it = c.item('Kitchen_Wall_Cabinets_Stove_Side_KEPT', 'Kitchen')
     # wall cabinets on the hob / oven wall: tall doors all the way to the ceiling
-    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(4810, 5410, 'door2'), (5410, 6010, 'door2')], 'bottom')
-    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(6610, 7225, 'door'), (7225, 7840, 'door')], 'bottom')
-    krun(it, '-y', 8950, 350, 1563, 2650, 0, [(6010, 6610, 'door2')], 'bottom')                     # above the cooker hood
+    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(4810, 5410, 'door2')], 'bottom')
+    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(6010, 6610, 'door2'), (6610, 6850, 'door')], 'bottom')
+    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(7450, 7840, 'door')], 'bottom')
+    krun(it, '-y', 8950, 350, 1563, 2650, 0, [(5410, 6010, 'door2')], 'bottom')                     # above the cooker hood
+    # dish-drying cabinet over the sink: doors above, open underneath with a steel rack so plates drip into the sink
+    krun(it, '-y', 8950, 350, 1850, 2650, 0, [(6850, 7450, 'door2')], 'bottom')
+    B(it, 6850, 6868, 8950, 9300, 1500, 1850, WM); B(it, 7432, 7450, 8950, 9300, 1500, 1850, WM); B(it, 6868, 7432, 9285, 9300, 1500, 1850, WM)
+    for z in (1560, 1720):
+        B(it, 6870, 7430, 8975, 8985, z, z + 8, 'steel'); B(it, 6870, 7430, 9255, 9265, z, z + 8, 'steel')
+        xx = 6890
+        while xx < 7420: B(it, xx, xx + 5, 8985, 9255, z, z + 6, 'steel'); xx += 35
+    for k in range(6): B(it, 6900 + k * 28, 6912 + k * 28, 9040, 9230, 1568, 1790, 'ceramic')   # a few plates standing in the rack
     krun(it, '-y', 8600, 700, 1900, 2650, 0, [(3990, 4400, 'door'), (4400, 4810, 'door')], 'bottom')
     it = c.item('Kitchen_Sink_and_Tap', 'Kitchen')
-    B(it, 6820, 7360, 8760, 9220, 700, 870, 'steel'); V(it, 6840, 7340, 8780, 9200, 720, 870, 'steel')
-    P.kitchen_tap(it, 7090, 9240, 900, 0, -1)
-    it = c.item('Kitchen_Induction_Hob', 'Kitchen'); B(it, 6020, 6600, 8780, 9230, 900, 906, 'glassblk')
-    for (x, y, r) in ((6170, 8900, 85), (6450, 8900, 100), (6170, 9110, 100), (6450, 9110, 85)): P.tube(it, [(x + r * math.cos(2 * math.pi * k / 40.0), y + r * math.sin(2 * math.pi * k / 40.0), 906.5) for k in range(41)], 1.6, 'steel', 6)   # printed zone rings
+    B(it, 6880, 7420, 8760, 9220, 700, 870, 'steel'); V(it, 6900, 7400, 8780, 9200, 720, 870, 'steel')
+    P.kitchen_tap(it, 7150, 9240, 900, 0, -1)
+    it = c.item('Kitchen_Induction_Hob', 'Kitchen'); B(it, 5420, 6000, 8780, 9230, 900, 906, 'glassblk')
+    for (x, y, r) in ((5570, 8900, 85), (5850, 8900, 100), (5570, 9110, 100), (5850, 9110, 85)): P.tube(it, [(x + r * math.cos(2 * math.pi * k / 40.0), y + r * math.sin(2 * math.pi * k / 40.0), 906.5) for k in range(41)], 1.6, 'steel', 6)   # printed zone rings
     it = c.item('Kitchen_Ducted_Hood_in_Upper_Cabinets', 'Kitchen')
-    B(it, 6010, 6610, 8900, 9300, 1500, 1560, 'steel'); B(it, 6060, 6560, 8895, 8900, 1515, 1545, 'metal')
-    it = c.item('Kitchen_Hood_Duct_to_Yard_indicative', 'Aircon_Trunking'); B(it, 6250, 6370, 9150, 9270, 1560, 2640, 'trunk'); B(it, 6250, 8700, 9150, 9270, 2540, 2640, 'trunk')
-    it = c.item('Kitchen_LED_Under_Wall_Cabinets', 'LED_Strips'); B(it, 4830, 6000, 8980, 9000, 1494, 1500, 'led'); B(it, 6620, 7820, 8980, 9000, 1494, 1500, 'led')
+    B(it, 5410, 6010, 8900, 9300, 1500, 1560, 'steel'); B(it, 5460, 5960, 8895, 8900, 1515, 1545, 'metal')
+    it = c.item('Kitchen_Hood_Duct_to_Yard_indicative', 'Aircon_Trunking'); B(it, 5650, 5770, 9150, 9270, 1560, 2640, 'trunk'); B(it, 5650, 8700, 9150, 9270, 2540, 2640, 'trunk')
+    it = c.item('Kitchen_LED_Under_Wall_Cabinets', 'LED_Strips'); B(it, 4830, 5400, 8980, 9000, 1494, 1500, 'led'); B(it, 6020, 6840, 8980, 9000, 1494, 1500, 'led'); B(it, 7460, 7820, 8980, 9000, 1494, 1500, 'led')
     it = c.item('Fridge', 'Kitchen')
     B(it, 4000, 4800, 8600, 9280, 0, 20, 'metal'); B(it, 4000, 4800, 8600, 9280, 20, 1800, 'silver'); B(it, 4000, 4398, 8580, 8600, 1000, 1800, 'silver'); B(it, 4402, 4800, 8580, 8600, 1000, 1800, 'silver'); B(it, 4000, 4800, 8580, 8600, 60, 996, 'silver')
     it = c.item('Gas_Water_Heater_Wall_Mounted', 'Kitchen'); B(it, 8035, 8535, 6950, 7370, 1550, 2300, 'appl')
