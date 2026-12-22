@@ -23,7 +23,7 @@ def build(c):
     it = c.item('Living_Three_Seat_Sofa_Boucle', 'Furniture'); c.sofa2(it, '-x', 4420, 2745, 2390, 1000, 3, True, True, None, 'sofa', 'sofa2', ('pil1', 'pil2'))
     it = c.item('Living_Loveseat_by_Window', 'Furniture'); c.sofa2(it, '+y', 3100, 2250, 1600, 820, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
     it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3490, 3050, 480, 350, 0.7, 400, 'traver', 'walnut', True)   # 450 mm from the loveseat and from the sofa
-    CYL(it, 3350, 3000, 100, 400, 450, 'ceramic', 20)
+    P.bowl(c, it, 3350, 3000, 400, 110, 50)
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1050, 1950, 'artm')
     K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 2050, 1750)        # reading light beside the loveseat
@@ -36,7 +36,7 @@ def build(c):
     CYL(it, 1240, 4950, 3, 1690, 2550, 'metal', 6); CYL(it, 2160, 4950, 3, 1690, 2550, 'metal', 6)
     it = c.item('Ceiling_Fan_Hall_42in', 'Lighting'); c.fan(it, 3800, 5450, 2300, 2550, 530)
     it = c.item('Dining_Wall_Aircon_West_Wall', 'Fixtures'); P.wall_aircon(c, it, '+x', 250, 4450, 5450, 2180)
-    it = c.item('Dining_Centrepiece', K.DIN_L); CYL(it, 1700, 4950, 110, 758, 800, 'ceramic', 24); CYL(it, 1700, 4950, 55, 800, 1020, 'ceramic', 18)
+    it = c.item('Dining_Centrepiece', K.DIN_L); P.bowl(c, it, 1700, 4950, 758, 120, 55); P.vase(it, 1700, 4950, 785, 62, 260)
     K.dining6(c, 1700, 4950, 0, 0)                     # option: 1.6 m table for 6
     # ---- Study room beside the kitchen, with options ----
     it = c.item('Study_Partition_Walls', 'Partitions')

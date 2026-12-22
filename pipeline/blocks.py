@@ -208,7 +208,7 @@ def dining9(c):
     chairs = [(x, 4980, '-y') for x in (5500, 6150, 6800)] + [(x, 6320, '+y') for x in (5500, 6150, 6800)] + [(4940, 5650, '-x'), (7360, 5650, '+x')]
     P.dining_set(c, (5150, 7150, 5200, 6100), chairs, lay=DIN_L)
     it = c.item('Dining_Centrepiece_Vase_and_Bowl', DIN_L)
-    CYL(it, 6000, 5650, 110, 758, 800, 'ceramic', 24); CYL(it, 6320, 5650, 65, 758, 1050, 'ceramic', 20); CYL(it, 6320, 5650, 32, 1050, 1110, 'ceramic', 14)
+    P.bowl(c, it, 6000, 5650, 758, 120, 55); P.vase(it, 6320, 5650, 758, 75, 340)
     it = c.item('Dining_Linear_Pendant', DIN_L)
     P.dining_pendant(c, it, 5505, 6805, 5650)
     dining6(c, 6150, 5650, 5200, 6100)
@@ -434,9 +434,9 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     krun(it, '-y', 8600, 700, 1900, 2650, 0, [(3990, 4400, 'door'), (4400, 4810, 'door')], 'bottom')
     it = c.item('Kitchen_Sink_and_Tap', 'Kitchen')
     B(it, 6820, 7360, 8760, 9220, 700, 870, 'steel'); V(it, 6840, 7340, 8780, 9200, 720, 870, 'steel')
-    B(it, 7070, 7110, 9220, 9260, 900, 1250, 'chrome'); B(it, 7075, 7105, 9000, 9260, 1220, 1250, 'chrome')
+    P.kitchen_tap(it, 7090, 9240, 900, 0, -1)
     it = c.item('Kitchen_Induction_Hob', 'Kitchen'); B(it, 6020, 6600, 8780, 9230, 900, 906, 'glassblk')
-    for (x, y) in ((6170, 8900), (6450, 8900), (6170, 9110), (6450, 9110)): CYL(it, x, y, 90, 906, 907, 'steel', 20)
+    for (x, y, r) in ((6170, 8900, 85), (6450, 8900, 100), (6170, 9110, 100), (6450, 9110, 85)): P.tube(it, [(x + r * math.cos(2 * math.pi * k / 40.0), y + r * math.sin(2 * math.pi * k / 40.0), 906.5) for k in range(41)], 1.6, 'steel', 6)   # printed zone rings
     it = c.item('Kitchen_Ducted_Hood_in_Upper_Cabinets', 'Kitchen')
     B(it, 6010, 6610, 8900, 9300, 1500, 1560, 'steel'); B(it, 6060, 6560, 8895, 8900, 1515, 1545, 'metal')
     it = c.item('Kitchen_Hood_Duct_to_Yard_indicative', 'Aircon_Trunking'); B(it, 6250, 6370, 9150, 9270, 1560, 2640, 'trunk'); B(it, 6250, 8700, 9150, 9270, 2540, 2640, 'trunk')
@@ -447,13 +447,11 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     if stack:
         it = c.item('Washer_and_Dryer_Stacked', stack_lay)
         for (z0, z1) in ((0, 850), (880, 1730)):
-            B(it, 8660, 9260, 8690, 9290, z0, z1, 'appl')
-            CYLY(it, 8960, z0 + 430, 170, 8690, 8665, 'steel', 28); CYLY(it, 8960, z0 + 430, 130, 8665, 8660, 'screen', 28)
+            B(it, 8660, 9260, 8690, 9290, z0, z1, 'appl'); P.front_loader(c, it, 8660, 9260, 8690, -1, z0, z1)
         B(it, 8650, 9270, 8680, 9290, 850, 880, 'steel')                                   # stacking kit with pull-out shelf
     else:
         for (nm, y0, y1, fy, s) in (('Dryer', 6960, 7560, 7560, 1), ('Washing_Machine', 8690, 9290, 8690, -1)):
-            it = c.item(nm, 'Kitchen'); B(it, 8660, 9260, y0, y1, 0, 850, 'appl')
-            CYLY(it, 8960, 430, 170, fy, fy + s * 25, 'steel', 28); CYLY(it, 8960, 430, 130, fy + s * 25, fy + s * 30, 'screen', 28)
+            it = c.item(nm, 'Kitchen'); B(it, 8660, 9260, y0, y1, 0, 850, 'appl'); P.front_loader(c, it, 8660, 9260, fy, s, 0, 850)
     it = c.item('Yard_Pipe_Boxup', 'Kitchen'); B(it, 7940, 8630, 8650, 9300, 0, 2650, 'white')
     it = c.item('Yard_Cabinets_and_Tabletops', 'Kitchen')
     # stack=True: the base cabinet is narrowed so the open space under the counter is 820 wide – the helper's mattress feet go in there at night
@@ -473,15 +471,13 @@ def yard_laundry_split(c, lay='Yard_Laundry_Split'):
     pipes. The mattress lies head at the washer, legs under the counter."""
     B, CYLY = c.B, c.CYLY
     it = c.item('Dryer_under_Yard_Counter', lay)
-    B(it, 7950, 8550, 6960, 7560, 0, 850, 'appl')
-    CYLY(it, 8250, 430, 170, 7560, 7585, 'steel', 28); CYLY(it, 8250, 430, 130, 7585, 7590, 'screen', 28)
+    B(it, 7950, 8550, 6960, 7560, 0, 850, 'appl'); P.front_loader(c, it, 7950, 8550, 7560, 1, 0, 850)
     it = c.item('Dryer_Socket_and_Condensate_Hose_to_Floor_Trap', lay)
     B(it, 8570, 8650, 6950, 6962, 300, 380, 'white')                                    # new 13 A socket under the counter
     B(it, 8550, 9282, 6955, 6975, 100, 120, 'white')                                    # hose along the north skirting ...
     B(it, 9262, 9282, 6975, 8690, 100, 120, 'white')                                    # ... and the east skirting to the washer
     it = c.item('Washing_Machine', lay)
-    B(it, 8660, 9260, 8690, 9290, 0, 850, 'appl')
-    CYLY(it, 8960, 430, 170, 8690, 8665, 'steel', 28); CYLY(it, 8960, 430, 130, 8665, 8660, 'screen', 28)
+    B(it, 8660, 9260, 8690, 9290, 0, 850, 'appl'); P.front_loader(c, it, 8660, 9260, 8690, -1, 0, 850)
     it = c.item('Yard_Table_Top_over_Washer', lay); B(it, 8630, 9290, 8670, 9300, 870, 900, 'quartz')   # worktop for folding, on the box-up and the walls
     # top cabinet over the washer, 300 deep; the rack stops 150 short of it, so it still comes all the way down
     it = c.item('Yard_Top_Cabinet_over_Washer', lay)
@@ -503,7 +499,7 @@ def kitchen_open(c, lay='Kitchen_Open'):
     B(it, 4940, 7240, 6705, 6800, 150, 870, WM); B(it, 4940, 7240, 6720, 6800, 0, 150, 'mortar_k')
     B(it, 4940, 7240, 6700, 6712, 100, 870, WM)          # plain greige back to the dining side (no walnut)
     B(it, 4930, 7250, 6690, 7420, 870, 900, 'sintered')
-    PRZ(it, RRECT(5300, 5600, 6950, 7150, 30, 3), 900, 915, 'walnut'); CYL(it, 6600, 7000, 140, 900, 980, 'ceramic', 24)
+    PRZ(it, RRECT(5300, 5600, 6950, 7150, 30, 3), 900, 915, 'walnut'); P.bowl(c, it, 6600, 7000, 900, 150, 80, 'ceramic', 3)
     it = c.item('KitchenOpen_Tall_Units_at_Yard_End_Larder_Microwave', lay)
     # full depth to the old wall line (flush with the counter's back) and full height to the ceiling
     cabinet(it, '+y', 7244, 7840, 7400, 700, 0, 1300, 1, WM, 100, None, 'bar', hm='gold')

@@ -42,7 +42,9 @@ def run_shell(state):
     exec(s2, dict(env))
     exec(open(os.path.join(SRC, '04_windows_doors.py')).read(), dict(env))
     e5 = dict(env); exec(open(os.path.join(SRC, '05_library.py')).read(), e5)
-    e6 = dict(env); exec(open(os.path.join(SRC, '06_helpers.py')).read(), e6)
+    def _tap(*a, **k):
+        import planlib; planlib.basin_mixer(*a, **k)
+    e6 = dict(env); e6['TAP'] = _tap; exec(open(os.path.join(SRC, '06_helpers.py')).read(), e6)
     return e5, e6
 def new_state():
     return {'model': _Model()}

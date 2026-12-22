@@ -165,8 +165,7 @@ def vanity_ledge(it, face, a0, a1, wall, depth, ma0, ma1, mz0, mz1, decor, nd):
     run_box(it, face, a0, a1, fr, -10, depth, 730, 850, 'ceramic')
     am = (a0 + a1) / 2.0
     run_void(it, face, am - 210, am + 210, fr, 70, 380, 760, 850, 'ceramic')
-    run_box(it, face, am - 20, am + 20, fr, depth - 90, depth - 50, 850, 1080, 'chrome')
-    run_box(it, face, am - 15, am + 15, fr, depth - 220, depth - 50, 1050, 1080, 'chrome')
+    TAP(it, face, am, fr, depth)                                   # single-lever basin mixer (planlib.basin_mixer)
     run_box(it, face, a0 + 30, a1 - 30, fr, 30, 50, 344, 350, 'led')
     fr2 = wall_front(face, wall, 150)
     zb = mz0 + 160

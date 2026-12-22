@@ -935,3 +935,79 @@ def office_chair(c, it, face, cx, cy):
     for s in (-1, 1):
         tube(it, [P(s * 225, -40, 450), P(s * 262, -30, 520), P(s * 268, -20, 650)], 15, 'metal', 10)
         soft_slab(c, it, c.LP(T, c.RRECT(s * 268 - 42, s * 268 + 42, -170, 110, 40, 5)), 650, 682, 'rubber', 12, 3, True)
+
+
+# ---------------------------------------------------------------- small fittings: taps, laundry fronts, turned bowls and vases
+def _rp(face, fr, a, d):
+    """A point on a run against a wall (as cabinet runs use it): a along the run, d back from the front line towards the wall."""
+    return {'+x': (fr - d, a), '-x': (fr + d, a), '+y': (a, fr - d), '-y': (a, fr + d)}[face]
+
+
+def lathe(it, cx, cy, z, prof, m, n=28, cap0=True, cap1=True):
+    """A turned shape (bowl, vase): prof is a list of (radius, height) points, swept round a vertical axis."""
+    rings = [[(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n), z + h) for k in range(n)] for (r, h) in prof]
+    sweep(it, rings, m, cap0, cap1)
+
+
+def bowl(c, it, cx, cy, z, R, H, m='ceramic', fruit=0):
+    """A shallow turned bowl (open, with a visible inside), optionally holding a few green apples."""
+    lathe(it, cx, cy, z, [(0.48 * R, 0), (0.70 * R, 0.06 * H), (0.90 * R, 0.40 * H), (R, H), (0.94 * R, H), (0.84 * R, 0.45 * H), (0.62 * R, 0.24 * H), (0.42 * R, 0.20 * H)], m, 32)
+    if fruit:
+        c.MATS['fruit'] = ('Fruit_Green_Apple', 150, 170, 74, 255)
+        r = min(40.0, R * 0.32)
+        for k in range(fruit):
+            a = 2 * math.pi * k / fruit + 0.4
+            px, py = cx + 0.38 * R * math.cos(a), cy + 0.38 * R * math.sin(a)
+            ellipsoid(it, px, py, z + 0.2 * H + r * 0.9, r, r, r * 0.92, 'fruit', 16, 8)
+            tube(it, [(px, py, z + 0.2 * H + r * 1.75), (px + 3, py + 2, z + 0.2 * H + r * 1.75 + 12)], 2.2, 'walnut', 6)
+        if fruit >= 3:
+            ellipsoid(it, cx, cy, z + 0.2 * H + r * 1.9, r, r, r * 0.92, 'fruit', 16, 8)
+
+
+def vase(it, cx, cy, z, R, H, m='ceramic'):
+    """A turned vase: rounded belly, narrow neck, slight lip."""
+    lathe(it, cx, cy, z, [(0.55 * R, 0), (0.88 * R, 0.08 * H), (R, 0.32 * H), (0.86 * R, 0.62 * H), (0.42 * R, 0.84 * H), (0.36 * R, 0.96 * H), (0.46 * R, H), (0.32 * R, H)], m, 28)
+
+
+def basin_mixer(it, face, am, fr, depth, z=850):
+    """Single-lever basin mixer near the wall, spout reaching over the bowl."""
+    P3 = lambda d, h, da=0: _rp(face, fr, am + da, d) + (z + h,)
+    d0 = depth - 70
+    tube(it, [P3(d0, 0), P3(d0, 8)], 30, 'chrome', 20)                                # base rose
+    tube(it, [P3(d0, 8), P3(d0, 150)], 20, 'chrome', 20)                              # body
+    tube(it, [P3(d0, 150), P3(d0, 160)], 20, 'chrome', 20, 15)                        # rounded top
+    tube(it, [P3(d0 - 4, 132), P3(d0 - 60, 133), P3(d0 - 115, 128), P3(d0 - 148, 118)], 10, 'chrome', 14, 8)   # spout
+    tube(it, [P3(d0, 160), P3(d0 + 30, 172), P3(d0 + 58, 180)], 6, 'chrome', 10, 5)   # lever
+
+
+def kitchen_tap(it, x, y, z, dx, dy):
+    """Swan-neck kitchen mixer at (x, y), spout reaching towards (dx, dy) over the sink, lever on the side."""
+    pts = [(x, y, z + 15), (x, y, z + 300)]
+    R = 110.0
+    for k in range(1, 13):
+        a = math.pi * k / 12.0
+        pts.append((x + dx * R * (1 - math.cos(a)), y + dy * R * (1 - math.cos(a)), z + 300 + R * math.sin(a)))
+    pts.append((x + dx * 2 * R, y + dy * 2 * R, z + 250))
+    tube(it, [(x, y, z), (x, y, z + 15)], 30, 'chrome', 20)
+    tube(it, pts, 14, 'chrome', 14)
+    sx, sy = -dy, dx                                                                    # lever on the side
+    tube(it, [(x + sx * 18, y + sy * 18, z + 90), (x + sx * 55, y + sy * 55, z + 120), (x + sx * 80, y + sy * 80, z + 130)], 6, 'chrome', 10, 5)
+
+
+def front_loader(c, it, x0, x1, fy, s, z0, z1):
+    """The face of a front-loading washer or dryer on the plane y = fy, front pointing s (±1 along y):
+    chrome-ringed glass door over a dark drum, control strip with drawer, display and dial, recessed kick."""
+    B, CYLY = c.B, c.CYLY
+    yy = lambda a, b: (min(fy + s * a, fy + s * b), max(fy + s * a, fy + s * b))
+    cx, zc = (x0 + x1) / 2.0, z0 + 400
+    CYLY(it, cx, zc, 150, fy, fy + s * 2, 'screen', 32)                                # the drum seen through the glass
+    tube(it, [(cx + 150 * math.cos(2 * math.pi * k / 32.0), fy + s * 3, zc + 150 * math.sin(2 * math.pi * k / 32.0)) for k in range(33)], 5, 'steel', 8)
+    CYLY(it, cx, zc, 160, fy + s * 22, fy + s * 26, 'smoke', 32)                       # door glass
+    tube(it, [(cx + 175 * math.cos(2 * math.pi * k / 40.0), fy + s * 22, zc + 175 * math.sin(2 * math.pi * k / 40.0)) for k in range(41)], 16, 'chrome', 12)
+    tube(it, [(cx - 175 + 6, fy + s * 40, zc - 40), (cx - 175 + 6, fy + s * 40, zc + 40)], 9, 'chrome', 8)   # handle on the ring
+    ya, yb = yy(0, 3); B(it, x0 + 15, x1 - 15, ya, yb, z1 - 125, z1 - 20, 'glassblk')  # control strip
+    ya, yb = yy(0, 7); B(it, x0 + 25, x0 + 190, ya, yb, z1 - 115, z1 - 30, 'white')    # detergent drawer
+    ya, yb = yy(6, 8); B(it, x0 + 40, x0 + 175, ya, yb, z1 - 60, z1 - 52, 'metal')      # drawer finger pull
+    ya, yb = yy(3, 4); B(it, cx - 60, cx + 70, ya, yb, z1 - 95, z1 - 50, 'screen')     # display
+    CYLY(it, x1 - 105, z1 - 72, 32, fy + s * 3, fy + s * 22, 'steel', 24)               # programme dial
+    ya, yb = yy(-30, 0); B(it, x0 + 10, x1 - 10, ya, yb, z0, z0 + 45, 'metal')        # recessed kick
