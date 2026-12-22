@@ -354,6 +354,10 @@
    "price": 500,
    "source": "Coffee table (estimate)"
   },
+  "olive": {
+   "price": 250,
+   "source": "Olive tree about 1.6 m in a ceramic planter (estimate)"
+  },
   "side_table": {
    "price": 379,
    "source": "Castlery Lavine marble side table"
@@ -1265,6 +1269,15 @@
     },
     {
      "cat": "Living & dining",
+     "item": "Olive tree in planter",
+     "qty": 1,
+     "price": 250,
+     "amount": 250,
+     "source": "Olive tree about 1.6 m in a ceramic planter (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
      "item": "Dining table",
      "qty": 1,
      "price": 1599,
@@ -1527,7 +1540,7 @@
    ],
    "reno_total": 77009,
    "optional_total": 10417,
-   "furn_total": 34102
+   "furn_total": 34352
   },
   "b": {
    "reno": [
@@ -6556,6 +6569,15 @@
     },
     {
      "cat": "Living & dining",
+     "item": "Olive tree in planter",
+     "qty": 1,
+     "price": 250,
+     "amount": 250,
+     "source": "Olive tree about 1.6 m in a ceramic planter (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
      "item": "Dining table",
      "qty": 1,
      "price": 1599,
@@ -6818,7 +6840,7 @@
    ],
    "reno_total": 74475,
    "optional_total": 10417,
-   "furn_total": 35083
+   "furn_total": 35333
   },
   "g": {
    "reno": [
@@ -7635,6 +7657,15 @@
     },
     {
      "cat": "Living & dining",
+     "item": "Olive tree in planter",
+     "qty": 1,
+     "price": 250,
+     "amount": 250,
+     "source": "Olive tree about 1.6 m in a ceramic planter (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
      "item": "Dining table",
      "qty": 1,
      "price": 1599,
@@ -7915,7 +7946,7 @@
    ],
    "reno_total": 83242,
    "optional_total": 10417,
-   "furn_total": 35514
+   "furn_total": 35764
   },
   "h": {
    "reno": [
@@ -9955,10 +9986,10 @@
  "summary": {
   "a": {
    "reno": 77009,
-   "items": 34102,
+   "items": 34352,
    "appliances": 8391,
-   "furniture": 25711,
-   "total": 111111,
+   "furniture": 25961,
+   "total": 111361,
    "optional": 10417
   },
   "b": {
@@ -9995,18 +10026,18 @@
   },
   "f": {
    "reno": 74475,
-   "items": 35083,
+   "items": 35333,
    "appliances": 8991,
-   "furniture": 26092,
-   "total": 109558,
+   "furniture": 26342,
+   "total": 109808,
    "optional": 10417
   },
   "g": {
    "reno": 83242,
-   "items": 35514,
+   "items": 35764,
    "appliances": 8991,
-   "furniture": 26523,
-   "total": 118756,
+   "furniture": 26773,
+   "total": 119006,
    "optional": 10417
   },
   "h": {

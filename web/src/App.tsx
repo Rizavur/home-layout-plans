@@ -22,7 +22,7 @@ import type { Screenshot } from './components/AiRenderDialog';
 import type { Lighting, PlanData, Tool, ViewOptions } from './types';
 import type { StartAt } from './lib/viewOptions';
 
-const DEFAULT_OPTIONS: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass'] };
+const DEFAULT_OPTIONS: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'c:Living room – light curtain'] };   // sheers drawn: soft daylight, window frames softened
 const PLAN_HASH = /^#([a-z0-9])(?:-(\d+))?$/;   // #c or #c-12 (plan C, scene 12)
 
 export default function App() {

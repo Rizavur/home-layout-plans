@@ -1,3 +1,4 @@
+import os
 # Shared building blocks for the layout plans (browser-viewer rebuild).
 import math
 class Ctx:
@@ -248,33 +249,73 @@ def aircon2(c, it, axis, wall, s, a0, a1, z0=2300):
     else:
         B(it, wall, wall + s * 215, a0, a1, z0, z0 + 300, 'appl'); B(it, wall + s * 205, wall + s * 220, a0 + 40, a1 - 40, z0 + 15, z0 + 45, 'metal')
 
+ART_FAMILIES = ('arch', 'forms', 'horizon', 'stones', 'curve')
+
+
 def painting(c, it, axis, plane, side, a0, a1, z0, z1, mat='artm'):
-    """Framed canvas on a wall. axis='x' -> wall plane x=plane, canvas spans y a0..a1. side = direction into room."""
-    B = c.B
-    t = 35
+    """Framed modern abstract on a wall: thin natural-oak frame, ivory canvas, a composition of layered shapes in sand,
+    terracotta, sage and charcoal. axis='x' -> wall plane x=plane, canvas spans y a0..a1; side = direction into the room.
+    Canvases on one wall share a family (a pair reads as a diptych); the one further along is mirrored."""
+    B = c.B; M = c.MATS
+    M.setdefault('art_sand', ('Art_Paint_Warm_Sand', 206, 184, 150, 255))
+    M.setdefault('art_terra', ('Art_Paint_Terracotta', 176, 112, 84, 255))
+    M.setdefault('art_sage', ('Art_Paint_Sage', 146, 156, 132, 255))
+    M.setdefault('art_char', ('Art_Paint_Charcoal', 72, 68, 64, 255))
+    M.setdefault('frameoak', ('Frame_Oak_Natural', 194, 158, 116, 255))
+    t, f = 32, 18
+    canvas = 'artbg' if mat in ('artm', 'artw') else mat
+    p0, p1 = sorted([plane, plane + side * t]); q0, q1 = sorted([plane, plane + side * (t - 6)])
     if axis == 'x':
-        p0, p1 = sorted([plane, plane + side * t]); q0, q1 = sorted([plane, plane + side * (t - 8)])
-        B(it, p0, p1, a0, a1, z0, z0 + 22, 'gold'); B(it, p0, p1, a0, a1, z1 - 22, z1, 'gold')
-        B(it, p0, p1, a0, a0 + 22, z0 + 22, z1 - 22, 'gold'); B(it, p0, p1, a1 - 22, a1, z0 + 22, z1 - 22, 'gold')
-        B(it, q0, q1, a0 + 22, a1 - 22, z0 + 22, z1 - 22, mat)
-        # soft gold veins
-        L = a1 - a0; H = z1 - z0
-        for (f0, f1, g) in ((0.15, 0.55, 0.35), (0.45, 0.9, 0.62), (0.05, 0.4, 0.8)):
-            u0 = a0 + L * f0; u1 = a0 + L * f1; zz = z0 + H * g
-            vx = plane + side * (t - 7)
-            pts = [(u0, zz), ((u0 + u1) / 2, zz + H * 0.08), (u1, zz + H * 0.02), (u1, zz + H * 0.02 + 6), ((u0 + u1) / 2, zz + H * 0.08 + 7), (u0, zz + 6)]
-            c.PR3(it, pts, (vx, 0, 0), (0, 1, 0), (0, 0, 1), (side, 0, 0), 0, 2, 'gold')
+        bx = lambda u0, u1, zz0, zz1, m, pa=p0, pb=p1: B(it, pa, pb, u0, u1, zz0, zz1, m)
     else:
-        p0, p1 = sorted([plane, plane + side * t]); q0, q1 = sorted([plane, plane + side * (t - 8)])
-        B(it, a0, a1, p0, p1, z0, z0 + 22, 'gold'); B(it, a0, a1, p0, p1, z1 - 22, z1, 'gold')
-        B(it, a0, a0 + 22, p0, p1, z0 + 22, z1 - 22, 'gold'); B(it, a1 - 22, a1, p0, p1, z0 + 22, z1 - 22, 'gold')
-        B(it, a0 + 22, a1 - 22, q0, q1, z0 + 22, z1 - 22, mat)
-        L = a1 - a0; H = z1 - z0
-        for (f0, f1, g) in ((0.15, 0.55, 0.35), (0.45, 0.9, 0.62), (0.05, 0.4, 0.8)):
-            u0 = a0 + L * f0; u1 = a0 + L * f1; zz = z0 + H * g
-            vy = plane + side * (t - 7)
-            pts = [(u0, zz), ((u0 + u1) / 2, zz + H * 0.08), (u1, zz + H * 0.02), (u1, zz + H * 0.02 + 6), ((u0 + u1) / 2, zz + H * 0.08 + 7), (u0, zz + 6)]
-            c.PR3(it, pts, (0, vy, 0), (1, 0, 0), (0, 0, 1), (0, side, 0), 0, 2, 'gold')
+        bx = lambda u0, u1, zz0, zz1, m, pa=p0, pb=p1: B(it, u0, u1, pa, pb, zz0, zz1, m)
+    bx(a0, a1, z0, z0 + f, 'frameoak'); bx(a0, a1, z1 - f, z1, 'frameoak')
+    bx(a0, a0 + f, z0 + f, z1 - f, 'frameoak'); bx(a1 - f, a1, z0 + f, z1 - f, 'frameoak')
+    bx(a0 + f, a1 - f, z0 + f, z1 - f, canvas, q0, q1)
+    # composition, in canvas mm: u along the wall from the canvas edge, z up
+    U0, U1, Z0, Z1 = a0 + f + 6, a1 - f - 6, z0 + f + 6, z1 - f - 6
+    W, H = U1 - U0, Z1 - Z0
+    fam = ART_FAMILIES[(int(round(plane / 50.0)) * 7 + (3 if axis == 'x' else 0) + (1 if side > 0 else 0)) % len(ART_FAMILIES)]
+    mid = (a0 + a1) / 2.0
+    flip = (mid % 2400) > 1200                                     # alternate panels mirror, so a pair reads as one piece
+    face = plane + side * (t - 6)
+    def shape(pts, m, layer):
+        q = [((U1 - (x - U0)) if flip else x, z) for (x, z) in pts]
+        if axis == 'x':
+            c.PR3(it, q, (face, 0, 0), (0, 1, 0), (0, 0, 1), (side, 0, 0), layer * 1.5, layer * 1.5 + 1.5, m)
+        else:
+            c.PR3(it, q, (0, face, 0), (1, 0, 0), (0, 0, 1), (0, side, 0), layer * 1.5, layer * 1.5 + 1.5, m)
+    def circle(cu, cz, r, m, layer, n=40, a_0=0.0, a_1=2 * math.pi):
+        pts = [(cu + r * math.cos(a_0 + (a_1 - a_0) * k / n), cz + r * math.sin(a_0 + (a_1 - a_0) * k / n)) for k in range(n + (0 if a_1 - a_0 >= 2 * math.pi - 1e-6 else 1))]
+        shape(pts, m, layer)
+    def ellipse(cu, cz, rx, rz, m, layer, n=40):
+        shape([(cu + rx * math.cos(2 * math.pi * k / n), cz + rz * math.sin(2 * math.pi * k / n)) for k in range(n)], m, layer)
+    S = min(W, H)
+    if fam == 'arch':
+        aw = W * 0.42; ac = U0 + W * 0.40; ab = Z0 + H * 0.10; at = Z0 + H * 0.62
+        shape([(ac - aw / 2, ab), (ac + aw / 2, ab), (ac + aw / 2, at)] + [(ac + aw / 2 * math.cos(math.pi * k / 24), at + aw / 2 * math.sin(math.pi * k / 24)) for k in range(1, 24)] + [(ac - aw / 2, at)], 'art_sand', 1)
+        circle(U0 + W * 0.74, Z0 + H * 0.76, S * 0.09, 'art_terra', 2)
+        shape([(U0 + W * 0.12, Z0 + H * 0.10), (U0 + W * 0.88, Z0 + H * 0.10), (U0 + W * 0.88, Z0 + H * 0.10 + 5), (U0 + W * 0.12, Z0 + H * 0.10 + 5)], 'art_char', 2)
+    elif fam == 'forms':
+        b1 = blob(U0 + W * 0.38, Z0 + H * 0.40, W * 0.26, H * 0.28, 0.4, 0.14, 48); shape(b1, 'art_sage', 1)
+        b2 = blob(U0 + W * 0.62, Z0 + H * 0.62, W * 0.22, H * 0.24, 1.7, 0.12, 48); shape(b2, 'art_sand', 2)
+        ellipse(U0 + W * 0.30, Z0 + H * 0.78, S * 0.06, S * 0.05, 'art_terra', 3)
+    elif fam == 'horizon':
+        shape([(U0, Z0), (U1, Z0), (U1, Z0 + H * 0.38), (U0, Z0 + H * 0.38)], 'art_sand', 1)
+        shape([(U0, Z0 + H * 0.38), (U1, Z0 + H * 0.38), (U1, Z0 + H * 0.38 + 8), (U0, Z0 + H * 0.38 + 8)], 'art_terra', 2)
+        circle(U0 + W * 0.64, Z0 + H * 0.38 + 8, S * 0.20, 'art_sage', 1, 30, 0.0, math.pi)
+    elif fam == 'stones':
+        cu = U0 + W * 0.5
+        ellipse(cu, Z0 + H * 0.24, S * 0.30, S * 0.11, 'art_char', 1)
+        ellipse(cu + S * 0.03, Z0 + H * 0.24 + S * 0.19, S * 0.22, S * 0.09, 'art_sand', 1)
+        ellipse(cu - S * 0.02, Z0 + H * 0.24 + S * 0.34, S * 0.13, S * 0.07, 'art_terra', 1)
+    else:   # 'curve': one broad brushed sweep and a dot
+        cu, cz, r0, r1 = U0 + W * 0.30, Z0 + H * 0.18, S * 0.42, S * 0.50
+        outer = [(cu + r1 * math.cos(math.radians(a)), cz + r1 * math.sin(math.radians(a))) for a in range(-5, 96, 5)]
+        inner = [(cu + r0 * math.cos(math.radians(a)), cz + r0 * math.sin(math.radians(a))) for a in range(95, -6, -5)]
+        shape(outer + inner, 'art_char', 1)
+        circle(U0 + W * 0.72, Z0 + H * 0.70, S * 0.07, 'art_terra', 2)
+
 
 def pillow(c, it, cx, cy, w, d, z0, h, m, along='y'):
     """Soft pillow: one smooth surface, flattened where it rests on the mattress, full at mid-height, rounded over the top.
@@ -348,8 +389,13 @@ def sdesk(c, it, face, front, ca, W, D=585):
 def floor_lamp(c, it, x, y):
     f = _sty('floor_lamp')
     if f: return f(c, it, x, y)
-    c.CYL(it, x, y, 160, 0, 20, 'metal', 24); c.CYL(it, x, y, 12, 20, 1400, 'gold', 10)
-    c.CYL(it, x, y, 220, 1400, 1700, 'artbg', 32); c.CYL(it, x, y, 200, 1395, 1400, 'lightw', 28)
+    # oak tripod with a linen drum shade
+    c.MATS.setdefault('frameoak', ('Frame_Oak_Natural', 194, 158, 116, 255))
+    for k in range(3):
+        a = 2 * math.pi * k / 3.0 + 0.5
+        tube(it, [(x + 260 * math.cos(a), y + 260 * math.sin(a), 0), (x + 30 * math.cos(a), y + 30 * math.sin(a), 1150)], 14, 'frameoak', 10, 11)
+    c.CYL(it, x, y, 14, 1150, 1420, 'frameoak', 10)
+    c.CYL(it, x, y, 230, 1400, 1720, 'artbg', 36); c.CYL(it, x, y, 214, 1396, 1400, 'lightw', 30)
 
 def lounge_chair(c, it, cx, cy, face_deg, body='cush', base='walnut'):
     """Low curved lounge chair; face_deg = direction the sitter faces (plan degrees, 0=+x, 90=+y)."""
@@ -581,8 +627,9 @@ def sofa3(c, it, face, cx, cy, W, D, nseat, armL=True, armR=True, chaise=None, b
         for (u, v) in ((c0 + 70, Lc - 70), (c1 - 70, Lc - 70)):
             p = T(u, v); c.CYL(it, p[0], p[1], 20, 30, 120, 'walnut', 12); c.CYL(it, p[0], p[1], 14, 0, 30, 'walnut', 12)
         PRZ = c.PRZ
-        p0 = c.LP(T, c.RRECT(c0 + 50, c1 - 50, Lc - 560, Lc - 160, 20, 3)); PRZ(it, p0, 530, 552, 'throw')
-        PRZ(it, c.LP(T, c.RRECT(c0 + 40, c0 + 60, Lc - 560, Lc - 160, 8, 2)), 300, 552, 'throw')
+        # a soft folded throw near the chaise end: two folds, rounded edges (not a flat board)
+        soft_slab(c, it, c.LP(T, c.RRECT(c0 + 90, c1 - 160, Lc - 520, Lc - 220, 60, 5)), 525, 568, 'throw', 30, 3)
+        soft_slab(c, it, c.LP(T, c.RRECT(c0 + 110, c1 - 190, Lc - 500, Lc - 250, 55, 5)), 566, 600, 'throw', 26, 3)
     # throw pillows leaning on the back cushions
     spots = ((s0 + 260, 470, pil[0], 8), (s1 - 260, 470, pil[0], -8), (s0 + 560, 400, pil[1], 4)) if (s1 - s0) > 1300 else (((s0 + s1) / 2.0, 450, pil[0], 0),)
     for (uc, sz, m, rot) in spots:
@@ -1012,3 +1059,108 @@ def front_loader(c, it, x0, x1, fy, s, z0, z1):
     ya, yb = yy(3, 4); B(it, cx - 60, cx + 70, ya, yb, z1 - 95, z1 - 50, 'screen')     # display
     CYLY(it, x1 - 105, z1 - 72, 32, fy + s * 3, fy + s * 22, 'steel', 24)               # programme dial
     ya, yb = yy(-30, 0); B(it, x0 + 10, x1 - 10, ya, yb, z0, z0 + 45, 'metal')        # recessed kick
+
+
+# ---------------------------------------------------------------- a living-room olive tree, placed where the floor is free
+SKIP_LAYERS = ('Walls_and_Beams', 'Floor', 'Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Toilet_Pipe_Boxups', 'Lighting', 'Power', 'Labels', 'Aircon')
+
+
+def olive_tree(c, it, x, y):
+    """1.6 m olive tree in a 450 mm stone-grey planter."""
+    M = c.MATS
+    M.setdefault('planter', ('Planter_Stone_Grey', 168, 162, 152, 255))
+    M.setdefault('soil', ('Soil_Dark', 70, 58, 48, 255))
+    M.setdefault('bark', ('Olive_Bark', 112, 96, 80, 255))
+    M.setdefault('olive1', ('Olive_Leaf_Sage', 128, 140, 104, 255))
+    M.setdefault('olive2', ('Olive_Leaf_Silver', 150, 160, 128, 255))
+    lathe(it, x, y, 0, [(170, 0), (200, 20), (225, 300), (228, 470), (212, 480), (205, 440)], 'planter', 32)
+    c.CYL(it, x, y, 206, 440, 450, 'soil', 28)
+    trunk = [(x, y, 440), (x + 20, y - 10, 700), (x - 10, y + 15, 950), (x + 15, y, 1150)]
+    tube(it, trunk, 30, 'bark', 10, 20)
+    heads = [(x + 160, y - 60, 1380), (x - 150, y + 70, 1420), (x + 40, y + 150, 1560), (x - 60, y - 130, 1580), (x + 10, y, 1700)]
+    for (hx, hy, hz) in heads:
+        tube(it, [trunk[-1], ((trunk[-1][0] + hx) / 2, (trunk[-1][1] + hy) / 2, (trunk[-1][2] + hz) / 2 - 30), (hx, hy, hz - 60)], 12, 'bark', 8, 6)
+    k = 0
+    for (hx, hy, hz) in heads:                                                    # loose clumps of small leaf clusters
+        for j in range(7):
+            a = 2.399 * (k + j); r = 70 + 50 * ((j * 37) % 3)
+            ellipsoid(it, hx + r * math.cos(a), hy + r * math.sin(a), hz + 40 * math.sin(a * 1.7), 95, 85, 70, 'olive1' if (j + k) % 3 else 'olive2', 10, 6)
+        k += 7
+
+
+def place_living_plant(c, L, items_faces, wall_faces=()):
+    """Find free floor in the living room (x 500-5400, y 1780-4300, nearest the window and a corner first), clear of furniture by 120 mm and of the TV by 600 mm,
+    preferring corners and the window; add the olive tree there. items_faces(it) -> faces with 3D outer polygons."""
+    G = 50; X0, X1, Y0, Y1 = 0, 6000, 1000, 5200
+    nx, ny = (X1 - X0) // G, (Y1 - Y0) // G
+    occ = [[False] * ny for _ in range(nx)]
+    seat_occ = [[False] * ny for _ in range(nx)]   # 250 mm extra band round seats (500 mm in all with occ2)
+    tvs = []
+    wall = [[False] * ny for _ in range(nx)]
+    for poly in wall_faces:
+        zs = [p[2] for p in poly]
+        if max(zs) - min(zs) < 800 or min(zs) > 1200: continue       # upright wall faces only, not slabs or beams
+        xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
+        for i in range(max(0, int((min(xs) - X0) // G)), min(nx, int((max(xs) - X0) // G) + 1)):
+            for j in range(max(0, int((min(ys) - Y0) // G)), min(ny, int((max(ys) - Y0) // G) + 1)):
+                wall[i][j] = True
+    for it in L['ITEMS']:
+        if it['layer'].split('|')[0] in SKIP_LAYERS and 'Floor_Lamp' not in it['name']: continue
+        pts_all = []
+        for poly in items_faces(it):
+            ps = [p for p in poly if p[2] < 1500]
+            if not ps or max(p[2] for p in poly) < 30: continue     # rugs and floor inlays (rugs are stripped on export) don't block
+            xs = [p[0] for p in ps]; ys = [p[1] for p in ps]
+            if max(xs) < X0 or min(xs) > X1 or max(ys) < Y0 or min(ys) > Y1: continue
+            pts_all.extend(ps)
+            for i in range(max(0, int((min(xs) - X0) // G)), min(nx, int((max(xs) - X0) // G) + 1)):
+                for j in range(max(0, int((min(ys) - Y0) // G)), min(ny, int((max(ys) - Y0) // G) + 1)):
+                    occ[i][j] = True
+        if pts_all and any(k in it['name'] for k in ('Sofa', 'Loveseat', 'Seat', 'Coffee_Table', 'Lounge_Chair', 'Armchair')):
+            # keep the legroom and the way round seats free: 250 mm round them always, 500 mm on the first pass
+            for b, grid in ((250, occ), (500, seat_occ)):
+                x0_, x1_ = min(p[0] for p in pts_all) - b, max(p[0] for p in pts_all) + b
+                y0_, y1_ = min(p[1] for p in pts_all) - b, max(p[1] for p in pts_all) + b
+                for i in range(max(0, int((x0_ - X0) // G)), min(nx, int((x1_ - X0) // G) + 1)):
+                    for j in range(max(0, int((y0_ - Y0) // G)), min(ny, int((y1_ - Y0) // G) + 1)):
+                        grid[i][j] = True
+        if pts_all and ('TV' in it['name']):
+            tvs.append((min(p[0] for p in pts_all), max(p[0] for p in pts_all), min(p[1] for p in pts_all), max(p[1] for p in pts_all)))
+    R = 260 + 120
+    def blocks_tv(t, x, y):
+        # keep out of the band in front of a wall-mounted screen, 2.6 m out from it (where the seats look at it)
+        tx0, tx1, ty0, ty1 = t
+        if tx1 - tx0 < 200:                      # on a wall x = const
+            d = (x - tx1) if tx0 < 2800 else (tx0 - x)
+            return 0 < d < 2600 and ty0 - 250 < y < ty1 + 250
+        if ty1 - ty0 < 200:
+            d = (y - ty1) if ty0 < 3000 else (ty0 - y)
+            return 0 < d < 2600 and tx0 - 250 < x < tx1 + 250
+        return False
+    def search(strict, ymax):
+        best = None
+        for x in range(500, 5401, 50):
+            for y in range(1780, ymax + 1, 50):
+                if any(tx0 - 600 < x < tx1 + 600 and ty0 - 600 < y < ty1 + 600 for (tx0, tx1, ty0, ty1) in tvs): continue
+                if any(blocks_tv(t, x, y) for t in tvs): continue
+                ok = True
+                for i in range(int((x - R - X0) // G), int((x + R - X0) // G) + 1):
+                    for j in range(int((y - R - Y0) // G), int((y + R - Y0) // G) + 1):
+                        if 0 <= i < nx and 0 <= j < ny and (occ[i][j] or wall[i][j] or (strict and seat_occ[i][j])) and (X0 + i * G + G / 2 - x) ** 2 + (Y0 + j * G + G / 2 - y) ** 2 < R * R:
+                            ok = False; break
+                    if not ok: break
+                if not ok: continue
+                # a plant belongs against something: a wall, the window or a cabinet on at least a third of its outline
+                hug = 0
+                for a in range(24):
+                    px = x + (R + 150) * math.cos(a * math.pi / 12); py = y + (R + 150) * math.sin(a * math.pi / 12)
+                    i, j = int((px - X0) // G), int((py - Y0) // G)
+                    if not (0 <= i < nx and 0 <= j < ny) or wall[i][j] or (occ[i][j] and not seat_occ[i][j]) or (occ[i][j] and strict): hug += 1
+                if hug < 8: continue
+                score = (y - 1780) + 0.6 * min(x - 500, 5400 - x) - 40 * hug
+                if best is None or score < best[0]: best = (score, x, y)
+        return best
+    best = search(True, 4300) or search(False, 4700)
+    if best is None: return None
+    it = c.item('Living_Olive_Tree_in_Planter', 'Decor'); olive_tree(c, it, best[1], best[2])
+    return best[1:]

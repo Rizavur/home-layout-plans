@@ -45,6 +45,12 @@ def build_plan(modname, style='lux', only=None, ceil='wave'):
     L['ITEMS'][:] = []
     mod = importlib.import_module(modname)
     mod.build(c)
+    if modname != 'plan_0' and only is None:          # an olive tree in the living room, where the floor is free
+        def _faces(it):
+            r, p = L['item_faces'](it, st['fns']['vx_mesh'], st['fns']['vx_clusters'])
+            return [[(q[0], -q[1], q[2]) for q in f[3]] for fs in list(r.values()) + list(p.values()) for f in fs]   # faces carry y negated
+        _walls = [[(q[0], -q[1], q[2]) for q in o] for cap in core.CAPTURE if (cap['layer'] or 'Walls_and_Beams') == 'Walls_and_Beams' for (_rgba, o, _h) in cap['faces']]
+        print('olive tree at', planlib.place_living_plant(c, L, _faces, _walls))
     # no rugs or carpets on the floors (the rug materials still cover cushions and pillows)
     for it in L['ITEMS']:
         it['prisms'] = [p for p in it['prisms'] if not (p[4] in ('rug1', 'rug2') and p[3] <= 15)]

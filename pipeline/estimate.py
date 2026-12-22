@@ -93,6 +93,7 @@ F = {
     'sofa_2':     (999, '2-seater / loveseat (estimate)'),
     'sofa_mod':   (749, 'Castlery Tovi armless module'),
     'coffee':     (500, 'Coffee table (estimate)'),
+    'olive':      (250, 'Olive tree about 1.6 m in a ceramic planter (estimate)'),
     'side_table': (379, 'Castlery Lavine marble side table'),
     'dining_tbl': (1599, 'Castlery Kelsey marble dining table 180 cm'),
     'dining_ch':  (330, 'Castlery Kelsey leather chair (from the 4-chair set price)'),
@@ -314,6 +315,7 @@ def estimate(key):
         if has(n): buy('Living & dining', n.replace('Living_', '').replace('Lounge_', 'Lounge ').replace('_', ' '), k)
     if has('Living_Window_Seats_x3_Modular'): buy('Living & dining', 'Window seat modules', 'sofa_mod', 3)
     if any(has(n) for n in ('Living_Coffee_Table_Travertine_Pebble', 'Living_Round_Coffee_Table_Travertine', 'Living_Round_Coffee_Table_Travertine_Fluted', 'Living_Coffee_Table_Organic_Stone_Walnut')): buy('Living & dining', 'Coffee table', 'coffee')
+    if has('Living_Olive_Tree_in_Planter'): buy('Living & dining', 'Olive tree in planter', 'olive')
     if has('Lounge_Side_Table_Sculpture'): buy('Living & dining', 'Lounge side table', 'side_table')
     buy('Living & dining', 'Dining table', 'dining_tbl')
     buy('Living & dining', 'Dining chairs', 'dining_ch', 7 if key == 'a' else 6 if key == 'i' else 8)

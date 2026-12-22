@@ -252,7 +252,14 @@ def bedrooms(c, br3='bed'):
     # homework desk under the window beside the floor bed: daylight from the front, ~1.1 m kept to walk to the bed
     it = c.item('Bedroom2_Kids_Study_Desk_and_Chair', 'Furniture')
     P.sdesk(c, it, '-y', 950, 9640, 900, 550)            # x 9190-10090: ~200 mm clear of the bed head
+    n_ch = len(it['prisms']); nb = {k: len(v) for k, v in it['boxes'].items()}
     c.chair2(it, '-y', 9640, 1330)
+    c.MATS['kidchair'] = ('Kids_Chair_White_Shell', 236, 234, 230, 255); c.MATS['kidframe'] = ('Kids_Chair_Pale_Grey_Frame', 196, 196, 192, 255)
+    kid = lambda m: 'kidframe' if m in ('metal', 'rubber') else 'kidchair' if m == 'mesh' else m      # white shell, pale grey frame
+    it['prisms'] = it['prisms'][:n_ch] + [(a, p_, z0, z1, kid(m)) for (a, p_, z0, z1, m) in it['prisms'][n_ch:]]
+    for k in list(it['boxes']):
+        new = it['boxes'][k][nb.get(k, 0):]
+        if new and kid(k) != k: it['boxes'][k] = it['boxes'][k][:nb.get(k, 0)]; it['boxes'].setdefault(kid(k), []).extend(new)
     T = c.LF('-y', 9640, 950)
     P.desk_lamp(c, it, T, -330, 440)
     for k, (m, hgt) in enumerate((('artbg', 210), ('walnut', 190), ('artbg', 230))):          # a few books upright at the right end
