@@ -154,7 +154,9 @@ if __name__ == '__main__':
         chunks, mats, boxes, mod = build_plan(modname, f, only=VARIABLE); fd, nt = pack(chunks, mats, mod)
         open('%s.%s.json' % (modname, f), 'w').write(json.dumps(fd, separators=(',', ':'))); print(' family', f, 'triangles', nt)
     import glob
-    ceils = [c for c in CEILS if os.path.exists('ceil_%s.py' % c)]; csig = {}
+    import importlib
+    # a plan with its own flat ceiling (NO_CEIL_VARIANTS) offers no alternative false-ceiling designs
+    ceils = [] if getattr(importlib.import_module(modname), 'NO_CEIL_VARIANTS', False) else [c for c in CEILS if os.path.exists('ceil_%s.py' % c)]; csig = {}
     for cn in ceils: build_plan(modname, ceil=cn); csig[cn] = dict(build_plan.sig)
     cvar = set(i for cn in ceils for i in base if csig[cn].get(i) != base[i])
     for cn in ceils:

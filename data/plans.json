@@ -161,10 +161,29 @@
   ],
   "cost": {
    "reno": 77007,
-   "items": 31935,
+   "items": 31436,
    "appliances": 8391,
-   "furniture": 23544,
-   "total": 108942,
+   "furniture": 23045,
+   "total": 108443,
+   "optional": 10417
+  }
+ },
+ {
+  "key": "i",
+  "short": "Plan I",
+  "title": "Plan I – Warm white minimalist",
+  "bullets": [
+   "Warm white flush joinery with a rounded end",
+   "Plain TV wall with LED slots, long floating console",
+   "Cloud sofa, stone-and-walnut tables, lit curtain pocket",
+   "Coffee station with a lit niche by the dining table"
+  ],
+  "cost": {
+   "reno": 76948,
+   "items": 29883,
+   "appliances": 8091,
+   "furniture": 21792,
+   "total": 106831,
    "optional": 10417
   }
  }

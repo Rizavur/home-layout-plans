@@ -85,6 +85,8 @@ F = {
     'microwave':  (200, 'Countertop microwave (estimate)'),
     'heater':     (650, 'Rubine BENE 10FE gas heater $400 + BTO installation $250'),
     'tv75':       (1299, 'LG 75-inch UHD 4K, Harvey Norman'),
+    'tv65':       (999, '65-inch UHD 4K TV (estimate)'),
+    'sofa_cloud': (2899, 'Cloud-style modular sofa with chaise, cream fabric (estimate)'),
     'sofa_l':     (2497, 'Castlery Lena L-shape sectional'),
     'sofa_3':     (1199, 'Castlery Adams 3-seater'),
     'sofa_bed':   (2199, 'Castlery Haven 3 Seater Sofa Bed (queen, 150 x 190 cm mattress), castlery.com/sg'),
@@ -206,8 +208,11 @@ def estimate(key):
         if n in by: add('Carpentry – study', 'Wall cabinets over the desks', 'top', L(by[n]))
 
     # ---- dining / pantry
-    add('Carpentry – dining', 'Dry pantry: half-height cabinet with top (1.7 m)', 'half', 5.6)
-    add('Carpentry – dining', 'Pantry mirror with frame', 'mirror')
+    if 'Coffee_Station_Tall_Cabinets_Lit_Niche' in by:          # Plan I: base + tall doors with a lit open niche, 1.7 m
+        add('Carpentry – dining', 'Coffee station: base and upper cabinets, lit open niche with shelf (1.7 m)', 'tall', 5.6)
+    else:
+        add('Carpentry – dining', 'Dry pantry: half-height cabinet with top (1.7 m)', 'half', 5.6)
+        add('Carpentry – dining', 'Pantry mirror with frame', 'mirror')
 
     # ---- kitchen & yard
     base = L(by['Kitchen_Base_Hob_Oven_Sink_Dishwasher']); upper = L(by['Kitchen_Wall_Cabinets_Stove_Side_KEPT'])
@@ -300,18 +305,18 @@ def estimate(key):
     if has('Washer_and_Dryer_Stacked'): buy('Appliances', 'Stacking kit', 'stack_kit')
     buy('Appliances', 'Fridge', 'fridge'); buy('Appliances', 'Induction hob', 'hob'); buy('Appliances', 'Cooker hood', 'hood')
     buy('Appliances', 'Built-in oven', 'oven'); buy('Appliances', 'Dishwasher', 'dishwasher'); buy('Appliances', 'Microwave', 'microwave')
-    buy('Appliances', 'Gas water heater (installed)', 'heater'); buy('Appliances', '75-inch TV', 'tv75')
+    buy('Appliances', 'Gas water heater (installed)', 'heater'); buy('Appliances', '65-inch TV', 'tv65') if has('TV_65_inch') else buy('Appliances', '75-inch TV', 'tv75')
     if has('Dry_Pantry_on_Toilet_Wall_Cabinet_Mirror_Robot_Bay'): buy('Appliances', 'Robot vacuum', 'robot')
     sofas = {'Living_L_Sofa_Boucle_with_Chaise': 'sofa_l', 'Living_L_Sofa_West_Side_Facing_TV': 'sofa_l', 'Living_L_Sofa_on_Bedroom_Wall_Chaise_to_Dining': 'sofa_l',
              'Living_Loveseat_by_Window': 'sofa_2', 'Living_2_Seater_Sofa_by_Window': 'sofa_2', 'Living_3_Seater_Sofa_along_Wall': 'sofa_3',
-             'Lounge_Sofa_outside_Study': 'sofa_3', 'Living_West_Sofa_Facing_East': 'sofa_2', 'Living_East_Long_Sofa_Facing_West': 'sofa_3'}
+             'Lounge_Sofa_outside_Study': 'sofa_3', 'Living_West_Sofa_Facing_East': 'sofa_2', 'Living_East_Long_Sofa_Facing_West': 'sofa_3', 'Living_Cloud_Sofa_with_Chaise': 'sofa_cloud'}
     for n, k in sofas.items():
         if has(n): buy('Living & dining', n.replace('Living_', '').replace('Lounge_', 'Lounge ').replace('_', ' '), k)
     if has('Living_Window_Seats_x3_Modular'): buy('Living & dining', 'Window seat modules', 'sofa_mod', 3)
-    if any(has(n) for n in ('Living_Coffee_Table_Travertine_Pebble', 'Living_Round_Coffee_Table_Travertine', 'Living_Round_Coffee_Table_Travertine_Fluted')): buy('Living & dining', 'Coffee table', 'coffee')
+    if any(has(n) for n in ('Living_Coffee_Table_Travertine_Pebble', 'Living_Round_Coffee_Table_Travertine', 'Living_Round_Coffee_Table_Travertine_Fluted', 'Living_Coffee_Table_Organic_Stone_Walnut')): buy('Living & dining', 'Coffee table', 'coffee')
     if has('Lounge_Side_Table_Sculpture'): buy('Living & dining', 'Lounge side table', 'side_table')
     buy('Living & dining', 'Dining table', 'dining_tbl')
-    buy('Living & dining', 'Dining chairs', 'dining_ch', 7 if key == 'a' else 8)
+    buy('Living & dining', 'Dining chairs', 'dining_ch', 7 if key == 'a' else 6 if key == 'i' else 8)
     if open_k: buy('Living & dining', 'Counter stools', 'stool', 3)
     buy('Bedrooms', 'King bed frame (master)', 'king_bed'); buy('Bedrooms', 'King mattress', 'king_mat')
     buy('Bedrooms', 'Bedside tables (master)', 'bedside', 2)
@@ -325,14 +330,15 @@ def estimate(key):
     desks = 2 if any(has(n) for n in ('Study_Two_Standing_Desks_on_West_Wall', 'Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Study_Nook_Two_Standing_Desks_on_West_Wall', 'OptA_Study_Two_Standing_Desks')) else 0
     buy('Study', 'Electric standing desks', 'desk', desks); buy('Study', 'Ergonomic chairs', 'chair', desks); buy('Study', '27-inch 4K monitors', 'monitor', desks)
     fans = len([n for n in shown if n.startswith('Ceiling_Fan')])
-    buy('Lighting & fans', 'Ceiling fans with light', 'fan', fans); buy('Lighting & fans', 'Bladeless tower fan (dining)', 'fan_less')
+    buy('Lighting & fans', 'Ceiling fans with light', 'fan', fans); 
+    if has('Dining_Bladeless_Tower_Fan'): buy('Lighting & fans', 'Bladeless tower fan (dining)', 'fan_less')
     buy('Lighting & fans', 'Dining pendant', 'pendant')
     if has('Lounge_Sculptural_Pendant_Cluster'): buy('Lighting & fans', 'Lounge pendant cluster', 'pend_clust')
     buy('Lighting & fans', 'Floor lamps', 'floor_lamp', len([n for n in shown if n.endswith('Floor_Lamp')]))
     buy('Lighting & fans', 'Bedside wall sconces', 'sconce', 2)
     if has('Study_Ceiling_Light'): buy('Lighting & fans', 'Study ceiling light', 'ceil_light')
     buy('Soft furnishing & decor', 'Day + night curtains', 'curtain', len([n for n in shown if n.startswith('Curtains_')]))
-    buy('Soft furnishing & decor', 'Wall art', 'art', 4)
+    buy('Soft furnishing & decor', 'Wall art', 'art', 4 if has('Living_Wall_Art_Marble_Diptych') or not has('TV_65_inch') else 2)
     buy('Sanitary & fittings', 'Toilet bowl (master bathroom)', 'wc'); buy('Sanitary & fittings', 'Rain shower sets', 'shower', 2)
     buy('Sanitary & fittings', 'Basin mixers', 'basin_tap', 2); buy('Sanitary & fittings', 'Kitchen sink and tap', 'sink_tap')
     buy('Sanitary & fittings', 'Bathroom accessories', 'bath_acc'); buy('Sanitary & fittings', 'Ceiling drying rack', 'rack')
@@ -344,7 +350,7 @@ def estimate(key):
 if __name__ == '__main__':
     out = {'generated': 'Nov 2026', 'rates': {k: {'rate': v[0], 'unit': v[1], 'source': v[2]} for k, v in R.items()},
            'prices': {k: {'price': v[0], 'source': v[1]} for k, v in F.items()}, 'plans': {}}
-    for k in 'abcdefgh':
+    for k in 'abcdefghi':
         out['plans'][k] = estimate(k)
         p = out['plans'][k]
         print(k, 'reno', p['reno_total'], 'optional', p['optional_total'], 'furniture', p['furn_total'], 'total', p['reno_total'] + p['furn_total'])

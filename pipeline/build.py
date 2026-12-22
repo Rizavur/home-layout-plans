@@ -27,6 +27,7 @@ PLANS = [
  {'key': 'f', 'short': 'Plan F', 'title': 'Plan F – Open study nook', 'bullets': ['Open study nook for two by the west wall, no extra walls', 'Bedroom 3 kept as a guest bedroom', 'Dining for 8 beside an open kitchen', 'Marble TV wall with tall storage'], 'tint': 'red'},
  {'key': 'g', 'short': 'Plan G', 'title': 'Plan G – Maid room and study', 'bullets': ['Study wall carried to the window: maid room + study', 'TV on the maid-room feature wall, hidden door', 'L-sofa on the bedroom wall, chaise to the dining side', 'Open or closed kitchen with bi-fold glass'], 'tint': 'red'},
  {'key': 'h', 'short': 'Plan H', 'title': 'Plan H – Drawn to the design rules', 'bullets': ['Every main walkway at least 900 mm', 'Dining for 6 by the shelter, 900 mm behind every chair', 'Sofa and loveseat 450 mm from the coffee table', 'Study room by the kitchen, bedroom 3 bed or desks']},
+ {'key': 'i', 'short': 'Plan I', 'title': 'Plan I – Warm white minimalist', 'bullets': ['Warm white flush joinery with a rounded end', 'Plain TV wall with LED slots, long floating console', 'Cloud sofa, stone-and-walnut tables, lit curtain pocket', 'Coffee station with a lit niche by the dining table']},
 ]
 
 # Interior themes: base themes plus the extra ones, in the order shown in the side panel.
