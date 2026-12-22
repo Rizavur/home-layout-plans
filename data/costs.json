@@ -10232,37 +10232,7 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Counter facing dining, half height",
-     "qty": 7.6,
-     "unit": "ft",
-     "rate": 170,
-     "amount": 1292,
-     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Sintered stone top for the counter",
-     "qty": 7.6,
-     "unit": "ft",
-     "rate": 120,
-     "amount": 912,
-     "source": "Q1 #23 $1,140 / 9.5 ft",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "White laminate back panel on the counter",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 1000,
-     "amount": 1000,
-     "source": "Q2 #23b laminate backing panel",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Tall units at the yard end (larder, microwave)",
+     "item": "Tall larder with microwave beside the kitchen opening",
      "qty": 2.0,
      "unit": "ft",
      "rate": 270,
@@ -10412,6 +10382,16 @@
     },
     {
      "cat": "Doors & windows",
+     "item": "Kitchen collapsible bi-fold pocket door, white opaque glass",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 2100,
+     "amount": 2100,
+     "source": "Q1 #27 slide & fold aluminium door + window at kitchen entrance",
+     "note": ""
+    },
+    {
+     "cat": "Doors & windows",
      "item": "Sliding door to yard (no bottom track)",
      "qty": 1,
      "unit": "lump",
@@ -10483,10 +10463,10 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 32.0,
+     "qty": 31.9,
      "unit": "m",
      "rate": 10,
-     "amount": 320,
+     "amount": 319,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -10731,15 +10711,6 @@
      "note": ""
     },
     {
-     "cat": "Living & dining",
-     "item": "Counter stools",
-     "qty": 3,
-     "price": 150,
-     "amount": 450,
-     "source": "Counter stool (estimate)",
-     "note": ""
-    },
-    {
      "cat": "Bedrooms",
      "item": "King bed frame (master)",
      "qty": 1,
@@ -10947,9 +10918,9 @@
      "note": ""
     }
    ],
-   "reno_total": 74928,
+   "reno_total": 73823,
    "optional_total": 10417,
-   "furn_total": 29483
+   "furn_total": 29033
   }
  },
  "summary": {
@@ -11026,11 +10997,11 @@
    "optional": 10417
   },
   "j": {
-   "reno": 74928,
-   "items": 29483,
+   "reno": 73823,
+   "items": 29033,
    "appliances": 8091,
-   "furniture": 21392,
-   "total": 104411,
+   "furniture": 20942,
+   "total": 102856,
    "optional": 10417
   }
  }

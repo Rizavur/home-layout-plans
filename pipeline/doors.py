@@ -56,6 +56,7 @@ NEW_MATS = {HANDLE_MAT: {'c': [52, 54, 57], 'a': 1.0, 'e': False}}
 
 
 GLASS_SETS = [(4940, 7240, 4, '+x'), (3990, 4939, 2, '-x')]     # open-kitchen bi-folds: run, panels, stacking end
+GLASS_SETS_BY_PLAN = {'j': ([(3990, 5639, 4, '+x')], 6750)}      # Plan J: one collapsible door folding into its pocket
 GLASS_YC, GLASS_FOLD = 6750, math.radians(86)
 
 
@@ -158,7 +159,7 @@ def _curtains(d, out):
     return keep
 
 
-def _kitchen_glass(d, out):
+def _kitchen_glass(d, out, key=None):
     """Split the closed bi-fold glass into its panels and hang them as folding chains: each set folds into the kitchen
     and stacks at one end. One opening, 'Kitchen glass'; each tint has its own chain (a pivot sits in one layer)."""
     lays = [l for l in ('Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Closed_White') if any(ch['layer'] == l for ch in out)]
@@ -166,13 +167,14 @@ def _kitchen_glass(d, out):
     root = None; keep = []
     panels = {}
     for lay in lays:
-        for (x0, x1, n, end) in GLASS_SETS:
+        sets, yc = GLASS_SETS_BY_PLAN.get(key, (GLASS_SETS, GLASS_YC))
+        for (x0, x1, n, end) in sets:
             w = (x1 - x0) / n; prev = -1
             for k in range(n):
                 if end == '+x': a, b, h, th = x1 - (k + 1) * w, x1 - k * w, x1 - k * w, (-1 if k % 2 == 0 else 1)
                 else: a, b, h, th = x0 + k * w, x0 + (k + 1) * w, x0 + k * w, (1 if k % 2 == 0 else -1)
                 i = len(d['doors'])
-                door = {'name': 'Kitchen glass' if root is None else 'Kitchen glass panel', 'kind': 'door', 'p': [round(h, 1), GLASS_YC],
+                door = {'name': 'Kitchen glass' if root is None else 'Kitchen glass panel', 'kind': 'door', 'p': [round(h, 1), yc],
                         'a': round(-th * GLASS_FOLD, 4)}
                 if root is None: root = i; door['layer'] = 'Kitchen_Open'
                 else: door['parent'] = root; door['link'] = prev
@@ -395,7 +397,7 @@ def apply(key, verbose=True):
     # kitchen pocket door (closed kitchen plans): the shut leaf slides 930 mm into the pocket; the separate
     # "in the pocket" copy is no longer needed
     out = [ch for ch in out if ch['layer'] != 'Kitchen_Door_Open']
-    out = _kitchen_glass(d, out)
+    out = _kitchen_glass(d, out, key)
     out = _curtains(d, out)
     if key != '0': out = _close_small_window(out)          # the bare unit keeps its original windows
     if any(ch['layer'] == 'Yard_Bay_Door_B' for ch in out):          # Plan D: sliding panels of the mattress bay

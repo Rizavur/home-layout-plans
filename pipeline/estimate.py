@@ -168,7 +168,8 @@ def estimate(key):
     add('Tiling & masonry', 'Close up the small kitchen-yard window by the pipes', 'close_window')
     add('Tiling & masonry', 'Brick partition with alcove at common bathroom', 'cb_wall')
     add('Tiling & masonry', 'Overlay master bathroom floor', 'mb_overlay')
-    open_k = has('KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back')
+    counter = has('KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back')
+    open_k = counter or has('Kitchen_Tall_Larder_with_Microwave_beside_Pocket_Door')
     if open_k:
         add('Tiling & masonry', 'Remove kitchen front wall for the open kitchen (needs HDB approval)', 'hack_wall')
 
@@ -224,7 +225,9 @@ def estimate(key):
     add('Kitchen & yard', 'Sintered stone top + backsplash, hob/sink wall', 'sint_tb', base)
     if 'Dryer_under_Yard_Counter' in by:
         add('Kitchen & yard', 'Dryer under the yard counter: socket + condensate hose', 'dryer_point')
-    if open_k:
+    if open_k and not counter:                                   # Plan J: no island; tall larder beside the pocket door
+        add('Kitchen & yard', 'Tall larder with microwave beside the kitchen opening', 'tall', L(by['Kitchen_Tall_Larder_with_Microwave_beside_Pocket_Door']))
+    elif open_k:
         add('Kitchen & yard', 'Counter facing dining, half height', 'half', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))
         add('Kitchen & yard', 'Sintered stone top for the counter', 'sint_top', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))
         add('Kitchen & yard', 'White laminate back panel on the counter', 'backing')
@@ -268,7 +271,7 @@ def estimate(key):
     add('Doors & windows', 'Bathroom doors', 'toilet_door', 2)
     kglass = any('Kitchen' in n and 'Glass' in n for n in by)
     if not open_k or kglass:                                   # an open kitchen with no glass (Plan J) needs no door
-        add('Doors & windows', 'Kitchen bi-fold glass, black or white opaque (open kitchen)' if open_k else 'Kitchen sliding pocket door (closed kitchen)', 'kitchen_bifold' if open_k else 'kitchen_slide')
+        add('Doors & windows', ('Kitchen collapsible bi-fold pocket door, white opaque glass' if not counter else 'Kitchen bi-fold glass, black or white opaque (open kitchen)') if open_k else 'Kitchen sliding pocket door (closed kitchen)', 'kitchen_bifold' if open_k else 'kitchen_slide')
     sd = 2 if 'Study_Sliding_Doors_Fluted_Glass' in by or 'Study_Sliding_Doors_Black_Glass' in by else 1 if 'Study_Sliding_Door_Fluted_Glass' in by else 0
     if sd: add('Doors & windows', 'Study sliding door, black opaque glass' if 'Study_Sliding_Doors_Black_Glass' in by else 'Study sliding door, fluted glass', 'glass_slide', sd)
     add('Doors & windows', 'Sliding door to yard (no bottom track)', 'yard_door')
@@ -323,7 +326,7 @@ def estimate(key):
     if has('Lounge_Side_Table_Sculpture'): buy('Living & dining', 'Lounge side table', 'side_table')
     buy('Living & dining', 'Dining table', 'dining_tbl')
     buy('Living & dining', 'Dining chairs', 'dining_ch', 7 if key == 'a' else 6 if key in ('i', 'j') else 8)
-    if open_k: buy('Living & dining', 'Counter stools', 'stool', 3)
+    if counter: buy('Living & dining', 'Counter stools', 'stool', 3)
     buy('Bedrooms', 'King bed frame (master)', 'king_bed'); buy('Bedrooms', 'King mattress', 'king_mat')
     buy('Bedrooms', 'Bedside tables (master)', 'bedside', 2)
     q3 = has('Bedroom3_Queen_Bed') or has('OptA_Bedroom3_Queen_Bed')
