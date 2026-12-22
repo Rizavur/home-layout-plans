@@ -1088,7 +1088,7 @@ def olive_tree(c, it, x, y):
         k += 7
 
 
-def place_living_plant(c, L, items_faces, wall_faces=()):
+def place_living_plant(c, L, items_faces, wall_faces=(), views=()):
     """Find free floor in the living room (x 500-5400, y 1780-4300, nearest the window and a corner first), clear of furniture by 120 mm and of the TV by 600 mm,
     preferring corners and the window; add the olive tree there. items_faces(it) -> faces with 3D outer polygons."""
     G = 50; X0, X1, Y0, Y1 = 0, 6000, 1000, 5200
@@ -1137,12 +1137,19 @@ def place_living_plant(c, L, items_faces, wall_faces=()):
             d = (y - ty1) if ty0 < 3000 else (ty0 - y)
             return 0 < d < 2600 and tx0 - 250 < x < tx1 + 250
         return False
+    def in_view(v, x, y):
+        # not where a saved view's camera stands, nor in the first 2.5 m of its sightline
+        (ex, ey, _ez), (tx, ty, _tz) = v
+        dx, dy = tx - ex, ty - ey; L2 = math.hypot(dx, dy) or 1
+        t = max(0.0, min(2500.0, ((x - ex) * dx + (y - ey) * dy) / L2))
+        return math.hypot(ex + dx / L2 * t - x, ey + dy / L2 * t - y) < (700 if t == 0 else 450)
     def search(strict, ymax):
         best = None
         for x in range(500, 5401, 50):
             for y in range(1780, ymax + 1, 50):
                 if any(tx0 - 600 < x < tx1 + 600 and ty0 - 600 < y < ty1 + 600 for (tx0, tx1, ty0, ty1) in tvs): continue
                 if any(blocks_tv(t, x, y) for t in tvs): continue
+                if any(in_view(v, x, y) for v in views): continue
                 ok = True
                 for i in range(int((x - R - X0) // G), int((x + R - X0) // G) + 1):
                     for j in range(int((y - R - Y0) // G), int((y + R - Y0) // G) + 1):

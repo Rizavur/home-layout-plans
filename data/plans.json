@@ -23,10 +23,10 @@
   ],
   "cost": {
    "reno": 77009,
-   "items": 34352,
+   "items": 34102,
    "appliances": 8391,
-   "furniture": 25961,
-   "total": 111361,
+   "furniture": 25711,
+   "total": 111111,
    "optional": 10417
   }
  },
@@ -142,10 +142,10 @@
   "tint": "red",
   "cost": {
    "reno": 83242,
-   "items": 35764,
+   "items": 35514,
    "appliances": 8991,
-   "furniture": 26773,
-   "total": 119006,
+   "furniture": 26523,
+   "total": 118756,
    "optional": 10417
   }
  },

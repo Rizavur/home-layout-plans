@@ -1269,15 +1269,6 @@
     },
     {
      "cat": "Living & dining",
-     "item": "Olive tree in planter",
-     "qty": 1,
-     "price": 250,
-     "amount": 250,
-     "source": "Olive tree about 1.6 m in a ceramic planter (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Living & dining",
      "item": "Dining table",
      "qty": 1,
      "price": 1599,
@@ -1540,7 +1531,7 @@
    ],
    "reno_total": 77009,
    "optional_total": 10417,
-   "furn_total": 34352
+   "furn_total": 34102
   },
   "b": {
    "reno": [
@@ -7657,15 +7648,6 @@
     },
     {
      "cat": "Living & dining",
-     "item": "Olive tree in planter",
-     "qty": 1,
-     "price": 250,
-     "amount": 250,
-     "source": "Olive tree about 1.6 m in a ceramic planter (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Living & dining",
      "item": "Dining table",
      "qty": 1,
      "price": 1599,
@@ -7946,7 +7928,7 @@
    ],
    "reno_total": 83242,
    "optional_total": 10417,
-   "furn_total": 35764
+   "furn_total": 35514
   },
   "h": {
    "reno": [
@@ -9986,10 +9968,10 @@
  "summary": {
   "a": {
    "reno": 77009,
-   "items": 34352,
+   "items": 34102,
    "appliances": 8391,
-   "furniture": 25961,
-   "total": 111361,
+   "furniture": 25711,
+   "total": 111111,
    "optional": 10417
   },
   "b": {
@@ -10034,10 +10016,10 @@
   },
   "g": {
    "reno": 83242,
-   "items": 35764,
+   "items": 35514,
    "appliances": 8991,
-   "furniture": 26773,
-   "total": 119006,
+   "furniture": 26523,
+   "total": 118756,
    "optional": 10417
   },
   "h": {

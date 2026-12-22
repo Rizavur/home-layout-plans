@@ -203,7 +203,8 @@ export class Viewer {
   /** mirror meshes (realistic mode) and the reflective faces split out of them, each with its own captured reflection */
   private mirrorMeshes: THREE.Mesh[] = [];
   private _glassStandIn: THREE.MeshStandardMaterial | null = null;
-  private mirrorFaces: { mesh: THREE.Mesh; rt: THREE.WebGLCubeRenderTarget; cam: THREE.CubeCamera; centre: THREE.Vector3; normal: THREE.Vector3; sig: string; U: Record<string, THREE.IUniform> }[] = [];
+  private mirrorFaces: { mesh: THREE.Mesh; rt: THREE.WebGLCubeRenderTarget; cam: THREE.CubeCamera; centre: THREE.Vector3; normal: THREE.Vector3; sig: string; U: Record<string, THREE.IUniform>; radius: number; cubeMat?: THREE.Material; plMat?: THREE.MeshBasicMaterial; plRt?: THREE.WebGLRenderTarget; plU?: { uMir: THREE.IUniform; uMirMat: THREE.IUniform } }[] = [];
+  private mirrorCam = new THREE.PerspectiveCamera();
   loadedVariants = new Set<string>();
   activeFamily = 'lux';
   activeCeiling = 'wave';
@@ -378,6 +379,7 @@ export class Viewer {
       c.setPixelRatio(this.renderer.getPixelRatio()); c.setSize(w, h);
       c.addPass(new RenderPass(this.scene, this.camera)); c.addPass(new ShaderPass(SANITIZE)); c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
     }
+    this._renderMirrors();
     this.moveComposer.setPixelRatio(this.renderer.getPixelRatio());
     this.moveComposer.render();
   }
@@ -386,6 +388,7 @@ export class Viewer {
   private _renderFinal(): void {
     if (!this.hq || this.isAboveCeiling()) { this.renderer.render(this.scene, this.camera); return; }
     this._renderReflection();
+    this._renderMirrors();
     if (!this.composer) {
       const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
       const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 });
@@ -585,7 +588,7 @@ export class Viewer {
           mat.name = 'Mirror_Face'; this._boxProjected(mat, U);
           const face = new THREE.Mesh(g, mat); face.name = 'Mirror face'; face.visible = false; face.castShadow = false; face.receiveShadow = false;
           mesh.add(face);
-          this.mirrorFaces.push({ mesh: face, rt, cam, centre, normal: nl, sig: '', U });
+          this.mirrorFaces.push({ mesh: face, rt, cam, centre, normal: nl, sig: '', U, radius: box.getSize(new THREE.Vector3()).length() / 2 });
         }
       }
     }
@@ -661,9 +664,76 @@ export class Viewer {
     return true;
   }
 
+  /** True planar reflections for the (at most two) nearest mirrors on screen: the room drawn from the camera reflected in
+   *  the mirror's plane, as three's Reflector does. The rest keep their captured (box-projected) reflection. Desktops only. */
+  private _renderMirrors(): void {
+    if (MOBILE || !this.hq || this.isAboveCeiling() || this.photo) return;
+    if (this.mirrorMeshes.length) this._splitMirrors();
+    if (!this.mirrorFaces.length) return;
+    const cam = this.camera; cam.updateMatrixWorld();
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const camPos = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
+    const cands: [number, (typeof this.mirrorFaces)[number], THREE.Vector3, THREE.Vector3][] = [];
+    for (const f of this.mirrorFaces) {
+      let vis = true; for (let o: THREE.Object3D | null = f.mesh.parent; o; o = o.parent) if (!o.visible) { vis = false; break; }
+      const wc = f.mesh.localToWorld(f.centre.clone()), wn = f.normal.clone().transformDirection(f.mesh.matrixWorld);
+      const front = camPos.clone().sub(wc).dot(wn) > 20;
+      const d = wc.distanceTo(camPos);
+      if (vis && front && d < 7000 && frustum.intersectsSphere(new THREE.Sphere(wc, f.radius))) cands.push([d, f, wc, wn]);
+      else if (f.cubeMat && f.mesh.material !== f.cubeMat) f.mesh.material = f.cubeMat;
+    }
+    cands.sort((a, b) => a[0] - b[0]);
+    cands.slice(2).forEach(([, f]) => { if (f.cubeMat) f.mesh.material = f.cubeMat; });
+    const act = cands.slice(0, 2);
+    if (!act.length) return;
+    const r = this.renderer;
+    const w = Math.max(2, Math.round(this.container.clientWidth * r.getPixelRatio() * 0.75)), h = Math.max(2, Math.round(this.container.clientHeight * r.getPixelRatio() * 0.75));
+    // during the mirror renders: no floor reflection (its texture is for the main camera), no mirror faces, and frosted glass as a plain stand-in
+    const floorOn = this.reflU.uReflOn.value; this.reflU.uReflOn.value = 0;
+    const shown = this.mirrorFaces.map((m) => m.mesh.visible); this.mirrorFaces.forEach((m) => { m.mesh.visible = false; });
+    const glass: [THREE.Mesh, THREE.Material][] = [];
+    const stand = this._glassStandIn || (this._glassStandIn = new THREE.MeshStandardMaterial({ color: 0xe4e6e4, roughness: 0.4, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, emissive: 0xe4e6e4, emissiveIntensity: 0.2 }));
+    this.root.traverse((o) => { const mm = o as THREE.Mesh; if (mm.isMesh && (mm.material as THREE.MeshPhysicalMaterial).transmission) { glass.push([mm, mm.material as THREE.Material]); mm.material = stand; } });
+    const rc = this.mirrorCam, prev = r.getRenderTarget(), clip = r.clippingPlanes;
+    const p = camPos, rot = new THREE.Matrix4().extractRotation(cam.matrixWorld);
+    const look = new THREE.Vector3(0, 0, -1).applyMatrix4(rot).add(p), up = new THREE.Vector3(0, 1, 0).applyMatrix4(rot);
+    const refl = (v: THREE.Vector3, n: THREE.Vector3, c: THREE.Vector3) => v.clone().sub(n.clone().multiplyScalar(2 * v.clone().sub(c).dot(n)));
+    for (const [, f, wc, wn] of act) {
+      if (!f.plMat) {
+        f.cubeMat = f.mesh.material as THREE.Material;
+        f.plRt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: 2 });
+        const U = f.plU = { uMir: { value: f.plRt.texture }, uMirMat: { value: new THREE.Matrix4() } };
+        const m = f.plMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+        m.name = 'Mirror_Planar';
+        m.onBeforeCompile = (sh) => {
+          Object.assign(sh.uniforms, U);
+          sh.vertexShader = 'uniform mat4 uMirMat;\nvarying vec4 vMirUv;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvMirUv = uMirMat * modelMatrix * vec4(transformed, 1.0);');
+          // silvered glass: a touch of green-grey and a slightly lower reflectance than the room itself
+          sh.fragmentShader = 'uniform sampler2D uMir;\nvarying vec4 vMirUv;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
+            'vec4 diffuseColor = vec4( textureLod( uMir, vMirUv.xy / vMirUv.w, 0.0 ).rgb * vec3( 0.90, 0.93, 0.92 ), opacity );');
+        };
+        m.customProgramCacheKey = () => 'mirpl';
+      } else if (f.plRt!.width !== w || f.plRt!.height !== h) f.plRt!.setSize(w, h);
+      const rp = refl(p, wn, wc), rl = refl(look, wn, wc), ru = up.clone().sub(wn.clone().multiplyScalar(2 * up.dot(wn)));
+      rc.position.copy(rp); rc.up.copy(ru); rc.lookAt(rl);
+      rc.near = cam.near; rc.far = cam.far; rc.updateMatrixWorld();
+      rc.projectionMatrix.copy(cam.projectionMatrix); rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
+      f.plU!.uMirMat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
+      // keep only what is in front of the glass (not the wall it hangs on)
+      r.clippingPlanes = [new THREE.Plane(wn.clone(), -wn.dot(wc) - 2)];
+      r.setRenderTarget(f.plRt!); r.clear(); r.render(this.scene, rc);
+      f.mesh.material = f.plMat;
+    }
+    r.setRenderTarget(prev); r.clippingPlanes = clip;
+    this.mirrorFaces.forEach((m, i) => { m.mesh.visible = shown[i]; }); glass.forEach(([g, m]) => { g.material = m; });
+    // a planar face shows straight away, even before its cube capture
+    for (const [, f] of act) f.mesh.visible = true;
+    this.reflU.uReflOn.value = floorOn;
+  }
+
   private _clearModel(): void {
     this.refl.floors = [];
-    this.mirrorFaces.forEach((f) => { f.rt.dispose(); (f.mesh.material as THREE.Material).dispose(); }); this.mirrorFaces = []; this.mirrorMeshes = [];
+    this.mirrorFaces.forEach((f) => { f.rt.dispose(); (f.cubeMat || f.mesh.material as THREE.Material).dispose(); f.plMat?.dispose(); f.plRt?.dispose(); }); this.mirrorFaces = []; this.mirrorMeshes = [];
     this.root.traverse((o) => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
     Object.values(this.materials).forEach((m) => m.dispose());
     this.root.clear(); this.dimGroup.clear();
