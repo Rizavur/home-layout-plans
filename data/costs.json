@@ -10232,11 +10232,11 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Tall larder with microwave beside the kitchen opening",
-     "qty": 2.0,
+     "item": "Tall larder with microwave by the yard door",
+     "qty": 2.8,
      "unit": "ft",
      "rate": 270,
-     "amount": 540,
+     "amount": 756,
      "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
      "note": ""
     },
@@ -10442,31 +10442,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (31 m + 32 m)",
-     "qty": 62.7,
+     "item": "LED strips: coves and carpentry (31 m + 29 m)",
+     "qty": 59.8,
      "unit": "m",
      "rate": 12,
-     "amount": 752,
+     "amount": 718,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 62.7,
+     "qty": 59.8,
      "unit": "m",
      "rate": 9,
-     "amount": 564,
+     "amount": 538,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 31.9,
+     "qty": 29.1,
      "unit": "m",
      "rate": 10,
-     "amount": 319,
+     "amount": 291,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -10918,7 +10918,7 @@
      "note": ""
     }
    ],
-   "reno_total": 73823,
+   "reno_total": 73951,
    "optional_total": 10417,
    "furn_total": 29033
   }
@@ -10997,11 +10997,11 @@
    "optional": 10417
   },
   "j": {
-   "reno": 73823,
+   "reno": 73951,
    "items": 29033,
    "appliances": 8091,
    "furniture": 20942,
-   "total": 102856,
+   "total": 102984,
    "optional": 10417
   }
  }

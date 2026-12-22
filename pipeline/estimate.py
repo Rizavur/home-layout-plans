@@ -169,7 +169,7 @@ def estimate(key):
     add('Tiling & masonry', 'Brick partition with alcove at common bathroom', 'cb_wall')
     add('Tiling & masonry', 'Overlay master bathroom floor', 'mb_overlay')
     counter = has('KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back')
-    open_k = counter or has('Kitchen_Tall_Larder_with_Microwave_beside_Pocket_Door')
+    open_k = counter or has('Kitchen_Pocket_Door_Lining')
     if open_k:
         add('Tiling & masonry', 'Remove kitchen front wall for the open kitchen (needs HDB approval)', 'hack_wall')
 
@@ -226,7 +226,7 @@ def estimate(key):
     if 'Dryer_under_Yard_Counter' in by:
         add('Kitchen & yard', 'Dryer under the yard counter: socket + condensate hose', 'dryer_point')
     if open_k and not counter:                                   # Plan J: no island; tall larder beside the pocket door
-        add('Kitchen & yard', 'Tall larder with microwave beside the kitchen opening', 'tall', L(by['Kitchen_Tall_Larder_with_Microwave_beside_Pocket_Door']))
+        add('Kitchen & yard', 'Tall larder with microwave by the yard door', 'tall', L(by['Kitchen_Tall_Larder_with_Microwave_by_Yard_Door']))
     elif open_k:
         add('Kitchen & yard', 'Counter facing dining, half height', 'half', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))
         add('Kitchen & yard', 'Sintered stone top for the counter', 'sint_top', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))

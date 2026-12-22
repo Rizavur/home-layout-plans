@@ -810,7 +810,11 @@ export class Viewer {
 			vec3 b = wn.z > 0.0 ? texture(uPrb2, tc).rgb : texture(uPrb3, tc).rgb;
 			vec3 c = wn.y > 0.0 ? texture(uPrb4, tc).rgb : texture(uPrb5, tc).rgb;
 			vec3 prb = (wn.x * wn.x * a * a + wn.z * wn.z * b * b + wn.y * wn.y * c * c) * uPrbEmax;
-			irradiance = irradiance * (1.0 - uBake) + prb * uLmGain * uBake;
+			vec3 prbI = prb * uLmGain;
+			// probes beside a window see the sky straight on and over-light the wall next to it: roll the highlights off
+			float prbL = dot( prbI, vec3( 0.2126, 0.7152, 0.0722 ) );
+			if ( prbL > 3.0 ) { float prbC = 3.0 + ( prbL - 3.0 ) / ( 1.0 + ( prbL - 3.0 ) / 2.0 ); prbI *= prbC / prbL; }
+			irradiance = irradiance * (1.0 - uBake) + prbI * uBake;
 		}`).replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
       sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform vec3 uPrbO, uPrbStep, uPrbN;\nuniform float uPrbEmax;\n'
         + 'uniform highp sampler3D uPrb0, uPrb1, uPrb2, uPrb3, uPrb4, uPrb5;\nvarying vec3 vPrbW;\n'
@@ -831,7 +835,10 @@ export class Viewer {
       Object.assign(sh.uniforms, U);
       const maps = THREE.ShaderChunk.lights_fragment_maps
         .replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;',
-          'irradiance *= 1.0 - uBake;\n\t\tvec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.rgb * uLmEmax * uLmGain * uBake;')
+          'irradiance *= 1.0 - uBake;\n\t\tvec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.rgb * uLmEmax * uLmGain * uBake;'
+            // walls right beside a window bake far brighter than the room around them and burn out to flat white:
+            // above a knee the baked light is rolled off softly (hue kept), the way a camera's highlights shoulder
+            + '\n\t\t{ float lmL = dot( lightMapIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ); if ( lmL > 3.5 ) { float lmC = 3.5 + ( lmL - 3.5 ) / ( 1.0 + ( lmL - 3.5 ) / 2.5 ); lightMapIrradiance *= lmC / lmL; } }')
         .replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
       sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform float uLmEmax;\n' + sh.fragmentShader.replace('#include <lights_fragment_maps>', maps);
       if (floor) this._floorReflect(sh);
@@ -1038,7 +1045,7 @@ export class Viewer {
     for (const L of this.nightLights) { L.intensity = n ? 0.9 : 0; L.visible = n; }
     for (const m of Object.values(this.materials)) m.envMapIntensity = n ? 0.08 : 1.05;
     this.bakeU.uBake.value = n ? 0 : 1;          // night: the lightmap is daylight
-    for (const m of this.emissive) m.emissiveIntensity = n ? 2.4 : 0.35;
+    for (const m of this.emissive) m.emissiveIntensity = n ? 2.4 : 0.22;   // by day the strips read as a soft line, not a glare
     this.renderer.toneMappingExposure = n ? 1.25 : 1.0;
     this.renderer.shadowMap.needsUpdate = true;
     this._buildLabels();

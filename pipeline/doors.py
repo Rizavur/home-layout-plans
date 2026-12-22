@@ -56,7 +56,7 @@ NEW_MATS = {HANDLE_MAT: {'c': [52, 54, 57], 'a': 1.0, 'e': False}}
 
 
 GLASS_SETS = [(4940, 7240, 4, '+x'), (3990, 4939, 2, '-x')]     # open-kitchen bi-folds: run, panels, stacking end
-GLASS_SETS_BY_PLAN = {'j': ([(3990, 5639, 4, '+x')], 6750)}      # Plan J: one collapsible door folding into its pocket
+GLASS_SETS_BY_PLAN = {'j': ([(3990, 7399, 8, '-x')], 6750)}      # Plan J: one collapsible door folding into its pocket
 GLASS_YC, GLASS_FOLD = 6750, math.radians(86)
 
 
