@@ -95,7 +95,7 @@ MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofa and loveseat', (5300, 4400, 1650), (300, 1300, 700), 88, ''),
  ('Living – TV wall', (3900, 2670, 1350), (290, 2670, 950), 75, ''),
- ('Living – from the window', (2000, 1700, 1500), (4800, 3900, 700), 85, ''),
+ ('Living – from the window', (2700, 1650, 1500), (4800, 3900, 700), 85, ''),   # clear of the floor lamp at (2050, 1750)
  ('Dining – table for 6', (3700, 4100, 1550), (1200, 5100, 700), 75, ''),
  ('Dining – from the shelter side', (1700, 6150, 1600), (1900, 3300, 900), 85, ''),
  ('Hall – from the foyer', (2700, 6900, 1600), (2700, 3000, 1000), 85, ''),

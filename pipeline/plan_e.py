@@ -12,7 +12,7 @@ def build(c):
     it = c.item('Living_Round_Coffee_Table_Travertine', 'Furniture')
     cx, cy = 3030, 3350          # oval 1600 x 800: about 650 mm from both facing sofas, walkway to the dining kept
     P.ppebble(c, it, cx, cy, 800, 400, 0.7, 400, 'traver', 'walnut', True)
-    CYL(it, cx + 120, cy - 60, 90, 400, 450, 'ceramic', 20); B(it, cx - 200, cx + 20, cy - 40, cy + 120, 400, 440, 'artbg')
+    P.bowl(c, it, cx + 120, cy - 60, 400, 100, 48); B(it, cx - 200, cx + 20, cy - 40, cy + 120, 400, 440, 'artbg')
     # angled corner TV wall with full-height storage behind the TV (fixed to west wall; free-standing 50 mm off the shelter wall)
     X2, Y1, YS = 2222, 4511, 6250
     ang = math.degrees(math.atan2(YS - Y1, X2 - 290)); L = math.hypot(X2 - 290, YS - Y1)

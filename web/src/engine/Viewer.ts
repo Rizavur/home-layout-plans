@@ -815,6 +815,7 @@ export class Viewer {
       }
     }
     if (m.e) { mat.emissive = colour.clone(); mat.emissiveIntensity = 0.35; this.emissive.push(mat); } else this._probeLit(mat);
+    if (m.e && mat.map && /Onyx/.test(name)) mat.emissiveMap = mat.map;   // backlit stone: the veins show in the glow too
     this.materials[name] = mat;
     return mat;
   }

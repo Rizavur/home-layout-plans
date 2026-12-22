@@ -27,6 +27,7 @@ SETS = {
     'quartz': ('acg:Tiles043', 0.6, False),
     'sintered': ('acg:Marble014', 0.9, False),
     'boucle': ('acg:Fabric066', 1.3, True),
+    'onyx': ('acg:Onyx015', 1.1, False),
 }
 
 

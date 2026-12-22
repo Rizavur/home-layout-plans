@@ -277,17 +277,18 @@ def painting(c, it, axis, plane, side, a0, a1, z0, z1, mat='artm'):
             c.PR3(it, pts, (0, vy, 0), (1, 0, 0), (0, 0, 1), (0, side, 0), 0, 2, 'gold')
 
 def pillow(c, it, cx, cy, w, d, z0, h, m, along='y'):
-    """Soft pillow with a rounded, lens-like profile: footprint w (across bed) x d, height h."""
-    if along == 'y':
-        base = c.RRECT(cx - d / 2, cx + d / 2, cy - w / 2, cy + w / 2, min(w, d) * 0.42, 6)
-    else:
-        base = c.RRECT(cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, min(w, d) * 0.42, 6)
-    n = 6; R = min(w, d) * 0.45
-    for i in range(n):
-        t0 = i / float(n); t1 = (i + 1) / float(n)
-        ins = R * (1 - math.sqrt(max(0.0, 1 - t0 * t0)))
-        poly = base if ins < 0.5 else c.inset(base, ins)
-        c.PRZ(it, poly, z0 + h * (1 - math.cos(t0 * math.pi / 2)) * 0 + h * t0, z0 + h * t1, m)
+    """Soft pillow: one smooth surface, flattened where it rests on the mattress, full at mid-height, rounded over the top.
+    Footprint w (across the bed) x d, height h."""
+    hw, hd = (d / 2.0, w / 2.0) if along == 'y' else (w / 2.0, d / 2.0)
+    R = min(w, d) * 0.45
+    prof = [(0.00, 0.30), (0.10, 0.08), (0.30, 0.0), (0.50, 0.03), (0.68, 0.14), (0.82, 0.32), (0.92, 0.55), (0.98, 0.80), (1.0, 0.97)]
+    rings = []
+    for (t, f) in prof:
+        ins = R * f
+        r = max(6.0, min(hw, hd) * 0.84 - ins * 0.6)
+        poly = c.RRECT(cx - hw + ins, cx + hw - ins, cy - hd + ins, cy + hd - ins, min(r, min(hw, hd) - ins - 1), 6)
+        rings.append([(q[0], q[1], z0 + h * t) for q in poly])
+    sweep(it, rings, m)
 
 def bed2(c, it, x0, x1, y0, y1, head, npil, deco=True):
     f = _sty('bed')

@@ -40,7 +40,7 @@ def build(c):
     CYL(it, 520, 1860, 85, 500, 780, 'ceramic', 20); CYL(it, 530, 3275, 55, 500, 640, 'sculpt', 16)
     it = c.item('Living_L_Sofa_Boucle_with_Chaise', 'Furniture'); c.sofa2(it, '-x', 4420, 2745, 2390, 1000, 3, False, True, (-1195, -395, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))
     it = c.item('Living_Loveseat_by_Window', 'Furniture'); c.sofa2(it, '+y', 3100, 2250, 1600, 820, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
-    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3080, 3050, 420, 360, 0.7, 400, 'traver', 'walnut', True)   # ~450 mm from the loveseat, a hand's width from the chaise
+    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 2830, 3050, 420, 360, 0.7, 400, 'traver', 'walnut', True)   # ~420 mm from the loveseat and ~330 mm clear of the chaise
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1050, 1950, 'artm')
     K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 5150, 1700)
@@ -65,8 +65,8 @@ def build(c):
     # ---- Helper's mattress in the service yard: JIJI.SG OKEMIA foldable mattress, 700 x 1800 x 50 mm in four 450 mm
     # sections, with its pillow. By day it folds to 700 x 450 x 200 and stands under the counter beside the dryer.
     it = c.item('Yard_Foldable_Mattress_Folded_under_Counter', 'Yard_Mattress_Day')
-    for k in range(4): P.soft_slab(c, it, c.RRECT(8590, 9285, 7000, 7450, 25, 3), k * 50, k * 50 + 49, 'matf', 15, 2)
-    P.soft_slab(c, it, c.RRECT(8640, 9235, 7040, 7400, 60, 4), 200, 300, 'linen2', 40, 3)
+    for k in range(4): P.soft_slab(c, it, c.RRECT(8560, 9255, 7000, 7450, 25, 3), k * 50, k * 50 + 49, 'matf', 15, 2)   # clear of the hose on the east skirting
+    P.soft_slab(c, it, c.RRECT(8610, 9205, 7040, 7400, 60, 4), 200, 300, 'linen2', 40, 3)
     def okemia(it, x0, x1, y0, pillow_at_y0):
         y1 = y0 + 1800
         for k in range(4):
@@ -82,10 +82,10 @@ def build(c):
     y1 = 8688
     for k in range(4):
         a, b = y1 - (k + 1) * 450 + (2 if k < 3 else 0), y1 - k * 450 - (2 if k else 0)
-        P.soft_slab(c, it, c.RRECT(8628, 9290, max(a, 7008), b, 25, 3), 0, 50, 'matf', 15, 2)
-    c.B(it, 8640, 9278, 6958, 7008, 0, 115, 'matf')                                              # the end turned up at the wall
-    P.soft_slab(c, it, c.RRECT(8688, 9230, y1 - 380, y1 - 30, 60, 4), 50, 160, 'linen2', 45, 3)  # pillow at the washer
-    P.soft_slab(c, it, c.RRECT(8660, 9260, 7010, 7900, 40, 4), 50, 100, 'duvet', 20, 2)
+        P.soft_slab(c, it, c.RRECT(8598, 9258, max(a, 7008), b, 25, 3), 0, 50, 'matf', 15, 2)
+    c.B(it, 8610, 9250, 6980, 7008, 0, 115, 'matf')                                              # the end turned up at the wall
+    P.soft_slab(c, it, c.RRECT(8658, 9200, y1 - 380, y1 - 30, 60, 4), 50, 160, 'linen2', 45, 3)  # pillow at the washer
+    P.soft_slab(c, it, c.RRECT(8630, 9230, 7010, 7900, 40, 4), 50, 100, 'duvet', 20, 2)
     # Washer and dryer stacked in the corner: the stack leaves 1675 mm from the north wall, 125 mm short of the 1800 mm
     # mattress, so its last section folds up against the stack. Head under the counter.
     it = c.item('Yard_Mattress_700x1800_Head_under_Counter_Last_Section_Folded', 'Yard_Mattress_Night')
@@ -112,7 +112,7 @@ VIEWS = VC.HEAD + [
  ('Dining – table for 8 outside kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
- ('Bedroom 3 study – from window side', (7000, 1450, 1650), (6800, 3400, 900), 85, '', 'open'),
+ ('Bedroom 3 study – from window side', (8300, 650, 1700), (6500, 2700, 800), 85, '', 'open'),   # window corner, across the desks to the door
  ('Yard – washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
  ('Yard – dryer under the counter', (8700, 8600, 1500), (8250, 7100, 450), 80, ''),
  ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),

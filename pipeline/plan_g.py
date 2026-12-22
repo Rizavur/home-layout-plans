@@ -49,6 +49,9 @@ def build(c):
     it = c.item('Maid_Room_Single_Bed', 'Furniture'); P.bed2(c, it, 300, 1300, 2290, 4290, '+y', 1)
     it = c.item('Maid_Room_Wardrobe', 'Furniture'); c.cabinet(it, '-x', 1450, 2450, 1380, 600, 0, 2550, 2, K.WM, 100, None, 'bar', hm='gold')
     it = c.item('Maid_Room_Wall_Shelf_and_Hooks', 'Furniture'); B(it, 290, 520, 1600, 2150, 1100, 1125, 'walnut')
+    for y in (1660, 2075): B(it, 290, 470, y, y + 15, 1040, 1100, 'gold'); B(it, 290, 300, y, y + 15, 960, 1100, 'gold')   # brackets fixed to the wall
+    B(it, 310, 500, 1630, 1655, 1125, 1345, 'artbg'); B(it, 310, 495, 1658, 1683, 1125, 1320, 'walnut'); B(it, 310, 505, 1686, 1708, 1125, 1355, 'artbg')   # a few books
+    P.vase(it, 420, 1900, 1125, 55, 170); P.bowl(c, it, 410, 2070, 1125, 70, 35)
     for y in (3550, 3750, 3950): CYL(it, 1975, y, 12, 1600, 1610, 'gold', 8)
     it = c.item('Aircon_Maid_Room', 'Aircon'); P.aircon2(c, it, 'x', 1980, -1, 2550, 3350, 2230)
     K.curtain_set(c, 'Curtains_Maid_Room', 'Curtains_Maid_Room', 290, 1980, ((1395, 1430), (1445, 1490)), 2540, 20)
