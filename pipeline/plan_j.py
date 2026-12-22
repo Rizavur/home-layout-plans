@@ -41,6 +41,28 @@ def cloud_sofa(c, it, face, cx, cy, W, D, chaise=None):
         P.soft_slab(c, it, LP(T, RRECT(a0 + 15, a1 - 15, -30, dep - 15, 90, 6)), 330, 480, 'sofa2', 70, 4)
 
 
+SOFA_FRONT = 3650          # sofa seat front (x); its back is 1000 mm further east, leaving about 0.9 m behind it
+
+
+def straight_cloud_sofa(c, it, x_front, cy, W, D):
+    """Straight, deep cloud 3-seater facing the TV (-x): recessed plinth, plump base, thick rounded arms at both ends,
+    three seat cushions and pillowy back cushions, two scatter cushions."""
+    T = c.LF('-x', x_front, cy); LP, RRECT = c.LP, c.RRECT              # seat front at x_front, back D further east
+    u0, u1 = -W / 2.0, W / 2.0
+    c.PRZ(it, LP(T, RRECT(u0 + 60, u1 - 60, -D + 60, -60, 40, 4)), 0, 110, 'cloudb')
+    P.soft_slab(c, it, LP(T, RRECT(u0, u1, -D, 0, 110, 6)), 110, 330, 'sofa', 60, 3)
+    P.soft_slab(c, it, LP(T, RRECT(u0 + 250, u1 - 250, -D, -D + 250, 100, 6)), 330, 640, 'sofa', 90, 3)
+    for (a0, a1) in ((u0, u0 + 260), (u1 - 260, u1)):
+        P.soft_slab(c, it, LP(T, RRECT(a0, a1, -D, 0, 130, 6)), 110, 600, 'sofa', 120, 4)
+    n = 3; L = (u1 - 260 - (u0 + 260)) / n
+    for i in range(n):
+        a = u0 + 260 + 8 + i * L
+        P.soft_slab(c, it, LP(T, RRECT(a, a + L - 16, -D + 240, -20, 90, 6)), 330, 480, 'sofa2', 70, 4)
+        P.soft_slab(c, it, LP(T, RRECT(a + 10, a + L - 26, -D + 40, -D + 330, 120, 6)), 470, 820, 'sofa2', 120, 4)
+    for (u, m) in ((u0 + 420, 'sofa2'), (u1 - 420, 'linen2')):
+        P.soft_slab(c, it, LP(T, RRECT(u - 210, u + 210, -D + 300, -D + 440, 70, 6)), 480, 880, m, 90, 4)
+
+
 def warm_chair(c, it, cx, cy, back):
     """Cream upholstered dining chair with a wrap-round back and a walnut frame."""
     bd = {'-y': (0, -1), '+y': (0, 1), '-x': (-1, 0), '+x': (1, 0)}[back]
@@ -62,23 +84,26 @@ def build(c):
     K.fixtures(c)
     # ---- v13 hall joinery (rebuilt from its dimensions) ----
     it = c.item('TV_Feature_Wall_Plain_Panel_with_LED_Slots', 'Furniture')
-    B(it, 250, 300, 1700, 3500, 0, 2650, 'wwpanel')                                   # panel 50 mm proud of the wall
-    for (y0, y1) in ((1672, 1688), (3512, 3528)): B(it, 250, 258, y0, y1, 470, 2640, 'led')   # vertical slots wash light onto the panel edges
+    B(it, 250, 300, 1800, 3500, 0, 2650, 'wwpanel')                                   # panel 50 mm proud of the wall, centred on the TV
+    for (y0, y1) in ((1772, 1788), (3512, 3528)): B(it, 250, 258, y0, y1, 470, 2640, 'led')   # vertical slots wash light onto the panel edges
     it = c.item('Joinery_TV_Wall_Tall_Cabinet_and_Display_Bay', 'Furniture')
     # rounded end beside the TV wall: a full-height bullnose post instead of a sharp exposed corner
     RE = 150                                                                        # soft, generous radius as in the reference
     end = [(250, 3538), (650 - RE, 3538)] + ARC(650 - RE, 3538 + RE, RE, -90, 0, 14)[1:] + [(650, 3700), (250, 3700)]
     PRZ(it, P._offset(end, -60), 0, 100, K.WM); P.soft_slab(c, it, end, 100, 2650, K.WM, 8, 3, False)   # plinth set back 60 like the cabinets'
     B(it, 646, 652, 3700, 3704, 100, 2650, 'reveal')
-    c.cabinet(it, '+x', 3704, 4500, 650, 400, 0, 2650, 2, K.WM, 100, [2250], None)
+    # as in the reference: the open niche with its plant sits right beside the TV console, tall doors follow
+    N0, N1 = 3704, 4204
+    c.cabinet(it, '+x', N1, 5000, 650, 400, 0, 2650, 2, K.WM, 100, [2250], None)
     c.cabinet(it, '+x', 5000, 5842, 650, 400, 0, 2650, 2, K.WM, 100, [2250], None)   # runs on into the corner box
-    B(it, 250, 590, 4500, 5000, 0, 100, K.WM); B(it, 250, 650, 4500, 5000, 100, 900, K.WM);   # display bay sits on the same plinth
-    B(it, 250, 650, 4500, 5000, 2250, 2650, K.WM); B(it, 250, 270, 4500, 5000, 900, 2250, 'wwniche')
-    for z in (900, 1350): B(it, 270, 650, 4500, 5000, z, z + 25, K.WM); B(it, 280, 640, 4510, 4520, z + 445 - 6, z + 445, 'led')
-    P.vase(it, 450, 4750, 925, 70, 220)
+    B(it, 250, 590, N0, N1, 0, 100, K.WM); c.cabinet(it, '+x', N0, N1, 650, 400, 100, 900, 2, K.WM, 0, None, None)   # drawers under the niche
+    B(it, 250, 650, N0, N1, 2250, 2650, K.WM); B(it, 250, 270, N0, N1, 900, 2250, 'wwniche')
+    for z in (900, 1350): B(it, 270, 650, N0, N1, z, z + 25, K.WM); B(it, 280, 640, N0 + 10, N0 + 20, z + 445 - 6, z + 445, 'led')
+    NY = (N0 + N1) / 2
+    P.vase(it, 450, NY, 925, 70, 220)
     for k in range(9):                                                                  # a small leafy branch in the vase
-        a = 2 * math.pi * k / 9.0; P.tube(it, [(450, 4750, 1120), (450 + 90 * math.cos(a), 4750 + 90 * math.sin(a), 1250 + 40 * (k % 3))], 4, 'plant', 5)
-    P.bowl(c, it, 450, 4750, 1375, 80, 40)
+        a = 2 * math.pi * k / 9.0; P.tube(it, [(450, NY, 1120), (450 + 90 * math.cos(a), NY + 90 * math.sin(a), 1250 + 40 * (k % 3))], 4, 'plant', 5)
+    P.bowl(c, it, 450, NY, 1375, 80, 40)
     # ---- the run along the shelter side: inside corner closed with a slim filler, one rounded outside corner at the foyer
     it = c.item('Joinery_Living_Tall_Cabinets_with_Rounded_Corner', 'Furniture')
     B(it, 250, 590, 5842, 6300, 0, 100, K.WM); B(it, 250, 650, 5842, 6300, 100, 2650, K.WM)   # blind corner box (reached from neither side), on the plinth
@@ -95,19 +120,20 @@ def build(c):
     B(it, 1848, 1852, 5838, 5842, 100, 2650, 'reveal')
     B(it, 2082, 2090, 6230, 6290, 120, 2600, 'led')                                   # light line down the rounded end, as at the entrance
     # ---- Living (A layout, TV on the seamless marble wall) ----
-    it = c.item('TV_65_inch', 'Furniture'); B(it, 300, 330, 1880, 3320, 1000, 1810, 'screen')
+    it = c.item('TV_65_inch', 'Furniture'); B(it, 300, 330, 1930, 3370, 1000, 1810, 'screen')   # centred on the panel and the sofa
     it = c.item('TV_Console_Floating_Greige_Drawers', 'Furniture')
-    c.cabinet(it, '+x', 1560, 3520, 760, 460, 0, 440, 5, K.WM, 140, None, None)      # low drawers on a recessed plinth: it seems to float
-    B(it, 300, 770, 1552, 3528, 440, 460, K.WM)
-    B(it, 560, 580, 1600, 3480, 134, 140, 'led')                                      # glow under the console
+    c.cabinet(it, '+x', 1510, 3530, 760, 460, 0, 440, 5, K.WM, 140, None, None)      # from the window corner to the tall cabinets, as in the reference
+    B(it, 300, 770, 1502, 3534, 440, 460, K.WM)
+    B(it, 560, 580, 1550, 3480, 134, 140, 'led')                                      # glow under the console
     B(it, 420, 560, 2000, 2030, 460, 660, 'artbg'); B(it, 420, 560, 2034, 2060, 460, 640, 'walnut'); P.vase(it, 520, 2200, 460, 45, 120)   # a couple of books, a small vase
     B(it, 380, 470, 3300, 3380, 460, 520, 'white')                                    # little clock
-    it = c.item('Living_Cloud_Sofa_with_Chaise', 'Furniture'); cloud_sofa(c, it, '-x', 4420, 2745, 2390, 1050, (-1195, -395, 800))
+    it = c.item('Living_Cloud_Sofa_3_Seater', 'Furniture'); straight_cloud_sofa(c, it, SOFA_FRONT, 2675, 2250, 1000)
     it = c.item('Living_Coffee_Table_Organic_Stone_Walnut', 'Furniture')
-    top = P.blob(2900, 3000, 470, 330, 0.9, 0.12, 56)
+    TX, TY = 2820, 2650                                                                # kidney table, long side along the sofa, on the TV's centre line
+    top = P.blob(TX, TY, 330, 470, 0.9, 0.12, 56)
     P.soft_slab(c, it, top, 360, 400, 'stonec', 12, 2)
-    for (dx, dy) in ((-170, -40), (190, 60)): c.PRZ(it, RRECT(2900 + dx - 60, 2900 + dx + 60, 3000 + dy - 120, 3000 + dy + 120, 40, 4), 0, 360, 'walnut')
-    B(it, 2980, 3160, 2950, 3080, 400, 430, 'artbg'); B(it, 2990, 3150, 2960, 3070, 430, 448, 'white')   # two books on the table
+    for (dx, dy) in ((-40, -170), (60, 190)): c.PRZ(it, RRECT(TX + dx - 120, TX + dx + 120, TY + dy - 60, TY + dy + 60, 40, 4), 0, 360, 'walnut')
+    B(it, TX - 60, TX + 70, TY - 140, TY + 40, 400, 430, 'artbg'); B(it, TX - 50, TX + 60, TY - 130, TY + 30, 430, 448, 'white')   # two books on the table
     K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
     it = c.item('False_Ceiling_Living_Flat_with_Curtain_Cove', 'False_Ceiling')
     SLABH(it, [(296, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (650, 4400), (650, 3538), (296, 3538)],
@@ -208,7 +234,10 @@ GROUPS = [KITCHEN_OPEN_FIRST,
 GROUPS = GROUPS + [VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
+ ('Living – from the entrance corridor', (2900, 7900, 1550), (3700, 1500, 1000), 66, ''),
+ ('Living – behind the sofa to the TV wall', (5100, 3500, 1550), (300, 2600, 1100), 72, ''),
  ('Living – sofa to the TV wall', (5450, 4200, 1600), (300, 2500, 1100), 80, ''),
+ ('Living – niche beside the TV console', (4300, 1900, 1500), (300, 4100, 1100), 72, ''),
  ('Living – TV wall and console', (3700, 2600, 1350), (300, 2600, 1000), 75, ''),
  ('Living – rounded tall cabinets', (4300, 2300, 1550), (1300, 5500, 1100), 80, ''),
  ('Dining and kitchen from the living room', (3300, 3300, 1500), (7300, 6600, 1000), 75, ''),

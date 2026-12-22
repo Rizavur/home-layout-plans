@@ -86,6 +86,7 @@ F = {
     'heater':     (650, 'Rubine BENE 10FE gas heater $400 + BTO installation $250'),
     'tv75':       (1299, 'LG 75-inch UHD 4K, Harvey Norman'),
     'tv65':       (999, '65-inch UHD 4K TV (estimate)'),
+    'sofa_cloud3': (2499, 'Cloud-style deep 3-seater sofa, ivory fabric (estimate)'),
     'sofa_cloud': (2899, 'Cloud-style modular sofa with chaise, cream fabric (estimate)'),
     'sofa_l':     (2497, 'Castlery Lena L-shape sectional'),
     'sofa_3':     (1199, 'Castlery Adams 3-seater'),
@@ -312,7 +313,7 @@ def estimate(key):
     if has('Dry_Pantry_on_Toilet_Wall_Cabinet_Mirror_Robot_Bay'): buy('Appliances', 'Robot vacuum', 'robot')
     sofas = {'Living_L_Sofa_Boucle_with_Chaise': 'sofa_l', 'Living_L_Sofa_West_Side_Facing_TV': 'sofa_l', 'Living_L_Sofa_on_Bedroom_Wall_Chaise_to_Dining': 'sofa_l',
              'Living_Loveseat_by_Window': 'sofa_2', 'Living_2_Seater_Sofa_by_Window': 'sofa_2', 'Living_3_Seater_Sofa_along_Wall': 'sofa_3',
-             'Lounge_Sofa_outside_Study': 'sofa_3', 'Living_West_Sofa_Facing_East': 'sofa_2', 'Living_East_Long_Sofa_Facing_West': 'sofa_3', 'Living_Cloud_Sofa_with_Chaise': 'sofa_cloud'}
+             'Lounge_Sofa_outside_Study': 'sofa_3', 'Living_West_Sofa_Facing_East': 'sofa_2', 'Living_East_Long_Sofa_Facing_West': 'sofa_3', 'Living_Cloud_Sofa_with_Chaise': 'sofa_cloud', 'Living_Cloud_Sofa_3_Seater': 'sofa_cloud3'}
     for n, k in sofas.items():
         if has(n): buy('Living & dining', n.replace('Living_', '').replace('Lounge_', 'Lounge ').replace('_', ' '), k)
     if has('Living_Window_Seats_x3_Modular'): buy('Living & dining', 'Window seat modules', 'sofa_mod', 3)

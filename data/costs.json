@@ -326,6 +326,10 @@
    "price": 999,
    "source": "65-inch UHD 4K TV (estimate)"
   },
+  "sofa_cloud3": {
+   "price": 2499,
+   "source": "Cloud-style deep 3-seater sofa, ivory fabric (estimate)"
+  },
   "sofa_cloud": {
    "price": 2899,
    "source": "Cloud-style modular sofa with chaise, cream fabric (estimate)"
@@ -10169,10 +10173,10 @@
     {
      "cat": "Carpentry \u2013 living",
      "item": "TV feature wall with console (plain panel with led slots)",
-     "qty": 5.9,
+     "qty": 5.6,
      "unit": "ft",
      "rate": 338,
-     "amount": 1994,
+     "amount": 1893,
      "source": "Q2 #24 $2,700 / 8 ft TV console + backdrop + strip light",
      "note": ""
     },
@@ -10489,20 +10493,20 @@
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (31 m + 29 m)",
-     "qty": 60.1,
+     "qty": 60.2,
      "unit": "m",
      "rate": 12,
-     "amount": 721,
+     "amount": 722,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 60.1,
+     "qty": 60.2,
      "unit": "m",
      "rate": 9,
-     "amount": 541,
+     "amount": 542,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -10722,11 +10726,11 @@
     },
     {
      "cat": "Living & dining",
-     "item": "Cloud Sofa with Chaise",
+     "item": "Cloud Sofa 3 Seater",
      "qty": 1,
-     "price": 2899,
-     "amount": 2899,
-     "source": "Cloud-style modular sofa with chaise, cream fabric (estimate)",
+     "price": 2499,
+     "amount": 2499,
+     "source": "Cloud-style deep 3-seater sofa, ivory fabric (estimate)",
      "note": ""
     },
     {
@@ -10973,9 +10977,9 @@
      "note": ""
     }
    ],
-   "reno_total": 74612,
+   "reno_total": 74513,
    "optional_total": 10417,
-   "furn_total": 29883
+   "furn_total": 29483
   }
  },
  "summary": {
@@ -11052,11 +11056,11 @@
    "optional": 10417
   },
   "j": {
-   "reno": 74612,
-   "items": 29883,
+   "reno": 74513,
+   "items": 29483,
    "appliances": 8091,
-   "furniture": 21792,
-   "total": 104495,
+   "furniture": 21392,
+   "total": 103996,
    "optional": 10417
   }
  }
