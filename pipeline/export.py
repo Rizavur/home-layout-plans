@@ -68,7 +68,8 @@ def build_plan(modname, style='lux', only=None, ceil='wave'):
         lay = cap['layer'] or 'Walls_and_Beams'
         if cap['name'] == 'Beams_Highlight' or cap['name'] == 'Structural_Highlight': continue
         byrgba = {}
-        for (rgba, o, h) in cap['faces']: byrgba.setdefault(rgba, []).append((o, h))
+        fm = getattr(mod, 'FLOOR_MATS', {})
+        for (rgba, o, h) in cap['faces']: byrgba.setdefault(fm.get(rgba[0], rgba), []).append((o, h))
         for rgba, fs in byrgba.items(): add(lay, rgba, fs)
     boxes = []
     for idx, it in enumerate(L['ITEMS']):

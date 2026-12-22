@@ -186,5 +186,24 @@
    "total": 106831,
    "optional": 10417
   }
+ },
+ {
+  "key": "j",
+  "short": "Plan J",
+  "title": "Plan J – Soft greige curves",
+  "bullets": [
+   "One greige laminate on every cabinet, seamless greige floor",
+   "Handleless storage wall with a deep rounded end",
+   "Open kitchen, linear diffuser over the dining side",
+   "Cloud sofa, travertine tables, white shell dining chairs"
+  ],
+  "cost": {
+   "reno": 75092,
+   "items": 29883,
+   "appliances": 8091,
+   "furniture": 21792,
+   "total": 104975,
+   "optional": 10417
+  }
  }
 ]

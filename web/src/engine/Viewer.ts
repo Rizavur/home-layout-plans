@@ -1224,7 +1224,7 @@ export class Viewer {
  *  Higher wins, so a door frame flush with a wall or a trim flush with a cabinet never flickers. */
 function depthRank(layer: string, mat: string): number {
   if (layer === 'Walls_and_Beams' || layer === 'Ceiling' || layer === 'Structural_Highlight' || layer === 'Beams_Highlight') return 0;
-  if (layer === 'Floor') return /Homogeneous|Concrete/.test(mat) ? 0 : 1;
+  if (layer === 'Floor') return /Homogeneous|Concrete|Vinyl_Greige_Seamless$/.test(mat) ? 0 : 1;
   if (layer === 'Partitions' || layer === 'False_Ceiling' || layer === 'Ceiling_Wood' || layer === 'Toilet_Pipe_Boxups') return 1;
   if (layer === 'Doors' || layer === 'Windows' || layer === 'Lighting' || layer === 'Power_Points' || layer === 'LED_Strips') return 3;
   if (/Gold|Steel|Chrome|Brass|LED|Cove|Mirror|Art_|Handle|Shadow_Gap|Cushion|Linen|Diffuser|Grille|Trim|Reveal/.test(mat)) return 3;
