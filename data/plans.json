@@ -22,11 +22,11 @@
    "Closed kitchen, walls kept as built"
   ],
   "cost": {
-   "reno": 77029,
-   "items": 33584,
+   "reno": 77009,
+   "items": 34102,
    "appliances": 8391,
-   "furniture": 25193,
-   "total": 110613,
+   "furniture": 25711,
+   "total": 111111,
    "optional": 10417
   }
  },
@@ -41,11 +41,11 @@
    "Open or closed kitchen with bi-fold glass"
   ],
   "cost": {
-   "reno": 82275,
-   "items": 35595,
+   "reno": 82255,
+   "items": 36113,
    "appliances": 8991,
-   "furniture": 26604,
-   "total": 117870,
+   "furniture": 27122,
+   "total": 118368,
    "optional": 10417
   }
  },
@@ -61,11 +61,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 79266,
-   "items": 34565,
+   "reno": 79247,
+   "items": 35083,
    "appliances": 8991,
-   "furniture": 25574,
-   "total": 113831,
+   "furniture": 26092,
+   "total": 114330,
    "optional": 10417
   }
  },
@@ -81,11 +81,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 77017,
-   "items": 32521,
+   "reno": 76998,
+   "items": 33039,
    "appliances": 8991,
-   "furniture": 23530,
-   "total": 109538,
+   "furniture": 24048,
+   "total": 110037,
    "optional": 10417
   }
  },
@@ -101,11 +101,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 75333,
-   "items": 32718,
+   "reno": 75315,
+   "items": 33236,
    "appliances": 8991,
-   "furniture": 23727,
-   "total": 108051,
+   "furniture": 24245,
+   "total": 108551,
    "optional": 10417
   }
  },
@@ -121,11 +121,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 74495,
-   "items": 34565,
+   "reno": 74475,
+   "items": 35083,
    "appliances": 8991,
-   "furniture": 25574,
-   "total": 109060,
+   "furniture": 26092,
+   "total": 109558,
    "optional": 10417
   }
  },
@@ -141,11 +141,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 83261,
-   "items": 34996,
+   "reno": 83242,
+   "items": 35514,
    "appliances": 8991,
-   "furniture": 26005,
-   "total": 118257,
+   "furniture": 26523,
+   "total": 118756,
    "optional": 10417
   }
  },
@@ -160,11 +160,11 @@
    "Study room by the kitchen, bedroom 3 bed or desks"
   ],
   "cost": {
-   "reno": 77026,
-   "items": 31417,
+   "reno": 77007,
+   "items": 31935,
    "appliances": 8391,
-   "furniture": 23026,
-   "total": 108443,
+   "furniture": 23544,
+   "total": 108942,
    "optional": 10417
   }
  }

@@ -414,6 +414,14 @@
    "price": 350,
    "source": "Mid-range ergonomic chair"
   },
+  "kid_desk": {
+   "price": 329,
+   "source": "Kids study desk 90 x 55 cm with a lamp (estimate)"
+  },
+  "kid_chair": {
+   "price": 189,
+   "source": "Kids ergonomic study chair (estimate)"
+  },
   "monitor": {
    "price": 449,
    "source": "Acer DA271K 27-inch 4K"
@@ -978,31 +986,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (38 m + 24 m)",
-     "qty": 62.3,
+     "item": "LED strips: coves and carpentry (38 m + 23 m)",
+     "qty": 61.7,
      "unit": "m",
      "rate": 12,
-     "amount": 748,
+     "amount": 740,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 62.3,
+     "qty": 61.7,
      "unit": "m",
      "rate": 9,
-     "amount": 561,
+     "amount": 555,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 23.9,
+     "qty": 23.3,
      "unit": "m",
      "rate": 10,
-     "amount": 239,
+     "amount": 233,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -1338,6 +1346,24 @@
      "note": ""
     },
     {
+     "cat": "Bedrooms",
+     "item": "Kids study desk and lamp (bedroom 2)",
+     "qty": 1,
+     "price": 329,
+     "amount": 329,
+     "source": "Kids study desk 90 x 55 cm with a lamp (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Kids study chair (bedroom 2)",
+     "qty": 1,
+     "price": 189,
+     "amount": 189,
+     "source": "Kids ergonomic study chair (estimate)",
+     "note": ""
+    },
+    {
      "cat": "Study",
      "item": "Electric standing desks",
      "qty": 2,
@@ -1491,9 +1517,9 @@
      "note": ""
     }
    ],
-   "reno_total": 77029,
+   "reno_total": 77009,
    "optional_total": 10417,
-   "furn_total": 33584
+   "furn_total": 34102
   },
   "b": {
    "reno": [
@@ -2020,30 +2046,30 @@
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (43 m + 28 m)",
-     "qty": 71.4,
+     "qty": 70.8,
      "unit": "m",
      "rate": 12,
-     "amount": 857,
+     "amount": 850,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 71.4,
+     "qty": 70.8,
      "unit": "m",
      "rate": 9,
-     "amount": 643,
+     "amount": 637,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 28.5,
+     "qty": 27.8,
      "unit": "m",
      "rate": 10,
-     "amount": 285,
+     "amount": 278,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -2406,6 +2432,24 @@
      "note": ""
     },
     {
+     "cat": "Bedrooms",
+     "item": "Kids study desk and lamp (bedroom 2)",
+     "qty": 1,
+     "price": 329,
+     "amount": 329,
+     "source": "Kids study desk 90 x 55 cm with a lamp (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Kids study chair (bedroom 2)",
+     "qty": 1,
+     "price": 189,
+     "amount": 189,
+     "source": "Kids ergonomic study chair (estimate)",
+     "note": ""
+    },
+    {
      "cat": "Study",
      "item": "Electric standing desks",
      "qty": 2,
@@ -2559,9 +2603,9 @@
      "note": ""
     }
    ],
-   "reno_total": 82275,
+   "reno_total": 82255,
    "optional_total": 10417,
-   "furn_total": 35595
+   "furn_total": 36113
   },
   "c": {
    "reno": [
@@ -3097,31 +3141,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (45 m + 27 m)",
-     "qty": 72.5,
+     "item": "LED strips: coves and carpentry (45 m + 26 m)",
+     "qty": 71.9,
      "unit": "m",
      "rate": 12,
-     "amount": 870,
+     "amount": 863,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 72.5,
+     "qty": 71.9,
      "unit": "m",
      "rate": 9,
-     "amount": 653,
+     "amount": 647,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 27.1,
+     "qty": 26.5,
      "unit": "m",
      "rate": 10,
-     "amount": 271,
+     "amount": 265,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -3475,6 +3519,24 @@
      "note": ""
     },
     {
+     "cat": "Bedrooms",
+     "item": "Kids study desk and lamp (bedroom 2)",
+     "qty": 1,
+     "price": 329,
+     "amount": 329,
+     "source": "Kids study desk 90 x 55 cm with a lamp (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Kids study chair (bedroom 2)",
+     "qty": 1,
+     "price": 189,
+     "amount": 189,
+     "source": "Kids ergonomic study chair (estimate)",
+     "note": ""
+    },
+    {
      "cat": "Study",
      "item": "Electric standing desks",
      "qty": 2,
@@ -3619,9 +3681,9 @@
      "note": ""
     }
    ],
-   "reno_total": 79266,
+   "reno_total": 79247,
    "optional_total": 10417,
-   "furn_total": 34565
+   "furn_total": 35083
   },
   "d": {
    "reno": [
@@ -4168,30 +4230,30 @@
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (41 m + 26 m)",
-     "qty": 67.2,
+     "qty": 66.6,
      "unit": "m",
      "rate": 12,
-     "amount": 806,
+     "amount": 799,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 67.2,
+     "qty": 66.6,
      "unit": "m",
      "rate": 9,
-     "amount": 605,
+     "amount": 599,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 26.2,
+     "qty": 25.6,
      "unit": "m",
      "rate": 10,
-     "amount": 262,
+     "amount": 256,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -4518,6 +4580,24 @@
     },
     {
      "cat": "Bedrooms",
+     "item": "Kids study desk and lamp (bedroom 2)",
+     "qty": 1,
+     "price": 329,
+     "amount": 329,
+     "source": "Kids study desk 90 x 55 cm with a lamp (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Kids study chair (bedroom 2)",
+     "qty": 1,
+     "price": 189,
+     "amount": 189,
+     "source": "Kids ergonomic study chair (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
      "item": "Helper foldable mattress (yard)",
      "qty": 1,
      "price": 45,
@@ -4670,9 +4750,9 @@
      "note": ""
     }
    ],
-   "reno_total": 77017,
+   "reno_total": 76998,
    "optional_total": 10417,
-   "furn_total": 32521
+   "furn_total": 33039
   },
   "e": {
    "reno": [
@@ -5178,31 +5258,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (37 m + 25 m)",
-     "qty": 61.9,
+     "item": "LED strips: coves and carpentry (37 m + 24 m)",
+     "qty": 61.3,
      "unit": "m",
      "rate": 12,
-     "amount": 743,
+     "amount": 736,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 61.9,
+     "qty": 61.3,
      "unit": "m",
      "rate": 9,
-     "amount": 557,
+     "amount": 552,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 24.7,
+     "qty": 24.1,
      "unit": "m",
      "rate": 10,
-     "amount": 247,
+     "amount": 241,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -5555,6 +5635,24 @@
      "note": ""
     },
     {
+     "cat": "Bedrooms",
+     "item": "Kids study desk and lamp (bedroom 2)",
+     "qty": 1,
+     "price": 329,
+     "amount": 329,
+     "source": "Kids study desk 90 x 55 cm with a lamp (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Kids study chair (bedroom 2)",
+     "qty": 1,
+     "price": 189,
+     "amount": 189,
+     "source": "Kids ergonomic study chair (estimate)",
+     "note": ""
+    },
+    {
      "cat": "Lighting & fans",
      "item": "Ceiling fans with light",
      "qty": 4,
@@ -5672,9 +5770,9 @@
      "note": ""
     }
    ],
-   "reno_total": 75333,
+   "reno_total": 75315,
    "optional_total": 10417,
-   "furn_total": 32718
+   "furn_total": 33236
   },
   "f": {
    "reno": [
@@ -6181,30 +6279,30 @@
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (41 m + 27 m)",
-     "qty": 68.3,
+     "qty": 67.7,
      "unit": "m",
      "rate": 12,
-     "amount": 820,
+     "amount": 812,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 68.3,
+     "qty": 67.7,
      "unit": "m",
      "rate": 9,
-     "amount": 615,
+     "amount": 609,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 27.3,
+     "qty": 26.7,
      "unit": "m",
      "rate": 10,
-     "amount": 273,
+     "amount": 267,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -6548,6 +6646,24 @@
      "note": ""
     },
     {
+     "cat": "Bedrooms",
+     "item": "Kids study desk and lamp (bedroom 2)",
+     "qty": 1,
+     "price": 329,
+     "amount": 329,
+     "source": "Kids study desk 90 x 55 cm with a lamp (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Kids study chair (bedroom 2)",
+     "qty": 1,
+     "price": 189,
+     "amount": 189,
+     "source": "Kids ergonomic study chair (estimate)",
+     "note": ""
+    },
+    {
      "cat": "Study",
      "item": "Electric standing desks",
      "qty": 2,
@@ -6692,9 +6808,9 @@
      "note": ""
     }
    ],
-   "reno_total": 74495,
+   "reno_total": 74475,
    "optional_total": 10417,
-   "furn_total": 34565
+   "furn_total": 35083
   },
   "g": {
    "reno": [
@@ -7240,31 +7356,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (49 m + 27 m)",
-     "qty": 75.4,
+     "item": "LED strips: coves and carpentry (49 m + 26 m)",
+     "qty": 74.8,
      "unit": "m",
      "rate": 12,
-     "amount": 905,
+     "amount": 898,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 75.4,
+     "qty": 74.8,
      "unit": "m",
      "rate": 9,
-     "amount": 679,
+     "amount": 673,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 26.8,
+     "qty": 26.2,
      "unit": "m",
      "rate": 10,
-     "amount": 268,
+     "amount": 262,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -7627,6 +7743,24 @@
      "note": ""
     },
     {
+     "cat": "Bedrooms",
+     "item": "Kids study desk and lamp (bedroom 2)",
+     "qty": 1,
+     "price": 329,
+     "amount": 329,
+     "source": "Kids study desk 90 x 55 cm with a lamp (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Kids study chair (bedroom 2)",
+     "qty": 1,
+     "price": 189,
+     "amount": 189,
+     "source": "Kids ergonomic study chair (estimate)",
+     "note": ""
+    },
+    {
      "cat": "Study",
      "item": "Electric standing desks",
      "qty": 2,
@@ -7771,9 +7905,9 @@
      "note": ""
     }
    ],
-   "reno_total": 83261,
+   "reno_total": 83242,
    "optional_total": 10417,
-   "furn_total": 34996
+   "furn_total": 35514
   },
   "h": {
    "reno": [
@@ -8269,31 +8403,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (38 m + 24 m)",
-     "qty": 62.2,
+     "item": "LED strips: coves and carpentry (38 m + 23 m)",
+     "qty": 61.6,
      "unit": "m",
      "rate": 12,
-     "amount": 746,
+     "amount": 739,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 62.2,
+     "qty": 61.6,
      "unit": "m",
      "rate": 9,
-     "amount": 560,
+     "amount": 554,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 23.9,
+     "qty": 23.3,
      "unit": "m",
      "rate": 10,
-     "amount": 239,
+     "amount": 233,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -8620,6 +8754,24 @@
      "note": ""
     },
     {
+     "cat": "Bedrooms",
+     "item": "Kids study desk and lamp (bedroom 2)",
+     "qty": 1,
+     "price": 329,
+     "amount": 329,
+     "source": "Kids study desk 90 x 55 cm with a lamp (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Kids study chair (bedroom 2)",
+     "qty": 1,
+     "price": 189,
+     "amount": 189,
+     "source": "Kids ergonomic study chair (estimate)",
+     "note": ""
+    },
+    {
      "cat": "Study",
      "item": "Electric standing desks",
      "qty": 2,
@@ -8773,74 +8925,74 @@
      "note": ""
     }
    ],
-   "reno_total": 77026,
+   "reno_total": 77007,
    "optional_total": 10417,
-   "furn_total": 31417
+   "furn_total": 31935
   }
  },
  "summary": {
   "a": {
-   "reno": 77029,
-   "items": 33584,
+   "reno": 77009,
+   "items": 34102,
    "appliances": 8391,
-   "furniture": 25193,
-   "total": 110613,
+   "furniture": 25711,
+   "total": 111111,
    "optional": 10417
   },
   "b": {
-   "reno": 82275,
-   "items": 35595,
+   "reno": 82255,
+   "items": 36113,
    "appliances": 8991,
-   "furniture": 26604,
-   "total": 117870,
+   "furniture": 27122,
+   "total": 118368,
    "optional": 10417
   },
   "c": {
-   "reno": 79266,
-   "items": 34565,
+   "reno": 79247,
+   "items": 35083,
    "appliances": 8991,
-   "furniture": 25574,
-   "total": 113831,
+   "furniture": 26092,
+   "total": 114330,
    "optional": 10417
   },
   "d": {
-   "reno": 77017,
-   "items": 32521,
+   "reno": 76998,
+   "items": 33039,
    "appliances": 8991,
-   "furniture": 23530,
-   "total": 109538,
+   "furniture": 24048,
+   "total": 110037,
    "optional": 10417
   },
   "e": {
-   "reno": 75333,
-   "items": 32718,
+   "reno": 75315,
+   "items": 33236,
    "appliances": 8991,
-   "furniture": 23727,
-   "total": 108051,
+   "furniture": 24245,
+   "total": 108551,
    "optional": 10417
   },
   "f": {
-   "reno": 74495,
-   "items": 34565,
+   "reno": 74475,
+   "items": 35083,
    "appliances": 8991,
-   "furniture": 25574,
-   "total": 109060,
+   "furniture": 26092,
+   "total": 109558,
    "optional": 10417
   },
   "g": {
-   "reno": 83261,
-   "items": 34996,
+   "reno": 83242,
+   "items": 35514,
    "appliances": 8991,
-   "furniture": 26005,
-   "total": 118257,
+   "furniture": 26523,
+   "total": 118756,
    "optional": 10417
   },
   "h": {
-   "reno": 77026,
-   "items": 31417,
+   "reno": 77007,
+   "items": 31935,
    "appliances": 8391,
-   "furniture": 23026,
-   "total": 108443,
+   "furniture": 23544,
+   "total": 108942,
    "optional": 10417
   }
  }

@@ -108,6 +108,8 @@ F = {
     'bedside':    (449, 'Castlery Vento bedside table'),
     'desk':       (599, 'TTRacing Titus electric standing desk'),
     'chair':      (350, 'Mid-range ergonomic chair'),
+    'kid_desk':   (329, 'Kids study desk 90 x 55 cm with a lamp (estimate)'),
+    'kid_chair':  (189, 'Kids ergonomic study chair (estimate)'),
     'monitor':    (449, 'Acer DA271K 27-inch 4K'),
     'fan':        (299, 'Fanztec 52-inch DC ceiling fan with LED, Courts'),
     'fan_less':   (499, 'Bladeless tower fan (estimate)'),
@@ -318,6 +320,7 @@ def estimate(key):
     buy('Bedrooms', 'Super-single floor bed (bedroom 2)', 'ss_bed'); buy('Bedrooms', 'Super-single mattress', 'ss_mat')
     if has('Maid_Room_Single_Bed'): buy('Bedrooms', 'Single bed frame (maid room)', 'single_bed'); buy('Bedrooms', 'Single mattress (maid room)', 'single_mat')
     buy('Bedrooms', 'Helper tri-fold mattress (shelter)', 'trifold')
+    if has('Bedroom2_Kids_Study_Desk_and_Chair'): buy('Bedrooms', 'Kids study desk and lamp (bedroom 2)', 'kid_desk'); buy('Bedrooms', 'Kids study chair (bedroom 2)', 'kid_chair')
     if has('Yard_Foldable_Mattress_Folded_under_Counter'): buy('Bedrooms', 'Helper foldable mattress (yard)', 'okemia')
     desks = 2 if any(has(n) for n in ('Study_Two_Standing_Desks_on_West_Wall', 'Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Study_Nook_Two_Standing_Desks_on_West_Wall', 'OptA_Study_Two_Standing_Desks')) else 0
     buy('Study', 'Electric standing desks', 'desk', desks); buy('Study', 'Ergonomic chairs', 'chair', desks); buy('Study', '27-inch 4K monitors', 'monitor', desks)
