@@ -10188,6 +10188,16 @@
     },
     {
      "cat": "Carpentry \u2013 living",
+     "item": "Hall tall cabinets with rounded corner",
+     "qty": 6.0,
+     "unit": "ft",
+     "rate": 270,
+     "amount": 1620,
+     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 living",
      "item": "Tall cabinet and display bay beside the TV",
      "qty": 7.0,
      "unit": "ft",
@@ -10424,16 +10434,6 @@
      "rate": 400,
      "amount": 800,
      "source": "Q2 #37 aluminium slide & swing (Q1 $500)",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Kitchen bi-fold glass, black or white opaque (open kitchen)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 2100,
-     "amount": 2100,
-     "source": "Q1 #27 slide & fold aluminium door + window at kitchen entrance",
      "note": ""
     },
     {
@@ -10973,7 +10973,7 @@
      "note": ""
     }
    ],
-   "reno_total": 75092,
+   "reno_total": 74612,
    "optional_total": 10417,
    "furn_total": 29883
   }
@@ -11052,11 +11052,11 @@
    "optional": 10417
   },
   "j": {
-   "reno": 75092,
+   "reno": 74612,
    "items": 29883,
    "appliances": 8091,
    "furniture": 21792,
-   "total": 104975,
+   "total": 104495,
    "optional": 10417
   }
  }

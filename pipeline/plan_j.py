@@ -80,7 +80,7 @@ def build(c):
         a = 2 * math.pi * k / 9.0; P.tube(it, [(450, 4750, 1120), (450 + 90 * math.cos(a), 4750 + 90 * math.sin(a), 1250 + 40 * (k % 3))], 4, 'plant', 5)
     P.bowl(c, it, 450, 4750, 1375, 80, 40)
     # ---- the run along the shelter side: inside corner closed with a slim filler, one rounded outside corner at the foyer
-    it = c.item('Joinery_Living_Tall_Greige_Wall_with_Rounded_End', 'Furniture')
+    it = c.item('Joinery_Living_Tall_Cabinets_with_Rounded_Corner', 'Furniture')
     B(it, 250, 590, 5842, 6300, 0, 100, K.WM); B(it, 250, 650, 5842, 6300, 100, 2650, K.WM)   # blind corner box (reached from neither side), on the plinth
     B(it, 650, 700, 5842, 5862, 100, 2650, K.WM); B(it, 590, 700, 5842, 5902, 0, 100, K.WM)   # filler panel so doors and handles clear
     B(it, 698, 702, 5838, 5842, 100, 2650, 'reveal')
