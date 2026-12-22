@@ -179,11 +179,11 @@
    "Coffee station with a lit niche by the dining table"
   ],
   "cost": {
-   "reno": 76948,
+   "reno": 76471,
    "items": 29883,
    "appliances": 8091,
    "furniture": 21792,
-   "total": 106831,
+   "total": 106354,
    "optional": 10417
   }
  },
@@ -198,11 +198,11 @@
    "Cloud sofa, travertine tables, white shell dining chairs"
   ],
   "cost": {
-   "reno": 74513,
+   "reno": 74928,
    "items": 29483,
    "appliances": 8091,
    "furniture": 21392,
-   "total": 103996,
+   "total": 104411,
    "optional": 10417
   }
  }

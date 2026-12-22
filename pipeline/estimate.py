@@ -190,8 +190,9 @@ def estimate(key):
     add('Carpentry – foyer & shelter', 'Freestanding cabinets inside the shelter (not fixed)', 'tall', L(by['Shelter_Freestanding_Cabinets_not_fixed_to_walls']))
     tvw = [n for n in by if n.startswith('TV_Feature_Wall')]
     if tvw:
-        add('Carpentry – living', 'TV feature wall with console (%s)' % tvw[0].replace('TV_Feature_Wall_', '').replace('_', ' ').lower(), 'tv_feature', L(by[tvw[0]]))
-        add('Carpentry – living', 'Marble-look tile on TV feature wall', 'tile_feature')
+        cons = [L(by[n]) for n in by if n.startswith('TV_Console')]
+        add('Carpentry – living', 'TV feature wall with console (%s)' % tvw[0].replace('TV_Feature_Wall_', '').replace('_', ' ').lower(), 'tv_feature', max([L(by[tvw[0]])] + cons))   # priced on the longer of wall panel and console
+        if 'Plain_Panel' not in tvw[0]: add('Carpentry – living', 'Marble-look tile on TV feature wall', 'tile_feature')
     if has('Living_Corner_TV_Wall_with_Storage_Behind'):
         add('Carpentry – living', 'Angled corner TV wall with console', 'tv_feature', 8.5)
         add('Carpentry – living', 'Full-height storage behind the angled TV wall', 'tall', 8.5)

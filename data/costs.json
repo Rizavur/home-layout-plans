@@ -9150,21 +9150,11 @@
     {
      "cat": "Carpentry \u2013 living",
      "item": "TV feature wall with console (plain panel with led slots)",
-     "qty": 5.9,
+     "qty": 6.5,
      "unit": "ft",
      "rate": 338,
-     "amount": 1994,
+     "amount": 2197,
      "source": "Q2 #24 $2,700 / 8 ft TV console + backdrop + strip light",
-     "note": ""
-    },
-    {
-     "cat": "Carpentry \u2013 living",
-     "item": "Marble-look tile on TV feature wall",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 680,
-     "amount": 680,
-     "source": "Q2 #24aa marble-look tile on the feature wall",
      "note": ""
     },
     {
@@ -9964,7 +9954,7 @@
      "note": ""
     }
    ],
-   "reno_total": 76948,
+   "reno_total": 76471,
    "optional_total": 10417,
    "furn_total": 29883
   },
@@ -10173,21 +10163,11 @@
     {
      "cat": "Carpentry \u2013 living",
      "item": "TV feature wall with console (plain panel with led slots)",
-     "qty": 5.6,
+     "qty": 14.2,
      "unit": "ft",
      "rate": 338,
-     "amount": 1893,
+     "amount": 4800,
      "source": "Q2 #24 $2,700 / 8 ft TV console + backdrop + strip light",
-     "note": ""
-    },
-    {
-     "cat": "Carpentry \u2013 living",
-     "item": "Marble-look tile on TV feature wall",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 680,
-     "amount": 680,
-     "source": "Q2 #24aa marble-look tile on the feature wall",
      "note": ""
     },
     {
@@ -10197,16 +10177,6 @@
      "unit": "ft",
      "rate": 270,
      "amount": 1620,
-     "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Carpentry \u2013 living",
-     "item": "Tall cabinet and display bay beside the TV",
-     "qty": 7.0,
-     "unit": "ft",
-     "rate": 270,
-     "amount": 1890,
      "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
      "note": ""
     },
@@ -10492,31 +10462,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (31 m + 29 m)",
-     "qty": 60.2,
+     "item": "LED strips: coves and carpentry (31 m + 32 m)",
+     "qty": 62.7,
      "unit": "m",
      "rate": 12,
-     "amount": 722,
+     "amount": 752,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 60.2,
+     "qty": 62.7,
      "unit": "m",
      "rate": 9,
-     "amount": 542,
+     "amount": 564,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 29.4,
+     "qty": 32.0,
      "unit": "m",
      "rate": 10,
-     "amount": 294,
+     "amount": 320,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -10977,7 +10947,7 @@
      "note": ""
     }
    ],
-   "reno_total": 74513,
+   "reno_total": 74928,
    "optional_total": 10417,
    "furn_total": 29483
   }
@@ -11048,19 +11018,19 @@
    "optional": 10417
   },
   "i": {
-   "reno": 76948,
+   "reno": 76471,
    "items": 29883,
    "appliances": 8091,
    "furniture": 21792,
-   "total": 106831,
+   "total": 106354,
    "optional": 10417
   },
   "j": {
-   "reno": 74513,
+   "reno": 74928,
    "items": 29483,
    "appliances": 8091,
    "furniture": 21392,
-   "total": 103996,
+   "total": 104411,
    "optional": 10417
   }
  }

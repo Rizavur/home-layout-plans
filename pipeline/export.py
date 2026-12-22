@@ -45,7 +45,7 @@ def build_plan(modname, style='lux', only=None, ceil='wave'):
     L['ITEMS'][:] = []
     mod = importlib.import_module(modname)
     mod.build(c)
-    if modname != 'plan_0' and only is None:          # an olive tree in the living room, where the floor is free
+    if modname != 'plan_0' and only is None and not getattr(mod, 'NO_PLANT', False):          # an olive tree in the living room, where the floor is free
         def _faces(it):
             r, p = L['item_faces'](it, st['fns']['vx_mesh'], st['fns']['vx_clusters'])
             return [[(q[0], -q[1], q[2]) for q in f[3]] for fs in list(r.values()) + list(p.values()) for f in fs]   # faces carry y negated
