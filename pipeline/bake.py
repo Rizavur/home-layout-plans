@@ -374,6 +374,7 @@ def main():
                 nx=grid['nx'], ny=grid['ny'], z=[round(z * 1000) for z in grid['z']])
     valid = pv.max(axis=(3, 4)) > 2e-4                                           # inside a wall or a closed cabinet: no light at all
     pv = fill_invalid(pv, valid); pv = smooth_probes(pv); pv = calm_colour(pv)
+    from probes_fix import seal_front; pv = seal_front(grid, pv)             # outdoor light must not leak in at the main door
     pmax = float(np.percentile(pv, 99.5)) * 1.1
     grid['emax'] = round(pmax, 4)
     grid['b64'] = base64.b64encode(np.round(np.sqrt(np.clip(pv / pmax, 0, 1)) * 255).astype(np.uint8).tobytes()).decode()

@@ -816,6 +816,8 @@ export class Viewer {
 			if ( prbL > 3.0 ) { float prbC = 3.0 + ( prbL - 3.0 ) / ( 1.0 + ( prbL - 3.0 ) / 2.0 ); prbI *= prbC / prbL; }
 			// outer face of the kitchen wall: the nearest probes sit inside its cabinets and would paint it black
 			if ( wn.z > 0.7 && vPrbW.z > 9320.0 ) prbI = max( prbI, vec3( 2.4 ) );
+			// outside of the main door wall and the side of the kitchen beside it: daylight (the probes there carry the foyer's light)
+			if ( ( wn.z > 0.7 && vPrbW.z > 8300.0 && vPrbW.x < 3800.0 ) || ( wn.x < -0.7 && vPrbW.z > 8600.0 && vPrbW.x < 4000.0 ) ) prbI = max( prbI, vec3( 2.4 ) );
 			irradiance = irradiance * (1.0 - uBake) + prbI * uBake;
 		}`).replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
       sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform vec3 uPrbO, uPrbStep, uPrbN;\nuniform float uPrbEmax;\n'
