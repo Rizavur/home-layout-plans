@@ -206,6 +206,20 @@ canvas#gl { display:block; width:100%; height:100%; touch-action:none; outline:n
 #walkBar .wb-job { display:flex; align-items:center; gap:12px; } #walkBar .wb-jt { display:flex; flex-direction:column; min-width:180px; font-size:14px; } #walkBar .wb-jt span { color:var(--muted); font-size:13px; }
 #walkBar .wb-job .pb-bar { flex:1; }
 #walkBar .wb-key p, #walkBar .wb-msg, #walkBar .wb-hint { margin:0; font-size:13px; color:var(--muted); } #walkBar .wb-msg { color:var(--ink); }
+/* doors, windows and curtains you can click: a dot on each handle, and a label beside the pointer */
+.hotspots { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
+.hot { all:unset; box-sizing:border-box; position:absolute; left:0; top:0; width:44px; height:44px; display:grid; place-items:center; cursor:pointer; opacity:0; visibility:hidden; transition:opacity .2s, visibility .2s; }
+.hot.on { opacity:1; visibility:visible; pointer-events:auto; }
+.hot i { width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 0 0 5px rgba(255,255,255,.34), 0 1px 8px rgba(0,0,0,.45); scale:var(--k, 1); transition:scale .16s, box-shadow .16s; }
+.hot:hover i, .hot:focus-visible i { scale:calc(var(--k, 1) * 1.25); box-shadow:0 0 0 7px rgba(255,255,255,.5), 0 1px 10px rgba(0,0,0,.5); }
+.hot span, .hot-tip span { font:600 13px var(--sans); color:#fff; background:rgba(28,27,25,.78); padding:4px 10px; border-radius:999px; white-space:nowrap; }
+.hot span { position:absolute; top:42px; opacity:0; transition:opacity .16s; pointer-events:none; }
+.hot:hover span, .hot:focus-visible span { opacity:1; }
+.hot-tip { position:absolute; left:0; top:0; opacity:0; transition:opacity .12s; }
+.hot-tip.on { opacity:1; }
+.hot-tip span { position:absolute; left:16px; top:14px; }
+.full .hot span { font-size:14px; }
+
 .walk-spots { position:absolute; inset:0; pointer-events:none; z-index:4; transition:opacity .25s; }
 .walk-spot { all:unset; position:absolute; left:0; top:0; pointer-events:auto; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; }
 .walk-spot i { width:64px; height:30px; border-radius:50%; border:3px solid rgba(255,255,255,.95); background:rgba(255,255,255,.22); box-shadow:0 2px 14px rgba(0,0,0,.35); transition:background .2s, transform .2s; }

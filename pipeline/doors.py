@@ -19,8 +19,13 @@ LEAVES = [
     ('Master', (10180, 10220, 4051, 4849), 'y0', '+x', 'hinged'),
     ('Common bath', ((8876, 9349), (9351, 9824), 5030, 5070), 'x0', '+y', 'bifold'),
     ('Ensuite', ((11866, 12339), (11391, 11864), 5030, 5070), 'x1', '+y', 'bifold'),
+    # the main door's wide leaf swings into the foyer (hinges on the kitchen side); the narrow leaf stays bolted
+    ('Main door', (2410, 3199, 8270, 8320), 'x1', '-y', 'hinged'),
+    # the household shelter's steel door swings out into the foyer
+    ('Household shelter', (1705, 1745, 6701, 7399), 'y1', '+x', 'shelter'),
 ]
-TARGET = {'hinged': math.radians(90), 'bifold': math.radians(88)}
+TARGET = {'hinged': math.radians(90), 'bifold': math.radians(88), 'shelter': math.radians(84)}
+JIB = (2080, 7448)                                                       # hinge of the concealed panel in front of the shelter door
 
 # Openable windows: every casement opens out by 70° and every top-row pane is top-hung and tilts out 30°, as in
 # the show flat; only the bottom row of the living-room windows is fixed (clear glass, as in the tour).
@@ -140,26 +145,27 @@ def _yard_door(d, out):
         add('Yard_Door_Bifold', FRAME_MAT, fr, a + k); add('Yard_Door_Bifold', 'Glass', gl, a + k)
 
 
-SMALL_WINDOW = (7850, 7930, 8575, 8920, 995, 2305)     # the kitchen-yard side light by the pipes: it opened into the box-up
+# the two slim side lights either side of the yard door (box of the frame and sash, then the opening in the wall)
+SMALL_WINDOWS = [((7820, 7990, 8575, 8920, 995, 2305), (8577, 8917)), ((7820, 7990, 7284, 7627, 995, 2305), (7286, 7629))]
 
 
-def _close_small_window(out):
-    """Remove the small kitchen-yard window beside the pipe box-up (its sash could not open: the box-up is right behind
-    it) and brick the opening in: tiled on the kitchen side, painted on the yard side."""
-    x0, x1, y0, y1, z0, z1 = SMALL_WINDOW
+def _close_small_windows(d, out):
+    """Leave the yard door on its own: take out both side lights and brick the openings in, tiled on the kitchen side and
+    painted on the yard side."""
     keep = []
     for ch in out:
-        if ch['layer'] != 'Windows' or ch.get('door') is not None: keep.append(ch); continue
-        a = _decode(ch)
-        inside = ((a[:, :, 0].min(1) >= x0) & (a[:, :, 0].max(1) <= x1) & (a[:, :, 2].min(1) >= y0) & (a[:, :, 2].max(1) <= y1)
-                  & (a[:, :, 1].min(1) >= z0) & (a[:, :, 1].max(1) <= z1))
-        if inside.all(): continue
-        keep.append(dict(ch, b64=_encode(a[~inside]), n=int((~inside).sum() * 3)) if inside.any() else ch)
+        if ch['layer'] != 'Windows': keep.append(ch); continue
+        a = _decode(ch); gone = np.zeros(len(a), bool)
+        for (x0, x1, y0, y1, z0, z1), _ in SMALL_WINDOWS:
+            gone |= ((a[:, :, 0].min(1) >= x0) & (a[:, :, 0].max(1) <= x1) & (a[:, :, 2].min(1) >= y0) & (a[:, :, 2].max(1) <= y1)
+                     & (a[:, :, 1].min(1) >= z0) & (a[:, :, 1].max(1) <= z1))
+        if gone.all(): continue
+        keep.append(dict(ch, b64=_encode(a[~gone]), n=int((~gone).sum() * 3)) if gone.any() else ch)
     if any(ch['layer'] == 'Walls_and_Beams' for ch in keep) and not any(ch.get('fill') for ch in keep):
         wm = sorted(set(ch['mat'] for ch in keep if ch['layer'] == 'Walls_and_Beams'))        # a plan may rename the shell's paint and tile (FLOOR_MATS)
         pick = lambda pre, dflt: next((m for m in wm if m.startswith(pre)), dflt)
         for (mat, xa, xb) in ((pick('Wall_Kitchen_Tile', 'Wall_Kitchen_Tile_300x600'), 7840, 7842), (pick('Wall_Paint', 'Wall_Paint_White'), 7842, 7940)):
-            t = _box_tris(xa, xb, 8577, 8917, 1000, 2300)
+            t = np.concatenate([_box_tris(xa, xb, y0, y1, 1000, 2300) for _, (y0, y1) in SMALL_WINDOWS])
             keep.append({'layer': 'Walls_and_Beams', 'v': 0, 'mat': mat, 'n': int(len(t) * 3), 'b64': _encode(t), 'fill': True})   # not 'synth': that marks a re-run
     return keep
 
@@ -359,7 +365,7 @@ def _leaf_specs():
     """-> list of (name, (x0, x1, y0, y1) leaf box, pivot, theta_dir (+1 ccw / -1 cw), parent index or None, kind)."""
     out = []
     for name, box, hinge, side, kind in LEAVES:
-        if kind == 'hinged':
+        if kind != 'bifold':
             x0, x1, y0, y1 = box
             if side in ('-y', '+y'):
                 face = y0 if side == '-y' else y1; hx = x1 if hinge == 'x1' else x0
@@ -438,7 +444,13 @@ def apply(key, verbose=True):
     occ = audit.occupancy(key, all_modes=True)
     angles = {}
     for k, s in enumerate(specs):
-        if s[4] is None: angles[k] = _clear_angle(specs, k, occ, audit.X0, audit.Y0, audit.CELL)
+        if s[4] is not None: continue
+        if s[0] != 'Household shelter': angles[k] = _clear_angle(specs, k, occ, audit.X0, audit.Y0, audit.CELL); continue
+        # what swings into the foyer is the concealed panel (800 wide) if there is one, else the steel door; neither may count as its own obstacle
+        o2 = occ.copy(); C = audit.CELL
+        o2[int((6600 - audit.Y0) / C):int((7500 - audit.Y0) / C), int((1650 - audit.X0) / C):int((2115 - audit.X0) / C)] = False
+        sp = specs[:k] + [(s[0], (2058, 2088, 6652, 7448), JIB, s[3], None, s[5])] if any(ch['layer'] == 'Shelter_Jib_Door' for ch in d['chunks']) else specs
+        angles[k] = _clear_angle(sp, k, o2, audit.X0, audit.Y0, C)
     # pull every leaf's triangles (and handles on it) out of the Doors chunks
     out = []; pieces = {}
     for ch in d['chunks']:
@@ -447,7 +459,9 @@ def apply(key, verbose=True):
         a = _decode(ch); keep = np.ones(len(a), bool)
         x, y, z = a[:, :, 0], a[:, :, 2], a[:, :, 1]
         for k, (name, (x0, x1, y0, y1), P, th, parent, kind) in enumerate(specs):
-            m = ((x.min(1) >= x0 - 3) & (x.max(1) <= x1 + 3) & (y.min(1) >= y0 - 110) & (y.max(1) <= y1 + 110) & (z.max(1) <= 2078) & (z.min(1) >= 5)) & keep
+            px, py = (110, 3) if x1 - x0 < y1 - y0 else (3, 110)             # handles stand off both faces of the leaf, whichever way it runs
+            m = ((x.min(1) >= x0 - px) & (x.max(1) <= x1 + px) & (y.min(1) >= y0 - py) & (y.max(1) <= y1 + py) & (z.max(1) <= (2092 if name == 'Main door' else 2078)) & (z.min(1) >= 5)) & keep
+            if name in ('Main door', 'Household shelter'): m &= ~np.char.startswith(ch['mat'], 'Door_Frame')
             if not m.any(): continue
             pieces.setdefault((k, ch['mat']), []).append(a[m]); keep &= ~m
         if keep.any():
@@ -463,21 +477,26 @@ def apply(key, verbose=True):
             arr = np.concatenate(arrs)
             out.append({'layer': 'Doors', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': k})
     for dd in d['doors']: dd.setdefault('kind', 'door')
+    jib = [ch for ch in out if ch['layer'] == 'Shelter_Jib_Door']            # the panel that hides the shelter door opens together with it
+    if jib:
+        si = next(i for i, x in enumerate(d['doors']) if x['name'] == 'Household shelter')
+        d['doors'].append({'name': 'Household shelter panel', 'kind': 'door', 'p': list(JIB), 'a': d['doors'][si]['a'], 'parent': si, 'link': -1})
+        for ch in jib: ch['door'] = len(d['doors']) - 1
     true_windows(dict(d, chunks=out))
     if key == '0':                                         # room doors and their frames are an HDB optional item: own layer
         for ch in out:
-            if ch['layer'] == 'Doors' and (ch.get('door') is not None or ch['mat'].startswith('Door_')) and ch['mat'] != 'Door_Frame_White': ch['layer'] = 'Tour_Flat_Doors'
-        for ch in [ch for ch in out if ch['layer'] == 'Doors' and ch['mat'] == 'Brushed_Steel']:
+            if ch['layer'] == 'Doors' and not (ch.get('door') is not None and d['doors'][ch['door']]['name'] in ('Main door', 'Household shelter')) and (ch.get('door') is not None or ch['mat'].startswith('Door_')) and ch['mat'] != 'Door_Frame_White': ch['layer'] = 'Tour_Flat_Doors'
+        for ch in [ch for ch in out if ch['layer'] == 'Doors' and ch['mat'] == 'Brushed_Steel' and ch.get('door') is None]:
             a = _decode(ch); m = a[:, :, 0].min(1) > 7000                # handles left over on the room doors
             if m.any():
                 out.append(dict(ch, layer='Tour_Flat_Doors', b64=_encode(a[m]), n=int(m.sum() * 3))); ch['b64'] = _encode(a[~m]); ch['n'] = int((~m).sum() * 3)
-        for dd in d['doors']: dd['layer'] = 'Tour_Flat_Doors'
+        for dd in d['doors']:
+            if dd['name'] not in ('Main door', 'Household shelter'): dd['layer'] = 'Tour_Flat_Doors'
     # kitchen pocket door (closed kitchen plans): the shut leaf slides 930 mm into the pocket; the separate
     # "in the pocket" copy is no longer needed
     out = [ch for ch in out if ch['layer'] != 'Kitchen_Door_Open']
     out = _kitchen_glass(d, out, key)
     out = _curtains(d, out)
-    if key != '0': out = _close_small_window(out)          # the bare unit keeps its original windows
     if any(ch['layer'] == 'Yard_Bay_Door_B' for ch in out):          # Plan D: sliding panels of the mattress bay
         i = len(d['doors'])
         d['doors'].append({'name': 'Mattress cupboard', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [-745, 0], 'layer': 'Yard_Bay_Door_B'})
@@ -524,6 +543,7 @@ def apply(key, verbose=True):
         d['chunks'] = out
         open(path, 'w').write(json.dumps(d, separators=(',', ':')))
         return d['doors']
+    if key != '0': out = _close_small_windows(d, out)      # the bare unit keeps its original windows
     out, wins = _windows(out)
     for k, v in NEW_MATS.items(): d['mats'].setdefault(k, v)
     for (entry, parts) in wins:

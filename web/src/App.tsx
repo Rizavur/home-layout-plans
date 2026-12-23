@@ -20,6 +20,7 @@ import AiRenderDialog from './components/AiRenderDialog';
 import Icon from './components/Icon';
 import type { Screenshot } from './components/AiRenderDialog';
 import type { Lighting, PlanData, Tool, ViewOptions } from './types';
+import { settleLeaves, toggleLeaf } from './types';
 import type { StartAt } from './lib/viewOptions';
 
 const DEFAULT_OPTIONS: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'c:Living room – light curtain'] };   // sheers drawn: soft daylight, window frames softened
@@ -58,7 +59,7 @@ export default function App() {
 
   // ---------------------------------------------------------------- engine lifecycle
   useEffect(() => {
-    const v = new Viewer(stageRef.current!, labelsRef.current!, { onTool: setTool, onLoading: setLoading, onPhoto: (s, t) => setPhoto(s === null ? null : { samples: s, target: t }), onWalk: () => setWalkVersion((n) => n + 1), onError: (m) => alert(m) });
+    const v = new Viewer(stageRef.current!, labelsRef.current!, { onTool: setTool, onLoading: setLoading, onPhoto: (s, t) => setPhoto(s === null ? null : { samples: s, target: t }), onLeaf: (i, single) => { const d = live.current.plan?.doors; if (d) setOpts((o) => ({ ...o, open: toggleLeaf(d, o.open, i, single) })); }, onWalk: () => setWalkVersion((n) => n + 1), onError: (m) => alert(m) });
     v.hq = hq; v.theme = theme; v.ceiling = ceiling;
     viewerRef.current = v;
     (window as unknown as { __viewer?: Viewer }).__viewer = v;   // handy for debugging in the browser console
@@ -102,7 +103,7 @@ export default function App() {
     setLanding(false);
     let data: PlanData;
     try { data = await viewerRef.current!.loadPlan(key); } catch { return; }
-    const opts0: ViewOptions = { ...live.current.opts, mode: data.modes.open ? 'open' : Object.keys(data.modes)[0] };
+    const opts0: ViewOptions = { ...live.current.opts, open: live.current.opts.open.filter((k) => !k.startsWith('p:')), mode: data.modes.open ? 'open' : Object.keys(data.modes)[0] };
     live.current = { ...live.current, plan: data, planKey: key, opts: opts0 };
     setPlan(data); setPlanKey(key); setOpts(opts0);
     if (!isNarrow()) setPanelOpen(true);
@@ -212,7 +213,7 @@ export default function App() {
           <PhotoBar progress={photo} onSave={savePhoto} onClose={() => viewerRef.current?.stopPhoto()} />
         </div>
         <SidePanel open={panelOpen} title={planTitle} plan={plan} theme={theme} onTheme={setTheme} ceiling={ceiling} onCeiling={setCeiling}
-          opts={opts} onOption={(o) => setOpts((cur) => ({ ...cur, ...o }))} hq={hq} onHq={setHq}
+          opts={opts} onOption={(o) => setOpts((cur) => ({ ...cur, ...o, ...(o.open ? { open: settleLeaves(plan?.doors, cur.open, o.open) } : {}) }))} hq={hq} onHq={setHq}
           viewIndex={viewIndex} onView={goView} onClose={() => setPanelOpen(false)} />
       </div>
     </>

@@ -1,181 +1,308 @@
-// The world outside the windows: the neighbouring blocks, the landscaped courtyard eight storeys below,
-// trees, roads, distant estates and a sky with clouds. Laid out from the development's site plan
-// (1 site-plan pixel = 261.4 mm), relative to the flat's south-east corner (plan x = 0, y = 0).
-// Plan +x points real west and plan +y real north (the flat's living room faces south, towards plan y < 0).
+// The world outside the flat, set out from the development's published site plan and storey plan: the neighbouring blocks at their
+// real outlines, angles and heights, the courtyard with its playgrounds, linkways and trees eight storeys below, the older
+// estates beyond, and (commonArea.ts) the corridor and lift lobby outside the main door.
+// Plan +x points real west and plan +y real north: the living room and bedrooms face south over the courtyard, the main door north.
 //
 // Only shown when the camera is inside the flat; plan and overview shots keep the plain background.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { commonArea } from './commonArea';
 
-/** height of the flat's floor above the ground */
+/** height of the flat's floor above the ground (8th storey over a void deck) */
 export const FLOOR_HEIGHT = 20600;
-const STOREY = 2800, BAY = 4500;
-const PX = 261.4, OX = 518, OY = 250;
-/** site-plan pixel -> plan mm */
-const sx = (cx: number) => (OX - cx) * PX;
-const sy = (cy: number) => (OY - cy) * PX;
+export const STOREY = 2800;
+const DECK = FLOOR_HEIGHT - 6 * STOREY;                    // ground-floor void deck: 3.8 m
+const GROUND = -FLOOR_HEIGHT;
 
-interface Block { x0: number; x1: number; y0: number; y1: number; storeys: number; rot?: number; tint?: number; low?: boolean }
+/** A block wing: an oriented rectangle. a = angle (degrees), L along it, D deep; front: which long side has the living rooms. */
+interface Wing { x: number; y: number; L: number; D: number; a: number; storeys: number; front: 1 | -1; units: number; near?: boolean; old?: boolean }
 
-// footprints read off the site plan: [x0, x1, y0, y1] in site-plan pixels, storeys
-const SITE: [number, number, number, number, number, number?][] = [
-  // our block: mirror flat across the lift lobby, lift core, wing to the north, slab to the east, 2-room wing to the west
-  [540, 612, 205, 250, 17], [527, 541, 200, 252, 18], [535, 552, 168, 205, 17], [490, 625, 128, 172, 17], [625, 668, 135, 238, 17],
-  [380, 455, 155, 195, 12], [372, 448, 196, 232, 12], [455, 462, 205, 245, 17],
-  // block south across the courtyard
-  [460, 552, 318, 378, 17], [430, 546, 392, 458, 17], [315, 415, 310, 385, 17], [415, 446, 330, 382, 17],
-  // block to the south-east
-  [583, 668, 345, 398, 17], [618, 715, 400, 452, 11], [765, 845, 262, 330, 11], [700, 775, 295, 350, 11],
-  // further south-east
-  [1065, 1290, 520, 700, 17], [850, 1000, 750, 860, 17], [1100, 1250, 760, 850, 17], [1020, 1080, 800, 950, 11],
+// 1 — own precinct, read off the enlarged site plan (103.5 mm a pixel, the flat's south-east corner at 680, 497)
+const A = 103.5, ax = (px: number) => (680 - px) * A, ay = (py: number) => (497 - py) * A;
+const near = (px: number, py: number, L: number, D: number, a: number, storeys: number, front: 1 | -1, units: number): Wing => ({ x: ax(px), y: ay(py), L: L * A, D: D * A, a, storeys, front, units, near: true });
+const NEAR: Wing[] = [
+  // across the courtyard to the south
+  near(674, 752, 236, 72, 17.7, 17, 1, 2), near(604, 922, 272, 80, 20.5, 17, -1, 2), near(452, 740, 78, 74, 18, 17, 1, 1), near(402, 802, 60, 74, 18, 17, 1, 1),
+  near(275, 697, 142, 72, 1, 17, 1, 2), near(261, 790, 142, 70, 1, 17, -1, 2),
+  near(950, 792, 236, 72, -12.9, 17, 1, 2), near(1022, 938, 212, 72, -14, 17, -1, 2),
+  near(1135, 725, 74, 74, 45, 17, 1, 1), near(1192, 650, 84, 78, 45, 17, 1, 1), near(1258, 733, 70, 66, 45, 17, 1, 1), near(1192, 778, 78, 66, 45, 17, 1, 1),
+  near(1272, 560, 72, 62, 35, 11, 1, 1), near(1366, 630, 72, 72, 35, 11, 1, 1), near(1437, 678, 84, 74, 35, 11, 1, 1),
 ];
-// older estates and the school beyond the site (lower, greyer)
-const ESTATE: [number, number, number, number, number, number][] = [
-  [60, 330, 600, 660, 12, 18], [60, 300, 740, 800, 12, 18], [330, 560, 700, 760, 12, -25], [430, 640, 820, 880, 12, -25],
-  [150, 300, 880, 940, 12, 0], [620, 700, 560, 760, 12, 5], [40, 260, 420, 470, 12, 18], [70, 470, 30, 100, 4, 0], [280, 420, 105, 150, 4, 0],
+// 2 — the rest of the site and the older estates, off the full site plan (258.8 mm a pixel, same corner at 500, 276.8)
+const B = 258.8, bx = (px: number) => (500 - px) * B, by = (py: number) => (276.8 - py) * B;
+const far = (px: number, py: number, L: number, D: number, a: number, storeys: number, units: number, old = false): Wing => ({ x: bx(px), y: by(py), L: L * B, D: D * B, a, storeys, front: 1, units, old });
+const FAR: Wing[] = [
+  far(1113, 690, 130, 42, -42, 17, 2), far(1065, 617, 104, 44, -42, 17, 2), far(1165, 585, 92, 42, 42, 12, 2), far(998, 742, 64, 86, 25, 17, 1), far(875, 797, 108, 42, 27, 17, 2),
+  far(835, 858, 98, 42, 27, 17, 2), far(995, 887, 68, 62, 10, 17, 1), far(1112, 822, 95, 42, -13, 17, 2), far(1210, 785, 72, 72, 45, 17, 1), far(1278, 745, 98, 38, 33, 11, 2),
+  far(1145, 877, 84, 38, -13, 17, 2), far(815, 1103, 90, 40, -28, 18, 2), far(765, 1038, 90, 42, -28, 18, 2), far(932, 1000, 68, 62, -12, 18, 1),
+  far(66, 660, 150, 34, -33, 12, 6, true), far(456, 742, 34, 190, -29, 12, 1, true), far(620, 832, 160, 40, -32, 12, 6, true), far(80, 1005, 112, 36, -30, 12, 4, true), far(355, 830, 112, 36, -30, 12, 4, true),
+  far(465, 1165, 112, 36, -30, 12, 4, true), far(335, 1245, 112, 36, -30, 12, 4, true), far(405, 950, 36, 210, -32, 12, 1, true), far(160, 1120, 36, 190, -32, 12, 1, true), far(560, 640, 130, 34, -32, 12, 5, true),
+  far(90, 500, 34, 90, -32, 12, 1, true), far(1280, 1075, 110, 40, -30, 11, 4, true), far(1528, 1110, 40, 170, -28, 11, 1, true), far(1430, 1225, 80, 70, -30, 11, 2, true),
+  far(120, 785, 240, 120, -33, 4, 6, true), far(120, 160, 190, 50, 12, 4, 6, true), far(40, 90, 60, 150, 12, 4, 1, true), far(330, 70, 150, 40, -9, 4, 5, true),
 ];
 
-function blocks(): Block[] {
-  const b: Block[] = SITE.map(([a, c, d, e, s]) => ({ x0: sx(c), x1: sx(a), y0: sy(e), y1: sy(d), storeys: s }));
-  for (const [a, c, d, e, s, r] of ESTATE) b.push({ x0: sx(c), x1: sx(a), y0: sy(e), y1: sy(d), storeys: s, rot: r, tint: 1, low: s < 6 });
-  // the floors of our own block directly above and below the flat (the flat itself sits in the gap)
-  b.push({ x0: 0, x1: 14600, y0: 0, y1: 9550, storeys: -1 });
-  return b;
-}
+type V2 = [number, number];
+/** The typical 5-room flat of the storey plan (this one), as an outline in plan millimetres. */
+export const FLAT: V2[] = [[0, 1050], [5600, 1050], [5600, 0], [14600, 0], [14600, 5150], [13400, 5150], [13400, 6900], [9450, 6900], [9450, 9550], [3740, 9550], [3740, 8600], [1850, 8600], [1850, 8900], [0, 8900]];
+const mirrorX = (p: V2[], m: number): V2[] => p.map(([x, y]): V2 => [m - x, y]).reverse();
+const flipY = (p: V2[], m: number): V2[] => p.map(([x, y]): V2 => [x, m - y]).reverse();
+/** its neighbours on the same floor: across the lifts, the pair to the north, and the wings at either end of the corridor */
+const WEST = -8310;                                          // the storey plan mirrors about the lift core: x -> -8310 - x
+const NEIGHBOUR = mirrorX(FLAT, WEST);
+const NORTH_A = flipY(FLAT, 29110).map(([x, y]): V2 => [x - 8410, y]), NORTH_B = mirrorX(NORTH_A, 2 * -8410);
+const EAST_WING: V2[] = [[-28900, 700], [-33900, 1200], [-38700, 27200], [-33500, 27700], [-32900, 25500], [-28900, 25100], [-26200, 18300], [-27200, 6000]];
+const wing2 = (cx: number, cy: number, L: number, D: number, deg: number): V2[] => {
+  const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+  return ([[-L / 2, -D / 2], [L / 2, -D / 2], [L / 2, D / 2], [-L / 2, D / 2]] as V2[]).map(([u, v]): V2 => [cx + u * c - v * s, cy + u * s + v * c]);
+};
+const WEST_WINGS = [wing2(28300, 7600, 14400, 7300, -10), wing2(30300, 18400, 6900, 8000, -10), wing2(21400, 20400, 7200, 8300, -10)];
 
-/** Facade texture of a modern HDB block: four 4.5 m bays by six storeys, painted panels, glazing, ledges. */
-function facadeCanvas(estate: boolean, night: boolean): HTMLCanvasElement {
-  const W = 512, H = 640, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d')!;
-  const wall = estate ? '#d9d4ca' : '#eeebe4', accent = estate ? '#b9b2a6' : '#c9d3d6', glass = night ? '#1b1d22' : '#59636b';
-  g.fillStyle = night ? '#2b2a28' : wall; g.fillRect(0, 0, W, H);
-  const bw = W / 4, sh = H / 6;
-  let seed = estate ? 7 : 3;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let s = 0; s < 6; s++) {
-    const y = s * sh;
-    for (let k = 0; k < 4; k++) {
-      const x = k * bw;
-      if (!estate && (k === 1 || k === 2)) { g.fillStyle = night ? '#3a3a38' : accent; g.fillRect(x + 4, y + 4, bw - 8, sh - 10); }
-      const wide = k % 2 === 0;
-      const wx = x + (wide ? 14 : 34), ww = wide ? bw - 28 : bw - 68, wy = y + sh * 0.26, wh = sh * 0.5;
-      const lit = night && rnd() < 0.45;
-      g.fillStyle = lit ? (rnd() < 0.5 ? '#ffd9a0' : '#f4efe4') : glass; g.fillRect(wx, wy, ww, wh);
-      if (!night) { g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(wx, wy, ww, wh * 0.35); }
-      g.fillStyle = night ? '#55524c' : '#f7f6f2'; g.fillRect(wx - 2, wy - 2, ww + 4, 3); g.fillRect(wx - 2, wy + wh, ww + 4, 3);
-      for (let m = 1; m < 3; m++) g.fillRect(wx + (ww * m) / 3 - 1, wy, 2.5, wh);
-      // aircon ledge with a condenser on some bays
-      if (k === 3) {
-        g.fillStyle = night ? '#3c3b38' : '#d8d6d0'; g.fillRect(x + 6, y + sh * 0.78, bw - 12, sh * 0.12);
-        g.fillStyle = night ? '#4a4844' : '#bfbcb5'; g.fillRect(x + 20, y + sh * 0.62, bw * 0.4, sh * 0.16);
+// ---------------------------------------------------------------- facades
+const FW = 1024, FH = 768, F_STOREYS = 4, UNIT = 14600;      // one picture = one flat wide, four storeys high
+const rng = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+type Kind = 'front' | 'rear' | 'gable' | 'old';
+function facadeCanvas(kind: Kind, night: boolean): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = FW; c.height = FH;
+  const g = c.getContext('2d')!, X = FW / 14.6, Z = FH / (F_STOREYS * 2.8), rnd = rng(kind === 'front' ? 11 : kind === 'rear' ? 29 : kind === 'old' ? 5 : 17);
+  const rect = (x: number, z: number, w: number, h: number, col: string) => { g.fillStyle = col; g.fillRect(x * X, FH - (z + h) * Z, w * X, h * Z); };   // metres, z up
+  const C = night
+    ? { wall: '#34343a', dark: '#1b1c20', frame: '#0c0d0f', blue: '#2b4450', slab: '#28282d', sh: 'rgba(0,0,0,.35)' }
+    : kind === 'old' ? { wall: '#d9d2c4', dark: '#b7a892', frame: '#77736b', blue: '#b7a892', slab: '#c4bcae', sh: 'rgba(70,64,56,.28)' }
+      : { wall: '#e9e8e4', dark: '#5b5d62', frame: '#2a2b2e', blue: '#9cc9dc', slab: '#d6d5d0', sh: 'rgba(40,44,52,.30)' };
+  const glass = (x: number, z: number, w: number, h: number, panes: number, top = 0) => {
+    rect(x - 0.05, z - 0.05, w + 0.1, h + 0.1, C.frame);
+    const lit = night && rnd() < 0.5, warm = rnd() < 0.7;
+    const y0 = FH - (z + h) * Z, gr = g.createLinearGradient(0, y0, 0, y0 + h * Z);
+    if (lit) { gr.addColorStop(0, warm ? '#ffe2b0' : '#f2f1ea'); gr.addColorStop(1, warm ? '#f3c585' : '#d9dbd8'); }
+    else if (night) { gr.addColorStop(0, '#20242b'); gr.addColorStop(1, '#14161a'); }
+    else { gr.addColorStop(0, '#a9bac6'); gr.addColorStop(0.45, '#6d7f8b'); gr.addColorStop(1, '#46525b'); }
+    g.fillStyle = gr; g.fillRect(x * X, y0, w * X, h * Z);
+    // curtains drawn back or across, and what little one sees of the rooms
+    const k = rnd(), cw = k < 0.3 ? w : k < 0.75 ? w * (0.16 + rnd() * 0.2) : 0, tone = ['#d8d1c4', '#c3bcb1', '#e6e2da', '#a9a39b', '#b9c1c4'][Math.floor(rnd() * 5)];
+    if (cw && kind !== 'gable') { g.globalAlpha = lit ? 0.35 : night ? 0.12 : cw === w ? 0.62 : 0.72; rect(x, z, cw, h, tone); if (cw < w) rect(x + w - cw, z, cw, h, tone); g.globalAlpha = 1; }
+    for (let m = 1; m < panes; m++) rect(x + (w * m) / panes - 0.025, z, 0.05, h, C.frame);
+    if (top) rect(x, z + h - top, w, 0.05, C.frame);
+    if (!night) { g.fillStyle = 'rgba(20,24,30,.28)'; g.fillRect(x * X, y0, w * X, 0.1 * Z); }              // shade of the head
+  };
+  rect(0, 0, 14.6, 11.2, C.wall);
+  // faint weathering so large walls are not one flat colour
+  for (let k = 0; k < 90; k++) { g.fillStyle = `rgba(${night ? '0,0,0' : '90,92,96'},${0.012 + rnd() * 0.02})`; g.fillRect(rnd() * FW, rnd() * FH, 20 + rnd() * 160, 40 + rnd() * 260); }
+  for (let s = 0; s < F_STOREYS; s++) {
+    const z = s * 2.8;
+    if (kind === 'front') {
+      // master, bedroom, bedroom, living (two windows), as on the storey plan; charcoal bays between white piers with a waving edge
+      const bays: [number, number, number, number, number][] = [[0.45, 2.55, 1.05, 1.2, 3], [3.35, 2.1, 1.05, 1.2, 3], [6.05, 2.1, 1.05, 1.2, 3], [9.0, 2.35, 0.5, 1.75, 4], [12.0, 1.9, 0.5, 1.75, 3]];
+      for (const [x, w, zb, h, n] of bays) {
+        rect(x - 0.2, z + 0.02, w + 0.4, 2.76, C.dark);
+        for (let q = 0; q < 7; q++) { g.fillStyle = night ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.05)'; g.fillRect((x - 0.2) * X, FH - (z + 0.1 + q * 0.13) * Z, (w + 0.4) * X, 1); }
+        glass(x, z + zb, w, h, n, 0.36);
+        rect(x - 0.1, z + zb - 0.09, w + 0.2, 0.07, C.slab);
       }
+    } else if (kind === 'rear') {
+      rect(0, z + 2.62, 14.6, 0.16, C.slab); g.fillStyle = C.sh; g.fillRect(0, FH - (z + 2.62) * Z, FW, 0.07 * Z);
+      glass(2.1, z + 1.65, 0.5, 0.5, 1); glass(3.75, z + 1.65, 0.5, 0.5, 1);                                      // bathrooms
+      rect(1.3, z + 0.25, 3.3, 0.9, C.slab); for (const u of [1.45, 2.95]) { rect(u, z + 0.32, 0.95, 0.72, night ? '#3b3c40' : '#c9cac8'); g.strokeStyle = C.frame; g.beginPath(); g.arc((u + 0.36) * X, FH - (z + 0.68) * Z, 0.24 * X, 0, 7); g.stroke(); }
+      rect(5.15, z + 1.05, 1.35, 1.35, night ? '#26272b' : '#4d555b'); for (let q = 0; q < 6; q++) rect(5.15, z + 1.12 + q * 0.22, 1.35, 0.035, C.slab);      // service yard, laundry behind the rails
+      if (!night) for (let q = 0; q < 4; q++) if (rnd() < 0.75) rect(5.25 + q * 0.3, z + 1.45 + rnd() * 0.12, 0.2, 0.62, ['#e6e2da', '#8fa9b8', '#c98f7a', '#d9c89a', '#7f8790'][Math.floor(rnd() * 5)]);
+      rect(6.7, z + 0.02, 0.35, 2.6, night ? '#2b2b30' : '#dcdbd6');
+      glass(9.0, z + 1.05, 1.5, 1.2, 3); rect(11.6, z, 1.6, 2.62, night ? '#2c2d32' : '#d3d6d6');                                             // a window and a recessed bay
+      if (!night) rect(11.6, z, 0.09, 2.62, C.sh);
+    } else if (kind === 'gable') {
+      rect(0, z + 2.7, 14.6, 0.05, C.sh.replace(/[\d.]+\)$/, '.10)')); rect(5.4, z, 2.2, 2.8, C.blue); rect(5.4, z + 2.7, 2.2, 0.05, C.slab);
+      glass(6.1, z + 1.05, 0.8, 1.2, 1);
+    } else {                                                                                       // the older slabs around: long corridors of windows, painted bands
+      rect(0, z, 14.6, 0.95, C.dark); rect(0, z + 2.62, 14.6, 0.18, C.slab); g.fillStyle = C.sh; g.fillRect(0, FH - (z + 2.62) * Z, FW, 0.12 * Z);
+      for (const [x, w] of [[0.6, 2.6], [4.1, 1.8], [7.3, 2.6], [11.0, 2.7]]) glass(x, z + 1.0, w, 1.25, 4);
     }
-    // floor slab line
-    g.fillStyle = night ? '#252422' : (estate ? '#c4beb3' : '#dcd9d2'); g.fillRect(0, y + sh - 6, W, 6);
+  }
+  if (kind === 'front') {                                                                          // the piers' waving white edge runs over all four storeys
+    g.fillStyle = C.wall;
+    for (const [x, w0] of [[-0.05, 0.3], [3.0, 0.2], [5.7, 0.2], [8.45, 0.4], [11.6, 0.2], [14.25, 0.4]]) {
+      g.beginPath();
+      for (let k = 0; k <= 48; k++) { const v = k / 48, e = 0.13 * Math.sin(v * Math.PI * 2 + x); g.lineTo((x - 0.02 - e) * X, FH * (1 - v)); }
+      for (let k = 48; k >= 0; k--) { const v = k / 48, e = 0.13 * Math.sin(v * Math.PI * 2 + x + 1.1); g.lineTo((x + w0 + 0.05 + e) * X, FH * (1 - v)); }
+      g.fill();
+    }
   }
   return c;
 }
 
 /** Canvas -> plain RGBA data texture (the path tracer handles data textures reliably; canvas textures got mixed up). */
-function canvasTexture(c: HTMLCanvasElement): THREE.DataTexture {
+export function canvasTexture(c: HTMLCanvasElement): THREE.DataTexture {
   const src = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height;
   const d = new Uint8Array(w * h * 4);
   for (let j = 0; j < h; j++) d.set(src.subarray((h - 1 - j) * w * 4, (h - j) * w * 4), j * w * 4);   // first row = bottom
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8;
   t.needsUpdate = true; return t;
 }
 
-/** Box with world-scaled UVs on the walls (one texture repeat = 4 bays x 6 storeys). */
-function blockGeometry(b: Block): THREE.BufferGeometry {
-  const w = b.x1 - b.x0, d = b.y1 - b.y0;
-  const z0 = -FLOOR_HEIGHT, h = b.storeys * STOREY + 3600;     // ground-floor void deck is taller
-  const g = new THREE.BoxGeometry(w, h, d);
-  const uv = g.attributes.uv as THREE.BufferAttribute;
-  // BoxGeometry face order: +x, -x, +y, -y, +z, -z (4 vertices each)
-  const faceW = [d, d, w, w, w, w];
-  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) {
-    const i = f * 4 + k;
-    if (f === 2 || f === 3) { uv.setXY(i, 0, 0); continue; }      // roof / underside: no facade
-    uv.setXY(i, uv.getX(i) * faceW[f] / (4 * BAY), uv.getY(i) * h / (6 * STOREY));
+/** Collects quads per material. */
+class Mesher {
+  parts = new Map<string, { p: number[]; n: number[]; u: number[] }>();
+  private of(m: string) { let q = this.parts.get(m); if (!q) this.parts.set(m, (q = { p: [], n: [], u: [] })); return q; }
+  /** wall standing on the line a -> b (plan mm), outside on its right; u0..u1 and v0..v1 are the picture's span */
+  wall(m: string, a: V2, b: V2, z0: number, z1: number, u = [0, 1], v = [0, 1]) {
+    const q = this.of(m), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = dy / L, ny = -dx / L;
+    const P = [[a[0], z0, a[1], u[0], v[0]], [b[0], z0, b[1], u[1], v[0]], [b[0], z1, b[1], u[1], v[1]], [a[0], z1, a[1], u[0], v[1]]];
+    for (const k of [0, 2, 1, 0, 3, 2]) { const w = P[k]; q.p.push(w[0], w[1], w[2]); q.n.push(nx, 0, ny); q.u.push(w[3], w[4]); }
   }
-  g.translate((b.x0 + b.x1) / 2, z0 + h / 2, (b.y0 + b.y1) / 2);
-  if (b.rot) {
-    const c = new THREE.Vector3((b.x0 + b.x1) / 2, 0, (b.y0 + b.y1) / 2);
-    g.translate(-c.x, 0, -c.z); g.rotateY(THREE.MathUtils.degToRad(b.rot)); g.translate(c.x, 0, c.z);
+  flat(m: string, poly: V2[], z: number, up = true, uv = 1000) {
+    const q = this.of(m), pts = poly.map(([x, y]) => new THREE.Vector2(x, y));
+    for (const t of THREE.ShapeUtils.triangulateShape(pts, [])) {
+      const [i, j, k] = t, cr = (pts[j].x - pts[i].x) * (pts[k].y - pts[i].y) - (pts[j].y - pts[i].y) * (pts[k].x - pts[i].x);
+      for (const w of (cr > 0) === up ? [i, k, j] : [i, j, k]) { q.p.push(pts[w].x, z, pts[w].y); q.n.push(0, up ? 1 : -1, 0); q.u.push(pts[w].x / uv, pts[w].y / uv); }
+    }
   }
-  return g;
+  /** upright prism over a polygon; the sides take one material */
+  prism(m: string, poly: V2[], z0: number, z1: number, caps = true) {
+    const area = poly.reduce((s, p, i) => { const n = poly[(i + 1) % poly.length]; return s + p[0] * n[1] - n[0] * p[1]; }, 0), q = area > 0 ? poly : [...poly].reverse();
+    q.forEach((p, i) => { const b = q[(i + 1) % q.length]; this.wall(m, p, b, z0, z1, [0, Math.hypot(b[0] - p[0], b[1] - p[1]) / 1000], [z0 / 1000, z1 / 1000]); });
+    if (caps) { this.flat(m, q, z1, true); this.flat(m, q, z0, false); }
+  }
+  box(m: string, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) { this.prism(m, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z0, z1); }
+  geometry(m: string): THREE.BufferGeometry {
+    const q = this.parts.get(m)!, g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2));
+    return g;
+  }
+}
+export type { Mesher, V2 };
+
+/** An outline with a facade on every side, from storey s0 up to s1 (storey 1 stands on the void deck). */
+function tower(M: Mesher, poly: V2[], z0: number, z1: number, faceOf: (a: V2, b: V2, L: number) => Kind) {
+  const H = F_STOREYS * STOREY, base = GROUND + DECK, area = poly.reduce((s, p, i) => { const n = poly[(i + 1) % poly.length]; return s + p[0] * n[1] - n[0] * p[1]; }, 0), q = area > 0 ? poly : [...poly].reverse();
+  q.forEach((p, i) => {
+    const b = q[(i + 1) % q.length], L = Math.hypot(b[0] - p[0], b[1] - p[1]), k = faceOf(p, b, L), v: number[] = [(z0 - base) / H, (z1 - base) / H];
+    if (L < 2500) { M.wall('white', p, b, z0, z1, [0, L / 1000], [z0 / 1000, z1 / 1000]); return; }
+    const n = k === 'gable' ? L / UNIT : Math.max(1, Math.round(L / UNIT)), mid = 0.445 - n / 2;
+    M.wall(k, p, b, z0, z1, k === 'gable' ? [mid, mid + n] : [0, n], v);
+  });
+  M.flat('roof', q, z1, true);
 }
 
-/** Our own block above and below the flat: two boxes leaving the flat's storey open. */
-function ownBlock(): THREE.BufferGeometry[] {
-  const w = 14600, d = 9550, out: THREE.BufferGeometry[] = [];
-  for (const [y0, y1] of [[-FLOOR_HEIGHT, -160], [2860, 17 * STOREY + 3600 - FLOOR_HEIGHT]]) {
-    const g = new THREE.BoxGeometry(w, y1 - y0, d);
-    const uv = g.attributes.uv as THREE.BufferAttribute;
-    const faceW = [d, d, w, w, w, w];
-    for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) {
-      const i = f * 4 + k; if (f === 2 || f === 3) { uv.setXY(i, 0, 0); continue; }
-      uv.setXY(i, uv.getX(i) * faceW[f] / (4 * BAY), uv.getY(i) * (y1 - y0) / (6 * STOREY) + (y0 + FLOOR_HEIGHT) / (6 * STOREY));
+/** One wing of a block: void deck on columns, facades, sun ledges and piers as real relief on the near ones, a parapet and a tank house. */
+function wing(M: Mesher, w: Wing) {
+  const c = Math.cos(w.a * Math.PI / 180), s = Math.sin(w.a * Math.PI / 180), at = (u: number, v: number): V2 => [w.x + u * c - v * s, w.y + u * s + v * c];
+  const L = w.L / 2, D = w.D / 2, z0 = GROUND + DECK, z1 = z0 + (w.storeys - 1) * STOREY, quad = (u0: number, u1: number, v0: number, v1: number): V2[] => [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
+  const body = quad(-L, L, -D, D), H = F_STOREYS * STOREY, v = [0, (z1 - z0) / H], n = Math.max(1, w.units), old = !!w.old;
+  const sides: Kind[] = old ? ['old', 'gable', 'old', 'gable'] : w.front > 0 ? ['rear', 'gable', 'front', 'gable'] : ['front', 'gable', 'rear', 'gable'];
+  body.forEach((p, i) => {
+    const b = body[(i + 1) % 4], k = old ? 'old' : sides[i], len = Math.hypot(b[0] - p[0], b[1] - p[1]);
+    const r = i % 2 ? len / UNIT : n * (n === 1 && w.L < 9500 ? 0.6 : 1), m0 = 0.445 - r / 2;
+    M.wall(k, p, b, z0, z1, i % 2 && !old ? [m0, m0 + r] : old ? [0, Math.max(1, Math.round(len / UNIT))] : [0, r], v);
+  });
+  M.flat('roof', body, z1, true); M.prism('white', quad(-L, L, -D, -D + 250), z1, z1 + 1100); M.prism('white', quad(-L, L, D - 250, D), z1, z1 + 1100); M.prism('white', quad(-L, -L + 250, -D, D), z1, z1 + 1100); M.prism('white', quad(L - 250, L, -D, D), z1, z1 + 1100);
+  if (w.L > 9000) M.prism(old ? 'white' : 'blue', quad(-L * 0.35, L * 0.1, -D * 0.5, D * 0.5), z1, z1 + 4200);
+  M.prism('deck', quad(-L + 1500, L - 1500, -D + 1800, D - 1800), GROUND, z0, false); M.flat('soffit', body, z0, false);
+  if (!w.near) return;
+  for (let k = 0; k <= Math.round(w.L / 4800); k++) { const u = -L + 350 + (k * (w.L - 700)) / Math.round(w.L / 4800); for (const e of [-1, 1]) M.prism('white', quad(u - 250, u + 250, e * (D - 500) - 200, e * (D - 500) + 200), GROUND, z0, false); }
+  // the front in relief: white piers standing 450 mm proud, pale blue sun ledges over the living-room windows, slim ledges over the bedrooms
+  const f = w.front, U = w.L / n;
+  for (let t = 0; t < n; t++) {
+    const u = (m: number) => (f > 0 ? L - (t + m / 14.6) * U : -L + (t + m / 14.6) * U), span = (m0: number, m1: number): [number, number] => { const a = u(m0), b = u(m1); return a < b ? [a, b] : [b, a]; };
+    const out = (d: number): [number, number] => (f > 0 ? [D, D + d] : [-D - d, -D]);
+    for (const [m0, m1] of [[0, 0.22], [8.45, 8.85], [14.36, 14.6]]) { const [a, b] = span(m0, m1); M.prism('white', quad(a, b, ...out(420)), z0, z1 + 900); }
+    for (let st = 0; st < w.storeys - 1; st++) {
+      const z = z0 + st * STOREY;
+      { const [a, b] = span(8.9, 14.3); M.prism('blue', quad(a, b, ...out(520)), z + 2360, z + 2430); }
+      { const [a, b] = span(0.3, 8.35); M.prism('ledge', quad(a, b, ...out(260)), z + 2330, z + 2390); }
     }
-    g.translate(w / 2, (y0 + y1) / 2, d / 2); out.push(g);
   }
+}
+
+// ---------------------------------------------------------------- the ground
+const LAWN: V2[] = ([[342, 175], [640, 92], [735, 200], [860, 290], [1060, 440], [1290, 680], [1370, 790], [1350, 805], [1200, 945], [900, 1135], [780, 1238], [648, 1025], [830, 690], [690, 550], [560, 525], [240, 425]] as V2[]).map(([x, y]) => [bx(x), by(y)]);
+function strip(pts: V2[], width: number): V2[] {            // a road or roof of constant width along a line
+  const L: V2[] = [], R: V2[] = [];
+  pts.forEach((p, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    L.push([p[0] - (dy / l) * width / 2, p[1] + (dx / l) * width / 2]); R.push([p[0] + (dy / l) * width / 2, p[1] - (dx / l) * width / 2]);
+  });
+  return [...L, ...R.reverse()];
+}
+const smooth = (pts: V2[], n = 6): V2[] => new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, 0, y))).getPoints(pts.length * n).map((p): V2 => [p.x, p.z]);
+const P = (l: V2[]): V2[] => l.map(([x, y]) => [ax(x), ay(y)]);
+const blob = (px: number, py: number, rx: number, ry: number, a: number, wob = 0.12): V2[] => {
+  const out: V2[] = []; for (let k = 0; k < 36; k++) { const t = k / 36 * Math.PI * 2, r = 1 + wob * Math.sin(3 * t + px) + wob * 0.6 * Math.sin(5 * t); const u = rx * r * Math.cos(t), v = ry * r * Math.sin(t), c = Math.cos(a), s = Math.sin(a); out.push([ax(px + u * c - v * s), ay(py + u * s + v * c)]); }
   return out;
+};
+
+function ground(M: Mesher) {
+  M.flat('field', [[-900000, -900000], [900000, -900000], [900000, 900000], [-900000, 900000]], GROUND - 60, true, 9000);
+  M.flat('lawn', LAWN, GROUND, true, 9000);
+  // the fire-engine access way that loops round the precinct, and the main road by the lake gardens
+  M.flat('paving', strip(smooth(P([[985, 140], [760, 150], [560, 205], [330, 262], [225, 430], [180, 610], [128, 760], [170, 880], [330, 940], [560, 1000], [800, 1060], [1000, 1090], [1150, 1130], [1300, 1010]])), 5800), GROUND + 25, true, 3000);
+  M.flat('road', strip(smooth([[690, -40], [735, 90], [850, 200], [1000, 300], [1180, 430], [1330, 590], [1430, 760], [1500, 860], [1640, 960]].map(([x, y]): V2 => [bx(x), by(y)])), 24000), GROUND + 30, true, 6000);
+  M.flat('road', strip(smooth([[1440, 830], [1180, 1000], [940, 1160], [700, 1310]].map(([x, y]): V2 => [bx(x), by(y)])), 18000), GROUND + 32, true, 6000);
+  M.flat('water', ([[1085, 0], [1130, 90], [1230, 180], [1380, 260], [1540, 310], [1700, 330], [2600, 330], [2600, -900], [1085, -900]] as V2[]).map(([x, y]): V2 => [bx(x), by(y)]), GROUND + 20, true, 20000);
+  // play areas in the courtyard: rubber floor in two tones, equipment, shelters
+  const play: [V2[], string][] = [[blob(685, 590, 60, 38, 0.2), 'sand'], [blob(890, 640, 92, 62, 0.1, 0.09), 'rubber'], [blob(890, 640, 58, 38, 0.1, 0.09), 'rubber2'], [blob(1045, 568, 66, 44, -0.2), 'sand']];
+  play.forEach(([p, m], i) => M.flat(m, p, GROUND + 40 + i * 4, true, 3000));
+  for (const l of [[[700, 520], [690, 556]], [[740, 610], [800, 640]], [[980, 610], [1010, 590]], [[545, 610], [625, 590]], [[880, 700], [850, 790], [860, 860]], [[800, 700], [740, 720], [690, 690], [640, 640]]] as V2[][]) M.flat('path', strip(smooth(P(l)), 1900), GROUND + 36, true, 3000);
+  const E = (px: number, py: number, w: number, d: number, z0: number, z1: number, m: string) => M.box(m, ax(px) - w / 2, ax(px) + w / 2, ay(py) - d / 2, ay(py) + d / 2, GROUND + z0, GROUND + z1);
+  for (const [px, py] of [[868, 630], [912, 648]]) { for (const [dx, dy] of [[-900, -900], [900, -900], [900, 900], [-900, 900]]) M.box('blue', ax(px) + dx - 60, ax(px) + dx + 60, ay(py) + dy - 60, ay(py) + dy + 60, GROUND, GROUND + 3100); E(px, py, 2100, 2100, 1400, 1500, 'slide'); E(px, py, 2500, 2500, 3100, 3240, 'slide'); }
+  M.prism('slide', strip(P([[868, 630], [890, 640], [912, 648]]), 700), GROUND + 1400, GROUND + 1500);
+  for (const [px, py] of [[668, 585], [690, 600], [712, 588], [1030, 560], [1058, 578], [1080, 560]]) { E(px, py, 90, 90, 0, 1500, 'steel'); E(px, py, 1100, 90, 1150, 1230, 'steel'); }
+  const roof = (p: V2[], h: number, t = 260) => { M.prism('linkway', p, GROUND + h, GROUND + h + t); };
+  // linkways, pavilion, drop-off porches: flat brown roofs on slim posts
+  const link = (l: V2[], w = 3000) => { const q = P(l); roof(strip(q, w), 2900); for (let i = 0; i + 1 < q.length; i++) { const n = Math.max(1, Math.round(Math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1]) / 4200)); for (let k = 0; k <= n; k++) { const x = q[i][0] + (q[i + 1][0] - q[i][0]) * k / n, y = q[i][1] + (q[i + 1][1] - q[i][1]) * k / n; M.box('white', x - 90, x + 90, y - 90, y + 90, GROUND, GROUND + 2900); } } };
+  link([[527, 470], [527, 650], [500, 740], [470, 800]]); link([[665, 850], [800, 905], [880, 885], [1060, 850]]); link([[860, 905], [838, 1020], [826, 1110]], 4200); link([[1000, 510], [1190, 478], [1265, 530]]); link([[1140, 480], [1205, 355]]); link([[362, 512], [527, 505]]);
+  roof(P([[360, 508], [518, 520], [516, 645], [368, 652]]), 4300, 420); for (const [px, py] of [[375, 525], [440, 528], [505, 532], [378, 640], [440, 638], [505, 634]]) E(px, py, 420, 420, 0, 4300, 'white');
+  roof(P([[262, 510], [358, 508], [362, 585], [315, 632], [240, 572]]), 4300, 420); for (const [px, py] of [[275, 520], [345, 520], [315, 615]]) E(px, py, 420, 420, 0, 4300, 'white');
+  // the 7-storey car park with its roof garden, at about eye level
+  const cp = wing2(bx(898), by(540), 262 * B, 172 * B, 42); for (let k = 0; k < 7; k++) { M.prism('slab', cp, GROUND + 2950 * k + 2300, GROUND + 2950 * k + 3500, k === 6); if (k < 6) M.prism('deck', wing2(bx(898), by(540), 250 * B, 160 * B, 42), GROUND + 2950 * k + 3500, GROUND + 2950 * k + 5250, false); }
+  M.flat('lawn', wing2(bx(898), by(540), 240 * B, 150 * B, 42), GROUND + 21260, true, 9000);
 }
 
-/** Low-poly trees (trunk + two-lobed canopy), merged into one mesh per material. */
-function trees(): { crowns: THREE.BufferGeometry; trunks: THREE.BufferGeometry } {
-  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const spots: [number, number, number][] = [];
-  // courtyard and site edges (site-plan pixels), avoiding the blocks
-  const zones: [number, number, number, number, number][] = [
-    [380, 560, 255, 315, 26], [560, 720, 250, 340, 14], [300, 460, 395, 470, 10], [560, 740, 455, 520, 12], [260, 320, 150, 400, 16],
-    [330, 470, 120, 150, 10], [640, 760, 90, 230, 14], [740, 1000, 360, 420, 10], [900, 1100, 640, 740, 14], [320, 430, 470, 520, 8],
-  ];
-  const inBlock = (x: number, y: number) => SITE.some(([a, c, d, e]) => x > a - 6 && x < c + 6 && y > d - 6 && y < e + 6) || (x > 340 && x < 455 && y > 250 && y < 300);
-  for (const [a, c, d, e, n] of zones) {
-    for (let k = 0, tries = 0; k < n && tries < n * 20; tries++) {
-      const x = a + rnd() * (c - a), y = d + rnd() * (e - d);
-      if (inBlock(x, y)) continue;
-      spots.push([sx(x), sy(y), 0.75 + rnd() * 0.6]); k++;
+// ---------------------------------------------------------------- trees and planting
+interface Plants { crowns: THREE.BufferGeometry; trunks: THREE.BufferGeometry }
+function plants(): Plants {
+  const rnd = rng(11), crowns: THREE.BufferGeometry[] = [], trunks: THREE.BufferGeometry[] = [];
+  const walls = [...NEAR.map((w) => ({ x: w.x, y: w.y, r: Math.max(w.D, w.L) * 0.5, w })), { x: 0, y: 0, r: 0, w: null as Wing | null }];
+  const own: V2[][] = [FLAT, NEIGHBOUR, NORTH_A, NORTH_B, EAST_WING, ...WEST_WINGS];
+  const inPoly = (x: number, y: number, p: V2[]) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+  const clearOf = (x: number, y: number, m: number) => {
+    for (const { w } of walls) if (w) { const c = Math.cos(w.a * Math.PI / 180), s = Math.sin(w.a * Math.PI / 180), dx = x - w.x, dy = y - w.y; if (Math.abs(dx * c + dy * s) < w.L / 2 + m && Math.abs(-dx * s + dy * c) < w.D / 2 + m) return false; }
+    if (own.some((p) => inPoly(x, y, p) || inPoly(x + m, y, p) || inPoly(x - m, y, p) || inPoly(x, y + m, p) || inPoly(x, y - m, p))) return false;
+    return !(x > ax(530) && x < ax(230) && y > ay(660) && y < ay(495));                              // pavilion and porch
+  };
+  const soft = (r: number, squash: number, seed: number, tint: THREE.Color): THREE.BufferGeometry => {
+    const raw = new THREE.IcosahedronGeometry(1, 3); raw.deleteAttribute('uv'); raw.deleteAttribute('normal');
+    const g = mergeVertices(raw, 1e-3), p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i); const n = Math.sin(v.x * 9 + seed) * Math.sin(v.y * 10 + seed * 2) * Math.sin(v.z * 9 + seed * 3) + 0.5 * Math.sin(v.x * 21 + seed * 5) * Math.sin(v.z * 19 + seed) * Math.sin(v.y * 17), k = 1 + 0.17 * n; p.setXYZ(i, v.x * r * k, v.y * r * squash * k, v.z * r * k);
+      const sh = 0.5 + 0.5 * (v.y * 0.5 + 0.5) + 0.34 * n; col.set([tint.r * sh, tint.g * sh, tint.b * sh], i * 3);
     }
-  }
-  const crowns: THREE.BufferGeometry[] = [], trunks: THREE.BufferGeometry[] = [];
-  const base = new THREE.IcosahedronGeometry(1, 1);
-  for (const [x, y, s] of spots) {
-    const h = 9000 * s, r = 3600 * s;
-    const t = new THREE.CylinderGeometry(160 * s, 240 * s, h * 0.6, 6); t.translate(x, -FLOOR_HEIGHT + h * 0.3, y); trunks.push(t);
-    for (const [dx, dy, dz, k] of [[0, 0, 0, 1], [r * 0.45, -r * 0.2, r * 0.3, 0.7], [-r * 0.4, -r * 0.25, -r * 0.35, 0.65]]) {
-      const c = base.clone(); c.scale(r * k, r * 0.72 * k, r * k);
-      c.translate(x + dx, -FLOOR_HEIGHT + h * 0.72 + dy, y + dz); crowns.push(c);
-    }
-  }
+    const uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) uv.set([(p.getX(i) + p.getZ(i) * 0.7) / 2600, (p.getY(i) + p.getZ(i) * 0.5) / 2600], i * 2);
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+  };
+  const GREENS = [0x5f7d3d, 0x6d8a45, 0x4f7038, 0x7c9450, 0x58763f].map((h) => new THREE.Color(h));
+  const tree = (x: number, y: number, s: number, kind: number) => {
+    const h = (kind === 1 ? 7600 : 9800) * s, r = (kind === 1 ? 2300 : 3300) * s, t = new THREE.CylinderGeometry(110 * s, 200 * s, h * 0.62, 6); t.translate(x, GROUND + h * 0.31, y); trunks.push(t);
+    const parts = kind === 1 ? [[0, 0, 0, 1, 1.35]] : [[0, 0, 0, 1, 0.7], [0.62, -0.12, 0.2, 0.72, 0.7], [-0.5, -0.05, -0.5, 0.75, 0.7], [-0.2, -0.16, 0.66, 0.66, 0.7]];
+    for (const [dx, dy, dz, k, sq] of parts) { const c = soft(r * k, sq, rnd() * 20, GREENS[Math.floor(rnd() * GREENS.length)]); c.translate(x + dx * r, GROUND + h * 0.72 + dy * r, y + dz * r); crowns.push(c); }
+  };
+  const shrub = (x: number, y: number, r: number) => { const c = soft(r, 0.6, rnd() * 20, GREENS[Math.floor(rnd() * GREENS.length)]); c.translate(x, GROUND + r * 0.3, y); crowns.push(c); };
+  // courtyard: groups round the play areas and along the blocks, as on the plan and in the artist's impression
+  for (const [px, py, n, sp] of [[600, 545, 5, 38], [760, 545, 5, 34], [770, 690, 5, 34], [590, 640, 4, 30], [980, 680, 5, 34], [1090, 640, 5, 40], [820, 540, 4, 30], [1010, 660, 3, 24], [560, 560, 3, 22], [700, 660, 4, 28], [930, 520, 3, 24], [1120, 540, 3, 24]] as const)
+    for (let k = 0, t = 0; k < n && t < 60; t++) { const x = ax(px + (rnd() - 0.5) * 2 * sp), y = ay(py + (rnd() - 0.5) * 2 * sp * 0.7); if (!clearOf(x, y, 3000)) continue; tree(x, y, 0.75 + rnd() * 0.5, rnd() < 0.25 ? 1 : 0); k++; }
+  for (let k = 0; k < 150; k++) { const t = rnd() * Math.PI * 2, q = [[685, 590, 74, 50], [890, 640, 108, 76], [1045, 568, 82, 56]][k % 3], x = ax(q[0] + q[2] * Math.cos(t) + (rnd() - 0.5) * 14), y = ay(q[1] + q[3] * Math.sin(t) + (rnd() - 0.5) * 14); if (clearOf(x, y, 900)) shrub(x, y, 500 + rnd() * 650); }
+  for (let k = 0; k < 90; k++) { const w = NEAR[k % 8], c = Math.cos(w.a * Math.PI / 180), s = Math.sin(w.a * Math.PI / 180), u = (rnd() - 0.5) * w.L, v = w.front * (w.D / 2 + 1700 + rnd() * 1300); shrub(w.x + u * c - v * s, w.y + u * s + v * c, 450 + rnd() * 500); }
+  // along the boundary, the road and the lake gardens beyond it
+  for (let i = 0; i < LAWN.length; i++) { const a = LAWN[i], b = LAWN[(i + 1) % LAWN.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 4000; d < L; d += 9500 + rnd() * 3500) { const x = a[0] + (b[0] - a[0]) * d / L + (rnd() - 0.5) * 2500, y = a[1] + (b[1] - a[1]) * d / L + (rnd() - 0.5) * 2500; if (clearOf(x, y, 2500)) tree(x, y, 0.85 + rnd() * 0.5, 0); } }
+  for (let k = 0; k < 90; k++) tree(bx(1080 + rnd() * 560), by(330 + rnd() * 160 + (rnd() - 0.5) * 40), 1 + rnd() * 0.5, 0);
+  for (let k = 0; k < 70; k++) tree(bx(rnd() * 720), by(560 + rnd() * 720), 0.8 + rnd() * 0.5, 0);
   return { crowns: mergeGeometries(crowns), trunks: mergeGeometries(trunks) };
 }
 
-/** Flat ground pieces: lawn, driveways and paths, the road along the north-east, playground pits. */
-function ground(): { geo: THREE.BufferGeometry; mat: string }[] {
-  const flat = (pts: [number, number][], lift: number) => {
-    const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(sx(x), -sy(y))));
-    const g = new THREE.ShapeGeometry(shape); g.rotateX(-Math.PI / 2); g.translate(0, -FLOOR_HEIGHT + lift, 0); return g;
-  };
-  const rect = (a: number, c: number, d: number, e: number, lift: number) => flat([[a, d], [c, d], [c, e], [a, e]], lift);
-  const out: { geo: THREE.BufferGeometry; mat: string }[] = [];
-  const big = new THREE.PlaneGeometry(3000000, 3000000); big.rotateX(-Math.PI / 2); big.translate(0, -FLOOR_HEIGHT - 50, 0);
-  out.push({ geo: big, mat: 'field' });
-  // the site's lawn
-  out.push({ geo: flat([[250, 400], [355, 135], [660, 60], [730, 90], [800, 230], [1010, 420], [1150, 650], [1000, 960], [880, 960], [880, 680], [740, 540], [560, 480], [250, 400]], 30), mat: 'lawn' });
-  // driveway loop and paths
-  for (const [a, c, d, e] of [[300, 600, 470, 495], [575, 600, 300, 495], [330, 470, 300, 318], [600, 900, 480, 520], [255, 300, 150, 470], [330, 640, 105, 125], [640, 670, 90, 200]] as const)
-    out.push({ geo: rect(a, c, d, e, 60), mat: 'paving' });
-  out.push({ geo: flat([[700, 0], [790, 0], [1000, 280], [1250, 560], [1400, 640], [1400, 760], [1230, 620], [960, 330], [730, 60]], 50), mat: 'road' });
-  for (const [cx, cy, r] of [[438, 290, 26], [525, 290, 14], [470, 255, 14]] as const) {
-    const pts: [number, number][] = []; for (let k = 0; k < 20; k++) pts.push([cx + r * Math.cos(k / 20 * Math.PI * 2), cy + r * 0.7 * Math.sin(k / 20 * Math.PI * 2)]);
-    out.push({ geo: flat(pts, 80), mat: 'sand' });
-  }
-  // linkways (covered walkways) and the precinct pavilion roofs
-  return out;
+/** Grass, paving and water as small speckled pictures, so the ground is not one flat colour. */
+function speckle(base: string, spots: [string, number, number, number][], size = 256): THREE.DataTexture {
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d')!, rnd = rng(7); g.fillStyle = base; g.fillRect(0, 0, size, size);
+  for (const [col, n, r0, r1] of spots) { g.fillStyle = col; for (let k = 0; k < n; k++) { const x = rnd() * size, y = rnd() * size, r = r0 + rnd() * (r1 - r0); for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) { if (x + dx > -r && x + dx < size + r && y + dy > -r && y + dy < size + r) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, 7); g.fill(); } } } }
+  return canvasTexture(c);
 }
 
 /** Equirectangular sky with clouds. scale = radiance of the horizon (path tracer ~4.5, raster background ~1). */
@@ -254,55 +381,71 @@ export async function realSky(scale: number): Promise<THREE.DataTexture | null> 
   } catch { return null; }
 }
 
+/** Corridor floor: pale grey anti-slip tiles, 600 x 600 (one picture = 1.2 m). */
+function tileCanvas(): THREE.DataTexture {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')!, rnd = rng(3); g.fillStyle = '#b9b6af'; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 2600; k++) { g.fillStyle = rnd() < 0.5 ? 'rgba(120,118,112,.22)' : 'rgba(235,233,228,.25)'; g.fillRect(rnd() * 256, rnd() * 256, 1.6, 1.6); }
+  g.fillStyle = 'rgba(96,94,90,.55)'; for (const p of [0, 128]) { g.fillRect(p, 0, 1.5, 256); g.fillRect(0, p, 256, 1.5); }
+  return canvasTexture(c);
+}
+
 export class Outdoors {
   group = new THREE.Group();
-  private facade: THREE.MeshStandardMaterial;
-  private estate: THREE.MeshStandardMaterial;
-  private lit: { day: THREE.Texture[]; night: THREE.Texture[] };
+  private lit: [THREE.MeshStandardMaterial, THREE.Texture, THREE.Texture][] = [];
+  private glow: [THREE.MeshStandardMaterial, number, number][] = [];
+  private plain: THREE.MeshStandardMaterial[] = [];
+  private unlit: [THREE.MeshStandardMaterial, THREE.Color][] = [];
   daySky: THREE.DataTexture | null = null;
   nightSky: THREE.DataTexture | null = null;
 
   constructor() {
     this.group.name = 'Outdoors';
-    const tex = [facadeCanvas(false, false), facadeCanvas(true, false), facadeCanvas(false, true), facadeCanvas(true, true)].map(canvasTexture);
-    this.lit = { day: [tex[0], tex[1]], night: [tex[2], tex[3]] };
-    this.facade = new THREE.MeshStandardMaterial({ map: tex[0], roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0, emissiveMap: tex[2] });
-    this.estate = new THREE.MeshStandardMaterial({ map: tex[1], roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0, emissiveMap: tex[3] });
-    this.facade.name = 'Outdoor_Facade'; this.estate.name = 'Outdoor_Facade_Estate';
-    // geometry is collected per material and merged at the end: a handful of draw calls instead of ~50
-    const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
-    const add = (g: THREE.BufferGeometry, m: THREE.Material) => { if (!byMat.has(m)) byMat.set(m, []); byMat.get(m)!.push(g.index ? g.toNonIndexed() : g); };
-    for (const b of blocks()) {
-      if (b.storeys < 0) { for (const g of ownBlock()) add(g, this.facade); continue; }
-      const m = b.tint ? this.estate : this.facade;
-      add(blockGeometry(b), m);            // one material per mesh (the path tracer mixes up multi-material meshes); roofs sample a plain wall texel
+    const M = new Mesher(), std = (name: string, p: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.92, ...p, name: 'Outdoor_' + name });
+    ground(M); [...NEAR, ...FAR].forEach((w) => wing(M, w));
+    // our own block: the flat above and below ours, the neighbour across the lifts and the rest at full height
+    const top = GROUND + DECK + 16 * STOREY, low = GROUND + DECK, south = (a: V2, b: V2, L: number): Kind => (Math.abs(a[1] - b[1]) < 300 && b[0] > a[0] && L > 5000 ? 'front' : 'gable'), north = (a: V2, b: V2, L: number): Kind => (Math.abs(a[1] - b[1]) < 300 && b[0] > a[0] && L > 5000 ? 'rear' : 'gable');
+    tower(M, FLAT, low, -160, south); tower(M, FLAT, 2860, top, south); M.flat('soffit', FLAT, 2860, false);
+    tower(M, NEIGHBOUR, low, top, south); tower(M, NORTH_A, low, top, north); tower(M, NORTH_B, low, top, north);
+    tower(M, EAST_WING, low, low + 11 * STOREY, () => 'rear'); WEST_WINGS.forEach((w) => tower(M, w, low, top, (_a, _b, L) => (L > 7000 ? 'rear' : 'gable')));
+    commonArea(M);
+    const faces: Record<string, THREE.MeshStandardMaterial> = {};
+    for (const k of ['front', 'rear', 'gable', 'old'] as const) {
+      const d = canvasTexture(facadeCanvas(k, false)), n = canvasTexture(facadeCanvas(k, true));
+      faces[k] = std('Facade_' + k, { map: d, roughness: 0.8, emissive: 0xffffff, emissiveIntensity: 0, emissiveMap: n }); this.lit.push([faces[k], d, n]);
     }
     const mats: Record<string, THREE.MeshStandardMaterial> = {
-      field: new THREE.MeshStandardMaterial({ color: 0x7d8a63, roughness: 1, name: 'Outdoor_Field' }),
-      lawn: new THREE.MeshStandardMaterial({ color: 0x6f8f4a, roughness: 1, name: 'Outdoor_Lawn' }),
-      paving: new THREE.MeshStandardMaterial({ color: 0xc9c5bc, roughness: 0.95, name: 'Outdoor_Paving' }),
-      road: new THREE.MeshStandardMaterial({ color: 0x6b6b6a, roughness: 0.95, name: 'Outdoor_Road' }),
-      sand: new THREE.MeshStandardMaterial({ color: 0xc7b59a, roughness: 1, name: 'Outdoor_Playground' }),
+      ...faces,
+      white: std('White', { color: 0xe6e5e0 }), blue: std('Blue', { color: 0x9cc6d8 }), ledge: std('Ledge', { color: 0x6a6c70 }), roof: std('Roof', { color: 0xb9b6ae }), soffit: std('Soffit', { color: 0xc9c7c1 }),
+      deck: std('Deck', { color: 0x85837e }), slab: std('Slab', { color: 0xd4d2cb }), linkway: std('Linkway', { color: 0x7d6a56 }), steel: std('Steel', { color: 0xa9adb0, roughness: 0.4, metalness: 0.6 }), slide: std('Slide', { color: 0xcf8a4e }),
+      field: std('Field', { map: speckle('#7f8d66', [['rgba(98,116,74,.5)', 60, 8, 30], ['rgba(150,150,120,.35)', 40, 6, 22]]) }), lawn: std('Lawn', { map: speckle('#76924f', [['rgba(94,122,62,.45)', 90, 5, 22], ['rgba(140,164,92,.35)', 70, 4, 16], ['rgba(70,96,48,.3)', 260, 1, 3]]) }),
+      paving: std('Paving', { map: speckle('#c6c3bb', [['rgba(170,168,160,.5)', 300, 1, 3], ['rgba(214,212,205,.5)', 200, 1, 3]]) }), path: std('Path', { map: speckle('#cfc6b6', [['rgba(180,170,152,.5)', 300, 1, 3]]) }), road: std('Road', { map: speckle('#6d6d6c', [['rgba(90,90,90,.5)', 400, 1, 3]]) }),
+      water: std('Water', { color: 0x86a3ad, roughness: 0.12, metalness: 0.1 }), sand: std('Sand', { color: 0xc9b698 }), rubber: std('Rubber', { color: 0x4f7f96 }), rubber2: std('Rubber2', { color: 0xc58a55 }),
+      // corridor and lobby (commonArea.ts)
+      cfloor: std('Corridor_Floor', { map: tileCanvas(), color: 0xf0eee9, roughness: 0.6 }), cwall: std('Corridor_Wall', { color: 0xe9e7e1 }), cdado: std('Corridor_Dado', { color: 0xb4c1c6 }), cceil: std('Corridor_Ceiling', { color: 0xf6f5f1 }), crail: std('Corridor_Rail', { color: 0x8f9498, roughness: 0.4, metalness: 0.6 }),
+      cdoor: std('Corridor_Door', { color: 0x7d6a58, roughness: 0.6 }), cgate: std('Corridor_Gate', { color: 0x4a4b4e, roughness: 0.5, metalness: 0.4 }), clift: std('Lift_Door', { color: 0xc2c6c9, roughness: 0.32, metalness: 0.75 }), cframe: std('Lift_Frame', { color: 0x55585c, roughness: 0.4, metalness: 0.6 }),
+      criser: std('Riser_Door', { color: 0xd3d2cc }), clamp: std('Corridor_Lamp', { color: 0xffffff, emissive: 0xfff3dd, emissiveIntensity: 0.6 }), cgreen: std('Exit_Sign', { color: 0x2f8f5b, emissive: 0x2f8f5b, emissiveIntensity: 0.5 }), cnum: std('Lift_Panel', { color: 0x232427, emissive: 0xffa24a, emissiveIntensity: 0.05 }), chute: std('Chute', { color: 0xb5b8b6, roughness: 0.4, metalness: 0.5 }),
     };
-    for (const { geo, mat } of ground()) add(geo, mats[mat]);
-    const t = trees();
-    add(t.crowns, new THREE.MeshStandardMaterial({ color: 0x4f6e36, roughness: 0.95, flatShading: true, name: 'Outdoor_Tree_Crown' }));
-    add(t.trunks, new THREE.MeshStandardMaterial({ color: 0x5b4a3a, roughness: 1, name: 'Outdoor_Tree_Trunk' }));
-    add(skyline(), new THREE.MeshStandardMaterial({ color: 0xc8cdd2, roughness: 1, name: 'Outdoor_Skyline' }));
-    for (const [m, gs] of byMat) {
-      for (const g of gs) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
-      const merged = gs.length > 1 ? mergeGeometries(gs) : gs[0];
-      const mesh = new THREE.Mesh(merged, m); mesh.castShadow = false; mesh.receiveShadow = false; mesh.matrixAutoUpdate = false; this.group.add(mesh);
-      gs.forEach((g) => { if (g !== merged) g.dispose(); });
-    }
+    this.plain = Object.entries(mats).filter(([k]) => /^c(floor|wall|dado|ceil|door|gate|lift|frame)$|^criser$|^crail$|^chute$/.test(k)).map(([, m]) => m);
+    // under the slab above, the sun never reaches the corridor (this scenery takes no shadows, so its direct light is left out)
+    for (const m of this.plain) { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_DIR_LIGHTS > 0 )', '( 0 > 1 )')); }; m.customProgramCacheKey = () => 'shade'; }
+    this.glow = [[mats.clamp, 0.6, 2.6], [mats.cgreen, 0.5, 1.4], [mats.cnum, 0.05, 0.4]];
+    for (const m of M.parts.keys()) this.add(M.geometry(m), mats[m] || mats.white);
+    const t = plants(); this.add(t.crowns, std('Tree_Crown', { vertexColors: true, roughness: 1, map: speckle('#c9cdbd', [['rgba(70,84,48,.55)', 700, 1.5, 5], ['rgba(255,255,225,.6)', 620, 1, 4], ['rgba(40,52,28,.5)', 420, 1, 3]]) })); this.add(t.trunks, std('Tree_Trunk', { color: 0x6a5a48 }));
+    this.add(skyline(), std('Skyline', { color: 0xc8cdd2 }));
+    const lamps = new Set<THREE.Material>([...this.plain, ...this.glow.map(([m]) => m), ...this.lit.map(([m]) => m)]);
+    for (const o of this.group.children) { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial; if (!lamps.has(m)) this.unlit.push([m, m.color.clone()]); }
     this.group.visible = false;
   }
+  private add(g: THREE.BufferGeometry, m: THREE.Material) {
+    const mesh = new THREE.Mesh(g, m); mesh.name = m.name; mesh.castShadow = false; mesh.receiveShadow = false; mesh.matrixAutoUpdate = false; this.group.add(mesh);
+  }
 
-  /** Day or night look: lit windows at night. */
+  /** Day or night look: lit windows, corridor lamps. */
   setNight(n: boolean): void {
-    this.facade.emissiveIntensity = n ? 1.4 : 0; this.estate.emissiveIntensity = n ? 1.1 : 0;
-    this.facade.map = n ? this.lit.night[0] : this.lit.day[0]; this.estate.map = n ? this.lit.night[1] : this.lit.day[1];
-    this.facade.needsUpdate = this.estate.needsUpdate = true;
+    for (const [m, day, night] of this.lit) { m.map = n ? night : day; m.emissiveIntensity = n ? 1.1 : 0; m.needsUpdate = true; }
+    for (const [m, d, k] of this.glow) m.emissiveIntensity = n ? k : d;
+    for (const [m, c] of this.unlit) m.color.copy(c).multiplyScalar(n ? 0.13 : 1);                          // no sun out there at night, only what the windows spill
+    for (const m of this.plain) { m.emissive.copy(m.color).multiplyScalar(m.map ? 0.5 : 1); m.emissiveIntensity = n ? 0.34 : 0.1; }      // corridor lamps are on at night: a soft even light
   }
 
   /** The photographed day sky, once loaded (until then, and at night, the drawn one). */

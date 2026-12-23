@@ -79,6 +79,26 @@ export function openingKey(doors: Door[], i: number): string {
   return top.kind === 'window' ? 'w:' + (top.room || top.name) : top.kind === 'curtain' ? 'c:' + top.name : 'd:' + top.name;
 }
 
+/** Is leaf i open? Its switch says so, unless this one leaf was clicked the other way ('p:<i>'). */
+export function leafOpen(doors: Door[], open: Set<string>, i: number): boolean {
+  return open.has(openingKey(doors, i)) !== open.has('p:' + (doors[i].kind === 'window' ? i : doors[i].parent ?? i));
+}
+
+/** Click on leaf i: a window pane opens by itself (single), anything else works its whole switch. */
+export function toggleLeaf(doors: Door[], open: string[], i: number, single: boolean): string[] {
+  const now = new Set(open), key = openingKey(doors, i), was = leafOpen(doors, now, i);
+  if (single && doors[i].kind === 'window') { const k = 'p:' + i; if (now.has(k)) now.delete(k); else now.add(k); return [...now]; }
+  doors.forEach((_, j) => { if (openingKey(doors, j) === key) now.delete('p:' + j); });
+  if (was) now.delete(key); else now.add(key);
+  return [...now];
+}
+
+/** Drop single-pane clicks whose switch was worked in the panel. */
+export function settleLeaves(doors: Door[] | undefined, before: string[], after: string[]): string[] {
+  const a = new Set(before), b = new Set(after);
+  return after.filter((k) => !k.startsWith('p:') || !doors?.[+k.slice(2)] || a.has(openingKey(doors, +k.slice(2))) === b.has(openingKey(doors, +k.slice(2))));
+}
+
 export interface PlanData {
   chunks: Chunk[];
   mats: Record<string, Material>;

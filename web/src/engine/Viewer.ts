@@ -18,7 +18,8 @@ import { Outdoors } from './context';
 import { Walk, EYE_HEIGHT } from './walk';
 import { THEMES, planUrl } from '../config/data';
 import type { Chunk, PlanData, Tool, VariantData, View, ViewOptions, ViewTag } from '../types';
-import { openingKey } from '../types';
+import { leafOpen } from '../types';
+import { Hotspots } from './hotspots';
 
 const DAY_BG = 0xeae6df, NIGHT_BG = 0x14120f;
 const CEILING_HEIGHT = 2600;     // camera above this = looking from above (plan views)
@@ -124,6 +125,8 @@ export interface ViewerEvents {
   onPhoto: (samples: number | null, target: number) => void;
   /** the 360° walk changed (started, ended, moved to another point, panorama shown) */
   onWalk: () => void;
+  /** a door leaf, window pane or curtain was clicked (single: just that window pane) */
+  onLeaf: (i: number, single: boolean) => void;
   /** something failed that the user should know about */
   onError?: (msg: string) => void;
 }
@@ -233,6 +236,9 @@ export class Viewer {
     uPrb3: { value: null as THREE.Texture | null }, uPrb4: { value: null as THREE.Texture | null }, uPrb5: { value: null as THREE.Texture | null },
   };
   tape: TapeMeasure;
+  /** clickable doors, windows and curtains */
+  hot!: Hotspots;
+  private hotFor: PlanData | null = null;
   tapeLayer: HTMLElement;
   private _onVisible = (): void => this.invalidate();
 
@@ -242,12 +248,18 @@ export class Viewer {
    */
   constructor(container: HTMLElement, labelsEl: HTMLElement, events: Partial<ViewerEvents> = {}) {
     this.container = container; this.labelsEl = labelsEl;
-    this.events = { onTool: () => {}, onLoading: () => {}, onPhoto: () => {}, onWalk: () => {}, ...events };
+    this.events = { onTool: () => {}, onLoading: () => {}, onPhoto: () => {}, onWalk: () => {}, onLeaf: () => {}, ...events };
     setTextureLoadCallback(() => { this.aoDone = false; this.invalidate(); });
     this._setupRenderer(); this._setupScene();
     this.nav = new Navigator(this.camera, this.renderer.domElement, () => this.invalidate(), (t) => { this.tape?.setActive(t === 'tape'); this.events.onTool(t); });
     this.tapeLayer = document.createElement('div'); this.tapeLayer.className = 'tape-labels'; this.container.appendChild(this.tapeLayer);
     this.tape = new TapeMeasure(this.scene, this.camera, this.renderer.domElement, this.root, this.tapeLayer, () => this.invalidate());
+    this.hot = new Hotspots({
+      camera: this.camera, container: this.container, layers: () => this.layers,
+      doors: () => this.plan?.doors || [], pivot: (i) => this.doorPivots[i], goal: (i) => this.doorGoal[i] || 0, solid: () => this._solid(),
+      enabled: () => !!this.plan && !this.photo && !this.baking && this.nav.tool !== 'tape' && this.viewTag !== 'plan' && !this.isAboveCeiling() && !(this.walk?.active && !!this.walk.panoTex && this.walk.atPoint()),
+      toggle: (i, single) => this.events.onLeaf(i, single),
+    }, this.renderer.domElement);
     this.walk = new Walk(this, { onChange: () => this.events.onWalk() });
     // phones drop the graphics context when photo mode needs more memory than they have: say so and reload cleanly
     this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
@@ -360,6 +372,7 @@ export class Viewer {
       else if (wantAO) { if (this._captureMirror()) { this.dirty = true; return; } this._renderFinal(); this.aoDone = true; }
       else { this._renderMoving(); if (!this.hq) this.aoDone = true; }
       if (this.opts.lab) this._placeLabels();
+      this.hot.place();
       this.tape.place(this.container.clientWidth, this.container.clientHeight);
     });
     document.addEventListener('visibilitychange', this._onVisible);
@@ -666,7 +679,7 @@ export class Viewer {
     r.toneMapping = tm;
     this.mirrorFaces.forEach((m, i) => { m.mesh.visible = hidden[i]; }); glass.forEach(([g, m]) => { g.material = m; });
     f.rt.texture.needsPMREMUpdate = true;
-    const mat = f.mesh.material as THREE.MeshStandardMaterial;
+    const mat = (f.cubeMat || f.mesh.material) as THREE.MeshStandardMaterial;      // never the planar one: a basic material would multiply its picture by this map
     if (!mat.envMap) { mat.envMap = f.rt.texture; mat.needsUpdate = true; }
     f.mesh.visible = true; f.sig = sig;
     return true;
@@ -1042,10 +1055,11 @@ export class Viewer {
     if (!o.ac) hide.add('Aircon_Trunking');
     if (!o.cur || tag === 'plan') hide.add('Curtains');
     const doors = this.plan?.doors || [], open = new Set(o.open || []);
-    const goal = doors.map((_, i) => (open.has(openingKey(doors, i)) ? 1 : 0));
+    const goal = doors.map((_, i) => (leafOpen(doors, open, i) ? 1 : 0));
     if (goal.length !== this.doorGoal.length || goal.some((g, i) => g !== this.doorGoal[i])) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }
     for (const [name, grp] of Object.entries(this.layers)) grp.visible = !hide.has(name);
     this.dimGroup.visible = o.lab;
+    if (this.hotFor !== this.plan) { this.hotFor = this.plan; this.hot.rebuild(); } else this.hot.refresh();
 
     const n = o.night, hq = this.hq;
     // the world outside the windows, only when standing in the flat
@@ -1062,6 +1076,7 @@ export class Viewer {
     this.amb.intensity = n ? 0.04 : hq ? 0.0 : 0.3;
     for (const L of this.nightLights) { L.intensity = n ? NIGHT_ROOM : 0; L.visible = n; }
     for (const m of Object.values(this.materials)) m.envMapIntensity = n ? ((m as THREE.MeshStandardMaterial).metalness > 0.5 ? 0.65 : 0.3) : 1.05;     // steel is lit by what it reflects
+    for (const [k, m] of Object.entries(this.materials)) if (/^Glass(@|$)/.test(k)) { m.userData.op ??= m.opacity; m.opacity = n ? 0.07 : m.userData.op; }      // window glass doesn't fog up under the room lights
     this.bakeU.uBake.value = n ? 0 : 1;          // night: the lightmap is daylight
     for (const k in this.materials) if (/Curtain_Sheer|Blind_Light/.test(k)) for (const m of [this.materials[k]].flat() as THREE.MeshStandardMaterial[]) if (m.emissive) m.emissiveIntensity = n ? 0.04 : 0.34;      // sheers glow with daylight behind them
     for (const m of this.emissive) m.emissiveIntensity = n ? (/Onyx|Halo|Paper/.test(m.name) ? 0.55 : /Wash|Diffuser/.test(m.name) ? 1.1 : 2.4) : 0.22;   // by day the strips read as a soft line, not a glare
@@ -1137,7 +1152,8 @@ export class Viewer {
     this._ray.setFromCamera(ndc, this.camera);
     const p = new THREE.Vector3();
     if (!this._ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) return null;
-    if (p.x < 0 || p.x > 14600 || p.z < 0 || p.z > 9550) return null;
+    const inFlat = p.x >= 0 && p.x <= 14600 && p.z >= 0 && p.z <= 9550, outside = (p.x > -26000 && p.x < 16000 && p.z > 9550 && p.z < 11100) || (p.x > -2950 && p.x < 0 && p.z > 1550 && p.z <= 9550);
+    if (!inFlat && !(outside && this.outdoors.group.visible)) return null;      // the flat, its corridor and the lift lobby
     return p;
   }
 
