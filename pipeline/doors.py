@@ -89,6 +89,11 @@ def _show_flat(d):
             a = _decode(ch); m = (a[:, :, 0].min(1) > 9200) & (a[:, :, 0].max(1) < 9500) & (a[:, :, 2].min(1) > 6900)
             if m.any(): a = a[~m]; ch = dict(ch, b64=_encode(a), n=int(len(a) * 3))
             if not len(a): continue
+        elif ch['layer'] == 'Walls_and_Beams':                               # the common bathroom's niche partition is built in the renovation
+            a = _decode(ch); x, y = a[:, :, 0], a[:, :, 2]
+            m = (x.min(1) >= 9870) & (x.max(1) <= 9990) & (y.min(1) >= 6140) & (y.max(1) <= 6860)
+            if m.all(): continue
+            if m.any(): ch = dict(ch, b64=_encode(a[~m]), n=int((~m).sum() * 3))
         elif ch['layer'] == 'Doors' and ch['mat'] == 'Champagne_Gold_Brushed': ch = dict(ch, mat='Brushed_Steel')
         elif ch['layer'] == 'Doors' and ch['mat'] == 'Door_Frame_White':
             a = _decode(ch); m = a[:, :, 2].min(1) > 6000
@@ -103,6 +108,8 @@ def _show_flat(d):
         ya, yb, za, zb = y0 + e, y1 - e, z0 + e, z1 - e
         fr += [_box_tris(xa, xb, ya, yb, za, za + w), _box_tris(xa, xb, ya, yb, zb - w, zb), _box_tris(xa, xb, ya, ya + w, za + w, zb - w), _box_tris(xa, xb, yb - w, yb, za + w, zb - w)]
     if not any(ch.get('sidelight') for ch in out):
+        arr = _box_tris(9880, 9980, 6851, 6900, -60, 2650)                # the wall tiles behind that partition
+        out.append({'layer': 'Walls_and_Beams', 'v': 0, 'mat': 'Wall_Toilet_Tile_300x600', 'n': int(len(arr) * 3), 'b64': _encode(arr)})
         for (mat, arr) in ((FRAME_MAT, np.concatenate(fr)), ('Glass', _box_tris(7886, 7894, y0 + 88, y1 - 88, z0 + 88, z1 - 88)), (HANDLE_MAT, _box_tris(7838, 7862, y0 + 58, y0 + 76, 1560, 1700))):
             out.append({'layer': 'Windows', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'sidelight': True})
     for k, v in NEW_MATS.items(): d['mats'].setdefault(k, v)
@@ -449,6 +456,14 @@ def apply(key, verbose=True):
             arr = np.concatenate(arrs)
             out.append({'layer': 'Doors', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': k})
     for dd in d['doors']: dd.setdefault('kind', 'door')
+    if key == '0':                                         # room doors and their frames are an HDB optional item: own layer
+        for ch in out:
+            if ch['layer'] == 'Doors' and (ch.get('door') is not None or ch['mat'].startswith('Door_')) and ch['mat'] != 'Door_Frame_White': ch['layer'] = 'Tour_Flat_Doors'
+        for ch in [ch for ch in out if ch['layer'] == 'Doors' and ch['mat'] == 'Brushed_Steel']:
+            a = _decode(ch); m = a[:, :, 0].min(1) > 7000                # handles left over on the room doors
+            if m.any():
+                out.append(dict(ch, layer='Tour_Flat_Doors', b64=_encode(a[m]), n=int(m.sum() * 3))); ch['b64'] = _encode(a[~m]); ch['n'] = int((~m).sum() * 3)
+        for dd in d['doors']: dd['layer'] = 'Tour_Flat_Doors'
     # kitchen pocket door (closed kitchen plans): the shut leaf slides 930 mm into the pocket; the separate
     # "in the pocket" copy is no longer needed
     out = [ch for ch in out if ch['layer'] != 'Kitchen_Door_Open']

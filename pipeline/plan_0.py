@@ -1,6 +1,6 @@
 """Plan 0: the bare unit as in HDB's virtual tour of this flat type: open kitchen (HDB builds no wall between kitchen and
-dining), open service yard with a rail on the parapet, exposed pipes, timber-look doors and skirting, white tiles in the
-living area and vinyl planks in the bedrooms. No furniture, carpentry, false ceilings or new partitions."""
+dining), open service yard with a rail on the parapet, exposed pipes, cement floors and open doorways (this flat did not
+take HDB's optional components); the tour flat's tiles, vinyl, doors, skirting and fittings are a layout option. No furniture, carpentry, false ceilings or new partitions."""
 import math
 import planlib as P, blocks as K, views_common as VC
 
@@ -25,6 +25,7 @@ SKIRTING = [('y', 1170, 1, [(250, 5550)]), ('x', 5550, -1, [(1170, 3900)]), ('y'
             ('x', 8550, -1, [(350, 3800)]), ('y', 3800, -1, [(5650, 7449), (9750, 11350)]), ('x', 5650, 1, [(2300, 3800)]), ('y', 2300, 1, [(5650, 5850)]),
             ('x', 5850, 1, [(150, 2300)]), ('x', 9150, 1, [(150, 350)]), ('x', 8650, 1, [(350, 3800)]), ('x', 11350, -1, [(150, 3800)]),
             ('x', 11450, 1, [(150, 3900)]), ('x', 14350, -1, [(150, 5000)]), ('y', 5000, -1, [(10250, 11315), (12415, 14350)]), ('y', 3900, 1, [(10250, 11450)])]
+LIVING = [(250, 1170), (5550, 1170), (5550, 3900), (10200, 3900), (10200, 5000), (8400, 5000), (8400, 6700), (3740, 6700), (3740, 8250), (3250, 8250), (3250, 8600), (2040, 8600), (2040, 8250), (1850, 8250), (1850, 6300), (250, 6300)]
 VINYL = [[(5850, 150), (8150, 150), (8150, 350), (8550, 350), (8550, 3800), (8500, 3800), (8500, 3850), (7499, 3850), (7499, 3800), (5650, 3800), (5650, 2300), (5850, 2300)],
          [(9150, 150), (11350, 150), (11350, 3800), (9700, 3800), (9700, 3850), (8700, 3850), (8700, 3800), (8650, 3800), (8650, 350), (9150, 350)],
          [(11450, 150), (14350, 150), (14350, 5000), (10250, 5000), (10250, 4900), (10200, 4900), (10200, 4000), (10250, 4000), (10250, 3900), (11450, 3900)]]
@@ -35,9 +36,12 @@ def build(c):
     c.MATS['skirt0'] = ('Skirting_Oak_Grey_Brown', 166, 155, 142, 255); c.MATS['vinyl0'] = ('Floor_Vinyl_Plank_Grey_Oak', 162, 153, 142, 255)
     c.MATS['pipe0'] = ('Pipe_PVC_White', 236, 236, 232, 255); c.MATS['vent0'] = ('Vent_Plate_Grey_Steel', 118, 117, 113, 255)
     K.fixtures(c)
-    it = c.item('Bedroom_Vinyl_Plank_Floor', 'Floor')
+    # HDB's optional components (floor finishes, room doors, basins and shower sets) are on their own layers: this flat comes without them
+    c.MATS['tile0'] = ('Floor_Homogeneous_White_600x600', 236, 236, 232, 255)
+    it = c.item('Living_Dining_White_Floor_Tiles', 'Tour_Flat_Finishes'); c.PRZ(it, LIVING, 0, 4, 'tile0')
+    it = c.item('Bedroom_Vinyl_Plank_Floor', 'Tour_Flat_Finishes')
     for poly in VINYL: c.PRZ(it, poly, 0, 4, 'vinyl0')
-    it = c.item('Skirting_Timber_Look', 'Walls_and_Beams')
+    it = c.item('Skirting_Timber_Look', 'Tour_Flat_Finishes')
     for (ax, w, s, runs) in SKIRTING:
         for (a, b) in runs:
             lo, hi = sorted((w, w + 12 * s))
@@ -60,11 +64,14 @@ def build(c):
     for y in (7000, 8125, 9250): P.tube(it, [(9320, y, 1050), (9330, y, 1110), (9395, y, 1220)], 9, 'steel', 8)
     K.drying_rack(c, 'Fixtures', 7150, 9000, 'north')
     it = c.item('Common_Bath_WC', 'Sanitary'); c.wc(it, '-x', 10820, 5480)
-    it = c.item('Common_Bath_Basin', 'Sanitary'); basin(c, it, '-y', 6850, 9340)
-    it = c.item('Common_Bath_Shower_Set', 'Sanitary'); c.shower_set(it, 'x', 10820, -1, 6520)
+    it = c.item('Common_Bath_Basin', 'Tour_Flat_Finishes'); basin(c, it, '-y', 6850, 9340)
+    it = c.item('Common_Bath_Shower_Set', 'Tour_Flat_Finishes'); c.shower_set(it, 'x', 10820, -1, 6520)
     it = c.item('Ensuite_WC', 'Sanitary'); c.wc(it, '+x', 10920, 6380)
-    it = c.item('Ensuite_Basin', 'Sanitary'); basin(c, it, '+x', 10920, 5595)
-    it = c.item('Ensuite_Shower_Set', 'Sanitary'); c.shower_set(it, 'y', 6850, -1, 12720)
+    it = c.item('Ensuite_Basin', 'Tour_Flat_Finishes'); basin(c, it, '+x', 10920, 5595)
+    it = c.item('Ensuite_Shower_Set', 'Tour_Flat_Finishes'); c.shower_set(it, 'y', 6850, -1, 12720)
+    it = c.item('Bath_Capped_Water_Points', 'Bare_Flat_Points')                          # where the basins and showers will go
+    for (x, z) in ((9340, 560), (12720, 1000), (12870, 1000)): P.tube(it, [(x, 6850, z), (x, 6815, z)], 13, 'steel', 14)
+    for (x, y, s, z) in ((10820, 6450, -1, 1000), (10820, 6600, -1, 1000), (10920, 5595, 1, 560)): P.tube(it, [(x, y, z), (x + 35 * s, y, z)], 13, 'steel', 14)
     # ceiling: covered light points (no lamps yet) and the smoke detector
     it = c.item('Ceiling_Light_Point_Covers', 'Ceiling')
     for (x, y) in ((1500, 2300), (4200, 2300), (2800, 4600), (6900, 5600), (7100, 1900), (10000, 1800), (12900, 2600), (5000, 8000), (6900, 8000), (2700, 7300), (9900, 5600), (12000, 5700)):
@@ -72,17 +79,20 @@ def build(c):
     it = c.item('Smoke_Detector', 'Ceiling'); CYL(it, 3000, 3500, 58, 2612, 2650, 'white', 28)
 
 
-GROUPS = []
+GROUPS = [('HDB optional items', [('', 'Not taken – cement floors, no room doors, basins or showers (this flat)', ['Tour_Flat_Finishes', 'Tour_Flat_Doors']),
+                                 ('.tour', 'Taken – as in the HDB tour flat', ['Bare_Flat_Points'])])]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – towards the windows', (2800, 6200, 1600), (2900, 1200, 1250), 80, ''),
  ('Living – corridor and window wall', (900, 5600, 1600), (6200, 2600, 1300), 82, ''),
+ ('Living – with HDB floor finishes and doors, as in the tour', (900, 5600, 1600), (6200, 2600, 1300), 82, '', '.tour'),
  ('Living – entrance, shelter and open kitchen', (4600, 1500, 1600), (3300, 7600, 1250), 78, ''),
  ('Kitchen – from the dining area', (5300, 4700, 1600), (7300, 8800, 1150), 80, ''),
  ('Kitchen – towards the living room', (7000, 8700, 1600), (3000, 2800, 1300), 82, ''),
  ('Service yard – pipes, tap and open parapet', (8250, 7150, 1550), (8650, 9300, 1350), 88, ''),
  ('Service yard – wall opposite the pipes', (8500, 8800, 1550), (8800, 6950, 1300), 88, ''),
  ('Bedroom corridor', (7600, 4450, 1600), (10600, 4500, 1200), 78, ''),
+ ('Bedroom corridor – with HDB doors, as in the tour', (7600, 4450, 1600), (10600, 4500, 1200), 78, '', '.tour'),
  ('Bedroom 3', (8150, 3300, 1650), (5850, 700, 1100), 85, ''),
  ('Bedroom 2', (9200, 3300, 1600), (11300, 1000, 1000), 80, ''),
  ('Master bedroom', (11900, 4500, 1600), (13700, 300, 1150), 82, ''),
@@ -91,10 +101,10 @@ LABELS = VC.COMMON_LABELS + [('Living', 2880, 3000), ('Dining', 6150, 5600), ('B
 DIMS = []
 NO_CEIL_VARIANTS = True
 # finishes of the show flat, by shell material name
-FLOOR_MATS = {'Floor_Homogeneous_Cream_600x600': ('Floor_Homogeneous_White_600x600', 236, 236, 232, 255),
+FLOOR_MATS = {'Floor_Homogeneous_Cream_600x600': ('Floor_Cement_Bare', 194, 191, 185, 255),
               'Floor_Kitchen_Tile_600x600': ('Floor_Kitchen_Tile_Grey_600x600', 168, 165, 159, 255),
               'Main_Door_Woodgrain_Greige_Laminate': ('Main_Door_Oak_Grey_Brown', 152, 144, 134, 255), 'Door_Matt_Greige_Lacquer': ('Door_Oak_Grey_Brown', 186, 176, 164, 255),
               'Window_Frame_Powder_Coat_Grey': ('Window_Frame_Powder_Coat_Grey', 74, 74, 76, 255)}
-INFO = ("Plan 0. The bare unit, matched to HDB's virtual tour of this flat type: open kitchen, open service yard with the pipes, tap, rail and drying rack, "
-        "timber-look doors and skirting, white tiles in the living area and vinyl planks in the bedrooms. No furniture, carpentry, false ceilings or lamps. "
-        "The show flat includes HDB's optional floor finishes and internal doors; without them those floors are bare cement and there are no bedroom or bathroom doors.")
+INFO = ("Plan 0. The bare unit as handed over without HDB's optional floor finishes, internal doors and sanitary fittings: cement floors in the living area and bedrooms, "
+        "open doorways to the bedrooms and bathrooms, and capped water points where the basins and showers will go. The kitchen, service yard, bathrooms and shelter are tiled, the kitchen is open, "
+        "and the yard is open with its pipes, tap, rail and drying rack. Matched to HDB's virtual tour of this flat type; switch 'HDB optional items' in the Design tab to see the tour flat's finishes.")

@@ -18,7 +18,7 @@ PREV = os.path.join(HERE, '..', 'prev')
 
 # The plans shown on the home page, in order. Each plan is built by plan_<key>.py.
 PLANS = [
- {'key': '0', 'short': 'Bare unit', 'title': 'Plan 0 – Bare unit as handed over', 'bullets': ['Matched to HDB\'s virtual tour of this flat type', 'Open kitchen and open service yard', 'White tiles, vinyl bedrooms, timber-look doors and skirting', 'No furniture, carpentry or lamps']},
+ {'key': '0', 'short': 'Bare unit', 'title': 'Plan 0 – Bare unit as handed over', 'bullets': ['As handed over, without HDB\'s optional items', 'Cement floors, no bedroom or bathroom doors', 'Open kitchen and open service yard', 'Switch on the HDB tour finishes to compare']},
  {'key': 'a', 'short': 'Plan A', 'title': 'Plan A – Study by the kitchen', 'bullets': ['Dining for 7 by the household shelter', 'Study room beside the kitchen (desks or single bed)', 'Bedroom 3: queen bed or 2 standing desks', 'Closed kitchen, walls kept as built']},
  {'key': 'b', 'short': 'Plan B', 'title': 'Plan B – Study behind the TV', 'bullets': ['Study behind the TV wall, desks on the west wall', 'Lounge with a sofa outside the study, onyx feature wall', 'New entrance glass partition in line with the shelter', 'Open or closed kitchen with bi-fold glass']},
  {'key': 'c', 'short': 'Plan C', 'title': 'Plan C – Study by the shelter', 'bullets': ['TV wall moved to the east wall', 'Sofas on the west side, art above', 'Study by the shelter, flush with the cabinets, key niche', 'Open or closed kitchen with bi-fold glass'], 'tint': 'green'},

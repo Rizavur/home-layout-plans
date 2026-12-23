@@ -1,5 +1,5 @@
 """Grey-brown wood-look vinyl planks for Plan 0's bedrooms (as in the HDB show flat): 1200 x 150 planks along x.
-Writes assets/tex/vinylplank.jpg (2400 x 2400 mm, 1024 px) and its mean."""
+Writes assets/tex/vinylplank.jpg (2400 x 2400 mm, 1024 px), cement.jpg (bare cement floor, 3000 mm) and their means."""
 import json, os
 import numpy as np
 from PIL import Image
@@ -18,4 +18,7 @@ for j in range(rows):
         sh = (int(rng.integers(N)), int(rng.integers(N))); band[:, k * L:(k + 1) * L] = np.roll(grain, sh, (0, 1))[:h, :L] + 0.80 + rng.normal(0, 0.030); band[:, k * L] = 0.60
     band[0, :] = 0.62; out[j * h:(j + 1) * h] = np.roll(band, off, 1)
 out = np.clip(out, 0, 1); Image.fromarray((out * 255).astype(np.uint8)).save(os.path.join(OUT, 'vinylplank.jpg'), quality=86)
-p = os.path.join(OUT, 'means.json'); m = json.load(open(p)); m['vinylplank'] = round(float(out.mean()), 3); json.dump(m, open(p, 'w'), indent=1); print(m['vinylplank'])
+r2 = np.random.default_rng(9)
+cem = 0.80 + 0.014 * tileable(4, 4, 21) + 0.012 * tileable(14, 14, 22) + 0.014 * tileable(70, 70, 23) + 0.010 * r2.normal(size=(N, N)) - 0.05 * np.clip(tileable(9, 9, 24) - 1.6, 0, 1)
+cem = np.clip(cem, 0, 1); Image.fromarray((cem * 255).astype(np.uint8)).save(os.path.join(OUT, 'cement.jpg'), quality=82)
+p = os.path.join(OUT, 'means.json'); m = json.load(open(p)); m['vinylplank'] = round(float(out.mean()), 3); m['cement'] = round(float(cem.mean()), 3); json.dump(m, open(p, 'w'), indent=1); print(m['vinylplank'])
