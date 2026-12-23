@@ -52,15 +52,15 @@ def arch_band(c, it, axis, plane0, plane1, cu, zs, r0, r1, m, z_foot=None, n=36)
         it['prisms'].append((3, ([P3(u, z, plane0) for (u, z) in q], [P3(u, z, plane1) for (u, z) in q]), 0, 0, m))
 
 
-def arch_bay(c, it, x0, x1, z0, z1, rail=None, fr=34, mu=20, y0=6737, y1=6773):
+def arch_bay(c, it, x0, x1, z0, z1, rail=None, fr=34, mu=20, y0=6737, y1=6773, rmu=20):
     """One bay of the kitchen front: white slim frame, a half-round arch with a centre mullion, a rail at the springing."""
     B = c.B; xm = (x0 + x1) / 2.0; rx = (x1 - x0) / 2.0 - fr; rz = min(rx, z1 - fr - z0 - 200); zs = z1 - fr - rz
     B(it, x0, x0 + fr, y0, y1, z0, z1, 'archw'); B(it, x1 - fr, x1, y0, y1, z0, z1, 'archw')
     B(it, x0 + fr, x1 - fr, y0, y1, z1 - fr, z1, 'archw'); B(it, x0 + fr, x1 - fr, y0, y1, z0, z0 + fr, 'archw')
     B(it, x0 + fr, x1 - fr, y0 + 4, y1 - 4, zs - mu / 2, zs + mu / 2, 'archw')
-    if rail: B(it, x0 + fr, x1 - fr, y0 + 4, y1 - 4, rail - mu / 2, rail + mu / 2, 'archw')
+    if rail: B(it, x0 + fr, x1 - fr, y0 + 4, y1 - 4, rail - rmu / 2, rail + rmu / 2, 'archw')
     zt = zs + rz - 10
-    for (a, b) in ([(z0 + fr, rail - mu / 2), (rail + mu / 2, zs - mu / 2)] if rail else [(z0 + fr, zs - mu / 2)]) + [(zs + mu / 2, zt)]:
+    for (a, b) in ([(z0 + fr, rail - rmu / 2), (rail + rmu / 2, zs - mu / 2)] if rail else [(z0 + fr, zs - mu / 2)]) + [(zs + mu / 2, zt)]:
         B(it, xm - mu / 2, xm + mu / 2, y0 + 4, y1 - 4, a, b, 'archw')
     arch_band(c, it, 'x', y0 + 4, y1 - 4, xm, zs, (rx - 22, rz - 22), (rx, rz), 'archw')
     B(it, x0 + fr, x1 - fr, 6751, 6759, z0 + fr, z1 - fr, 'archg')
@@ -169,26 +169,46 @@ def sprigs(c, it, x, y, z, H, n, m='plant'):
 
 
 def kitchen_front_k(c):
-    """The kitchen front of the reference, on the old wall line (y 6700-6800): an arched glass door in the existing
-    doorway, then three equal arched windows over a fluted half wall, with a counter behind them."""
-    B, WM = c.B, K.WM; H = 940
+    """The kitchen front, on the old wall line (y 6700-6800): a door in the existing doorway and folding panels over a half
+    wall, with a counter behind. Two finishes, one face plane (y 6737) from the floor to the beam: the arched frames of the
+    reference, with the half wall framed like the door, or plain latte laminate."""
+    B, WM = c.B, K.WM; H, ZL = 940, 972; (Y0, Y1) = FOLD_Y; w = (FOLD_X1 - FOLD_X0) / float(FOLD_N)
     it = c.item('Kitchen_Arched_Glass_Front_Half_Wall', 'Kitchen')
-    B(it, 4940, 7840, 6702, 6800, 0, H, 'walltex')
-    x = 4946.0
-    while x < 8046:                                                                      # fluted oak, carried on along the pier to the sideboard
-        B(it, x, x + 20, 6684, 6702, 0, H, 'smoked'); x += 31
-    B(it, 4940, 8050, 6694, 6702, 0, H, 'smokedd')
-    B(it, 4940, 7840, 6680, 6808, H, H + 22, 'oaktab'); B(it, 7840, 8050, 6680, 6700, H, H + 22, 'oaktab')
-    it = c.item('Kitchen_Arched_Glass_Windows_x3', 'Kitchen')
-    B(it, 4940, 7840, 6731, 6779, 2234, 2254, 'archw'); B(it, 4940, 7840, 6731, 6779, H + 22, H + 28, 'archw')      # head and sill tracks
-    B(it, 4940, 4949, 6737, 6773, H + 28, 2234, 'archw'); B(it, 7831, 7840, 6737, 6773, H + 28, 2234, 'archw')
-    it = c.item('Kitchen_Arched_Folding_Leaves_x6', 'Kitchen_Arch_Windows'); arch_fold_leaves(c, it, H + 32, 2230)
-    it = c.item('Kitchen_Arched_Door_Frame', 'Kitchen')
-    B(it, 3990, 4024, 6737, 6773, 0, 2254, 'archw'); B(it, 4906, 4940, 6737, 6773, 0, 2254, 'archw'); B(it, 4024, 4906, 6737, 6773, 2216, 2254, 'archw')
+    B(it, 4940, 7840, Y0 + 18, 6800, 0, H, 'walltex'); B(it, 4940, 7840, Y0 + 18, 6808, H, ZL - 4, 'sintered')      # half wall and its stone sill
+    # ---- finish 1: arched frames
+    LA = 'Kitchen_Front_Arch'
+    it = c.item('Kitchen_Arched_Glass_Windows_x3', LA)
+    B(it, 4940, 7840, 6731, 6779, 2234, 2254, 'archw')                                   # head track, then jambs from floor to track
+    B(it, 4940, 4949, Y0, Y1, 0, 2234, 'archw'); B(it, 7831, 7840, Y0, Y1, 0, 2234, 'archw')
+    B(it, 7834, 7840, 6700, Y0, 0, 2250, 'archw')                                        # covers the old wall end
+    it = c.item('Kitchen_Arched_Folding_Leaves_x6', 'Kitchen_Arch_Windows'); arch_fold_leaves(c, it, ZL, 2230)
+    it = c.item('Kitchen_Half_Wall_Framed_Panels_matching_Door', LA)
+    for b in range(FOLD_N // 2):                                                         # same stiles, centre bars and bottom rail as the door, in line with the leaves above
+        xa, xb = FOLD_X0 + 2 * b * w, FOLD_X0 + 2 * (b + 1) * w; xm = (xa + xb) / 2.0
+        B(it, xa + 1, xa + 30, Y0, Y0 + 16, 0, ZL - 4, 'archw'); B(it, xb - 30, xb - 1, Y0, Y0 + 16, 0, ZL - 4, 'archw')
+        B(it, xa + 30, xb - 30, Y0, Y0 + 16, 0, 38, 'archw'); B(it, xm - 13, xm + 13, Y0, Y0 + 16, 38, ZL - 4, 'archw')
+        B(it, xa + 30, xb - 30, Y0 + 14, Y0 + 18, 38, ZL - 4, 'archg')
+    it = c.item('Kitchen_Arched_Door_Frame', LA)
+    B(it, 3990, 4024, Y0, Y1, 0, 2254, 'archw'); B(it, 4906, 4940, Y0, Y1, 0, 2254, 'archw'); B(it, 4024, 4906, Y0, Y1, 2216, 2254, 'archw')
     it = c.item('Kitchen_Arched_Glass_Door', 'Kitchen_Arch_Door')
-    arch_bay(c, it, 4026, 4904, 8, 2212, rail=H + 11, fr=30)
-    for (ya, yb) in ((6712, 6722), (6788, 6798)): B(it, 4846, 4858, ya, yb, 1010, 1290, 'archw')
-    for z in (1030, 1270): B(it, 4848, 4856, 6722, 6788, z - 5, z + 5, 'archw')
+    arch_bay(c, it, 4026, 4904, 8, 2212, rail=ZL + 15, fr=30, rmu=30)                    # its rail runs in line with the bottom rail of the folding leaves
+    for (ya, yb) in ((6712, 6722), (6788, 6798)): B(it, 4846, 4858, ya, yb, 1050, 1330, 'archw')
+    for z in (1070, 1310): B(it, 4848, 4856, 6722, 6788, z - 5, z + 5, 'archw')
+    # ---- finish 2: plain laminate, flat slabs with 3 mm joints and recessed pulls
+    LP_ = 'Kitchen_Front_Plain'
+    it = c.item('Kitchen_Plain_Laminate_Half_Wall_Panels', LP_)
+    B(it, 4940, 7840, Y0 + 15, Y0 + 18, 0, ZL - 4, 'reveal')
+    for k in range(FOLD_N): B(it, FOLD_X0 + k * w + 1.5, FOLD_X0 + (k + 1) * w - 1.5, Y0, Y0 + 15, 4, ZL - 4, WM)
+    it = c.item('Kitchen_Plain_Laminate_Frame', LP_)
+    B(it, 4940, 7840, 6731, 6779, 2234, 2254, WM); B(it, 4940, 4949, Y0, Y1, 0, 2234, WM); B(it, 7831, 7840, Y0, Y1, 0, 2234, WM)
+    B(it, 7834, 7840, 6700, Y0, 0, 2250, WM)                                             # covers the old wall end
+    B(it, 3990, 4024, Y0, Y1, 0, 2254, WM); B(it, 4906, 4940, Y0, Y1, 0, 2254, WM); B(it, 4024, 4906, Y0, Y1, 2234, 2254, WM)
+    it = c.item('Kitchen_Plain_Laminate_Folding_Leaves_x6', 'Kitchen_Plain_Windows')
+    for k in range(FOLD_N): B(it, FOLD_X0 + k * w + 1.5, FOLD_X0 + (k + 1) * w - 1.5, Y0, Y1, ZL, 2231, WM); B(it, FOLD_X0 + k * w + 0.1, FOLD_X0 + (k + 1) * w - 0.1, Y0 + 14, Y0 + 22, ZL - 4, 2234, 'reveal')      # rebated edges: no light through the joints
+    for (ya, yb) in ((Y0 - 1, Y0 + 1), (Y1 - 1, Y1 + 1)): B(it, FOLD_X0 + 26, FOLD_X0 + 42, ya, yb, 1050, 1330, 'reveal')
+    it = c.item('Kitchen_Plain_Laminate_Door', 'Kitchen_Plain_Door')
+    B(it, 4027, 4903, Y0, Y1, 8, 2231, WM)
+    for (ya, yb) in ((Y0 - 1, Y0 + 1), (Y1 - 1, Y1 + 1)): B(it, 4860, 4876, ya, yb, 1050, 1330, 'reveal')
     # counter along the partition, worktop just under the window sills
     it = c.item('Kitchen_Counter_along_Arched_Windows', 'Kitchen')
     c.krun(it, '+y', 7400, 600, 0, 870, 150, [(4960, 5560, 'drawers4'), (5560, 6160, 'drawers'), (6160, 6760, 'door2'), (6760, 7280, 'drawers'), (7280, 7840, 'skip')], 'top')
@@ -390,7 +410,9 @@ def build(c):
     c.MATS['blackout'] = (c.MATS['blackout'][0], 186, 173, 158, 255)
 NO_CEIL_VARIANTS = True      # one border with a round-cornered cove, as in the reference
 NO_PLANT = True              # the reference has sprigs on the coffee table, no floor plant
-GROUPS = [('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split']), ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day'])]),
+GROUPS = [('Kitchen front', [('', 'Arched white frames, as in the reference', ['Kitchen_Front_Plain', 'Kitchen_Plain_Windows', 'Kitchen_Plain_Door']),
+                             ('.plain', 'Plain laminate, no arches', ['Kitchen_Front_Arch', 'Kitchen_Arch_Windows', 'Kitchen_Arch_Door'])]),
+          ('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split']), ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day'])]),
           ('Washer & dryer', [('', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night']),
                               ('.stack', 'Stacked in the corner', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B'])]),
           VC.BR2, VC.BED_WINDOWS]
@@ -400,12 +422,14 @@ VIEWS = VC.HEAD + [
  ('Living – TV wall and dining, wide', (330, 5200, 1600), (6500, 4500, 1200), 88, ''),
  ('Living – sofa wall', (5250, 3500, 1450), (250, 3560, 1230), 80, ''),
  ('Living – TV wall straight on', (1500, 2750, 1300), (5550, 2750, 1200), 78, ''),
- ('Entrance and dining – corner niche and arched kitchen front', (2150, 3900, 1600), (4500, 7000, 1230), 76, '', '', {'d:Arched windows': False}),
+ ('Entrance and dining – corner niche and kitchen front', (2150, 3900, 1600), (4500, 7000, 1230), 76, '', '', {'d:Kitchen folding panels': False}),
  ('Dining – lit arch and petal pendants', (4500, 4900, 1500), (8400, 5750, 1200), 64, ''),
- ('Dining – arched windows and fluted half wall', (5300, 4100, 1550), (6300, 6700, 1150), 78, '', '', {'d:Arched windows': False}),
- ('Dining – arched windows folded open', (5300, 4100, 1550), (6300, 6700, 1150), 78, '', '', {'d:Arched windows': True}),
- ('Kitchen – arched windows folded open, from inside', (4600, 8400, 1600), (7100, 6700, 1200), 78, '', '', {'d:Arched windows': True}),
- ('Kitchen – arched windows from inside', (7450, 7850, 1600), (4000, 7450, 1200), 74, '', '', {'d:Arched windows': False}),
+ ('Dining – kitchen front', (5300, 4100, 1550), (6300, 6700, 1150), 78, '', '', {'d:Kitchen folding panels': False}),
+ ('Dining – kitchen panels folded open', (5300, 4100, 1550), (6300, 6700, 1150), 78, '', '', {'d:Kitchen folding panels': True}),
+ ('Dining – kitchen front in plain laminate', (5300, 4100, 1550), (6300, 6700, 1150), 78, '', '.plain', {'d:Kitchen folding panels': False}),
+ ('Dining – plain laminate panels folded open', (5300, 4100, 1550), (6300, 6700, 1150), 78, '', '.plain', {'d:Kitchen folding panels': True}),
+ ('Kitchen – front panels folded open, from inside', (4600, 8400, 1600), (7100, 6700, 1200), 78, '', '', {'d:Kitchen folding panels': True}),
+ ('Kitchen – front panels from inside', (7450, 7850, 1600), (4000, 7450, 1200), 74, '', '', {'d:Kitchen folding panels': False}),
  ('Kitchen – hob wall and yard door', (4350, 7350, 1600), (7600, 8900, 1100), 80, ''),
  ('Foyer – tall cabinets and corner niche', (2350, 5900, 1550), (3600, 7300, 1200), 76, ''),
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, ''),
@@ -420,7 +444,7 @@ DIMS = [((9285, 6965), (9285, 8640), 'Helper mattress 700 × 1800'), ((5850, 140
         ((1330, 2850), (5458, 2850), 'Sofa → TV ≈ 4130'), ((4940, 6620), (7840, 6620), 'Arched windows 3 × 967')]
 INFO = ("Plan K – latte arches. The TV wall is on the bedroom 3 side: a pale marble panel floated between light lines, brass inlays, oak slats at the corridor end and a long louvred console. "
         "The sofa wall opposite has linen panels with brass lines and a fluted bay between light lines. The dining alcove has a lit arch of fluted smoked oak over a sideboard that serves as the dry pantry; "
-        "an oval cream table on an oak drum seats six under two plaster petal pendants. The kitchen front is an arched glass door in the existing doorway and three arched windows over a fluted half wall, with a counter behind. The windows are six slim leaves that fold back over the counter and stack at the yard end, opening the kitchen to the dining table. "
+        "an oval cream table on an oak drum seats six under two plaster petal pendants. The kitchen front is an arched glass door in the existing doorway and three arched windows over a half wall framed like the door, with a counter behind; plain laminate without arches is the other option. The panels above the half wall are six slim leaves that fold back over the counter and stack at the yard end, opening the kitchen to the dining table. "
         "Tall cabinets by the main door end in a rounded corner with an open oak niche. Beige marble-look 600 × 1200 tiles, warm beige walls. Bedroom 3 is the study and the helper's foldable mattress is in the yard, as in Plan D. "
         "Replacing the kitchen front wall with a half wall and glass must be confirmed with HDB / your ID. Power points and trunking are indicative.")
 # the shell's own surfaces in this plan's palette

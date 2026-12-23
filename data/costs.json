@@ -11256,12 +11256,12 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Fluted facing on the half wall (3.1 m, counted at half length for half height)",
-     "qty": 5.1,
-     "unit": "ft",
-     "rate": 400,
-     "amount": 2040,
-     "source": "Q2 #15 $3,200 / 8 ft fluted feature wall",
+     "item": "Framed panels on the half wall, matching the door (backing-panel rate as a stand-in)",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 1000,
+     "amount": 1000,
+     "source": "Q2 #23b laminate backing panel",
      "note": ""
     },
     {
@@ -11961,7 +11961,7 @@
      "note": ""
     }
    ],
-   "reno_total": 81051,
+   "reno_total": 80011,
    "optional_total": 10417,
    "furn_total": 28112
   }
@@ -12048,11 +12048,11 @@
    "optional": 10417
   },
   "k": {
-   "reno": 81051,
+   "reno": 80011,
    "items": 28112,
    "appliances": 8091,
    "furniture": 20021,
-   "total": 109163,
+   "total": 108123,
    "optional": 10417
   }
  }

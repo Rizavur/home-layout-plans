@@ -240,7 +240,7 @@ def estimate(key):
         add('Kitchen & yard', 'Base cabinets under the arched windows', 'half', kc)
         add('Kitchen & yard', 'Sintered stone top under the arched windows', 'sint_top', kc)
         add('Kitchen & yard', 'Half wall under the arched windows', 'partition', 2900 / FT)
-        add('Kitchen & yard', 'Fluted facing on the half wall (3.1 m, counted at half length for half height)', 'fluted', 3110 / FT / 2)
+        add('Kitchen & yard', 'Framed panels on the half wall, matching the door (backing-panel rate as a stand-in)', 'backing')
     elif open_k and not counter:                                   # Plan J: no island; tall larder beside the pocket door
         add('Kitchen & yard', 'Tall larder with microwave by the yard door', 'tall', L(by['Kitchen_Tall_Larder_with_Microwave_by_Yard_Door']))
     elif open_k:

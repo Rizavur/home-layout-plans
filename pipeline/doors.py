@@ -431,22 +431,23 @@ def apply(key, verbose=True):
         for ch in out:
             if ch['layer'] == 'Yard_Bay_Door_B': ch['door'] = i
             elif ch['layer'] == 'Yard_Bay_Door_A': ch['door'] = i + 1
-    ad = [ch for ch in out if ch['layer'] == 'Kitchen_Arch_Door']             # Plan K: arched glass door, swings into the kitchen against its end wall
-    if ad:
-        i = len(d['doors'])
-        d['doors'].append({'name': 'Kitchen', 'kind': 'door', 'p': [4026, 6755], 'a': round(-math.radians(88), 4), 'layer': 'Kitchen_Arch_Door'})
-        for ch in ad: ch['door'] = i
-    aw = [ch for ch in out if ch['layer'] == 'Kitchen_Arch_Windows']
-    if aw:                                                                    # and its arched windows: six leaves folding over the counter, stacked at the yard end
+    for lay in ('Kitchen_Arch_Door', 'Kitchen_Plain_Door'):                   # Plan K: the kitchen door in either finish, swings into the kitchen against its end wall
+        ad = [ch for ch in out if ch['layer'] == lay]
+        if ad:
+            i = len(d['doors'])
+            d['doors'].append({'name': 'Kitchen', 'kind': 'door', 'p': [4026, 6755], 'a': round(-math.radians(88), 4), 'layer': lay})
+            for ch in ad: ch['door'] = i
+    for lay in ('Kitchen_Arch_Windows', 'Kitchen_Plain_Windows'):             # and its panels over the half wall: six leaves folding over the counter, stacked at the yard end
+        aw = [ch for ch in out if ch['layer'] == lay]
+        if not aw: continue
         import plan_k as PK
         w = (PK.FOLD_X1 - PK.FOLD_X0) / float(PK.FOLD_N); (yd, yk) = PK.FOLD_Y; root = len(d['doors'])
         for k in range(PK.FOLD_N):                                            # pins sit on the faces that meet, so the leaves close flat on each other
-            e = {'name': 'Arched windows' if k == 0 else 'Arched window leaf', 'kind': 'door', 'p': [round(PK.FOLD_X1 - k * w, 1), yk if k % 2 == 0 else yd],
-                 'a': round(math.radians(88) * (1 if k % 2 == 0 else -1), 4)}
-            if k == 0: e['layer'] = 'Kitchen_Arch_Windows'
-            else: e['parent'] = root; e['link'] = root + k - 1
+            e = {'name': 'Kitchen folding panels' if k == 0 else 'Kitchen folding leaf', 'kind': 'door', 'p': [round(PK.FOLD_X1 - k * w, 1), yk if k % 2 == 0 else yd],
+                 'a': round(math.radians(88) * (1 if k % 2 == 0 else -1), 4), 'layer': lay}
+            if k: e['parent'] = root; e['link'] = root + k - 1
             d['doors'].append(e)
-        out = [ch for ch in out if ch['layer'] != 'Kitchen_Arch_Windows']
+        out = [ch for ch in out if ch['layer'] != lay]
         for ch in aw:
             a = _decode(ch); lf = np.clip(((PK.FOLD_X1 - a[:, :, 0].mean(1)) / w).astype(int), 0, PK.FOLD_N - 1)
             for k in range(PK.FOLD_N):
