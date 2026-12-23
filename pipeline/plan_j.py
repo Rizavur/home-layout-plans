@@ -87,29 +87,26 @@ def kitchen_open_j(c):
     B, CYL, cabinet = c.B, c.CYL, c.cabinet
     FY = 6750                                                                          # kitchen front line (door track)
     FX = 7420                                                                          # common front of the coffee station and the larder
-    # ---- coffee station on the east wall: a tall cabinet, then base drawers, lit open niche, doors above
+    # ---- coffee station on the east wall, as in the reference: a full-height cabinet, then the coffee niche (drawers,
+    # stone top, a back panel, one thin shelf and shallower doors above, lit underneath), closed by a full-height side panel
     it = c.item('Coffee_Station_Tall_Cabinets_Lit_Niche', 'Furniture')
     cabinet(it, '-x', 5010, 5410, 7920, 500, 0, 2650, 1, K.WM, 100, [2250], None)
-    N0, N1 = 5410, FY
-    cabinet(it, '-x', N0, N1, 7920, 500, 0, 850, 3, K.WM, 100, None, None)
-    B(it, FX - 10, 7920, N0, N1, 850, 880, 'sintered')
-    B(it, 7900, 7920, N0, N1, 880, 1520, 'wwniche')                                    # warm back panel in the niche
-    B(it, FX, 7920, N1 - 20, N1, 880, 1520, K.WM)
-    B(it, 7650, 7900, N0, N1 - 20, 1300, 1325, K.WM)                                   # floating shelf
-    B(it, 7660, 7890, N0 + 10, N1 - 30, 1294, 1300, 'led'); B(it, FX + 210, FX + 220, N0 + 10, N1 - 30, 1514, 1520, 'led')
-    cabinet(it, '-x', N0, N1, 7920, 300, 1520, 2650, 3, K.WM, 0, None, None)          # upper doors, set back so the niche reads
-    B(it, FX, 7620, N0, N1, 2250, 2650, K.WM)                                          # flush head in line with the base
-    B(it, 7560, 7800, 5650, 5980, 880, 1250, 'steel'); B(it, 7500, 7560, 5700, 5930, 1000, 1060, 'metal'); CYL(it, 7620, 5815, 40, 880, 900, 'steel', 16)   # espresso machine
-    B(it, 7580, 7810, 6120, 6350, 880, 1220, 'white')                                  # hot-water dispenser
-    P.vase(it, 7760, 6550, 1325, 50, 150); B(it, 7720, 7840, 5500, 5700, 1325, 1420, 'artbg')   # objects on the shelf
-    # ---- tall grooved larder with the microwave, on the kitchen's east wall up to the yard door
+    N0, N1 = 5410, FY - 20
+    cabinet(it, '-x', N0, N1, 7920, 500, 0, 850, 3, K.WM, 100, [480], None)            # drawers, two rows
+    B(it, FX - 10, 7920, N0, N1, 850, 880, 'sintered')                                 # stone top, a little proud
+    B(it, 7900, 7920, N0, N1, 880, 1650, 'wwniche')                                    # back panel of the niche
+    B(it, 7650, 7900, N0, N1, 1300, 1320, K.WM)                                        # one thin shelf, wall to side panels
+    cabinet(it, '-x', N0, N1, 7920, 350, 1650, 2650, 3, K.WM, 0, None, None)          # shallower doors above
+    B(it, 7580, 7590, N0 + 20, N1 - 20, 1640, 1646, 'led')                             # light strip under the doors above
+    B(it, FX, 7920, N1, FY, 0, 2650, K.WM)                                             # full-height side panel at the kitchen end
+    # on the stone top: espresso machine and hot-water dispenser; small things on the shelf
+    B(it, 7560, 7880, 5650, 5950, 880, 1260, 'steel'); B(it, 7520, 7560, 5720, 5880, 1010, 1060, 'metal'); B(it, 7560, 7700, 5700, 5900, 880, 890, 'steel')
+    B(it, 7600, 7880, 6150, 6380, 880, 1240, 'white')
+    P.vase(it, 7780, 6520, 1320, 45, 140); B(it, 7700, 7880, 5520, 5700, 1320, 1400, 'artbg'); B(it, 7720, 7860, 5530, 5690, 1400, 1412, 'walnut')
+    # ---- tall grooved larder on the kitchen's east wall, up to the yard door: three rows of handleless doors
     it = c.item('Kitchen_Tall_Larder_with_Microwave_by_Yard_Door', 'Kitchen')
     LY0, LY1 = FY, 7600
-    cabinet(it, '-x', LY0, LY1, 7840, 420, 0, 1250, 2, K.WM, 100, None, None)
-    B(it, FX, 7840, LY0, LY1, 1250, 1700, K.WM); B(it, FX - 2, FX + 10, LY0 + 25, LY0 + 450, 1290, 1660, 'appl'); B(it, FX - 4, FX, LY0 + 60, LY0 + 330, 1330, 1620, 'glassblk')
-    cabinet(it, '-x', LY0, LY1, 7840, 420, 1700, 2650, 2, K.WM, 0, None, None)
-    for z in (850, 1700): B(it, FX - 2, FX, LY0, LY1, z - 2, z + 2, 'reveal')         # the horizontal grooves of the reference's tall panel
-    B(it, FX, 7840, LY0 - 12, LY0, 100, 2650, K.WM)                                   # finished side to the dining area
+    cabinet(it, '-x', LY0, LY1, 7840, 420, 0, 2650, 2, K.WM, 100, [1000, 1800], None)
     # ---- collapsible bi-fold door across the kitchen front, folding into a pocket at the corridor end
     DX0, DX1 = 3990, FX - 20
     it = c.item('Kitchen_Pocket_Door_Lining', 'Kitchen_Open')
