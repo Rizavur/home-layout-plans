@@ -2,7 +2,7 @@ import math
 import json, base64, struct, sys, importlib, math
 import core, mesh, planlib
 import views_common as VC
-EMISSIVE = {'Paper_Shade_Washi', 'Cove_Wash_Warm', 'Cove_Wash_Soft', 'LED_Strip_Warm_3000K', 'Cove_Light_Warm', 'Light_Diffuser_Opal', 'Onyx_Backlit_Honey'}
+EMISSIVE = {'Paper_Shade_Washi', 'Cove_Wash_Warm', 'Cove_Wash_Soft', 'LED_Strip_Warm_3000K', 'Cove_Light_Warm', 'Light_Diffuser_Opal', 'Onyx_Backlit_Honey', 'Halo_Arch_Near', 'Halo_Arch_Far', 'Halo_Panel_Near', 'Halo_Panel_Far'}
 
 import re as _re
 _MAP = [

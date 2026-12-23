@@ -112,7 +112,9 @@ def _close_small_window(out):
         if inside.all(): continue
         keep.append(dict(ch, b64=_encode(a[~inside]), n=int((~inside).sum() * 3)) if inside.any() else ch)
     if any(ch['layer'] == 'Walls_and_Beams' for ch in keep) and not any(ch.get('fill') for ch in keep):
-        for (mat, xa, xb) in (('Wall_Kitchen_Tile_300x600', 7840, 7842), ('Wall_Paint_White', 7842, 7940)):
+        wm = sorted(set(ch['mat'] for ch in keep if ch['layer'] == 'Walls_and_Beams'))        # a plan may rename the shell's paint and tile (FLOOR_MATS)
+        pick = lambda pre, dflt: next((m for m in wm if m.startswith(pre)), dflt)
+        for (mat, xa, xb) in ((pick('Wall_Kitchen_Tile', 'Wall_Kitchen_Tile_300x600'), 7840, 7842), (pick('Wall_Paint', 'Wall_Paint_White'), 7842, 7940)):
             t = _box_tris(xa, xb, 8577, 8917, 1000, 2300)
             keep.append({'layer': 'Walls_and_Beams', 'v': 0, 'mat': mat, 'n': int(len(t) * 3), 'b64': _encode(t), 'fill': True})   # not 'synth': that marks a re-run
     return keep
@@ -429,6 +431,11 @@ def apply(key, verbose=True):
         for ch in out:
             if ch['layer'] == 'Yard_Bay_Door_B': ch['door'] = i
             elif ch['layer'] == 'Yard_Bay_Door_A': ch['door'] = i + 1
+    ad = [ch for ch in out if ch['layer'] == 'Kitchen_Arch_Door']             # Plan K: arched glass door, swings into the kitchen against its end wall
+    if ad:
+        i = len(d['doors'])
+        d['doors'].append({'name': 'Kitchen', 'kind': 'door', 'p': [4026, 6755], 'a': round(-math.radians(88), 4), 'layer': 'Kitchen_Arch_Door'})
+        for ch in ad: ch['door'] = i
     kd = [ch for ch in out if ch['layer'] == 'Kitchen_Door_Closed']
     if kd:
         i = len(d['doors'])

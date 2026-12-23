@@ -814,6 +814,8 @@ export class Viewer {
 			// probes beside a window see the sky straight on and over-light the wall next to it: roll the highlights off
 			float prbL = dot( prbI, vec3( 0.2126, 0.7152, 0.0722 ) );
 			if ( prbL > 3.0 ) { float prbC = 3.0 + ( prbL - 3.0 ) / ( 1.0 + ( prbL - 3.0 ) / 2.0 ); prbI *= prbC / prbL; }
+			// outer face of the kitchen wall: the nearest probes sit inside its cabinets and would paint it black
+			if ( wn.z > 0.7 && vPrbW.z > 9320.0 ) prbI = max( prbI, vec3( 2.4 ) );
 			irradiance = irradiance * (1.0 - uBake) + prbI * uBake;
 		}`).replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
       sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform vec3 uPrbO, uPrbStep, uPrbN;\nuniform float uPrbEmax;\n'

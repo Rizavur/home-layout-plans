@@ -205,5 +205,24 @@
    "total": 102810,
    "optional": 10417
   }
+ },
+ {
+  "key": "k",
+  "short": "Plan K",
+  "title": "Plan K – Latte arches",
+  "bullets": [
+   "Marble, slat and brass TV wall on the bedroom 3 side",
+   "Lit fluted arch over a dry-pantry sideboard",
+   "Arched glass kitchen door and windows over a half wall",
+   "Tall entrance cabinets with a rounded corner niche"
+  ],
+  "cost": {
+   "reno": 80151,
+   "items": 28112,
+   "appliances": 8091,
+   "furniture": 20021,
+   "total": 108263,
+   "optional": 10417
+  }
  }
 ]

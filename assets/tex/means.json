@@ -14,5 +14,7 @@
  "rug": 0.88,
  "leather": 0.896,
  "mesh": 0.757,
- "onyx": 0.892
+ "onyx": 0.892,
+ "tilemarble": 0.874,
+ "creamstone": 0.901
 }
