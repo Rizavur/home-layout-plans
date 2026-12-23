@@ -34,9 +34,11 @@ def extras():
     """After items()/names(): downlight counts and cove perimeters (mm) per item, LED strip length (mm) per item."""
     led = {}
     for it in _L['L']['ITEMS']:
-        for b in it['boxes'].get('led', []):
+        for b in ([] if it.get('_cove_mm') else it['boxes'].get('led', [])):           # strips in the ceiling are counted as coves below
             dx, dy = abs(b[1] - b[0]), abs(b[3] - b[2])
             led[it['name']] = led.get(it['name'], 0) + max(dx, dy)
+    for it in _L['L']['ITEMS']:
+        if it.get('_cove_mm'): _L['cove'][it['name']] = it['_cove_mm']                 # hidden edges drawn by ceilings.py
     return dict(_L['down']), dict(_L['cove']), led
 
 

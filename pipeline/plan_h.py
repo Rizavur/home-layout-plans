@@ -1,5 +1,5 @@
 import math
-import planlib as P, blocks as K, views_common as VC
+import ceilings as CL, planlib as P, blocks as K, views_common as VC
 def build(c):
     B, CYL, PRZ, RRECT, SLABH, RR = c.B, c.CYL, c.PRZ, c.RRECT, c.SLABH, c.RR
     K.fixtures(c)
@@ -25,7 +25,7 @@ def build(c):
     it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3490, 3050, 480, 350, 0.7, 400, 'traver', 'walnut', True)   # 450 mm from the loveseat and from the sofa
     P.bowl(c, it, 3350, 3000, 400, 110, 50)
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1050, 1950, 'artm')
-    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 2050, 1750)        # reading light beside the loveseat
     # ---- Dining for 6 by the shelter ----
     # 1800 x 900 table, 500 mm off the west wall; 900 mm from each long side to the TV console / hall cabinets,
@@ -71,15 +71,7 @@ def build(c):
     PRZ(it, RRECT(6400, 7700, 900, 2600, 60, 4), 0, 10, 'rug2')
     K.bedrooms(c, br3='none'); K.foyer(c, 'round'); K.curtains_bed(c); K.fans_ac(c, (3700, 2800))
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (7500, 4450), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
-    WA = c.wave(3100, 2960, 1780, 960, 0.4, 0.14); WB = c.wave(3100, 2960, 1380, 640, 2.3, 0.16)
-    it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
-    SLABH(it, [(290, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (290, 4400)], WA, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(470, 2200), (470, 2850), (470, 3500), (1800, 1680), (2700, 1680), (3600, 1680), (4500, 1680), (1800, 4250), (2700, 4250), (3600, 4250), (4500, 4250), (5320, 1750), (5320, 3600)], 2550)
-    it = c.item('False_Ceiling_Dining_and_Hall', 'False_Ceiling')
-    SLABH(it, [(290, 4400), (2900, 4400), (2900, 6300), (290, 6300)], RRECT(900, 2500, 4600, 5300, 120, 6), 2550, 2650, 'fceil', 'cove')
-    SLABH(it, [(2900, 4400), (5300, 4400), (5300, 4950), (5550, 4950), (5550, 5000), (5100, 5000), (5100, 6700), (3740, 6700), (3740, 6300), (2900, 6300)],
-          [(3800 + 650 * math.cos(2 * math.pi * k / 48), 5450 + 650 * math.sin(2 * math.pi * k / 48)) for k in range(48)], 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(600, 4480), (600, 5450), (2750, 4480), (2750, 5450), (1300, 5900), (2300, 5900), (3300, 4600), (4500, 4600), (4800, 5900), (4300, 6500)], 2550)
+    CL.plan(c, 'h')
     K.ceil_rooms(c); K.led(c, [(7825, 7845, 5140, 6670), (5125, 5145, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_baths(c)
     K.power_common(c, [('x', 293, 1, 2350, 300, True), ('x', 293, 1, 3050, 300), ('y', 6685, -1, 5900, 1050, True), ('y', 6685, -1, 7500, 1050), ('x', 8535, -1, 1750, 1050, True)])
@@ -96,6 +88,7 @@ VIEWS = VC.HEAD + [
  ('Living – sofa and loveseat', (5300, 4400, 1650), (300, 1300, 700), 88, ''),
  ('Living – TV wall', (3900, 2670, 1350), (290, 2670, 950), 75, ''),
  ('Living – from the window', (2700, 1650, 1500), (4800, 3900, 700), 85, ''),   # clear of the floor lamp at (2050, 1750)
+ ('Living – ceiling, one dish over the table', (4900, 2300, 1400), (1300, 4700, 2250), 80, ''),
  ('Dining – table for 6', (3700, 4100, 1550), (1200, 5100, 700), 75, ''),
  ('Dining – from the shelter side', (1700, 6150, 1600), (1900, 3300, 900), 85, ''),
  ('Hall – from the foyer', (2700, 6900, 1600), (2700, 3000, 1000), 85, ''),

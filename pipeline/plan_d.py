@@ -1,5 +1,5 @@
 import math
-import planlib as P, blocks as K, views_common as VC, refine as RF, plan_j as J, plan_k as PK
+import ceilings as CL, planlib as P, blocks as K, views_common as VC, refine as RF, plan_j as J, plan_k as PK
 # Plan D - walnut and travertine. The study stays in bedroom 3 and the kitchen stays open. The tall cabinets that filled the west wall of
 # the hall are gone: a travertine wall runs the length of the room, with a long low console, open shelves and a reading corner.
 # One storage wall is kept, in front of the shelter (not fixed to it), and the pantry mirror and cabinet become a slim coffee bar.
@@ -86,7 +86,7 @@ def living(c):
     for y in (1790, 3650):
         RF.on_x(c, it, X - 8, RF.stadium(y, 1420, 1790, 46), -18, 0, 'bronze'); P.soft_slab(c, it, RF.ellipse(X - 78, y, 48, 48, 32), 1440, 1770, 'petal' if 'petal' in c.MATS else 'lightw', 30, 4); B(it, X - 40, X - 22, y - 12, y + 12, 1590, 1620, 'bronze')
     it = c.item('Living_Ledge_Styling', 'Decor'); P.vase(it, X - 58, 3560, 956, 34, 160, 'clay2'); RF.book_stack(c, it, X - 56, 1980, 956, 2, 200, 72)
-    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     # reading corner by the shelves
     it = c.item('Reading_Corner_Lounge_Chair', 'Furniture'); RF.lounge(c, it, 1330, 5180, -48, 'seatb', 'walnut')
     it = c.item('Reading_Corner_Side_Table', 'Furniture'); P.soft_slab(c, it, RF.ellipse(1820, 5480, 150, 150, 44), 0, 440, 'traver', 26, 4)
@@ -145,19 +145,9 @@ def kitchen_counter(c):
 def build(c):
     B, CYL, PRZ, RRECT, SLABH, RR, ARC = c.B, c.CYL, c.PRZ, c.RRECT, c.SLABH, c.RR, c.ARC
     palette(c); K.fixtures(c); living(c)
-    WA = c.wave(3100, 2960, 1780, 960, 0.4, 0.14); WB = c.wave(3100, 2960, 1380, 640, 2.3, 0.16)
-    it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
-    SLABH(it, [(290, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (290, 4400)], WA, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(470, 2200), (470, 2850), (1800, 1680), (2700, 1680), (3600, 1680), (4500, 1680), (1800, 4250), (2700, 4250), (3600, 4250), (4500, 4250), (5320, 1750), (5320, 3600)], 2550)
-    it = c.item('False_Ceiling_Hall', 'False_Ceiling')
-    SLABH(it, [(290, 4400), (5300, 4400), (5300, 4950), (5550, 4950), (5550, 5000), (5100, 5000), (5100, 6700), (3740, 6700), (3740, 6300), (2080, 6300)] + ARC(1880, 6042, 200, 0, -90, 8) + [(290, 5842)],
-          [(2950 + 600 * math.cos(2 * math.pi * k / 48), 5150 + 600 * math.sin(2 * math.pi * k / 48)) for k in range(48)], 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(620, 4700), (620, 5400), (1700, 4600), (1700, 5650), (4000, 4600), (4500, 5600), (3700, 6150), (4400, 6500), (2500, 6100)], 2550)
+    CL.plan(c, 'd'); CL.dining(c, wall_light=True)
     dining(c, 1000, K.DIN_L, True); dining(c, 800, K.DIN_S, False); coffee_bar(c)
     it = c.item('Dining_Aircon_on_Walkway_Beam', 'Aircon'); P.wall_aircon(c, it, '-x', 8400, 4000, 4900, 2250)
-    it = c.item('False_Ceiling_Dining_Coffer', 'False_Ceiling')
-    SLABH(it, [(5850, 3900), (7920, 3900), (7920, 5000), (8400, 5000), (8400, 6700), (5850, 6700)], RRECT(6000, 7700, 4500, 6480, 260, 10), 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(6950, 4080), (7850, 5300), (7850, 6000), (8160, 5480), (8160, 6330)], 2550)
     K.foyer(c, 'flush'); RF.entrance(c, 'walnut2', 'walnut', 'traver', 'bronze'); K.curtains_bed(c); K.bedrooms(c, br3='study')
     RF.lighter_wardrobes(c); RF.headboard_wall(c, 'lime', 'walnut', 'walnut2', ['lime', 'lime2', 'olive', 'clay2', 'clay'], 'bronze'); RF.vanity(c, 'walnut', 'bronze')
     # ---- Bedroom 3 as the study: 2 x 1000 standing desks facing the window ----
@@ -171,9 +161,9 @@ def build(c):
     it = c.item('Bedroom3_Study_Shelf_Books', 'Decor')
     RF.books_y(c, it, 5870, 6060, 1560, 2160, 1008, seed=5); RF.books_y(c, it, 5870, 6060, 2560, 3000, 1008, seed=17); P.vase(it, 5960, 2350, 1008, 56, 200, 'clay2'); RF.books_y(c, it, 5870, 6060, 1860, 2480, 1398, seed=29); P.bowl(c, it, 5960, 1680, 1398, 80, 54, 'ceramic')
     RF.books_y(c, it, 5870, 6060, 2360, 2760, 1788, seed=37); P.ellipsoid(it, 5960, 2160, 1788 + 58, 58, 66, 58, 'olive', 28, 14); RF.book_stack(c, it, 5960, 2920, 1788, 3, 180, 150)
-    K.fans_ac(c, (3500, 2800))
+    K.fans_ac(c, (2900, 2880), 2634)
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
-    K.ceil_rooms(c); K.led(c, [])
+    K.ceil_rooms(c, 30); K.led(c, [])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c, stack=True, stack_lay='Yard_Laundry_Stack'); K.yard_laundry_split(c); K.yard_laundry_north(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c); kitchen_counter(c)
     # ---- Helper's mattress in the service yard: JIJI.SG OKEMIA foldable mattress, 700 x 1800 x 50 mm in four 450 mm
     # sections, with its pillow. By day it folds to 700 x 450 x 200 and stands under the counter beside the dryer.
@@ -222,6 +212,7 @@ VIEWS = VC.HEAD + [
  ('Living – sofa wall', (900, 3500, 1500), (5500, 2650, 900), 80, ''),
  ('Living – reading corner', (3100, 3900, 1500), (650, 5450, 1000), 72, ''),
  ('Living – open shelves close-up', (2250, 4500, 1450), (260, 5080, 1250), 66, ''),
+ ('Living – ceiling, walnut-lined recess', (4900, 5200, 1400), (2300, 2000, 2150), 88, ''),
  ('Hall – rounded storage wall', (3900, 4300, 1550), (1500, 5900, 1150), 74, ''),
  ('Dining – travertine table and coffee bar', (4350, 4300, 1550), (7600, 5900, 950), 74, ''),
  ('Dining – coffee bar and eclipse light', (6500, 4350, 1500), (8380, 5850, 1200), 70, ''),
@@ -230,7 +221,7 @@ VIEWS = VC.HEAD + [
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
  ('Bedroom 3 study – from window side', (8300, 650, 1700), (6300, 2500, 1000), 85, '', 'open'),   # window corner, across the desks to the door
  ('Yard – washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
- ('Yard – dryer under the counter', (8700, 8600, 1500), (8250, 7100, 450), 80, ''),
+ ('Yard – dryer under the counter', (8780, 8400, 1500), (8250, 7100, 450), 80, ''),
  ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
  ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
  ('Yard – mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat', {'d:Mattress cupboard': True}),

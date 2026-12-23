@@ -315,7 +315,7 @@ def build(c):
     K.power_common(c, [('x', 8180, -1, 5560, 1060), ('x', 296, 1, 3300, 300, True), ('x', 296, 1, 4100, 300), ('y', 350, 1, 6450, 1050, True), ('y', 350, 1, 7550, 1050), ('x', 8550, -1, 3100, 650), ('x', 4940, 1, 7200, 1150)])
     K.trunking_common(c, [[(360, 2750), (360, 4400), (5340, 4400)]])
     _post(c)
-NO_CEIL_VARIANTS = True      # flat ceilings with a lit curtain pocket: the wave/crescent/arc designs don't apply
+NO_CEIL_VARIANTS = True      # the ceiling is already flat
 KITCHEN_OPEN_FIRST = ('Kitchen', [('open', VC.KMODES['open']['label'], VC.KMODES['open']['hide']), ('closed', VC.KMODES['closed']['label'], VC.KMODES['closed']['hide'] + ['Kitchen_Glass_Closed_White'])])
 GROUPS = [KITCHEN_OPEN_FIRST,
           *VC.YARD,
@@ -338,7 +338,7 @@ VIEWS = VC.HEAD + [
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
  ('Bedroom 3 study – from window side', (8300, 650, 1700), (6500, 2700, 800), 85, '', 'open'),   # window corner, across the desks to the door
  ('Yard – washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
- ('Yard – dryer under the counter', (8700, 8600, 1500), (8250, 7100, 450), 80, ''),
+ ('Yard – dryer under the counter', (8780, 8400, 1500), (8250, 7100, 450), 80, ''),
  ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
  ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
  ('Yard – mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat', {'d:Mattress cupboard': True}),

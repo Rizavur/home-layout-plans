@@ -306,6 +306,8 @@ function speckle(base: string, spots: [string, number, number, number][], size =
 }
 
 /** Equirectangular sky with clouds. scale = radiance of the horizon (path tracer ~4.5, raster background ~1). */
+const WARM = new THREE.Color(1, 0.88, 0.72);
+
 export function skyData(night: boolean, scale: number, w = 1024, h = 512): THREE.DataTexture {
   const d = new Float32Array(w * h * 4);
   let seed = 5; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -451,7 +453,10 @@ export class Outdoors {
     for (const [m, day, night] of this.lit) { m.map = n ? night : day; m.emissiveIntensity = n ? 1.1 : 0; m.needsUpdate = true; }
     for (const [m, d, k] of this.glow) m.emissiveIntensity = n ? k : d;
     for (const [m, c] of this.unlit) m.color.copy(c).multiplyScalar(n ? 0.13 : 1);                          // no sun out there at night, only what the windows spill
-    for (const m of this.plain) { m.emissive.copy(m.color).multiplyScalar(m.map ? 0.5 : 1); m.emissiveIntensity = n ? 0.34 : 0.1; }      // corridor lamps are on at night: a soft even light
+    for (const m of this.plain) {                              // corridor lamps are on at night: a soft even light, well below what a lit room gives (white walls out there used to glare through the windows)
+      const c = (m.userData.day ||= m.color.clone()) as THREE.Color; m.color.copy(c).multiplyScalar(n ? 0.42 : 1);
+      m.emissive.copy(c).multiplyScalar(m.map ? 0.5 : 1); m.emissiveIntensity = n ? 0.1 : 0.1; if (n) m.emissive.multiply(WARM);
+    }
   }
 
   /** The photographed day sky, once loaded (until then, and at night, the drawn one). */

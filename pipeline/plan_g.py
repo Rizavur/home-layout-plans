@@ -1,5 +1,5 @@
 import math
-import planlib as P, blocks as K, views_common as VC
+import ceilings as CL, planlib as P, blocks as K, views_common as VC
 
 
 def build(c):
@@ -38,12 +38,9 @@ def build(c):
     c.sofa2(it, '-x', 4500, 2550, 2200, 1000, 3, False, True, (-1100, -300, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))   # 2.2 m: ~800 mm clear past the dining chairs
     it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3450, 2330, 480, 360, 0.7, 400, 'traver', 'walnut', True); P.bowl(c, it, 3600, 2300, 400, 110, 50)
     it = c.item('Living_Wall_Art_Marble_Diptych_above_Sofa', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1800, 2520, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2580, 3300, 1050, 1950, 'artm')
-    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 2080, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 2080, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 5300, 4050)
-    WA = c.wave(3800, 2900, 1300, 950, 0.4, 0.14)
-    it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
-    SLABH(it, [(2080, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (2080, 4400)], WA, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(2300, 1700), (3200, 1680), (4100, 1680), (5000, 1680), (5320, 3600), (2300, 4250), (3200, 4250), (4100, 4250), (2300, 3700)], 2550)
+    CL.plan(c, 'g')
 
     # ---- Maid room (north half, has the window) ----
     it = c.item('Maid_Room_Single_Bed', 'Furniture'); P.bed2(c, it, 300, 1300, 2290, 4290, '+y', 1)
@@ -54,9 +51,7 @@ def build(c):
     P.vase(it, 420, 1900, 1125, 55, 170); P.bowl(c, it, 410, 2070, 1125, 70, 35)
     for y in (3550, 3750, 3950): CYL(it, 1975, y, 12, 1600, 1610, 'gold', 8)
     it = c.item('Aircon_Maid_Room', 'Aircon'); P.aircon2(c, it, 'x', 1980, -1, 2550, 3350, 2230)
-    K.curtain_set(c, 'Curtains_Maid_Room', 'Curtains_Maid_Room', 290, 1980, ((1395, 1430), (1445, 1490)), 2540, 20)
-    it = c.item('False_Ceiling_Maid_Room', 'False_Ceiling'); SLABH(it, [(290, 1510), (1980, 1510), (1980, 4300), (290, 4300)], RRECT(700, 1580, 2000, 3800, 150, 6), 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(500, 1700), (1800, 1700), (1800, 4100)], 2550)
+    K.curtain_set(c, 'Curtains_Maid_Room', 'Curtains_Maid_Room', 290, 1980, ((1395, 1430), (1445, 1490)), 2640, 20)
 
     # ---- Study (south half, by the shelter) – as Plan C ----
     it = c.item('Study_Sliding_Door_Fluted_Glass', 'Partitions')
@@ -67,13 +62,7 @@ def build(c):
     c.cabinet(it, '+x', 4440, 6240, 640, 350, 1650, 2550, 4, K.WM, 0, None, 'bar', hm='gold'); B(it, 610, 630, 4460, 6220, 1644, 1650, 'led')
     it = c.item('Study_Chairs_x2', 'Furniture'); c.chair2(it, '-x', 1290, 4875); c.chair2(it, '-x', 1290, 5825)
     it = c.item('Aircon_Study_on_East_Wall', 'Aircon'); P.aircon2(c, it, 'x', 1980, -1, 4500, 5200, 2230)
-    it = c.item('False_Ceiling_Study', 'False_Ceiling'); SLABH(it, [(290, 4400), (1980, 4400), (1980, 6300), (290, 6300)], RRECT(800, 1830, 4700, 6000, 150, 6), 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(500, 4550), (500, 6150), (1830, 6150), (1400, 4550)], 2550)
 
-    it = c.item('False_Ceiling_Hall_Zone', 'False_Ceiling')
-    SLABH(it, [(2080, 4400), (5300, 4400), (5300, 4950), (5550, 4950), (5550, 5000), (5100, 5000), (5100, 6700), (3740, 6700), (3740, 6300), (2080, 6300)],
-          [(3000 + 600 * math.cos(2 * math.pi * k / 48), 5350 + 600 * math.sin(2 * math.pi * k / 48)) for k in range(48)], 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(2300, 4600), (2100, 6100), (3900, 4600), (4500, 5600), (3700, 6150), (4400, 6500)], 2550)
     K.dining9(c); K.foyer(c, 'niche'); K.curtains_bed(c); K.bedrooms(c, 'bed'); K.fans_ac(c, (3700, 2700))
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
@@ -90,7 +79,7 @@ VIEWS = VC.HEAD + [
  ('Living – TV feature wall', (5000, 2500, 1350), (2100, 2450, 950), 75, ''),
  ('Living – L-sofa on the bedroom wall', (2600, 1700, 1600), (5300, 3500, 700), 85, ''),
  ('Living – from dining towards the TV', (5000, 4300, 1600), (2100, 2300, 900), 80, ''),
- ('Living – ceiling', (4900, 4200, 1250), (3600, 2700, 2650), 88, ''),
+ ('Living – ceiling, floating panel', (4900, 5200, 1400), (2600, 2000, 2150), 88, ''),
  ('Maid room – bed', (1750, 2650, 1650), (500, 3700, 500), 92, ''),
  ('Maid room – wardrobe and window', (1700, 4150, 1650), (1000, 1500, 1200), 92, ''),
  ('Maid room door – hidden in the fluted wall', (3500, 4100, 1550), (2080, 3850, 1100), 65, ''),

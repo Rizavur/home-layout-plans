@@ -236,6 +236,11 @@
    "unit": "m",
    "source": "Q2 #65 strip housing $330 / 33 m"
   },
+  "ceil_board": {
+   "rate": 120,
+   "unit": "m2",
+   "source": "Timber-look boards lining a ceiling recess, supplied and fixed (estimate, not in a quote)"
+  },
   "fceil": {
    "rate": 640,
    "unit": "zone",
@@ -1012,41 +1017,41 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "False ceiling zones with curtain pelmets (5 zones)",
-     "qty": 5,
+     "item": "False ceiling zones with curtain pelmets (4 zones)",
+     "qty": 4,
      "unit": "zone",
      "rate": 640,
-     "amount": 3200,
+     "amount": 2560,
      "source": "Q2 #33 $3,200 / 5 zones incl. curtain pelmets (Q1 $4,200)",
      "note": "Curved cove designs may cost more"
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 44,
+     "qty": 34,
      "unit": "each",
      "rate": 20,
-     "amount": 880,
+     "amount": 680,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (39 m + 27 m)",
-     "qty": 66.1,
+     "item": "LED strips: coves and carpentry (15 m + 27 m)",
+     "qty": 41.9,
      "unit": "m",
      "rate": 12,
-     "amount": 793,
+     "amount": 503,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 66.1,
+     "qty": 41.9,
      "unit": "m",
      "rate": 9,
-     "amount": 595,
+     "amount": 377,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -1590,7 +1595,7 @@
      "note": ""
     }
    ],
-   "reno_total": 81428,
+   "reno_total": 80080,
    "optional_total": 10417,
    "furn_total": 34585
   },
@@ -2098,41 +2103,41 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "False ceiling zones with curtain pelmets (7 zones)",
-     "qty": 7,
+     "item": "False ceiling zones with curtain pelmets (6 zones)",
+     "qty": 6,
      "unit": "zone",
      "rate": 640,
-     "amount": 4480,
+     "amount": 3840,
      "source": "Q2 #33 $3,200 / 5 zones incl. curtain pelmets (Q1 $4,200)",
      "note": "Curved cove designs may cost more"
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 50,
+     "qty": 48,
      "unit": "each",
      "rate": 20,
-     "amount": 1000,
+     "amount": 960,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (43 m + 28 m)",
-     "qty": 70.8,
+     "item": "LED strips: coves and carpentry (18 m + 28 m)",
+     "qty": 45.9,
      "unit": "m",
      "rate": 12,
-     "amount": 850,
+     "amount": 551,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 70.8,
+     "qty": 45.9,
      "unit": "m",
      "rate": 9,
-     "amount": 637,
+     "amount": 413,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -2676,7 +2681,7 @@
      "note": ""
     }
    ],
-   "reno_total": 82980,
+   "reno_total": 81777,
    "optional_total": 10417,
    "furn_total": 36113
   },
@@ -3174,41 +3179,41 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "False ceiling zones with curtain pelmets (7 zones)",
-     "qty": 7,
+     "item": "False ceiling zones with curtain pelmets (5 zones)",
+     "qty": 5,
      "unit": "zone",
      "rate": 640,
-     "amount": 4480,
+     "amount": 3200,
      "source": "Q2 #33 $3,200 / 5 zones incl. curtain pelmets (Q1 $4,200)",
      "note": "Curved cove designs may cost more"
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 48,
+     "qty": 40,
      "unit": "each",
      "rate": 20,
-     "amount": 960,
+     "amount": 800,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (45 m + 26 m)",
-     "qty": 71.9,
+     "item": "LED strips: coves and carpentry (15 m + 26 m)",
+     "qty": 41.3,
      "unit": "m",
      "rate": 12,
-     "amount": 863,
+     "amount": 496,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 71.9,
+     "qty": 41.3,
      "unit": "m",
      "rate": 9,
-     "amount": 647,
+     "amount": 372,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -3734,7 +3739,7 @@
      "note": ""
     }
    ],
-   "reno_total": 78347,
+   "reno_total": 76265,
    "optional_total": 10417,
    "furn_total": 35083
   },
@@ -4262,41 +4267,51 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "False ceiling zones with curtain pelmets (6 zones)",
-     "qty": 6,
+     "item": "False ceiling zones with curtain pelmets (5 zones)",
+     "qty": 5,
      "unit": "zone",
      "rate": 640,
-     "amount": 3840,
+     "amount": 3200,
      "source": "Q2 #33 $3,200 / 5 zones incl. curtain pelmets (Q1 $4,200)",
      "note": "Curved cove designs may cost more"
     },
     {
      "cat": "Ceilings & lighting",
+     "item": "Walnut-look boards inside the living ceiling recess",
+     "qty": 5.1,
+     "unit": "m2",
+     "rate": 120,
+     "amount": 612,
+     "source": "Timber-look boards lining a ceiling recess, supplied and fixed (estimate, not in a quote)",
+     "note": ""
+    },
+    {
+     "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 47,
+     "qty": 44,
      "unit": "each",
      "rate": 20,
-     "amount": 940,
+     "amount": 880,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (40 m + 44 m)",
-     "qty": 84.3,
+     "item": "LED strips: coves and carpentry (25 m + 44 m)",
+     "qty": 69.0,
      "unit": "m",
      "rate": 12,
-     "amount": 1012,
+     "amount": 828,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 84.3,
+     "qty": 69.0,
      "unit": "m",
      "rate": 9,
-     "amount": 759,
+     "amount": 621,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -4839,7 +4854,7 @@
      "note": ""
     }
    ],
-   "reno_total": 82843,
+   "reno_total": 82433,
    "optional_total": 10417,
    "furn_total": 34990
   },
@@ -5327,21 +5342,21 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (37 m + 24 m)",
-     "qty": 61.3,
+     "item": "LED strips: coves and carpentry (23 m + 24 m)",
+     "qty": 47.1,
      "unit": "m",
      "rate": 12,
-     "amount": 736,
+     "amount": 565,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 61.3,
+     "qty": 47.1,
      "unit": "m",
      "rate": 9,
-     "amount": 552,
+     "amount": 424,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -5839,7 +5854,7 @@
      "note": ""
     }
    ],
-   "reno_total": 74415,
+   "reno_total": 74116,
    "optional_total": 10417,
    "furn_total": 33236
   },
@@ -6307,41 +6322,41 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "False ceiling zones with curtain pelmets (6 zones)",
-     "qty": 6,
+     "item": "False ceiling zones with curtain pelmets (5 zones)",
+     "qty": 5,
      "unit": "zone",
      "rate": 640,
-     "amount": 3840,
+     "amount": 3200,
      "source": "Q2 #33 $3,200 / 5 zones incl. curtain pelmets (Q1 $4,200)",
      "note": "Curved cove designs may cost more"
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 46,
+     "qty": 34,
      "unit": "each",
      "rate": 20,
-     "amount": 920,
+     "amount": 680,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (41 m + 27 m)",
-     "qty": 67.7,
+     "item": "LED strips: coves and carpentry (22 m + 27 m)",
+     "qty": 48.2,
      "unit": "m",
      "rate": 12,
-     "amount": 812,
+     "amount": 578,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 67.7,
+     "qty": 48.2,
      "unit": "m",
      "rate": 9,
-     "amount": 609,
+     "amount": 434,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -6866,7 +6881,7 @@
      "note": ""
     }
    ],
-   "reno_total": 73575,
+   "reno_total": 72286,
    "optional_total": 10417,
    "furn_total": 35333
   },
@@ -7385,30 +7400,30 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 48,
+     "qty": 52,
      "unit": "each",
      "rate": 20,
-     "amount": 960,
+     "amount": 1040,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (49 m + 26 m)",
-     "qty": 74.8,
+     "item": "LED strips: coves and carpentry (22 m + 26 m)",
+     "qty": 47.8,
      "unit": "m",
      "rate": 12,
-     "amount": 898,
+     "amount": 574,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 74.8,
+     "qty": 47.8,
      "unit": "m",
      "rate": 9,
-     "amount": 673,
+     "amount": 430,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -7943,7 +7958,7 @@
      "note": ""
     }
    ],
-   "reno_total": 82342,
+   "reno_total": 81855,
    "optional_total": 10417,
    "furn_total": 35514
   },
@@ -8421,41 +8436,41 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "False ceiling zones with curtain pelmets (5 zones)",
-     "qty": 5,
+     "item": "False ceiling zones with curtain pelmets (4 zones)",
+     "qty": 4,
      "unit": "zone",
      "rate": 640,
-     "amount": 3200,
+     "amount": 2560,
      "source": "Q2 #33 $3,200 / 5 zones incl. curtain pelmets (Q1 $4,200)",
      "note": "Curved cove designs may cost more"
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 44,
+     "qty": 36,
      "unit": "each",
      "rate": 20,
-     "amount": 880,
+     "amount": 720,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (38 m + 23 m)",
-     "qty": 61.6,
+     "item": "LED strips: coves and carpentry (19 m + 23 m)",
+     "qty": 42.0,
      "unit": "m",
      "rate": 12,
-     "amount": 739,
+     "amount": 504,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 61.6,
+     "qty": 42.0,
      "unit": "m",
      "rate": 9,
-     "amount": 554,
+     "amount": 378,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -8954,7 +8969,7 @@
      "note": ""
     }
    ],
-   "reno_total": 77732,
+   "reno_total": 76521,
    "optional_total": 10417,
    "furn_total": 31436
   },
@@ -9442,11 +9457,11 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "False ceiling zones with curtain pelmets (6 zones)",
-     "qty": 6,
+     "item": "False ceiling zones with curtain pelmets (5 zones)",
+     "qty": 5,
      "unit": "zone",
      "rate": 640,
-     "amount": 3840,
+     "amount": 3200,
      "source": "Q2 #33 $3,200 / 5 zones incl. curtain pelmets (Q1 $4,200)",
      "note": "Curved cove designs may cost more"
     },
@@ -9462,21 +9477,21 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (42 m + 29 m)",
-     "qty": 71.3,
+     "item": "LED strips: coves and carpentry (15 m + 29 m)",
+     "qty": 44.5,
      "unit": "m",
      "rate": 12,
-     "amount": 856,
+     "amount": 534,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 71.3,
+     "qty": 44.5,
      "unit": "m",
      "rate": 9,
-     "amount": 642,
+     "amount": 401,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -9947,7 +9962,7 @@
      "note": ""
     }
    ],
-   "reno_total": 75571,
+   "reno_total": 74368,
    "optional_total": 10417,
    "furn_total": 29883
   },
@@ -10406,30 +10421,30 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 42,
+     "qty": 41,
      "unit": "each",
      "rate": 20,
-     "amount": 840,
+     "amount": 820,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (31 m + 28 m)",
-     "qty": 58.6,
+     "item": "LED strips: coves and carpentry (19 m + 28 m)",
+     "qty": 46.5,
      "unit": "m",
      "rate": 12,
-     "amount": 703,
+     "amount": 558,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 58.6,
+     "qty": 46.5,
      "unit": "m",
      "rate": 9,
-     "amount": 527,
+     "amount": 419,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -10891,7 +10906,7 @@
      "note": ""
     }
    ],
-   "reno_total": 72877,
+   "reno_total": 72604,
    "optional_total": 10417,
    "furn_total": 29033
   },
@@ -11420,30 +11435,30 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 47,
+     "qty": 46,
      "unit": "each",
      "rate": 20,
-     "amount": 940,
+     "amount": 920,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (35 m + 22 m)",
-     "qty": 56.6,
+     "item": "LED strips: coves and carpentry (23 m + 22 m)",
+     "qty": 44.6,
      "unit": "m",
      "rate": 12,
-     "amount": 679,
+     "amount": 535,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 56.6,
+     "qty": 44.6,
      "unit": "m",
      "rate": 9,
-     "amount": 509,
+     "amount": 401,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
@@ -11914,98 +11929,98 @@
      "note": ""
     }
    ],
-   "reno_total": 79111,
+   "reno_total": 78839,
    "optional_total": 10417,
    "furn_total": 28112
   }
  },
  "summary": {
   "a": {
-   "reno": 81428,
+   "reno": 80080,
    "items": 34585,
    "appliances": 8991,
    "furniture": 25594,
-   "total": 116013,
+   "total": 114665,
    "optional": 10417
   },
   "b": {
-   "reno": 82980,
+   "reno": 81777,
    "items": 36113,
    "appliances": 8991,
    "furniture": 27122,
-   "total": 119093,
+   "total": 117890,
    "optional": 10417
   },
   "c": {
-   "reno": 78347,
+   "reno": 76265,
    "items": 35083,
    "appliances": 8991,
    "furniture": 26092,
-   "total": 113430,
+   "total": 111348,
    "optional": 10417
   },
   "d": {
-   "reno": 82843,
+   "reno": 82433,
    "items": 34990,
    "appliances": 8991,
    "furniture": 25999,
-   "total": 117833,
+   "total": 117423,
    "optional": 10417
   },
   "e": {
-   "reno": 74415,
+   "reno": 74116,
    "items": 33236,
    "appliances": 8991,
    "furniture": 24245,
-   "total": 107651,
+   "total": 107352,
    "optional": 10417
   },
   "f": {
-   "reno": 73575,
+   "reno": 72286,
    "items": 35333,
    "appliances": 8991,
    "furniture": 26342,
-   "total": 108908,
+   "total": 107619,
    "optional": 10417
   },
   "g": {
-   "reno": 82342,
+   "reno": 81855,
    "items": 35514,
    "appliances": 8991,
    "furniture": 26523,
-   "total": 117856,
+   "total": 117369,
    "optional": 10417
   },
   "h": {
-   "reno": 77732,
+   "reno": 76521,
    "items": 31436,
    "appliances": 8391,
    "furniture": 23045,
-   "total": 109168,
+   "total": 107957,
    "optional": 10417
   },
   "i": {
-   "reno": 75571,
+   "reno": 74368,
    "items": 29883,
    "appliances": 8091,
    "furniture": 21792,
-   "total": 105454,
+   "total": 104251,
    "optional": 10417
   },
   "j": {
-   "reno": 72877,
+   "reno": 72604,
    "items": 29033,
    "appliances": 8091,
    "furniture": 20942,
-   "total": 101910,
+   "total": 101637,
    "optional": 10417
   },
   "k": {
-   "reno": 79111,
+   "reno": 78839,
    "items": 28112,
    "appliances": 8091,
    "furniture": 20021,
-   "total": 107223,
+   "total": 106951,
    "optional": 10417
   }
  }

@@ -1,5 +1,5 @@
 import math
-import planlib as P, blocks as K, views_common as VC
+import ceilings as CL, planlib as P, blocks as K, views_common as VC
 def build(c):
     B, CYL, PRZ, RRECT, SLABH, RR = c.B, c.CYL, c.PRZ, c.RRECT, c.SLABH, c.RR
     K.fixtures(c)
@@ -28,16 +28,9 @@ def build(c):
     it = c.item('Living_Loveseat_by_Window', 'Furniture'); c.sofa2(it, '+y', 3100, 2250, 1600, 820, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
     it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 2830, 3050, 420, 360, 0.7, 400, 'traver', 'walnut', True)   # ~420 mm from the loveseat and ~330 mm clear of the chaise
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1050, 1950, 'artm')
-    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 5150, 1700)
-    WA = c.wave(3100, 2960, 1780, 960, 0.4, 0.14); WB = c.wave(3100, 2960, 1380, 640, 2.3, 0.16)
-    it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
-    SLABH(it, [(296, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (650, 4400), (650, 3538), (296, 3538)], WA, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(470, 2200), (470, 2850), (1800, 1680), (2700, 1680), (3600, 1680), (4500, 1680), (1800, 4250), (2700, 4250), (3600, 4250), (4500, 4250), (5320, 1750), (5320, 3600)], 2550)
-    it = c.item('False_Ceiling_Hall_around_Tall_Cabinets', 'False_Ceiling')
-    SLABH(it, [(650, 4400), (5300, 4400), (5300, 4950), (5550, 4950), (5550, 5000), (5100, 5000), (5100, 6700), (3740, 6700), (3740, 6300), (296, 6300), (296, 4400)],
-          [(2950 + 600 * math.cos(2 * math.pi * k / 48), 5300 + 600 * math.sin(2 * math.pi * k / 48)) for k in range(48)], 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(1000, 4875), (1000, 5825), (1900, 4600), (1900, 6150), (4000, 4600), (4500, 5600), (3700, 6150), (4400, 6500)], 2550)
+    CL.plan(c, 'f')
     K.dining9(c); K.foyer(c, 'square'); K.curtains_bed(c); K.bedrooms(c, 'bed')
     K.fans_ac(c, (3700, 2800))
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
@@ -52,6 +45,7 @@ MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofas', (5300, 4400, 1650), (300, 1300, 700), 88, ''),
  ('Living – marble TV wall', (3900, 2580, 1350), (296, 2580, 950), 75, ''),
+ ('Living – ceiling, two light lines', (3300, 5000, 1400), (3300, 2000, 2200), 90, ''),
  ('Study nook – desks for two', (2300, 5350, 1650), (300, 5350, 1150), 85, ''),
  ('Study nook – from the sofa', (3600, 2600, 1300), (900, 5400, 1000), 70, ''),
  ('Dining – table for 8', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),

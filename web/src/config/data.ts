@@ -9,14 +9,8 @@ export const PLANS = plans as PlanSummary[];
 /** Interior themes: { key: { name, sw: [3 swatch colours], fam: furniture family, m: { material: [r, g, b] } } } */
 export const THEMES = themes as unknown as Record<string, Theme>;
 
-/** False-ceiling designs. 'wave' is built into every plan; the others load on demand. */
-export const CEILINGS: Record<string, string> = {
-  wave: 'Organic wave',
-  crescent: 'Crescent',
-  arc: 'Sweeping arc',
-  pill: 'Soft pill',
-  island: 'Floating island',
-};
+/** False ceilings: each plan has its own design ('wave' is only the stored key); a plain flat one can be shown instead. */
+export const CEILINGS: Record<string, string> = { wave: 'This plan’s design', plain: 'Plain and flat' };
 
 /** Where plan data and previews live, relative to the page. */
 export const planUrl = (file: string): string => `data/plan_${file}.json?v=${__BUILD__}`;

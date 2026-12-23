@@ -122,7 +122,7 @@ def pano_points(mod, items):
 
 VARIABLE = None
 CVAR = None
-CEILS = ['crescent', 'arc', 'pill', 'island']
+CEILS = ['plain']
 FAMILIES = ['japandi', 'scandi', 'midcentury', 'industrial', 'classic']
 def pack(chunks, mats, mod):
     out = []
@@ -163,7 +163,7 @@ if __name__ == '__main__':
     import glob
     import importlib
     # a plan with its own flat ceiling (NO_CEIL_VARIANTS) offers no alternative false-ceiling designs
-    ceils = [] if getattr(importlib.import_module(modname), 'NO_CEIL_VARIANTS', False) else [c for c in CEILS if os.path.exists('ceil_%s.py' % c)]; csig = {}
+    ceils = [] if getattr(importlib.import_module(modname), 'NO_CEIL_VARIANTS', False) else list(CEILS); csig = {}
     for cn in ceils: build_plan(modname, ceil=cn); csig[cn] = dict(build_plan.sig)
     cvar = set(i for cn in ceils for i in base if csig[cn].get(i) != base[i])
     for cn in ceils:

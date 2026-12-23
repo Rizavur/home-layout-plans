@@ -47,15 +47,15 @@ def cove(c, raw, it, outer, hole, z0, z1, wall_gap=True):
     raw(it, outer, hole, z0, zl, 'fceil', 'fceil')                    # lip (white edge, no glow)
     raw(it, outer, _offset(hole, 80), zl, z1, 'fceil', 'cove')        # glowing back face of the light pocket
     raw(it, _offset(hole, 60), _offset(hole, 25), zl, zl + 4, 'led', 'led')   # LED strip lying on the lip
-    raw(it, hole, _offset(hole, -140), z1 - 3, z1 - 1, 'glow1', 'glow1')     # light wash on the soffit
-    raw(it, _offset(hole, -140), _offset(hole, -360), z1 - 3, z1 - 1, 'glow2', 'glow2')
+    import ceilings as CL; CL.mats(c); w = 340.0 / CL.N                          # light wash on the soffit, fading smoothly
+    for k in range(CL.N): raw(it, _offset(hole, 80 if k == 0 else -w * k), _offset(hole, -w * (k + 1)), z1 - 2.5, z1 - 1.5, 'gw%d' % (k + 1), 'gw%d' % (k + 1))
     if wall_gap: raw(it, outer, _offset(outer, -15), z0 - 2, z0, 'reveal', 'reveal')      # shadow gap line at the walls
 
 def fceil_slab(c, _orig, it, outer, hole, z0, z1, m, mh):
     if m != 'fceil' or mh != 'cove' or not hole:
         return _orig(it, outer, hole, z0, z1, m, mh)
     n0 = len(it.get('_holes', []))
-    if CEIL != 'wave':
+    if CEIL not in ('wave', 'plain'):
         import importlib
         importlib.import_module('ceil_' + CEIL).build(c, _orig, it, _dedupe(outer), _dedupe(hole), z0, z1)
     else:
@@ -1017,15 +1017,15 @@ def vase(it, cx, cy, z, R, H, m='ceramic'):
     lathe(it, cx, cy, z, [(0.55 * R, 0), (0.88 * R, 0.08 * H), (R, 0.32 * H), (0.86 * R, 0.62 * H), (0.42 * R, 0.84 * H), (0.36 * R, 0.96 * H), (0.46 * R, H), (0.32 * R, H)], m, 28)
 
 
-def basin_mixer(it, face, am, fr, depth, z=850):
+def basin_mixer(it, face, am, fr, depth, z=850, m='chrome'):
     """Single-lever basin mixer near the wall, spout reaching over the bowl."""
     P3 = lambda d, h, da=0: _rp(face, fr, am + da, d) + (z + h,)
     d0 = depth - 70
-    tube(it, [P3(d0, 0), P3(d0, 8)], 30, 'chrome', 20)                                # base rose
-    tube(it, [P3(d0, 8), P3(d0, 150)], 20, 'chrome', 20)                              # body
-    tube(it, [P3(d0, 150), P3(d0, 160)], 20, 'chrome', 20, 15)                        # rounded top
-    tube(it, [P3(d0 - 4, 132), P3(d0 - 60, 133), P3(d0 - 115, 128), P3(d0 - 148, 118)], 10, 'chrome', 14, 8)   # spout
-    tube(it, [P3(d0, 160), P3(d0 + 30, 172), P3(d0 + 58, 180)], 6, 'chrome', 10, 5)   # lever
+    tube(it, [P3(d0, 0), P3(d0, 8)], 30, m, 20)                                # base rose
+    tube(it, [P3(d0, 8), P3(d0, 150)], 20, m, 20)                              # body
+    tube(it, [P3(d0, 150), P3(d0, 160)], 20, m, 20, 15)                        # rounded top
+    tube(it, [P3(d0 - 4, 132), P3(d0 - 60, 133), P3(d0 - 115, 128), P3(d0 - 148, 118)], 10, m, 14, 8)   # spout
+    tube(it, [P3(d0, 160), P3(d0 + 30, 172), P3(d0 + 58, 180)], 6, m, 10, 5)   # lever
 
 
 def kitchen_tap(it, x, y, z, dx, dy):

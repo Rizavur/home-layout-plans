@@ -232,9 +232,7 @@ def dining9(c):
     B(it, 8250, 8390, 5140, 5400, 0, 420, 'metal'); CYL(it, 8115, 5270, 160, 0, 92, 'metal', 32); CYL(it, 8115, 5270, 153, 86, 98, 'charcoal2', 32)   # top disc sunk into the body, 6 mm proud
     B(it, 7910, 8400, 5010, 6690, 850, 880, 'sintered'); B(it, 8378, 8400, 5040, 6660, 900, 2615, 'mirror')
     B(it, 8370, 8400, 5020, 5040, 880, 2635, 'gold'); B(it, 8370, 8400, 6660, 6680, 880, 2635, 'gold'); B(it, 8370, 8400, 5040, 6660, 2615, 2635, 'gold')
-    it = c.item('False_Ceiling_Dining_Coffer', 'False_Ceiling')
-    c.SLABH(it, [(5850, 3900), (7920, 3900), (7920, 6700), (5850, 6700)], RRECT(6000, 7750, 4400, 6500, 150, 6), 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(6950, 4080), (7850, 5300), (7850, 6000), (6000, 6600), (7000, 6600)], 2550)
+    import ceilings; ceilings.dining(c)
 
 def bedrooms(c, br3='bed'):
     # br3: 'bed' adds queen bed, painting and rug; anything else leaves bedroom 3 joinery only
@@ -359,9 +357,10 @@ def curtains_bed(c):
         curtain_set(c, 'Win_%s_V3' % R, 'Curtains_%s_under_Beam_to_Ledge' % nm, x0, x1, ((195, 230), (245, 295)), 2245, 1035)
         blind_set(c, 'Win_%s_V4' % R, 'Roller_Blinds_%s' % nm, x0, x1, ((292, 298), (310, 316)), 2190, 1035)
 
-def fans_ac(c, living_fan):
+def fans_ac(c, living_fan, zt=2550):
+    """zt: what the living-room fan hangs from (the slab in a raised area, the dropped ceiling elsewhere)."""
     for (nm, cx, cy) in (('Living_near_Sofas',) + tuple(living_fan), ('Bedroom3', 6800, 1500), ('Bedroom2', 9900, 1800), ('Master', 13100, 2560)):
-        it = c.item('Ceiling_Fan_with_Light_' + nm, 'Lighting'); c.fan(it, cx, cy, 2280, 2550)
+        it = c.item('Ceiling_Fan_with_Light_' + nm, 'Lighting'); c.fan(it, cx, cy, 2280, zt if nm.startswith('Living') else 2560)
     it = c.item('Aircon_Bedroom3', 'Aircon'); P.aircon2(c, it, 'y', 3800, -1, 7450, 8350, 2240)
     it = c.item('Aircon_Bedroom2', 'Aircon'); P.aircon2(c, it, 'y', 3800, -1, 8750, 9650, 2240)
     it = c.item('Aircon_Master', 'Aircon'); P.aircon2(c, it, 'x', 10250, 1, 4000, 4900, 2240)
@@ -371,14 +370,8 @@ def lights(c, pts):
     it = c.item('Ceiling_Lights', 'Lighting')
     for (cx, cy) in pts: c.CYL(it, cx, cy, 200, 2615, 2650, 'lightw', 32)
 
-def ceil_rooms(c):
-    rooms = (
-        ('False_Ceiling_Bedroom3', [(5850, 350), (8400, 350), (8400, 3530), (7440, 3530), (7440, 3200), (6240, 3200), (6240, 2300), (5850, 2300)], c.RRECT(6550, 7850, 900, 2750, 300, 8), [(6200, 650), (7100, 650), (8000, 650), (8100, 1700), (8100, 2700), (6050, 1300)]),
-        ('False_Ceiling_Bedroom2', [(8700, 350), (11350, 350), (11350, 3200), (9700, 3200), (9700, 3530), (8700, 3530)], c.RRECT(9250, 10800, 850, 2700, 300, 8), [(9000, 650), (10000, 650), (11000, 650), (11050, 1800), (8980, 1800), (8980, 3100)]),
-        ('False_Ceiling_Master', [(11450, 350), (13750, 350), (13750, 1247), (14350, 1247), (14350, 4400), (12400, 4400), (12400, 5000), (10550, 5000), (10550, 3900), (11450, 3900)], c.RRECT(12000, 13650, 1150, 3750, 350, 8), [(11750, 700), (12700, 700), (13400, 700), (14000, 1600), (14000, 2560), (14000, 3500), (11750, 2000), (11750, 3300), (11000, 4450)]),
-    )
-    for nm, outer, hole, dl in rooms:
-        it = c.item(nm, 'False_Ceiling'); c.SLABH(it, outer, hole, 2560, 2650, 'fceil', 'cove'); c.downlights(it, dl, 2560)
+def ceil_rooms(c, proud=12):
+    import ceilings; ceilings.bedrooms(c, proud)
 
 def led(c, extra):
     it = c.item('LED_Strips_Under_Carpentry_Warm_3000K', 'LED_Strips')
@@ -392,7 +385,7 @@ def kitchen_closed(c, lay='Kitchen_Closed'):
     # The entrance side stays low: base drawers and worktop start right at the door, and the sliding door parks in a
     # slim pocket behind them. The tall larder (with the microwave) stands at the far end, by the yard.
     it = c.item('Kitchen_Door_Pocket_Lining', lay)
-    B(it, 4940, 5890, 6900, 6915, 0, 2250, WM); B(it, 4940, 4955, 6800, 6900, 0, 2105, WM); B(it, 4940, 5890, 6800, 6915, 2250, 2650, WM)
+    B(it, 4940, 5890, 6900, 6915, 0, 2250, WM); B(it, 4940, 4955, 6800, 6900, 0, 2105, WM); B(it, 4940, 5890, 6800, 6900, 2130, 2250, WM); B(it, 4940, 5890, 6800, 6915, 2250, 2650, WM)
     it = c.item('Kitchen_Tall_Larder_Dry_Goods_with_Microwave_and_Door_Pocket', lay)
     cabinet(it, '+y', 6890, 7363, 7500, 700, 0, 2650, 1, WM, 100, [1350, 2250], 'bar', hm='gold')
     cabinet(it, '+y', 7367, 7840, 7500, 700, 0, 1350, 1, WM, 100, None, 'bar', hm='gold')
@@ -402,7 +395,7 @@ def kitchen_closed(c, lay='Kitchen_Closed'):
     krun(it, '+y', 7500, 585, 0, 870, 150, [(4955, 5890, 'drawers4')], 'top')
     krun(it, '+y', 7500, 700, 0, 870, 150, [(5890, 6390, 'drawers'), (6390, 6890, 'drawers')], 'top')
     it = c.item('Kitchen_Wall_Cabinets_Dining_Wall', lay)
-    krun(it, '+y', 7250, 335, 1500, 2250, 0, [(4955, 5422, 'door'), (5422, 5890, 'door')], 'bottom')
+    krun(it, '+y', 7250, 335, 1500, 2650, 0, [(4955, 5422, 'door'), (5422, 5890, 'door')], 'bottom')
     krun(it, '+y', 7250, 450, 1500, 2650, 0, [(5890, 6390, 'door'), (6390, 6890, 'door')], 'bottom')
     it = c.item('Sintered_Stone_Top_and_Backsplash_Dining_Wall', lay)
     B(it, 4955, 5890, 6915, 7520, 870, 900, 'sintered'); B(it, 5890, 6890, 6800, 7520, 870, 900, 'sintered')
@@ -589,17 +582,7 @@ def kitchen_glass(c):
 
 def yard_baths(c):
     B, CYL = c.B, c.CYL
-    it = c.item('Common_Bath_WC', 'Sanitary'); c.wc(it, '-x', 10820, 5480)
-    it = c.item('Common_Bath_Vanity_3_Mirror_Cabinets_with_Display_Ledge', 'Sanitary')
-    c.vanity_ledge(it, '-y', 8800, 9880, 6850, 460, 8800, 9880, 1150, 2230, [(9000, 'diffuser'), (9150, 'candle')], 3)
-    it = c.item('Common_Bath_Shower_Set', 'Sanitary'); c.shower_set(it, 'x', 10820, -1, 6520)
-    it = c.item('Ensuite_WC', 'Sanitary'); c.wc(it, '+x', 10920, 6380)
-    it = c.item('Ensuite_Vanity_5_Mirror_Cabinets_with_Display_Ledge', 'Sanitary')
-    c.vanity_ledge(it, '+x', 5110, 6080, 10920, 440, 5100, 6850, 1150, 2230, [(5280, 'diffuser'), (5430, 'candle')], 5)
-    it = c.item('Ensuite_Shower_Set', 'Sanitary'); c.shower_set(it, 'y', 6850, -1, 12720)
-    it = c.item('Bath_Towels_and_Mats', 'Decor')
-    B(it, 9950, 10450, 5250, 5800, 0, 12, 'towel'); B(it, 11050, 11550, 5250, 5800, 0, 12, 'towel')
-    B(it, 10790, 10820, 5650, 6100, 1100, 1700, 'towel'); B(it, 10920, 10950, 5300, 5800, 1100, 1700, 'towel')
+    import baths; baths.fittings(c)
 
 def power_common(c, extra=()):
     it = c.item('Power_Points_Indicative', 'Power_Points')

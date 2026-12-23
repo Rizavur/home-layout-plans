@@ -62,6 +62,7 @@ R = {
     'led':            (12, 'm', 'Q2 #63 COB strip light'),
     'driver':         (9, 'm', 'Q2 #64 drivers $420 / 46 m'),
     'profile':        (10, 'm', 'Q2 #65 strip housing $330 / 33 m'),
+    'ceil_board':     (120, 'm2', 'Timber-look boards lining a ceiling recess, supplied and fixed (estimate, not in a quote)'),
     'fceil':          (640, 'zone', 'Q2 #33 $3,200 / 5 zones incl. curtain pelmets (Q1 $4,200)'),
     'aircon5':        (7000, 'set', 'Q2 #32 Mitsubishi Starmex, 2 x System 3, 5 fan coils (Q1 $7,500)'),
     'aircon_extra':   (1400, 'unit', 'Pro-rata of Q2 #32 ($7,000 / 5) per extra fan coil'),
@@ -327,6 +328,7 @@ def estimate(key):
     # ---- ceilings, lighting, electrical, aircon, plumbing, painting
     zones = len([n for n in shown if layers.get(n) == 'False_Ceiling' and 'Patches' not in n])
     add('Ceilings & lighting', 'False ceiling zones with curtain pelmets (%d zones)' % zones, 'fceil', zones, 'Curved cove designs may cost more')
+    if has('False_Ceiling_Walnut_Lined_Tray'): add('Ceilings & lighting', 'Walnut-look boards inside the living ceiling recess', 'ceil_board', 5.1)
     nd = sum(down.values()); add('Ceilings & lighting', 'Downlight housings', 'downlight', nd)
     cm = sum(cove.values()) / 1000; lm = sum(v for k, v in led.items()) / 1000
     add('Ceilings & lighting', 'LED strips: coves and carpentry (%.0f m + %.0f m)' % (cm, lm), 'led', cm + lm)

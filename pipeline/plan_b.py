@@ -1,5 +1,5 @@
 import math
-import planlib as P, blocks as K, views_common as VC
+import ceilings as CL, planlib as P, blocks as K, views_common as VC
 WM = 'greige'
 
 def build(c):
@@ -24,10 +24,8 @@ def build(c):
     c.cabinet(it, '+x', 1480, 3340, 600, 350, 1500, 2550, 4, K.WM, 0, None, 'bar', hm='gold'); B(it, 555, 575, 1500, 3320, 1494, 1500, 'led')
     it = c.item('Study_Chairs_x2', 'Furniture'); c.chair2(it, '-x', 1250, 1960); c.chair2(it, '-x', 1250, 2890)
     it = c.item('Aircon_Study', 'Aircon'); P.aircon2(c, it, 'x', 2250, -1, 2100, 3000, 2230)
-    K.curtain_set(c, 'Curtains_Study', 'Curtains_Study', 250, 2250, ((1395, 1430), (1445, 1490)), 2540, 20)
-    it = c.item('False_Ceiling_Study', 'False_Ceiling')
-    SLABH(it, [(250, 1510), (2250, 1510), (2250, SW0), (250, SW0)], RRECT(800, 1850, 1800, 3050, 200, 6), 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(2080, 1700), (420, 1700), (1300, 1660), (1300, 3200), (420, 3200)], 2550)
+    K.curtain_set(c, 'Curtains_Study', 'Curtains_Study', 250, 2250, ((1395, 1430), (1445, 1490)), 2640, 20)
+    CL.plan(c, 'b')
     # ---------- Living ----------
     it = c.item('TV_Feature_Wall_Marble_with_Fluted_Walnut_Flanks', 'Furniture')
     B(it, 2400, 2440, 1700, 3640, 0, 2650, 'marble')
@@ -54,7 +52,7 @@ def build(c):
     B(it, cx - 150, cx + 90, cy - 120, cy + 40, 400, 440, 'artbg'); CYL(it, cx + 170, cy + 120, 100, 400, 450, 'ceramic', 20)
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor')
     P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1050, 1950, 'artm')
-    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 2400, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 2400, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 2990, 1600)
     # ---------- NEW: hall lounge (cabinets removed) – kept south of a clear path to the study door ----------
     LX, LY = 1500, 5000          # lounge centre
@@ -87,14 +85,6 @@ def build(c):
     # ---------- shared rooms ----------
     K.dining9(c); K.foyer(c, corner='square'); K.curtains_bed(c); K.bedrooms(c, 'bed'); K.fans_ac(c, (3800, 2850))
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
-    WA = c.wave(3950, 2950, 1150, 950, 0.4, 0.14); WB = c.wave(3950, 2950, 880, 680, 2.3, 0.16)
-    it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
-    SLABH(it, [(2400, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (2400, 4400)], WA, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(2560, 1700), (3500, 1680), (4400, 1680), (5330, 1750), (5380, 3200), (2520, 3000), (2600, 4220), (3500, 4250), (4400, 4250)], 2550)
-    it = c.item('False_Ceiling_Hall_with_Lounge_Dome', 'False_Ceiling')
-    dome = [(LX + 650 * math.cos(2 * math.pi * k / 48), LY + 620 * math.sin(2 * math.pi * k / 48)) for k in range(48)]
-    SLABH(it, [(290, SW1), (2250, SW1), (2250, 3870), (2400, 3870), (2400, 4400), (5300, 4400), (5300, 4950), (5550, 4950), (5550, 6700), (3740, 6700), (3740, 6420), (2600, 6420), (2600, 6300), (290, 6300)], dome, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(700, 3700), (1700, 3750), (2200, 4100), (3500, 4100), (4500, 4600), (4500, 5600), (3700, 6100), (4400, 6500), (2900, 5800), (2300, 5300)], 2550)
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     # ---------- kitchen: closed + open + folding glass ----------
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c)
@@ -122,10 +112,10 @@ VIEWS = [
  ('CMP 3 · Hall towards kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('CMP 4 · Hall from the foyer', (3000, 8050, 1600), (1500, 5200, 1150), 70, ''),
  ('Living – TV wall and console', (5150, 2700, 1450), (2440, 2700, 950), 70, ''),
- ('Living – organic wave ceiling', (5100, 4050, 1250), (3950, 2950, 2600), 88, ''),
+ ('Living – ceiling, light down the TV wall', (5100, 4050, 1350), (2500, 2500, 2100), 88, ''),
  ('Lounge – backlit onyx feature wall', (3400, 4500, 1550), (300, 5600, 1200), 68, ''),
  ('Lounge – from living room', (3300, 3300, 1600), (900, 5300, 900), 75, ''),
- ('Lounge – pendant and dome ceiling', (2750, 4000, 1300), (1500, 5000, 2600), 85, ''),
+ ('Lounge – pendants and wall light', (3700, 4300, 1400), (700, 5300, 1900), 80, ''),
  ('Study door – clear approach from the lounge', (2300, 4900, 1600), (1700, 3500, 1100), 75, ''),
  ('Lounge – sofa', (2300, 6000, 1550), (500, 4300, 800), 78, ''),
  ('Entrance partition – from foyer', (3150, 7900, 1550), (2250, 6300, 1250), 62, ''),
@@ -135,7 +125,7 @@ VIEWS = [
  ('Study – from lounge', (1900, 4500, 1600), (700, 2400, 1100), 70, ''),
  ('Dining – table for 8', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
- ('Dining – coffer ceiling and fan', (4500, 4000, 1300), (6800, 5600, 2500), 85, ''),
+ ('Dining – flat ceiling', (4500, 4000, 1300), (6800, 5600, 2500), 85, ''),
 ] + VC.KITCHEN_OPEN_VIEWS + [v if not v[0].startswith('NIGHT · Living') else ('NIGHT · Living and lounge', (5000, 4300, 1650), (1500, 4300, 1000), 85, 'night') for v in VC.tail(True)]
 LABELS = [
  ('Living', 3900, 2600), ('Lounge sofa', 900, 5000), ('Path to study door', 1800, 4100), ('Study', 1250, 2400), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850),
@@ -149,7 +139,7 @@ DIMS = [
  ((5850, 2700), (8400, 2700), 'Bedroom 3 width 2550'),
 ]
 INFO = ("Plan B. Changes: the study's front wall is pulled in to line up with the end of the TV, with the two standing desks on the west wall and the sliding door at the TV end. "
-        "Hall cabinets removed – the space outside the study is a lounge with a 2 m sofa against the backlit onyx feature wall, side table, dome cove ceiling and pendant cluster. New entrance partition sits in line with the household-shelter wall face "
+        "Hall cabinets removed – the space outside the study is a lounge with a 2 m sofa against the backlit onyx feature wall, side table, light washing down the wall and a pendant cluster. New entrance partition sits in line with the household-shelter wall face "
         "(x 2080–2600), freestanding with a shadow gap – nothing fixed to the shelter. Kitchen: closed or open version; open keeps the stove-side top cabinets "
         "with a ducted hood, tall units at the yard end, a counter facing dining and bi-fold glass that can close the kitchen. "
         "HDB hands the flat over with an open kitchen, so a closed kitchen means building a new wall. Power points and aircon trunking are indicative only.")

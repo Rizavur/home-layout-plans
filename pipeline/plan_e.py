@@ -1,5 +1,5 @@
 import math
-import planlib as P, blocks as K, views_common as VC
+import ceilings as CL, planlib as P, blocks as K, views_common as VC
 def build(c):
     B, CYL, PRZ, RRECT, SLABH = c.B, c.CYL, c.PRZ, c.RRECT, c.SLABH
     K.fixtures(c)
@@ -35,7 +35,7 @@ def build(c):
     P.rbox(c, it, tx, ty, 80, 80, ang, 540, 760, 'ceramic', 600, -230)
     it = c.item('TV_75_inch', 'Furniture'); P.rbox(c, it, tx, ty, 1660, 30, ang, 900, 1835, 'screen', 0, -40)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 560, 2700)
-    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1300, 2150, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1300, 2150, 'artm')
     # entrance half-glass partition (same as Plan B)
     it = c.item('Entry_Glass_Partition_Flush_with_Shelter_Wall', 'Partitions')
@@ -44,10 +44,7 @@ def build(c):
     B(it, x0, x1 - 10, y0 - 4, y0, 930, 936, 'led'); B(it, x0, x1 - 10, y1, y1 + 4, 930, 936, 'led')
     B(it, x1 - 40, x1, y0, y1, 975, 2550, 'frame'); B(it, x0, x0 + 30, y0, y1, 975, 2550, 'frame'); B(it, x0, x1, y0 + 40, y0 + 80, 2510, 2550, 'frame')
     B(it, x0 + 30, x1 - 40, y0 + 52, y0 + 68, 975, 2510, 'fglass'); B(it, 1850, 2600, 6300, 6420, 2550, 2650, 'wallp')
-    WA = c.wave(2900, 3300, 1700, 1050, 0.4, 0.14); WB = c.wave(2900, 3300, 1300, 720, 2.3, 0.16)
-    it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
-    SLABH(it, [(290, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4950), (5550, 4950), (5550, 5000), (5100, 5000), (5100, 6700), (3740, 6700), (3740, 6420), (2600, 6420), (2600, 6300), (290, 6300)], WA, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(470, 2000), (1800, 1680), (2700, 1680), (3600, 1680), (4500, 1680), (5320, 1750), (5320, 3600), (600, 4300), (1500, 5200), (3900, 5000), (4500, 5600), (3700, 6150), (4400, 6500), (2600, 5900)], 2550)
+    CL.plan(c, 'e')
     K.dining9(c); K.foyer(c, 'square'); K.curtains_bed(c)
     # bedroom 3 options from Plan A
     PRZ_ = PRZ
@@ -56,7 +53,7 @@ def build(c):
     it = c.item('OptB_Bedroom3_Two_Standing_Desks', 'Option_B_Bedroom3_Desks')
     for cy in (1200, 2300): P.sdesk(c, it, '+x', 7950, cy, 1050, 585); c.station(it, '+x', 7950, cy, 585); c.chair2(it, '+x', 7550, cy)
     PRZ_(it, RRECT(6400, 7700, 900, 2600, 60, 4), 0, 10, 'rug2')
-    K.bedrooms(c, br3='none'); K.fans_ac(c, (2880, 3350))
+    K.bedrooms(c, br3='none'); K.fans_ac(c, (2880, 3350), 2650)
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
@@ -72,7 +69,7 @@ VIEWS = VC.HEAD + [
  ('Living – angled TV wall with storage behind', (3600, 2700, 1500), (1256, 5380, 1200), 75, ''),
  ('TV corner – cabinets around and behind the TV', (3100, 3800, 1550), (1256, 5380, 1300), 72, ''),
  ('Living – window seats', (2900, 4600, 1600), (2700, 1600, 700), 80, ''),
- ('Living – wave ceiling over the seating', (4300, 4800, 1250), (2900, 3300, 2600), 88, ''),
+ ('Living – ceiling, one oval over the seating', (4900, 5200, 1400), (2300, 2000, 2150), 88, ''),
  ('Entrance partition – from foyer', (3150, 7900, 1550), (2250, 6300, 1250), 62, ''),
  ('Dining – table for 8 outside kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),

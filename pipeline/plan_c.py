@@ -1,5 +1,5 @@
 import math
-import planlib as P, blocks as K, views_common as VC
+import ceilings as CL, planlib as P, blocks as K, views_common as VC
 def build(c):
     B, CYL, PRZ, RRECT, SLABH, RR = c.B, c.CYL, c.PRZ, c.RRECT, c.SLABH, c.RR
     K.fixtures(c)
@@ -22,7 +22,7 @@ def build(c):
     it = c.item('Living_Loveseat_by_Window', 'Furniture'); c.sofa2(it, '+y', 2900, 2250, 1600, 820, 2, True, True, None, 'sofa', 'sofa2', ('pil2', 'pil1'))
     it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 2900, 3050, 420, 360, 0.7, 400, 'traver', 'walnut', True); P.bowl(c, it, 3050, 3000, 400, 110, 50)   # ~450 mm from the loveseat, beside the chaise
     it = c.item('Living_Wall_Art_Marble_Diptych_above_Sofa', 'Decor'); P.painting(c, it, 'x', 290, 1, 1990, 2730, 1050, 1950, 'artm'); P.painting(c, it, 'x', 290, 1, 2790, 3530, 1050, 1950, 'artm')
-    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 1750, 1700)
     # ---- Study by the shelter ----
     it = c.item('Study_North_Half_Glass_Wall_Framed', 'Partitions')
@@ -39,17 +39,8 @@ def build(c):
     c.cabinet(it, '+x', 4440, 6240, 640, 350, 1650, 2550, 4, K.WM, 0, None, 'bar', hm='gold'); B(it, 610, 630, 4460, 6220, 1644, 1650, 'led')
     it = c.item('Study_Chairs_x2', 'Furniture'); c.chair2(it, '-x', 1290, 4875); c.chair2(it, '-x', 1290, 5825)
     it = c.item('Aircon_Study_on_East_Wall', 'Aircon'); P.aircon2(c, it, 'x', 1980, -1, 4500, 5200, 2230)
-    it = c.item('False_Ceiling_Study', 'False_Ceiling'); SLABH(it, [(290, 4400), (1980, 4400), (1980, 6300), (290, 6300)], RRECT(800, 1830, 4700, 6000, 150, 6), 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(500, 4550), (500, 6150), (1830, 6150), (1400, 4550)], 2550)
-    WA = c.wave(3100, 2960, 1780, 960, 0.4, 0.14); WB = c.wave(3100, 2960, 1380, 640, 2.3, 0.16)
-    it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
-    SLABH(it, [(290, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (2080, 4400), (2080, 4300), (290, 4300)], WA, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(470, 2200), (470, 2850), (470, 3500), (1800, 1680), (2700, 1680), (3600, 1680), (4500, 1680), (2700, 4250), (3600, 4250), (4500, 4250), (5320, 1750), (5320, 3600)], 2550)
-    it = c.item('False_Ceiling_Hall_Zone', 'False_Ceiling')
-    SLABH(it, [(2080, 4400), (5300, 4400), (5300, 4950), (5550, 4950), (5550, 5000), (5100, 5000), (5100, 6700), (3740, 6700), (3740, 6300), (2080, 6300)],
-          [(3000 + 600 * math.cos(2 * math.pi * k / 48), 5350 + 600 * math.sin(2 * math.pi * k / 48)) for k in range(48)], 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(2100, 4600), (2100, 6100), (3900, 4600), (4500, 5600), (3700, 6150), (4400, 6500)], 2550)
-    K.dining9(c); K.foyer(c, 'niche'); K.curtains_bed(c); K.bedrooms(c, 'bed'); K.fans_ac(c, (3000, 2800))
+    CL.plan(c, 'c')
+    K.dining9(c); K.foyer(c, 'niche'); K.curtains_bed(c); K.bedrooms(c, 'bed'); K.fans_ac(c, (3000, 2800), 2650)
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
@@ -62,7 +53,7 @@ MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – TV wall now on the east side', (1500, 2700, 1350), (5500, 2700, 950), 75, ''),
  ('Living – sofas on the west side', (4800, 4100, 1600), (600, 2400, 800), 80, ''),
- ('Living – organic wave ceiling', (4300, 4200, 1250), (2700, 2700, 2650), 88, ''),
+ ('Living – ceiling, one soft corner', (5200, 1800, 1400), (1200, 5000, 2200), 88, ''),
  ('Study – two standing desks', (1600, 5350, 1650), (300, 5350, 1200), 85, ''),
  ('Study – from living through half glass', (2600, 3000, 1600), (900, 5500, 1000), 70, ''),
  ('Study – wall flush with shelter cabinets, sliding door', (3500, 5000, 1600), (2100, 6000, 1200), 75, ''),

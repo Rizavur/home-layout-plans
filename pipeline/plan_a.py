@@ -1,5 +1,5 @@
 import math
-import planlib as P, blocks as K, views_common as VC, refine as RF, plan_k as PK
+import ceilings as CL, planlib as P, blocks as K, views_common as VC, refine as RF, plan_k as PK
 # Plan A - oak and limewash. The layout is the original one (dining by the shelter, study beside the kitchen, closed kitchen); the
 # joinery is pared back: limewashed plaster, pale reeded oak and a few soft curves in place of tall cabinets and mirrors.
 
@@ -82,7 +82,7 @@ def living(c):
     z = RF.book_stack(c, it, 3320, 3150, 372, 2, 260, 190, ('sand', 'white')); P.bowl(c, it, 3320, 3150, z, 66, 44, 'ceramic')
     P.vase(it, 3300, 2720, 372, 62, 180, 'ceramic'); PK.sprigs(c, it, 3300, 2720, 545, 360, 9)
     it = c.item('Living_Dune_Relief_over_Sofa', 'Decor'); RF.relief(c, it, 5550, -1, 2050, 3350, 1130, 1960, ['lime', 'lime2', 'sand', 'clay2', 'clay'], 'oakl')
-    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20); c.MATS['blackout'] = (c.MATS['blackout'][0], 196, 182, 160, 255)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20); c.MATS['blackout'] = (c.MATS['blackout'][0], 196, 182, 160, 255)
     it = c.item('Living_Floor_Lamp_Paper_Column', 'Lighting'); lx, ly = 5200, 1700
     c.CYL(it, lx, ly, 130, 0, 22, 'oakl', 32); P.sweep(it, [[(lx + r * math.cos(2 * math.pi * k / 32), ly + r * math.sin(2 * math.pi * k / 32), z) for k in range(32)] for (r, z) in ((60, 260), (112, 330), (124, 620), (124, 1080), (112, 1370), (60, 1440))], 'petal'); c.CYL(it, lx, ly, 9, 22, 262, 'gold', 12)
 
@@ -173,19 +173,11 @@ def build(c):
     it = c.item('OptB_Bedroom3_Two_Standing_Desks', 'Option_B_Bedroom3_Desks')
     for cy in (1200, 2300): P.sdesk(c, it, '+x', 7950, cy, 1050, 585); c.station(it, '+x', 7950, cy, 585); c.chair2(it, '+x', 7550, cy)
     PRZ(it, RRECT(6400, 7700, 900, 2600, 60, 4), 0, 10, 'rug2')
-    K.bedrooms(c, br3='none'); K.foyer(c, 'soft'); RF.entrance(c); K.curtains_bed(c); K.fans_ac(c, (3500, 2800))
+    K.bedrooms(c, br3='none'); K.foyer(c, 'soft'); RF.entrance(c); K.curtains_bed(c); K.fans_ac(c, (3150, 2850), 2650)
     RF.lighter_wardrobes(c); RF.headboard_wall(c, 'lime'); RF.vanity(c)
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (7500, 4450), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
-    WA = c.wave(3100, 2960, 1780, 960, 0.4, 0.14); WB = c.wave(3100, 2960, 1380, 640, 2.3, 0.16)
-    it = c.item('False_Ceiling_Living_Organic_Wave_Cove', 'False_Ceiling')
-    SLABH(it, [(290, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (290, 4400)], WA, 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(470, 2200), (470, 2850), (470, 3500), (1800, 1680), (2700, 1680), (3600, 1680), (4500, 1680), (1800, 4250), (2700, 4250), (3600, 4250), (4500, 4250), (5320, 1750), (5320, 3600)], 2550)
-    it = c.item('False_Ceiling_Dining_and_Hall', 'False_Ceiling')
-    SLABH(it, [(290, 4400), (2200, 4400), (2200, 6300), (290, 6300)], RRECT(430, 2030, 4680, 5920, 300, 10), 2550, 2650, 'fceil', 'cove')
-    SLABH(it, [(2200, 4400), (5300, 4400), (5300, 4950), (5550, 4950), (5550, 5000), (5100, 5000), (5100, 6700), (3740, 6700), (3740, 6300), (2200, 6300)],
-          [(2950 + 650 * math.cos(2 * math.pi * k / 48), 5300 + 650 * math.sin(2 * math.pi * k / 48)) for k in range(48)], 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(900, 4490), (1500, 4490), (900, 5700), (1500, 5700), (2400, 4550), (3600, 4550), (4500, 4600), (4500, 5600), (3700, 6150), (4400, 6500)], 2550)
-    K.ceil_rooms(c); K.led(c, [(7825, 7845, 5140, 6670)])
+    CL.plan(c, 'a')
+    K.ceil_rooms(c, 30); K.led(c, [(7825, 7845, 5140, 6670)])
     K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_baths(c)
     K.power_common(c, [('x', 293, 1, 2350, 300, True), ('x', 293, 1, 3050, 300), ('y', 6685, -1, 5900, 1050, True), ('y', 6685, -1, 7500, 1050), ('x', 8535, -1, 1750, 1050, True), ('x', 5532, -1, 6400, 960)])
     K.trunking_common(c, [[(6850, 5320), (6850, 4400)], [(360, 2750), (360, 4400), (5340, 4400)]])
@@ -202,7 +194,7 @@ VIEWS = VC.HEAD + [
  ('Living – curved sofa and relief', (900, 3300, 1500), (5500, 2700, 850), 78, ''),
  ('Living – from the window corner', (5150, 1720, 1600), (1100, 4700, 900), 84, ''),
  ('Living – rounded niche', (2100, 3650, 1450), (300, 4060, 1250), 58, ''),
- ('Living – organic wave ceiling', (4900, 4250, 1250), (2700, 2700, 2650), 88, ''),
+ ('Living – ceiling, one long curve', (5200, 1800, 1400), (1200, 5000, 2200), 88, ''),
  ('Dining – banquette and oval table', (3300, 3900, 1550), (800, 5700, 800), 74, ''),
  ('Dining – from the kitchen door', (4300, 6350, 1600), (900, 4700, 900), 80, ''),
  ('Dining – coffee ledge and study lights', (2600, 4500, 1500), (5550, 5850, 1200), 72, ''),

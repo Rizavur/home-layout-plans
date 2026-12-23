@@ -153,6 +153,29 @@ function fixNormals(g: THREE.BufferGeometry): void {
   n.needsUpdate = true;
 }
 
+/** The ceiling lamps of the rooms no window lights well (bathrooms, kitchen, bedroom corridor, foyer, shelter) are on by day too.
+ *  The bakes hold daylight only, so those rooms came out flat and muddy: each lamp adds its own pool of light, as an opal disc facing
+ *  down would, plus the light the room bounces back (the ceiling gets only that). Each lamp stays inside its room's walls. */
+const ROOM_LAMPS = `
+vec3 roomLamp( vec3 p, vec3 n, vec3 lp, vec4 box, float k ) {
+	if ( p.x < box.x || p.x > box.y || p.z < box.z || p.z > box.w || p.y > 2660.0 ) return vec3( 0.0 );
+	vec3 d = ( lp - p ) / 1000.0; float d2 = dot( d, d ); vec3 l = d / sqrt( d2 );
+	float direct = max( dot( n, l ), 0.0 ) * max( l.y, 0.0 ) / ( d2 + 0.35 );
+	float bounce = 0.20 + 0.16 * max( -n.y, 0.0 ) + 0.05 * ( 1.0 - abs( n.y ) );
+	return k * vec3( 1.0, 0.945, 0.87 ) * ( 3.3 * direct + bounce );
+}
+vec3 roomLamps( vec3 p, vec3 n ) {
+	vec3 e = vec3( 0.0 );
+	e += roomLamp( p, n, vec3( 9300.0, 2615.0, 5800.0 ), vec4( 8780.0, 10840.0, 5069.0, 6900.0 ), 1.25 );
+	e += roomLamp( p, n, vec3( 12000.0, 2615.0, 5800.0 ), vec4( 10900.0, 13180.0, 5069.0, 6900.0 ), 1.25 );
+	e += roomLamp( p, n, vec3( 5600.0, 2615.0, 8050.0 ), vec4( 3980.0, 7860.0, 6830.0, 9310.0 ), 0.9 );
+	e += roomLamp( p, n, vec3( 7000.0, 2615.0, 8050.0 ), vec4( 3980.0, 7860.0, 6830.0, 9310.0 ), 0.9 );
+	e += roomLamp( p, n, vec3( 9300.0, 2615.0, 4450.0 ), vec4( 8410.0, 10170.0, 3871.0, 5029.0 ), 0.8 );
+	e += roomLamp( p, n, vec3( 925.0, 2615.0, 7600.0 ), vec4( 140.0, 1700.0, 6440.0, 8760.0 ), 0.8 );
+	return e;
+}
+`;
+
 /** Last line of defence before the glow blur: any NaN or infinite pixel becomes black and very bright pixels are capped,
  *  so one bad pixel can never bloom into a block. */
 const SANITIZE = {
@@ -840,13 +863,16 @@ export class Viewer {
 			// outer face of the kitchen wall: the nearest probes sit inside its cabinets and would paint it black
 			if ( wn.z > 0.7 && vPrbW.z > 9320.0 ) prbI = max( prbI, vec3( 2.4 ) );
 			// outside of the main door wall and the side of the kitchen beside it: daylight (the probes there carry the foyer's light)
-			if ( ( wn.z > 0.7 && vPrbW.z > 8300.0 && vPrbW.x < 3800.0 ) || ( wn.x < -0.7 && vPrbW.z > 8600.0 && vPrbW.x < 4000.0 ) ) prbI = max( prbI, vec3( 2.4 ) );
+			if ( ( wn.z > 0.7 && vPrbW.z > 8300.0 && vPrbW.x < 3800.0 && ( vPrbW.x > 1840.0 || vPrbW.z > 8800.0 ) ) || ( wn.x < -0.7 && vPrbW.z > 8600.0 && vPrbW.x > 3000.0 && vPrbW.x < 4000.0 ) ) prbI = max( prbI, vec3( 2.4 ) );
 			// outside of the bathrooms, the yard's parapet and the ensuite end
 			if ( ( wn.z > 0.7 && ( ( vPrbW.x > 9500.0 && vPrbW.z > 6880.0 ) || ( vPrbW.x > 13450.0 && vPrbW.z > 5080.0 ) ) ) || ( wn.x > 0.7 && ( ( vPrbW.x > 9380.0 && vPrbW.x < 10400.0 && vPrbW.z > 6880.0 ) || ( vPrbW.x > 13450.0 && vPrbW.z > 5000.0 ) ) ) ) prbI = max( prbI, vec3( 2.4 ) );
+			// white ceilings: the probes hold too little of the light a pale floor throws back up, and white plaster came out mid grey
+			if ( wn.y < -0.85 && vPrbW.y > 2420.0 ) prbI *= 1.32;
+			prbI += roomLamps( vPrbW, wn );
 			irradiance = irradiance * (1.0 - uBake) + prbI * uBake;
 		}`).replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
       sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform vec3 uPrbO, uPrbStep, uPrbN;\nuniform float uPrbEmax;\n'
-        + 'uniform highp sampler3D uPrb0, uPrb1, uPrb2, uPrb3, uPrb4, uPrb5;\nvarying vec3 vPrbW;\n'
+        + 'uniform highp sampler3D uPrb0, uPrb1, uPrb2, uPrb3, uPrb4, uPrb5;\nvarying vec3 vPrbW;\n' + ROOM_LAMPS
         + sh.fragmentShader.replace('#include <lights_fragment_maps>', maps);
     };
     mat.customProgramCacheKey = () => 'prb';
@@ -868,9 +894,10 @@ export class Viewer {
             // walls right beside a window bake far brighter than the room around them and burn out to flat white:
             // above a knee the baked light is rolled off softly (hue kept), the way a camera's highlights shoulder
             + '\n\t\t{ float lmL = dot( lightMapIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ); if ( lmL > 3.5 ) { float lmC = 3.5 + ( lmL - 3.5 ) / ( 1.0 + ( lmL - 3.5 ) / 2.5 ); lightMapIrradiance *= lmC / lmL; } '
-            + 'float lmD = dot( lightMapIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ); lightMapIrradiance += uBake * vec3( 1.0, 0.97, 0.93 ) * ( sqrt( lmD * lmD + 0.45 ) - lmD ); }')
+            + 'float lmD = dot( lightMapIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ); lightMapIrradiance += uBake * vec3( 1.0, 0.97, 0.93 ) * ( sqrt( lmD * lmD + 0.45 ) - lmD ); lightMapIrradiance += uBake * roomLamps( vPrbW, inverseTransformDirection( geometryNormal, viewMatrix ) ); }')
         .replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
-      sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform float uLmEmax;\n' + sh.fragmentShader.replace('#include <lights_fragment_maps>', maps);
+      sh.vertexShader = 'varying vec3 vPrbW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvPrbW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform float uLmEmax;\nvarying vec3 vPrbW;\n' + ROOM_LAMPS + sh.fragmentShader.replace('#include <lights_fragment_maps>', maps);
       if (floor) this._floorReflect(sh);
     };
     mat.customProgramCacheKey = () => floor ? 'lmfl' : 'lm';
@@ -909,6 +936,10 @@ export class Viewer {
           roughness: /Fluted/.test(name) ? 0.42 : 0.32, color: colour.clone().lerp(new THREE.Color(1, 1, 1), 0.4), attenuationColor: colour.clone(), attenuationDistance: 60 })
       : new THREE.MeshStandardMaterial(params);
     mat.name = name;
+    if (/Cove_Glow/.test(name)) {                              // light washing a ceiling or a wall: added to whatever lies behind it
+      mat.color.setRGB(0, 0, 0); mat.emissive = colour.clone(); mat.emissiveIntensity = 0.3; mat.opacity = m.a; mat.transparent = true; mat.depthWrite = false;
+      mat.blending = THREE.AdditiveBlending; mat.roughness = 1; this.emissive.push(mat); this.materials[name] = mat; return mat;
+    }
     if (frosted && !blurGlass) { mat.roughness = 0.4; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.22; }   // frosted glass glows with the light passing through it
     if (blurGlass) { mat.emissive = colour.clone(); mat.emissiveIntensity = 0.05; }
     // sheer curtains and screen blinds: a milky veil that glows with the daylight behind it, not near-invisible glass
@@ -1079,7 +1110,7 @@ export class Viewer {
     for (const [k, m] of Object.entries(this.materials)) if (/^Glass(@|$)/.test(k)) { m.userData.op ??= m.opacity; m.opacity = n ? 0.07 : m.userData.op; }      // window glass doesn't fog up under the room lights
     this.bakeU.uBake.value = n ? 0 : 1;          // night: the lightmap is daylight
     for (const k in this.materials) if (/Curtain_Sheer|Blind_Light/.test(k)) for (const m of [this.materials[k]].flat() as THREE.MeshStandardMaterial[]) if (m.emissive) m.emissiveIntensity = n ? 0.04 : 0.34;      // sheers glow with daylight behind them
-    for (const m of this.emissive) m.emissiveIntensity = n ? (/Onyx|Halo|Paper/.test(m.name) ? 0.55 : /Wash|Diffuser/.test(m.name) ? 1.1 : 2.4) : 0.22;   // by day the strips read as a soft line, not a glare
+    for (const m of this.emissive) m.emissiveIntensity = /Cove_Glow/.test(m.name) ? (n ? 1.5 : 0.5) : n ? (/Onyx|Halo|Paper/.test(m.name) ? 0.55 : /Wash|Diffuser/.test(m.name) ? 1.1 : 2.4) : /^(Light|Lamp|Downlight)/.test(m.name) ? 0.75 : 0.3;   // by day the strips read as a soft line, not a glare
     this.renderer.toneMappingExposure = n ? 1.25 : 1.0;
     this.renderer.shadowMap.needsUpdate = true;
     this._buildLabels();

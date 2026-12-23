@@ -1,5 +1,5 @@
 import math
-import planlib as P, blocks as K, views_common as VC
+import ceilings as CL, planlib as P, blocks as K, views_common as VC
 def warm_mats(c):
     """Plan I's palette: warm white flush joinery, plain warm-white solid-surface tops, cream fabrics, walnut accents.
     Own material names, so the app's themes leave this plan's look as designed."""
@@ -106,15 +106,8 @@ def build(c):
     P.soft_slab(c, it, top, 360, 400, 'stonec', 12, 2)
     for (dx, dy) in ((-170, -40), (190, 60)): c.PRZ(it, RRECT(2900 + dx - 60, 2900 + dx + 60, 3000 + dy - 120, 3000 + dy + 120, 40, 4), 0, 360, 'walnut')
     B(it, 2980, 3160, 2950, 3080, 400, 430, 'artbg'); B(it, 2990, 3150, 2960, 3070, 430, 448, 'white')   # two books on the table
-    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2540, 20)
-    it = c.item('False_Ceiling_Living_Flat_with_Curtain_Cove', 'False_Ceiling')
-    SLABH(it, [(296, 1510), (5550, 1510), (5550, 3950), (5300, 3950), (5300, 4400), (650, 4400), (650, 3538), (296, 3538)],
-          [(320, 1530), (5530, 1530), (5530, 1700), (320, 1700)], 2550, 2650, 'fceil', 'cove')      # curtain pocket, lit from inside
-    c.downlights(it, [(1200, 2300), (2400, 2300), (3600, 2300), (4800, 2300), (1200, 3700), (2400, 3700), (3600, 3700), (4800, 3700)], 2550)
-    it = c.item('False_Ceiling_Hall_around_Tall_Cabinets', 'False_Ceiling')
-    SLABH(it, [(650, 4400), (5300, 4400), (5300, 4950), (5550, 4950), (5550, 5000), (5100, 5000), (5100, 6700), (3740, 6700), (3740, 6300), (2080, 6300)] + ARC(2000, 5922, 80, 0, -90, 8) + [(650, 5842)],
-          [(2950 + 600 * math.cos(2 * math.pi * k / 48), 5150 + 600 * math.sin(2 * math.pi * k / 48)) for k in range(48)], 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(900, 4600), (900, 5600), (1700, 5650), (4000, 4600), (4500, 5600), (3700, 6150), (4400, 6500), (2500, 6100)], 2550)
+    K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
+    CL.plan(c, 'i')
     # ---- Dining: cream stone table on a walnut pedestal, six cream chairs, slim bronze linear pendant ----
     it = c.item('Dining_Table_Cream_Stone_Walnut_Pedestal', 'Furniture')
     P.soft_slab(c, it, RRECT(5250, 7050, 5200, 6100, 140, 6), 720, 755, 'stonec', 10, 2)
@@ -130,9 +123,7 @@ def build(c):
     B(it, 5560, 6740, 5640, 5660, 1690, 1699, 'led')
     for x in (5650, 6650): P.tube(it, [(x, 5650, 1740), (x, 5650, 2550)], 2, 'metal', 4)
     it = c.item('Dining_Aircon_on_Walkway_Beam', 'Aircon'); P.wall_aircon(c, it, '-x', 8400, 4000, 4900, 2250)
-    it = c.item('False_Ceiling_Dining_Coffer', 'False_Ceiling')
-    SLABH(it, [(5850, 3900), (7920, 3900), (7920, 6700), (5850, 6700)], RRECT(6000, 7750, 4400, 6500, 150, 6), 2550, 2650, 'fceil', 'cove')
-    c.downlights(it, [(6950, 4080), (7850, 5300), (7850, 6000), (6000, 6600), (7000, 6600)], 2550)
+    CL.dining(c)
     # ---- Coffee station on the toilet wall: base drawers, lit open niche with a shelf, tall doors above ----
     it = c.item('Coffee_Station_Tall_Cabinets_Lit_Niche', 'Furniture')
     c.cabinet(it, '-x', 5010, 6690, 7920, 480, 0, 850, 3, K.WM, 100, None, None)
@@ -193,7 +184,7 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('y', 350, 1, 6450, 1050, True), ('y', 350, 1, 7550, 1050), ('x', 8550, -1, 3100, 650), ('x', 4940, 1, 7200, 1150)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
-NO_CEIL_VARIANTS = True      # flat ceilings with a lit curtain pocket: the wave/crescent/arc designs don't apply
+NO_CEIL_VARIANTS = True      # the ceiling is already flat
 KITCHEN_GLASS_WHITE = ('Kitchen glass', [                                         # white glass first: it keeps the open kitchen cream
     ('', 'White glass', ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Open_Black']),
     ('.black', 'Black glass', ['Kitchen_Glass_Closed_White', 'Kitchen_Glass_Open_White'])])
@@ -206,12 +197,13 @@ VIEWS = VC.HEAD + [
  ('Living – sofa to the TV wall', (5450, 4200, 1600), (300, 2500, 1100), 80, ''),
  ('Living – TV wall and console', (3700, 2600, 1350), (300, 2600, 1000), 75, ''),
  ('Living – rounded tall cabinets', (4300, 2300, 1550), (1300, 5500, 1100), 80, ''),
+ ('Living – ceiling, light over the cabinets', (4700, 2300, 1400), (1100, 5600, 2150), 80, ''),
  ('Dining and kitchen from the living room', (3300, 3300, 1500), (7300, 6600, 1000), 75, ''),
  ('Dining – coffee station', (5600, 4300, 1500), (8300, 5800, 1100), 75, ''),
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
  ('Bedroom 3 study – from window side', (8300, 650, 1700), (6500, 2700, 800), 85, '', 'open'),   # window corner, across the desks to the door
  ('Yard – washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
- ('Yard – dryer under the counter', (8700, 8600, 1500), (8250, 7100, 450), 80, ''),
+ ('Yard – dryer under the counter', (8780, 8400, 1500), (8250, 7100, 450), 80, ''),
  ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
  ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
  ('Yard – mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat', {'d:Mattress cupboard': True}),

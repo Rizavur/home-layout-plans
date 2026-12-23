@@ -28,11 +28,8 @@ export const FURNITURE_TEXT: Record<string, string> = {
 };
 
 export const CEILING_TEXT: Record<string, string> = {
-  wave: 'white plasterboard false ceiling with an organic free-form recessed cove and hidden warm LED strip lighting',
-  crescent: 'white plasterboard false ceiling with a crescent-moon-shaped recessed cove, hidden warm LED glow along its edge and a thin brass inlay line',
-  arc: 'white plasterboard false ceiling with a recessed cove whose one long side is a single sweeping curve, hidden warm LED glow and a thin brass inlay line',
-  pill: 'white plasterboard false ceiling with a rounded pill-shaped recessed cove and a floating brass-edged inner panel, warm LED halo',
-  island: 'white plasterboard false ceiling with a softly rounded tray and a floating pebble-shaped panel inside it, warm LED halo all around',
+  wave: 'white plasterboard false ceiling exactly as drawn, its hidden warm LED strips giving a soft glow along the edges',
+  plain: 'plain flat white plasterboard false ceiling with small trimless downlights and a lit curtain pocket at the window',
 };
 
 /** lighting key -> [menu label, prompt text] */

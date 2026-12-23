@@ -25,7 +25,7 @@ const RULES: Rule[] = [
   { re: /^Floor_Cement/, file: 'cement', mm: 3000, mean: MEANS.cement, normal: 0, rough: 0.9 },
   { re: /^Floor_Vinyl_Plank/, file: 'vinylplank', mm: 2400, mean: MEANS.vinylplank, normal: 0, rough: 0.5 },
   { re: /^Floor_Vinyl/, file: 'paint', mm: 2400, mean: MEANS.paint, normal: 0.05, rough: 0.42 },
-  { re: /^Floor_Toilet|^Wall_Toilet|^Wall_Kitchen/, file: 'tile300x600', mm: 1200, mean: MEANS.tile300x600, normal: 0.6, rough: 0.3 },
+  { re: /^Floor_Toilet|^Wall_Toilet|^Wall_Kitchen/, file: 'tile300x600', mm: 1200, mean: MEANS.tile300x600, normal: 0.12, rough: 0.34 },
   { re: /^Floor_Yard/, file: 'tile300', mm: 1200, mean: MEANS.tile300, normal: 0.6, rough: 0.5 },
   { re: /Onyx/, file: 'onyx', mm: 1300, mean: MEANS.onyx, normal: 0, rough: 0.12 },
   { re: /Marble/, file: 'marble', mm: 1600, mean: MEANS.marble, normal: 0, rough: 0.14 },

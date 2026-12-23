@@ -201,7 +201,7 @@ def _curtains(d, out):
             keep.append(dict(base, b64=_encode(a), n=int(len(a) * 3), door=i))
             continue
         half = (x1 - x0) / 2.0
-        s = round(min(max(0.25 * half, 260), 450) / half, 3)
+        s = round(min(max(0.25 * half, 260), 450) * (0.7 if 'Sheer' in mat else 1.0) / half, 3)          # a sheer bunches up tighter and sits behind the drape, not as a white sliver beside it
         cx = a[:, :, 0].mean(1)
         i = len(d['doors'])
         d['doors'].append({'name': name, 'kind': 'curtain', 'p': [x0, yc], 'a': 0, 'squash': s, 'layer': lay})

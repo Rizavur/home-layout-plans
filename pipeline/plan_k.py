@@ -417,7 +417,7 @@ GROUPS = [('Kitchen front', [('', 'Arched white frames, as in the reference', ['
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – TV wall, dining alcove and corridor', (420, 4390, 1600), (5550, 3750, 1230), 74, ''),
- ('Living – TV wall and dining, wide', (330, 5200, 1600), (6500, 4500, 1200), 88, ''),
+ ('Living – TV wall and dining, wide', (520, 5200, 1600), (6500, 4500, 1200), 88, ''),
  ('Living – sofa wall', (5250, 3500, 1450), (250, 3560, 1230), 80, ''),
  ('Living – TV wall straight on', (1500, 2750, 1300), (5550, 2750, 1200), 78, ''),
  ('Entrance and dining – corner niche and kitchen front', (2150, 3900, 1600), (4500, 7000, 1230), 76, '', '', {'d:Kitchen folding panels': False}),
