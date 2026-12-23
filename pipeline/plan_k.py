@@ -370,7 +370,7 @@ def build(c):
         if 'Fan' in it['name']: it['prisms'] = [(a, p_, z0, z1, 'fanw' if m == 'walnut' else m) for (a, p_, z0, z1, m) in it['prisms']]
     K.lights(c, ((8400, 8050), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [])
-    K.kitchen_common(c, stack=True, stack_lay='Yard_Laundry_Stack'); K.yard_laundry_split(c); kitchen_front_k(c); K.yard_baths(c)
+    K.kitchen_common(c, stack=True, stack_lay='Yard_Laundry_Stack'); K.yard_laundry_split(c); K.yard_laundry_north(c); kitchen_front_k(c); K.yard_baths(c)
     # ---- Helper's mattress in the service yard: JIJI.SG OKEMIA foldable mattress, 700 x 1800 x 50 mm in four 450 mm
     # sections, with its pillow. By day it folds to 700 x 450 x 200 and stands under the counter beside the dryer.
     it = c.item('Yard_Foldable_Mattress_Folded_under_Counter', 'Yard_Mattress_Day')
@@ -412,9 +412,7 @@ NO_CEIL_VARIANTS = True      # one border with a round-cornered cove, as in the 
 NO_PLANT = True              # the reference has sprigs on the coffee table, no floor plant
 GROUPS = [('Kitchen front', [('', 'Arched white frames, as in the reference', ['Kitchen_Front_Plain', 'Kitchen_Plain_Windows', 'Kitchen_Plain_Door']),
                              ('.plain', 'Plain laminate, no arches', ['Kitchen_Front_Arch', 'Kitchen_Arch_Windows', 'Kitchen_Arch_Door'])]),
-          ('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split']), ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day'])]),
-          ('Washer & dryer', [('', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night']),
-                              ('.stack', 'Stacked in the corner', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B'])]),
+          *VC.YARD,
           VC.BR2, VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
@@ -438,6 +436,7 @@ VIEWS = VC.HEAD + [
  ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
  ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
  ('Yard – stacked washer and dryer', (8250, 7750, 1550), (8960, 9100, 1000), 80, '', '.stack'),
+] + VC.YARD_NORTH_VIEWS + [
 ] + [v for v in VC.tail(False) if 'bench' not in v[0]]
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Dining', 6450, 5600), ('Sideboard', 8220, 5850), ('Bedroom 3 = study', 7000, 2000)]
 DIMS = [((9285, 6965), (9285, 8640), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5500, 5080), (7400, 5080), 'Table 1900 × 900'),
@@ -446,7 +445,7 @@ INFO = ("Plan K – latte arches. The TV wall is on the bedroom 3 side: a pale m
         "The sofa wall opposite has linen panels with brass lines and a fluted bay between light lines. The dining alcove has a lit arch of fluted smoked oak over a sideboard that serves as the dry pantry; "
         "an oval cream table on an oak drum seats six under two plaster petal pendants. The kitchen front is an arched glass door in the existing doorway and three arched windows over a half wall framed like the door, with a counter behind; plain laminate without arches is the other option. The panels above the half wall are six slim leaves that fold back over the counter and stack at the yard end, opening the kitchen to the dining table. "
         "Tall cabinets by the main door end in a rounded corner with an open oak niche. Beige marble-look 600 × 1200 tiles, warm beige walls. Bedroom 3 is the study and the helper's foldable mattress is in the yard, as in Plan D. "
-        "Replacing the kitchen front wall with a half wall and glass must be confirmed with HDB / your ID. Power points and trunking are indicative.")
+        "HDB hands the flat over with an open kitchen, so the half wall and folding panels are new and nothing is hacked. Power points and trunking are indicative.")
 # the shell's own surfaces in this plan's palette
 FLOOR_MATS = {'Floor_Homogeneous_Cream_600x600': ('Floor_Homogeneous_Latte_Marble_600x1200', 224, 206, 184, 255),
               'Floor_Kitchen_Tile_600x600': ('Floor_Kitchen_Tile_Taupe_600x600', 178, 165, 150, 255),

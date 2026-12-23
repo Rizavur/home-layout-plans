@@ -85,5 +85,5 @@ DIMS = [((1280, 5355), (2880, 3350), 'TV → coffee table ≈ 2560'), ((2600, 63
 INFO = ("Plan E. Living room: three modular seats along the window, a sofa on each side, a round travertine coffee table "
         "and an angled corner TV wall: the TV sits on a marble panel above a floating walnut console, with full-height cabinets behind it, reached through the doors at both ends and the flap doors above (deep corner storage). It is fixed to the west wall and stands 50 mm off the shelter wall – nothing fixed to the shelter. Entrance half-glass partition as in Plan B. "
         "Dining moves outside the kitchen, so Plan A's study room is dropped; bedroom 3 keeps Plan A's two options (queen bed or 2 standing desks – see the option menu). "
-        "Everything else follows Plan A. Kitchen: closed or open with bi-fold glass; removing the kitchen front wall must be confirmed with HDB / your ID. "
+        "Everything else follows Plan A. Kitchen: closed or open with bi-fold glass. HDB hands the flat over with an open kitchen, so a closed kitchen means building a new wall. "
         "Power points and trunking are indicative.")

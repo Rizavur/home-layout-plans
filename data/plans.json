@@ -4,10 +4,10 @@
   "short": "Bare unit",
   "title": "Plan 0 – Bare unit as handed over",
   "bullets": [
-   "Original walls, kitchen wall in place",
-   "Doors, windows and toilet fittings only",
-   "No furniture, carpentry or false ceilings",
-   "One ceiling light point per room"
+   "Matched to HDB's virtual tour of this flat type",
+   "Open kitchen and open service yard",
+   "White tiles, vinyl bedrooms, timber-look doors and skirting",
+   "No furniture, carpentry or lamps"
   ],
   "cost": null
  },
@@ -22,11 +22,11 @@
    "Closed kitchen, walls kept as built"
   ],
   "cost": {
-   "reno": 77009,
+   "reno": 77684,
    "items": 34102,
    "appliances": 8391,
    "furniture": 25711,
-   "total": 111111,
+   "total": 111786,
    "optional": 10417
   }
  },
@@ -41,11 +41,11 @@
    "Open or closed kitchen with bi-fold glass"
   ],
   "cost": {
-   "reno": 82255,
+   "reno": 82930,
    "items": 36113,
    "appliances": 8991,
    "furniture": 27122,
-   "total": 118368,
+   "total": 119043,
    "optional": 10417
   }
  },
@@ -61,11 +61,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 79247,
+   "reno": 78297,
    "items": 35083,
    "appliances": 8991,
    "furniture": 26092,
-   "total": 114330,
+   "total": 113380,
    "optional": 10417
   }
  },
@@ -81,11 +81,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 76998,
+   "reno": 76048,
    "items": 33039,
    "appliances": 8991,
    "furniture": 24048,
-   "total": 110037,
+   "total": 109087,
    "optional": 10417
   }
  },
@@ -101,11 +101,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 75315,
+   "reno": 74365,
    "items": 33236,
    "appliances": 8991,
    "furniture": 24245,
-   "total": 108551,
+   "total": 107601,
    "optional": 10417
   }
  },
@@ -121,11 +121,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 74475,
+   "reno": 73525,
    "items": 35333,
    "appliances": 8991,
    "furniture": 26342,
-   "total": 109808,
+   "total": 108858,
    "optional": 10417
   }
  },
@@ -141,11 +141,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 83242,
+   "reno": 82292,
    "items": 35514,
    "appliances": 8991,
    "furniture": 26523,
-   "total": 118756,
+   "total": 117806,
    "optional": 10417
   }
  },
@@ -160,11 +160,11 @@
    "Study room by the kitchen, bedroom 3 bed or desks"
   ],
   "cost": {
-   "reno": 77007,
+   "reno": 77682,
    "items": 31436,
    "appliances": 8391,
    "furniture": 23045,
-   "total": 108443,
+   "total": 109118,
    "optional": 10417
   }
  },
@@ -179,11 +179,11 @@
    "Coffee station with a lit niche by the dining table"
   ],
   "cost": {
-   "reno": 76471,
+   "reno": 75521,
    "items": 29883,
    "appliances": 8091,
    "furniture": 21792,
-   "total": 106354,
+   "total": 105404,
    "optional": 10417
   }
  },
@@ -198,11 +198,11 @@
    "Cloud sofa, travertine tables, white shell dining chairs"
   ],
   "cost": {
-   "reno": 73777,
+   "reno": 72827,
    "items": 29033,
    "appliances": 8091,
    "furniture": 20942,
-   "total": 102810,
+   "total": 101860,
    "optional": 10417
   }
  },
@@ -217,11 +217,11 @@
    "Tall entrance cabinets with a rounded corner niche"
   ],
   "cost": {
-   "reno": 80011,
+   "reno": 79061,
    "items": 28112,
    "appliances": 8091,
    "furniture": 20021,
-   "total": 108123,
+   "total": 107173,
    "optional": 10417
   }
  }

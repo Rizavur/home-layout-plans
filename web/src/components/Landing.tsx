@@ -39,7 +39,7 @@ export default function Landing({ visible, onOpenPlan, onCompare }: LandingProps
           ))}
         </div>
         <Costs />
-        <p className="fine">Browser mock-ups – furniture is simplified compared with the SketchUp files. Power points and aircon trunking are indicative only. Removing the kitchen front wall (open-kitchen options) must be confirmed with HDB / your ID.</p>
+        <p className="fine">Browser mock-ups – furniture is simplified compared with the SketchUp files. Power points and aircon trunking are indicative only. HDB hands this flat type over with an open kitchen, so the closed-kitchen options add a new wall.</p>
       </div>
     </div>
   );

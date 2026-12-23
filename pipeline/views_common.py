@@ -84,6 +84,17 @@ def dining(big):
     return ('Dining', [('', big, ['Dining_Small']), ('.dining6', 'Table 1.6 m for 6', ['Dining_Large'])])
 
 
+_NORTH = ['Yard_Laundry_North', 'Yard_Mattress_Day_North', 'Yard_Mattress_Night_North']
+YARD = [('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split', 'Yard_Mattress_Night_North']),
+                          ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day', 'Yard_Mattress_Day_North'])]),
+        ('Washer & dryer', [('', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night'] + _NORTH),
+                            ('.stack', 'Stacked by the pipes', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B'] + _NORTH),
+                            ('.north', 'Stacked on the opposite side from the pipes', ['Yard_Laundry_Split', 'Yard_Laundry_Stack', 'Yard_North_Counter', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B',
+                                                                                     'Yard_Mattress_Day', 'Yard_Mattress_Night', 'Yard_Mattress_Night_Split'])])]
+YARD_NORTH_VIEWS = [('Yard – washer and dryer stacked away from the pipes', (8120, 8600, 1650), (8720, 7100, 950), 88, '', '.north'),
+                    ('Yard – stacked away from the pipes, mattress out', (8760, 8640, 2080), (8290, 7450, 0), 92, '', '.mat.north')]
+
+
 def combine(groups):
     """-> (MODES, groups for the page). MODES[key] = {'label', 'hide', 'sel': [option index per group]}; the first is all defaults."""
     import itertools

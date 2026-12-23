@@ -278,7 +278,7 @@ def build(c):
         if 'Fan' in it['name']: it['prisms'] = [(a, p_, z0, z1, 'fanw' if m == 'walnut' else m) for (a, p_, z0, z1, m) in it['prisms']]
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
-    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c, stack=True, stack_lay='Yard_Laundry_Stack'); K.yard_laundry_split(c); kitchen_open_j(c); K.yard_baths(c)
+    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c, stack=True, stack_lay='Yard_Laundry_Stack'); K.yard_laundry_split(c); K.yard_laundry_north(c); kitchen_open_j(c); K.yard_baths(c)
     # ---- Helper's mattress in the service yard: JIJI.SG OKEMIA foldable mattress, 700 x 1800 x 50 mm in four 450 mm
     # sections, with its pillow. By day it folds to 700 x 450 x 200 and stands under the counter beside the dryer.
     it = c.item('Yard_Foldable_Mattress_Folded_under_Counter', 'Yard_Mattress_Day')
@@ -318,9 +318,7 @@ def build(c):
 NO_CEIL_VARIANTS = True      # flat ceilings with a lit curtain pocket: the wave/crescent/arc designs don't apply
 KITCHEN_OPEN_FIRST = ('Kitchen', [('open', VC.KMODES['open']['label'], VC.KMODES['open']['hide']), ('closed', VC.KMODES['closed']['label'], VC.KMODES['closed']['hide'] + ['Kitchen_Glass_Closed_White'])])
 GROUPS = [KITCHEN_OPEN_FIRST,
-          ('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split']), ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day'])]),
-          ('Washer & dryer', [('', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night']),
-                              ('.stack', 'Stacked in the corner', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B'])]),
+          *VC.YARD,
           VC.BR2]
 GROUPS = GROUPS + [VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
@@ -345,6 +343,7 @@ VIEWS = VC.HEAD + [
  ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
  ('Yard – mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat', {'d:Mattress cupboard': True}),
  ('Yard – stacked washer and dryer', (8250, 7750, 1550), (8960, 9100, 1000), 80, '', '.stack'),
+] + VC.YARD_NORTH_VIEWS + [
  ('Yard – stacked: mattress, head under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat.stack'),
 ] + [v for v in VC.KITCHEN_OPEN_VIEWS if 'glass' not in v[0]] + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Dining', 5950, 5600), ('Coffee station', 7500, 5900), ('Bedroom 3 = study', 7000, 2000)]
@@ -356,7 +355,7 @@ INFO = ("Plan J – soft greige curves, on Plan D's layout. One pale greige lami
         "white shell chairs under a slim bronze linear pendant; the dry pantry is a coffee station between a tall cabinet with a rounded corridor end and a tall larder by the yard door. "
         "The kitchen's telescopic sliding door stacks in a pocket behind a panel flush with the pantry joinery; its six rails sit flush under the kitchen beam. Bedroom 3 is the study, the kitchen is open (or closed as built), "
         "and the helper's foldable mattress is in the yard, as in Plan D. "
-        "Removing the kitchen front wall must be confirmed with HDB / your ID. Power points and trunking are indicative.")
+        "HDB hands the flat over with an open kitchen, so nothing is hacked. Power points and trunking are indicative.")
 
 # seamless greige floor throughout (the shell's tiled floors, recoloured and renamed so they read as one vinyl plank floor)
 FLOOR_MATS = {'Floor_Homogeneous_Cream_600x600': ('Floor_Vinyl_Greige_Seamless', 214, 207, 196, 255),

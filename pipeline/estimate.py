@@ -171,9 +171,8 @@ def estimate(key):
     counter = has('KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back')
     arched = has('Kitchen_Arched_Glass_Windows_x3')              # Plan K: half wall + arched glass in place of the front wall
     open_k = counter or has('Kitchen_Pocket_Door_Lining')
-    if arched: add('Tiling & masonry', 'Remove upper part of the kitchen front wall for the arched windows (needs HDB approval)', 'hack_wall')
-    if open_k:
-        add('Tiling & masonry', 'Remove kitchen front wall for the open kitchen (needs HDB approval)', 'hack_wall')
+    # HDB hands the flat over with an open kitchen (floor plan and virtual tour), so nothing is hacked; a closed kitchen needs a new wall
+    if not open_k and not arched: add('Tiling & masonry', 'New wall between kitchen and dining (closed kitchen)', 'partition', 2900 / FT)
 
     # ---- carpentry: bedrooms
     mw = L(by['Master_Wardrobe']) + L(by['Master_Tall_Cabinet'])

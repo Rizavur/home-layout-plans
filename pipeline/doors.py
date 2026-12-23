@@ -80,6 +80,36 @@ def _lever(xf, s, yc, z):
 YD_Y0, YD_Y1, YD_Z0, YD_Z1, YD_FOLD = 7679, 8524, 10, 2240, math.radians(86)
 
 
+def _show_flat(d):
+    """Plan 0 as in HDB's virtual tour: the service yard has no windows, the room doors have timber-look frames (main door and
+    shelter keep white ones) and every handle is steel."""
+    out = []
+    for ch in d['chunks']:
+        if ch['layer'] == 'Windows':
+            a = _decode(ch); m = (a[:, :, 0].min(1) > 9200) & (a[:, :, 0].max(1) < 9500) & (a[:, :, 2].min(1) > 6900)
+            if m.any(): a = a[~m]; ch = dict(ch, b64=_encode(a), n=int(len(a) * 3))
+            if not len(a): continue
+        elif ch['layer'] == 'Doors' and ch['mat'] == 'Champagne_Gold_Brushed': ch = dict(ch, mat='Brushed_Steel')
+        elif ch['layer'] == 'Doors' and ch['mat'] == 'Door_Frame_White':
+            a = _decode(ch); m = a[:, :, 2].min(1) > 6000
+            out.append(dict(ch, mat='Door_Frame_Oak_Grey_Brown', b64=_encode(a[~m]), n=int((~m).sum() * 3)))
+            if not m.any(): continue
+            ch = dict(ch, b64=_encode(a[m]), n=int(m.sum() * 3))
+        out.append(ch)
+    # the second side light, on the pipe side of the yard door: same frame, sash and glass as the first
+    y0, y1, z0, z1 = 8577, 8920, 1000, 2300
+    fr = []
+    for (xa, xb, e, w) in ((7855, 7925, 0, 50), (7862, 7918, 50, 38)):
+        ya, yb, za, zb = y0 + e, y1 - e, z0 + e, z1 - e
+        fr += [_box_tris(xa, xb, ya, yb, za, za + w), _box_tris(xa, xb, ya, yb, zb - w, zb), _box_tris(xa, xb, ya, ya + w, za + w, zb - w), _box_tris(xa, xb, yb - w, yb, za + w, zb - w)]
+    if not any(ch.get('sidelight') for ch in out):
+        for (mat, arr) in ((FRAME_MAT, np.concatenate(fr)), ('Glass', _box_tris(7886, 7894, y0 + 88, y1 - 88, z0 + 88, z1 - 88)), (HANDLE_MAT, _box_tris(7838, 7862, y0 + 58, y0 + 76, 1560, 1700))):
+            out.append({'layer': 'Windows', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'sidelight': True})
+    for k, v in NEW_MATS.items(): d['mats'].setdefault(k, v)
+    d['mats'].setdefault('Door_Frame_Oak_Grey_Brown', {'c': [178, 167, 154], 'a': 1.0, 'e': False}); d['mats'].setdefault('Brushed_Steel', {'c': [176, 178, 180], 'a': 1.0, 'e': False})
+    d['chunks'] = out
+
+
 def _yard_door(d, out):
     """Service yard door as built: a two-leaf glazed bi-fold, hinged by the pipes and folding into the yard."""
     def add(layer, mat, tris, door=None):
@@ -383,6 +413,7 @@ def apply(key, verbose=True):
     import audit
     path = '../data/plan_%s.json' % key
     d = json.load(open(path))
+    if key == '0': _show_flat(d)
     # undo an earlier run, so the split starts from the plain layer
     old = d.get('doors') or []
     old_win = [i for i, x in enumerate(old) if x.get('kind') == 'window' or x.get('name', '').startswith('Service yard')]
@@ -473,7 +504,7 @@ def apply(key, verbose=True):
     out, wins = _windows(out)
     for k, v in NEW_MATS.items(): d['mats'].setdefault(k, v)
     for (entry, parts) in wins:
-        if entry['room'] == 'Service yard door' and key != '0':   # the model's single leaf is replaced by the bi-fold (not in the bare unit)
+        if entry['room'] == 'Service yard door':   # the model's single leaf is replaced by the bi-fold
             _yard_door(d, out); continue
         i = len(d['doors']); d['doors'].append(entry)
         for mat, arr in sorted(parts.items()):

@@ -157,7 +157,7 @@ def build(c):
         if 'Fan' in it['name']: it['prisms'] = [(a, p_, z0, z1, 'fanw' if m == 'walnut' else m) for (a, p_, z0, z1, m) in it['prisms']]
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
-    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c, stack=True, stack_lay='Yard_Laundry_Stack'); K.yard_laundry_split(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
+    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c, stack=True, stack_lay='Yard_Laundry_Stack'); K.yard_laundry_split(c); K.yard_laundry_north(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     # ---- Helper's mattress in the service yard: JIJI.SG OKEMIA foldable mattress, 700 x 1800 x 50 mm in four 450 mm
     # sections, with its pillow. By day it folds to 700 x 450 x 200 and stands under the counter beside the dryer.
     it = c.item('Yard_Foldable_Mattress_Folded_under_Counter', 'Yard_Mattress_Day')
@@ -198,9 +198,7 @@ KITCHEN_GLASS_WHITE = ('Kitchen glass', [                                       
     ('', 'White glass', ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Open_Black']),
     ('.black', 'Black glass', ['Kitchen_Glass_Closed_White', 'Kitchen_Glass_Open_White'])])
 GROUPS = [VC.KITCHEN, KITCHEN_GLASS_WHITE,
-          ('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split']), ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day'])]),
-          ('Washer & dryer', [('', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night']),
-                              ('.stack', 'Stacked in the corner', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B'])]),
+          *VC.YARD,
           VC.BR2]
 GROUPS = GROUPS + [VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
@@ -218,6 +216,7 @@ VIEWS = VC.HEAD + [
  ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
  ('Yard – mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat', {'d:Mattress cupboard': True}),
  ('Yard – stacked washer and dryer', (8250, 7750, 1550), (8960, 9100, 1000), 80, '', '.stack'),
+] + VC.YARD_NORTH_VIEWS + [
  ('Yard – stacked: mattress, head under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat.stack'),
 ] + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Dining', 6150, 5600), ('Coffee station', 8150, 5850), ('Bedroom 3 = study', 7000, 2000)]
@@ -227,4 +226,4 @@ INFO = ("Plan I – warm white minimalist, on Plan D's layout. Flush, handleless
         "a low cloud sofa with chaise and an organic stone-and-walnut coffee table. The dining set is a cream stone table on a walnut pedestal with six "
         "cream chairs under a slim bronze linear pendant; on the toilet wall a coffee station with a lit open niche replaces the dry pantry. "
         "Bedroom 3 is the study, the kitchen is closed or open with bi-fold glass, and the helper's foldable mattress is in the yard, as in Plan D. "
-        "Removing the kitchen front wall must be confirmed with HDB / your ID. Power points and trunking are indicative.")
+        "HDB hands the flat over with an open kitchen, so a closed kitchen means building a new wall. Power points and trunking are indicative.")

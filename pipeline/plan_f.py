@@ -62,4 +62,4 @@ DIMS = [((296, 5350), (2060, 5350), 'Study nook 1760 deep'), ((5150, 5050), (715
 INFO = ("Plan F – open study nook. Instead of a closed study room, two standing desks sit against the west wall in an open nook beside the living room, "
         "with wall cabinets and a lit shelf above and a reading chair. Bedroom 3 stays a proper guest bedroom, the dining table for 8 sits outside an open kitchen "
         "(bi-fold glass to close it when cooking), and the living room keeps the marble TV wall with a tall storage cabinet. "
-        "Nothing is fixed to the household shelter walls. Removing the kitchen front wall must be confirmed with HDB / your ID. Power points and trunking are indicative.")
+        "Nothing is fixed to the household shelter walls. HDB hands the flat over with an open kitchen, so a closed kitchen means building a new wall. Power points and trunking are indicative.")

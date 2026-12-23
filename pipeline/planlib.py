@@ -1058,7 +1058,7 @@ def front_loader(c, it, x0, x1, fy, s, z0, z1):
     ya, yb = yy(6, 8); B(it, x0 + 40, x0 + 175, ya, yb, z1 - 60, z1 - 52, 'metal')      # drawer finger pull
     ya, yb = yy(3, 4); B(it, cx - 60, cx + 70, ya, yb, z1 - 95, z1 - 50, 'screen')     # display
     CYLY(it, x1 - 105, z1 - 72, 32, fy + s * 3, fy + s * 22, 'steel', 24)               # programme dial
-    ya, yb = yy(-30, 0); B(it, x0 + 10, x1 - 10, ya, yb, z0, z0 + 45, 'metal')        # recessed kick
+    ya, yb = yy(-30, 2); B(it, x0 + 10, x1 - 10, ya, yb, z0, z0 + 45, 'metal')        # kick plate, just proud of the body so the two never share a plane
 
 
 # ---------------------------------------------------------------- a living-room olive tree, placed where the floor is free

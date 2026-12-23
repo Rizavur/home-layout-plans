@@ -152,4 +152,4 @@ INFO = ("Plan B. Changes: the study's front wall is pulled in to line up with th
         "Hall cabinets removed – the space outside the study is a lounge with a 2 m sofa against the backlit onyx feature wall, side table, dome cove ceiling and pendant cluster. New entrance partition sits in line with the household-shelter wall face "
         "(x 2080–2600), freestanding with a shadow gap – nothing fixed to the shelter. Kitchen: closed or open version; open keeps the stove-side top cabinets "
         "with a ducted hood, tall units at the yard end, a counter facing dining and bi-fold glass that can close the kitchen. "
-        "Note: removing the kitchen front wall must be confirmed with HDB / your ID. Power points and aircon trunking are indicative only.")
+        "HDB hands the flat over with an open kitchen, so a closed kitchen means building a new wall. Power points and aircon trunking are indicative only.")

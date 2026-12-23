@@ -601,6 +601,16 @@
      "note": ""
     },
     {
+     "cat": "Tiling & masonry",
+     "item": "New wall between kitchen and dining (closed kitchen)",
+     "qty": 9.5,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 675,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
+     "note": ""
+    },
+    {
      "cat": "Carpentry \u2013 bedrooms",
      "item": "Master wardrobe + tall cabinet, full height",
      "qty": 9.3,
@@ -1533,7 +1543,7 @@
      "note": ""
     }
    ],
-   "reno_total": 77009,
+   "reno_total": 77684,
    "optional_total": 10417,
    "furn_total": 34102
   },
@@ -1627,6 +1637,16 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "New wall between kitchen and dining (closed kitchen)",
+     "qty": 9.5,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 675,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
      "note": ""
     },
     {
@@ -2619,7 +2639,7 @@
      "note": ""
     }
    ],
-   "reno_total": 82255,
+   "reno_total": 82930,
    "optional_total": 10417,
    "furn_total": 36113
   },
@@ -2713,16 +2733,6 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
-     "note": ""
-    },
-    {
-     "cat": "Tiling & masonry",
-     "item": "Remove kitchen front wall for the open kitchen (needs HDB approval)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 950,
-     "amount": 950,
-     "source": "Q2 #52 wall demolition incl. PE endorsement",
      "note": ""
     },
     {
@@ -3697,7 +3707,7 @@
      "note": ""
     }
    ],
-   "reno_total": 79247,
+   "reno_total": 78297,
    "optional_total": 10417,
    "furn_total": 35083
   },
@@ -3791,16 +3801,6 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
-     "note": ""
-    },
-    {
-     "cat": "Tiling & masonry",
-     "item": "Remove kitchen front wall for the open kitchen (needs HDB approval)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 950,
-     "amount": 950,
-     "source": "Q2 #52 wall demolition incl. PE endorsement",
      "note": ""
     },
     {
@@ -4766,7 +4766,7 @@
      "note": ""
     }
    ],
-   "reno_total": 76998,
+   "reno_total": 76048,
    "optional_total": 10417,
    "furn_total": 33039
   },
@@ -4860,16 +4860,6 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
-     "note": ""
-    },
-    {
-     "cat": "Tiling & masonry",
-     "item": "Remove kitchen front wall for the open kitchen (needs HDB approval)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 950,
-     "amount": 950,
-     "source": "Q2 #52 wall demolition incl. PE endorsement",
      "note": ""
     },
     {
@@ -5786,7 +5776,7 @@
      "note": ""
     }
    ],
-   "reno_total": 75315,
+   "reno_total": 74365,
    "optional_total": 10417,
    "furn_total": 33236
   },
@@ -5880,16 +5870,6 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
-     "note": ""
-    },
-    {
-     "cat": "Tiling & masonry",
-     "item": "Remove kitchen front wall for the open kitchen (needs HDB approval)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 950,
-     "amount": 950,
-     "source": "Q2 #52 wall demolition incl. PE endorsement",
      "note": ""
     },
     {
@@ -6833,7 +6813,7 @@
      "note": ""
     }
    ],
-   "reno_total": 74475,
+   "reno_total": 73525,
    "optional_total": 10417,
    "furn_total": 35333
   },
@@ -6927,16 +6907,6 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
-     "note": ""
-    },
-    {
-     "cat": "Tiling & masonry",
-     "item": "Remove kitchen front wall for the open kitchen (needs HDB approval)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 950,
-     "amount": 950,
-     "source": "Q2 #52 wall demolition incl. PE endorsement",
      "note": ""
     },
     {
@@ -7930,7 +7900,7 @@
      "note": ""
     }
    ],
-   "reno_total": 83242,
+   "reno_total": 82292,
    "optional_total": 10417,
    "furn_total": 35514
   },
@@ -8024,6 +7994,16 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
+     "note": ""
+    },
+    {
+     "cat": "Tiling & masonry",
+     "item": "New wall between kitchen and dining (closed kitchen)",
+     "qty": 9.5,
+     "unit": "ft",
+     "rate": 71,
+     "amount": 675,
+     "source": "Q2 #21 $600 / 8.5 ft full-height 2-sided partition",
      "note": ""
     },
     {
@@ -8941,7 +8921,7 @@
      "note": ""
     }
    ],
-   "reno_total": 77007,
+   "reno_total": 77682,
    "optional_total": 10417,
    "furn_total": 31436
   },
@@ -9035,16 +9015,6 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
-     "note": ""
-    },
-    {
-     "cat": "Tiling & masonry",
-     "item": "Remove kitchen front wall for the open kitchen (needs HDB approval)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 950,
-     "amount": 950,
-     "source": "Q2 #52 wall demolition incl. PE endorsement",
      "note": ""
     },
     {
@@ -9954,7 +9924,7 @@
      "note": ""
     }
    ],
-   "reno_total": 76471,
+   "reno_total": 75521,
    "optional_total": 10417,
    "furn_total": 29883
   },
@@ -10048,16 +10018,6 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
-     "note": ""
-    },
-    {
-     "cat": "Tiling & masonry",
-     "item": "Remove kitchen front wall for the open kitchen (needs HDB approval)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 950,
-     "amount": 950,
-     "source": "Q2 #52 wall demolition incl. PE endorsement",
      "note": ""
     },
     {
@@ -10918,7 +10878,7 @@
      "note": ""
     }
    ],
-   "reno_total": 73777,
+   "reno_total": 72827,
    "optional_total": 10417,
    "furn_total": 29033
   },
@@ -11012,16 +10972,6 @@
      "rate": 950,
      "amount": 950,
      "source": "Q1 #8 (Lakeside scope)",
-     "note": ""
-    },
-    {
-     "cat": "Tiling & masonry",
-     "item": "Remove upper part of the kitchen front wall for the arched windows (needs HDB approval)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 950,
-     "amount": 950,
-     "source": "Q2 #52 wall demolition incl. PE endorsement",
      "note": ""
     },
     {
@@ -11961,98 +11911,98 @@
      "note": ""
     }
    ],
-   "reno_total": 80011,
+   "reno_total": 79061,
    "optional_total": 10417,
    "furn_total": 28112
   }
  },
  "summary": {
   "a": {
-   "reno": 77009,
+   "reno": 77684,
    "items": 34102,
    "appliances": 8391,
    "furniture": 25711,
-   "total": 111111,
+   "total": 111786,
    "optional": 10417
   },
   "b": {
-   "reno": 82255,
+   "reno": 82930,
    "items": 36113,
    "appliances": 8991,
    "furniture": 27122,
-   "total": 118368,
+   "total": 119043,
    "optional": 10417
   },
   "c": {
-   "reno": 79247,
+   "reno": 78297,
    "items": 35083,
    "appliances": 8991,
    "furniture": 26092,
-   "total": 114330,
+   "total": 113380,
    "optional": 10417
   },
   "d": {
-   "reno": 76998,
+   "reno": 76048,
    "items": 33039,
    "appliances": 8991,
    "furniture": 24048,
-   "total": 110037,
+   "total": 109087,
    "optional": 10417
   },
   "e": {
-   "reno": 75315,
+   "reno": 74365,
    "items": 33236,
    "appliances": 8991,
    "furniture": 24245,
-   "total": 108551,
+   "total": 107601,
    "optional": 10417
   },
   "f": {
-   "reno": 74475,
+   "reno": 73525,
    "items": 35333,
    "appliances": 8991,
    "furniture": 26342,
-   "total": 109808,
+   "total": 108858,
    "optional": 10417
   },
   "g": {
-   "reno": 83242,
+   "reno": 82292,
    "items": 35514,
    "appliances": 8991,
    "furniture": 26523,
-   "total": 118756,
+   "total": 117806,
    "optional": 10417
   },
   "h": {
-   "reno": 77007,
+   "reno": 77682,
    "items": 31436,
    "appliances": 8391,
    "furniture": 23045,
-   "total": 108443,
+   "total": 109118,
    "optional": 10417
   },
   "i": {
-   "reno": 76471,
+   "reno": 75521,
    "items": 29883,
    "appliances": 8091,
    "furniture": 21792,
-   "total": 106354,
+   "total": 105404,
    "optional": 10417
   },
   "j": {
-   "reno": 73777,
+   "reno": 72827,
    "items": 29033,
    "appliances": 8091,
    "furniture": 20942,
-   "total": 102810,
+   "total": 101860,
    "optional": 10417
   },
   "k": {
-   "reno": 80011,
+   "reno": 79061,
    "items": 28112,
    "appliances": 8091,
    "furniture": 20021,
-   "total": 108123,
+   "total": 107173,
    "optional": 10417
   }
  }
