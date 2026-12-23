@@ -163,11 +163,11 @@ export class Hotspots {
     for (let i = 0; i < doors.length; i++) {
       const d = doors[i]; if (d.kind === 'window' || openingKey(doors, i) === own) continue;
       const p = this.h.pivot(i); if (!p || !p.parent?.visible) continue;
-      const root = d.parent ?? i, open = this.h.goal(root) > 0.5; if (d.kind === 'curtain' ? !open || /light/.test(d.name + (doors[root].name)) : open) continue;
+      const root = d.parent ?? i, open = this.h.goal(root) > 0.5; if (d.kind === 'curtain' ? !open || (doors[skip].kind !== 'window' && /light/.test(doors[root].name)) : open) continue;
       const b = this.leafBox(p); if (b.isEmpty() || b.max.y < 1300) continue;
       const alongX = b.max.x - b.min.x > b.max.z - b.min.z;
-      if (alongX) { const z = (b.min.z + b.max.z) / 2, t = (z - from.z) / (dz || 1e-9), x = from.x + dx * t; if (t > 0.01 && t < 0.97 && x > b.min.x && x < b.max.x) return false; }
-      else { const x = (b.min.x + b.max.x) / 2, t = (x - from.x) / (dx || 1e-9), z = from.z + dz * t; if (t > 0.01 && t < 0.97 && z > b.min.z && z < b.max.z) return false; }
+      if (alongX) { const z = (b.min.z + b.max.z) / 2, t = (z - from.z) / (dz || 1e-9), x = from.x + dx * t; if (t > 0.01 && t < 0.995 && x > b.min.x && x < b.max.x) return false; }
+      else { const x = (b.min.x + b.max.x) / 2, t = (x - from.x) / (dx || 1e-9), z = from.z + dz * t; if (t > 0.01 && t < 0.995 && z > b.min.z && z < b.max.z) return false; }
     }
     return true;
   }

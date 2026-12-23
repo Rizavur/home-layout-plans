@@ -34,6 +34,7 @@ const RULES: Rule[] = [
   { re: /Walnut/, file: 'walnut', mm: 900, mean: MEANS.walnut, normal: 0.25, rough: 0.55 },
   { re: /Oak/, file: 'oak', mm: 900, mean: MEANS.oak, normal: 0.25, rough: 0.6 },
   { re: /Travertine/, file: 'travertine', mm: 1200, mean: MEANS.travertine, normal: 0.5, rough: 0.7 },
+  { re: /Limewash/, file: 'limewash', mm: 2400, mean: MEANS.limewash, normal: 0, rough: 0.95 },
   { re: /Rug|Throw/, file: 'rug', mm: 420, mean: MEANS.rug, normal: 0.8, rough: 1 },
   { re: /Boucle/, file: 'boucle', mm: 300, mean: MEANS.boucle, normal: 0.8, rough: 1 },
   { re: /Chair_Mesh/, file: 'mesh', mm: 90, mean: MEANS.mesh, normal: 0.7, rough: 0.85 },

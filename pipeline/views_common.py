@@ -9,6 +9,9 @@ HEAD = [
 ]
 def tail(br3_view=True):
     v = [
+     ('Corridor – outside the main door', (3450, 11020, 1600), (2550, 8300, 1050), 84, '', '', {'d:Main door': True}),
+     ('Corridor – along the open side', (3000, 10300, 1550), (-8000, 10300, 1300), 80, ''),
+     ('Corridor – lift lobby', (-600, 8700, 1550), (-2600, 2500, 1300), 85, ''),
      ('Foyer – from main door', (2700, 8000, 1650), (2400, 5000, 900), 88, ''),
      ('Foyer – towards the main door', (2850, 6560, 1600), (2750, 8600, 1000), 82, ''),
      ('Foyer – shoe bench', (2450, 6620, 1550), (3700, 7700, 800), 72, ''),

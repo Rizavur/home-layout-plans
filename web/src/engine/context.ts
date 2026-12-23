@@ -381,11 +381,17 @@ export async function realSky(scale: number): Promise<THREE.DataTexture | null> 
   } catch { return null; }
 }
 
-/** Corridor floor: pale grey anti-slip tiles, 600 x 600 (one picture = 1.2 m). */
-function tileCanvas(): THREE.DataTexture {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')!, rnd = rng(3); g.fillStyle = '#b9b6af'; g.fillRect(0, 0, 256, 256);
-  for (let k = 0; k < 2600; k++) { g.fillStyle = rnd() < 0.5 ? 'rgba(120,118,112,.22)' : 'rgba(235,233,228,.25)'; g.fillRect(rnd() * 256, rnd() * 256, 1.6, 1.6); }
-  g.fillStyle = 'rgba(96,94,90,.55)'; for (const p of [0, 128]) { g.fillRect(p, 0, 1.5, 256); g.fillRect(0, p, 256, 1.5); }
+/** Common corridor and lobby floor: bare cement screed, trowelled, with soft patches and hairlines (one picture = 6 m, no tiles). */
+function screedCanvas(): THREE.DataTexture {
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d')!, rnd = rng(3);
+  g.fillStyle = '#a5a39d'; g.fillRect(0, 0, N, N);
+  const wrap = (x: number, y: number, r: number, draw: (x: number, y: number) => void) => { for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) if (x + dx > -r && x + dx < N + r && y + dy > -r && y + dy < N + r) draw(x + dx, y + dy); };
+  for (let k = 0; k < 130; k++) {                                                            // cloudy patches from the trowel and drying
+    const r = 24 + rnd() * 80, light = rnd() < 0.5, a = 0.05 + rnd() * 0.07, sx = 0.6 + rnd() * 0.9;
+    wrap(rnd() * N, rnd() * N, r * 1.6, (x, y) => { g.save(); g.translate(x, y); g.scale(sx, 1); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, light ? `rgba(200,198,190,${a})` : `rgba(116,114,108,${a})`); q.addColorStop(1, 'rgba(160,158,152,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); });
+  }
+  for (let k = 0; k < 9000; k++) { g.fillStyle = rnd() < 0.5 ? 'rgba(90,88,84,.10)' : 'rgba(222,220,212,.10)'; g.fillRect(rnd() * N, rnd() * N, 1.3, 1.3); }
+  g.strokeStyle = 'rgba(110,108,102,.10)'; for (let k = 0; k < 26; k++) wrap(rnd() * N, rnd() * N, 90, (x, y) => { g.beginPath(); g.arc(x, y, 40 + (k % 5) * 14, k, k + 0.9); g.stroke(); });      // trowel sweeps
   return canvasTexture(c);
 }
 
@@ -421,7 +427,7 @@ export class Outdoors {
       paving: std('Paving', { map: speckle('#c6c3bb', [['rgba(170,168,160,.5)', 300, 1, 3], ['rgba(214,212,205,.5)', 200, 1, 3]]) }), path: std('Path', { map: speckle('#cfc6b6', [['rgba(180,170,152,.5)', 300, 1, 3]]) }), road: std('Road', { map: speckle('#6d6d6c', [['rgba(90,90,90,.5)', 400, 1, 3]]) }),
       water: std('Water', { color: 0x86a3ad, roughness: 0.12, metalness: 0.1 }), sand: std('Sand', { color: 0xc9b698 }), rubber: std('Rubber', { color: 0x4f7f96 }), rubber2: std('Rubber2', { color: 0xc58a55 }),
       // corridor and lobby (commonArea.ts)
-      cfloor: std('Corridor_Floor', { map: tileCanvas(), color: 0xf0eee9, roughness: 0.6 }), cwall: std('Corridor_Wall', { color: 0xe9e7e1 }), cdado: std('Corridor_Dado', { color: 0xb4c1c6 }), cceil: std('Corridor_Ceiling', { color: 0xf6f5f1 }), crail: std('Corridor_Rail', { color: 0x8f9498, roughness: 0.4, metalness: 0.6 }),
+      cfloor: std('Corridor_Screed', { map: screedCanvas(), color: 0xf1f5fb, roughness: 0.88 }), cwall: std('Corridor_Wall', { color: 0xe9e7e1 }), cdado: std('Corridor_Dado', { color: 0xb4c1c6 }), cceil: std('Corridor_Ceiling', { color: 0xf6f5f1 }), crail: std('Corridor_Rail', { color: 0x8f9498, roughness: 0.4, metalness: 0.6 }),
       cdoor: std('Corridor_Door', { color: 0x7d6a58, roughness: 0.6 }), cgate: std('Corridor_Gate', { color: 0x4a4b4e, roughness: 0.5, metalness: 0.4 }), clift: std('Lift_Door', { color: 0xc2c6c9, roughness: 0.32, metalness: 0.75 }), cframe: std('Lift_Frame', { color: 0x55585c, roughness: 0.4, metalness: 0.6 }),
       criser: std('Riser_Door', { color: 0xd3d2cc }), clamp: std('Corridor_Lamp', { color: 0xffffff, emissive: 0xfff3dd, emissiveIntensity: 0.6 }), cgreen: std('Exit_Sign', { color: 0x2f8f5b, emissive: 0x2f8f5b, emissiveIntensity: 0.5 }), cnum: std('Lift_Panel', { color: 0x232427, emissive: 0xffa24a, emissiveIntensity: 0.05 }), chute: std('Chute', { color: 0xb5b8b6, roughness: 0.4, metalness: 0.5 }),
     };

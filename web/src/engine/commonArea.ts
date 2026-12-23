@@ -39,7 +39,7 @@ export function commonArea(M: Mesher): void {
   }
   // ---- this storey
   const Z = -6;                                                                                             // a hair below the flat's floor finish
-  for (const p of slabs) { M.flat('cfloor', p, Z, true, 1200); M.prism('slab', p, -170, Z - 4); M.flat('cceil', p, CEIL, false, 1200); M.prism('slab', p, CEIL + 4, STOREY); }
+  for (const p of slabs) { M.flat('cfloor', p, Z, true, 6000); M.prism('slab', p, -170, Z - 4); M.flat('cceil', p, CEIL, false, 1200); M.prism('slab', p, CEIL + 4, STOREY); }
   parapet(Z, 'cwall', true);
   const box = (m: string, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => M.box(m, x0, x1, y0, y1, z0, z1);
   // flats' walls along the corridor: a dado band at the foot, door number plates left blank

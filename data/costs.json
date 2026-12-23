@@ -29,7 +29,7 @@
   "close_window": {
    "rate": 450,
    "unit": "lump",
-   "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides"
+   "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides"
   },
   "bay_slide": {
    "rate": 380,
@@ -342,6 +342,26 @@
    "price": 1199,
    "source": "Castlery Adams 3-seater"
   },
+  "sofa_curve": {
+   "price": 2899,
+   "source": "Curved boucle sofa, 3-seater (estimate)"
+  },
+  "lounge_ch": {
+   "price": 899,
+   "source": "Swivel lounge chair (estimate)"
+  },
+  "halo_mirror": {
+   "price": 180,
+   "source": "Round mirror with halo light (estimate)"
+  },
+  "pouf": {
+   "price": 150,
+   "source": "Upholstered stool (estimate)"
+  },
+  "round_light": {
+   "price": 250,
+   "source": "Round wall light, 70 cm (estimate)"
+  },
   "sofa_bed": {
    "price": 2199,
    "source": "Castlery Haven 3 Seater Sofa Bed (queen, 150 x 190 cm mattress), castlery.com/sg"
@@ -572,12 +592,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -612,11 +632,11 @@
     },
     {
      "cat": "Carpentry \u2013 bedrooms",
-     "item": "Master wardrobe + tall cabinet, full height",
-     "qty": 9.3,
+     "item": "Master wardrobe, full height",
+     "qty": 6.4,
      "unit": "ft",
      "rate": 270,
-     "amount": 2511,
+     "amount": 1728,
      "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
      "note": ""
     },
@@ -632,41 +652,41 @@
     },
     {
      "cat": "Carpentry \u2013 bedrooms",
-     "item": "Bedroom 3 L-shaped wardrobe, full height",
-     "qty": 8.8,
+     "item": "Bedroom 3 wardrobe, straight, full height",
+     "qty": 5.2,
      "unit": "ft",
      "rate": 270,
-     "amount": 2376,
+     "amount": 1404,
      "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
      "note": ""
     },
     {
      "cat": "Carpentry \u2013 bedrooms",
-     "item": "L-shape corner surcharge (bedroom 3)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 550,
-     "amount": 550,
-     "source": "Q1 #16 L-shape corner surcharge",
-     "note": ""
-    },
-    {
-     "cat": "Carpentry \u2013 bedrooms",
-     "item": "Bedroom 3 bedside nook, half height",
-     "qty": 1.9,
+     "item": "Master headboard wall: reeded lower panel with a ledge, 3.1 m",
+     "qty": 10.3,
      "unit": "ft",
      "rate": 170,
-     "amount": 323,
+     "amount": 1751,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
      "note": ""
     },
     {
+     "cat": "Carpentry \u2013 bedrooms",
+     "item": "Master dressing table, floating, with drawer",
+     "qty": 3.9,
+     "unit": "ft",
+     "rate": 168,
+     "amount": 655,
+     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
+     "note": ""
+    },
+    {
      "cat": "Carpentry \u2013 foyer & shelter",
-     "item": "Shoe cabinet with niche + curved shoe bench and top cabinet",
-     "qty": 2.9,
+     "item": "Open bench nook: reeded back, bench with shoe shelves",
+     "qty": 2.7,
      "unit": "ft",
      "rate": 270,
-     "amount": 783,
+     "amount": 729,
      "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
      "note": ""
     },
@@ -712,17 +732,17 @@
     },
     {
      "cat": "Carpentry \u2013 living",
-     "item": "TV feature wall with console (marble with fluted walnut flanks)",
-     "qty": 7.5,
+     "item": "TV feature wall with console (limewash with rounded niche)",
+     "qty": 15.7,
      "unit": "ft",
      "rate": 338,
-     "amount": 2535,
+     "amount": 5307,
      "source": "Q2 #24 $2,700 / 8 ft TV console + backdrop + strip light",
      "note": ""
     },
     {
      "cat": "Carpentry \u2013 living",
-     "item": "Marble-look tile on TV feature wall",
+     "item": "Limewash plaster on the TV wall (feature-tile rate as a stand-in)",
      "qty": 1,
      "unit": "lump",
      "rate": 680,
@@ -742,22 +762,22 @@
     },
     {
      "cat": "Carpentry \u2013 dining",
-     "item": "Dry pantry: half-height cabinet with top (1.7 m)",
+     "item": "Upholstered dining bench, freestanding (1.6 m)",
+     "qty": 5.1,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 867,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": "upholstery not in either quote"
+    },
+    {
+     "cat": "Carpentry \u2013 dining",
+     "item": "Coffee ledge with a low reeded panel (1.7 m)",
      "qty": 5.6,
      "unit": "ft",
      "rate": 170,
      "amount": 952,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
-     "note": ""
-    },
-    {
-     "cat": "Carpentry \u2013 dining",
-     "item": "Pantry mirror with frame",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 600,
-     "amount": 600,
-     "source": "Q1 #14 mirror with laminate frame (Q2 #54 $1,900)",
      "note": ""
     },
     {
@@ -921,6 +941,16 @@
      "note": ""
     },
     {
+     "cat": "Partitions & glass",
+     "item": "Fluted glass lights in the study partition",
+     "qty": 2,
+     "unit": "panel",
+     "rate": 400,
+     "amount": 800,
+     "source": "Q1 #29 aluminium-framed fixed glass",
+     "note": ""
+    },
+    {
      "cat": "Doors & windows",
      "item": "Bedroom doors (master, bedroom 2, bedroom 3)",
      "qty": 3,
@@ -952,7 +982,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Study sliding door, black opaque glass",
+     "item": "Study sliding door, fluted glass",
      "qty": 2,
      "unit": "panel",
      "rate": 1200,
@@ -968,16 +998,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -1012,31 +1032,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (38 m + 23 m)",
-     "qty": 61.7,
+     "item": "LED strips: coves and carpentry (39 m + 27 m)",
+     "qty": 66.1,
      "unit": "m",
      "rate": 12,
-     "amount": 740,
+     "amount": 793,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 61.7,
+     "qty": 66.1,
      "unit": "m",
      "rate": 9,
-     "amount": 555,
+     "amount": 595,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 23.3,
+     "qty": 27.1,
      "unit": "m",
      "rate": 10,
-     "amount": 233,
+     "amount": 271,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -1255,29 +1275,38 @@
      "note": ""
     },
     {
-     "cat": "Living & dining",
-     "item": "L Sofa Boucle with Chaise",
+     "cat": "Appliances",
+     "item": "Robot vacuum",
      "qty": 1,
-     "price": 2497,
-     "amount": 2497,
-     "source": "Castlery Lena L-shape sectional",
+     "price": 600,
+     "amount": 600,
+     "source": "Robot vacuum for the pantry bay (estimate)",
      "note": ""
     },
     {
      "cat": "Living & dining",
-     "item": "Loveseat by Window",
+     "item": "Curved Boucle Sofa",
      "qty": 1,
-     "price": 999,
-     "amount": 999,
-     "source": "2-seater / loveseat (estimate)",
+     "price": 2899,
+     "amount": 2899,
+     "source": "Curved boucle sofa, 3-seater (estimate)",
      "note": ""
     },
     {
      "cat": "Living & dining",
-     "item": "Coffee table",
+     "item": "Lounge Chair by Window",
      "qty": 1,
+     "price": 899,
+     "amount": 899,
+     "source": "Swivel lounge chair (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
+     "item": "Coffee tables, pair",
+     "qty": 2,
      "price": 500,
-     "amount": 500,
+     "amount": 1000,
      "source": "Coffee table (estimate)",
      "note": ""
     },
@@ -1293,9 +1322,9 @@
     {
      "cat": "Living & dining",
      "item": "Dining chairs",
-     "qty": 7,
+     "qty": 4,
      "price": 330,
-     "amount": 2310,
+     "amount": 1320,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
      "note": ""
     },
@@ -1427,15 +1456,6 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
      "item": "Dining pendant",
      "qty": 1,
      "price": 350,
@@ -1459,6 +1479,33 @@
      "price": 120,
      "amount": 240,
      "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Lighting & fans",
+     "item": "Wall lights (living and dining)",
+     "qty": 2,
+     "price": 120,
+     "amount": 240,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Round mirror with halo light (dressing table)",
+     "qty": 1,
+     "price": 180,
+     "amount": 180,
+     "source": "Round mirror with halo light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Dressing stool",
+     "qty": 1,
+     "price": 150,
+     "amount": 150,
+     "source": "Upholstered stool (estimate)",
      "note": ""
     },
     {
@@ -1543,9 +1590,9 @@
      "note": ""
     }
    ],
-   "reno_total": 77684,
+   "reno_total": 81428,
    "optional_total": 10417,
-   "furn_total": 34102
+   "furn_total": 34585
   },
   "b": {
    "reno": [
@@ -1611,12 +1658,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -2037,16 +2084,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -2639,7 +2676,7 @@
      "note": ""
     }
    ],
-   "reno_total": 82930,
+   "reno_total": 82980,
    "optional_total": 10417,
    "furn_total": 36113
   },
@@ -2707,12 +2744,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -3123,16 +3160,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -3707,7 +3734,7 @@
      "note": ""
     }
    ],
-   "reno_total": 78297,
+   "reno_total": 78347,
    "optional_total": 10417,
    "furn_total": 35083
   },
@@ -3775,12 +3802,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -3805,11 +3832,11 @@
     },
     {
      "cat": "Carpentry \u2013 bedrooms",
-     "item": "Master wardrobe + tall cabinet, full height",
-     "qty": 9.3,
+     "item": "Master wardrobe, full height",
+     "qty": 6.4,
      "unit": "ft",
      "rate": 270,
-     "amount": 2511,
+     "amount": 1728,
      "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
      "note": ""
     },
@@ -3825,41 +3852,51 @@
     },
     {
      "cat": "Carpentry \u2013 bedrooms",
-     "item": "Bedroom 3 L-shaped wardrobe, full height",
-     "qty": 8.8,
+     "item": "Bedroom 3 wardrobe, straight, full height",
+     "qty": 5.2,
      "unit": "ft",
      "rate": 270,
-     "amount": 2376,
+     "amount": 1404,
      "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
      "note": ""
     },
     {
      "cat": "Carpentry \u2013 bedrooms",
-     "item": "L-shape corner surcharge (bedroom 3)",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 550,
-     "amount": 550,
-     "source": "Q1 #16 L-shape corner surcharge",
-     "note": ""
-    },
-    {
-     "cat": "Carpentry \u2013 bedrooms",
-     "item": "Bedroom 3 bedside nook, half height",
-     "qty": 1.9,
+     "item": "Master headboard wall: reeded lower panel with a ledge, 3.1 m",
+     "qty": 10.3,
      "unit": "ft",
      "rate": 170,
-     "amount": 323,
+     "amount": 1751,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
      "note": ""
     },
     {
+     "cat": "Carpentry \u2013 bedrooms",
+     "item": "Master dressing table, floating, with drawer",
+     "qty": 3.9,
+     "unit": "ft",
+     "rate": 168,
+     "amount": 655,
+     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
+     "note": ""
+    },
+    {
+     "cat": "Carpentry \u2013 bedrooms",
+     "item": "Bedroom 3 study: three open shelves",
+     "qty": 5.2,
+     "unit": "ft",
+     "rate": 168,
+     "amount": 874,
+     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
+     "note": ""
+    },
+    {
      "cat": "Carpentry \u2013 foyer & shelter",
-     "item": "Shoe cabinet with niche + curved shoe bench and top cabinet",
-     "qty": 2.9,
+     "item": "Open bench nook: reeded back, bench with shoe shelves",
+     "qty": 2.7,
      "unit": "ft",
      "rate": 270,
-     "amount": 783,
+     "amount": 729,
      "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
      "note": ""
     },
@@ -3905,17 +3942,17 @@
     },
     {
      "cat": "Carpentry \u2013 living",
-     "item": "TV feature wall with console (seamless marble)",
-     "qty": 6.1,
+     "item": "TV feature wall with console (travertine panels)",
+     "qty": 13.9,
      "unit": "ft",
      "rate": 338,
-     "amount": 2062,
+     "amount": 4698,
      "source": "Q2 #24 $2,700 / 8 ft TV console + backdrop + strip light",
      "note": ""
     },
     {
      "cat": "Carpentry \u2013 living",
-     "item": "Marble-look tile on TV feature wall",
+     "item": "Travertine-look large-format tile on the TV wall",
      "qty": 1,
      "unit": "lump",
      "rate": 680,
@@ -3935,17 +3972,27 @@
     },
     {
      "cat": "Carpentry \u2013 living",
-     "item": "Tall cabinet and display bay beside the TV",
-     "qty": 7.0,
+     "item": "Open walnut shelves on bronze uprights, reeded back",
+     "qty": 4.9,
      "unit": "ft",
      "rate": 270,
-     "amount": 1890,
+     "amount": 1323,
      "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
      "note": ""
     },
     {
+     "cat": "Carpentry \u2013 living",
+     "item": "Sofa wall: low reeded panel with a stone ledge",
+     "qty": 7.9,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 1343,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
      "cat": "Carpentry \u2013 dining",
-     "item": "Dry pantry: half-height cabinet with top (1.7 m)",
+     "item": "Coffee bar: floating cabinet with top (1.7 m)",
      "qty": 5.6,
      "unit": "ft",
      "rate": 170,
@@ -3955,12 +4002,12 @@
     },
     {
      "cat": "Carpentry \u2013 dining",
-     "item": "Pantry mirror with frame",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 600,
-     "amount": 600,
-     "source": "Q1 #14 mirror with laminate frame (Q2 #54 $1,900)",
+     "item": "Coffee bar: reeded walnut wall and two shelves",
+     "qty": 5.6,
+     "unit": "ft",
+     "rate": 400,
+     "amount": 2240,
+     "source": "Q2 #15 $3,200 / 8 ft fluted feature wall",
      "note": ""
     },
     {
@@ -4025,12 +4072,12 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "White laminate back panel on the counter",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 1000,
-     "amount": 1000,
-     "source": "Q2 #23b laminate backing panel",
+     "item": "Reeded walnut face on the counter (half height, half the full-height rate)",
+     "qty": 3.8,
+     "unit": "ft",
+     "rate": 400,
+     "amount": 1520,
+     "source": "Q2 #15 $3,200 / 8 ft fluted feature wall",
      "note": ""
     },
     {
@@ -4205,16 +4252,6 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
      "item": "Yard sliding window",
      "qty": 1,
      "unit": "lump",
@@ -4236,40 +4273,40 @@
     {
      "cat": "Ceilings & lighting",
      "item": "Downlight housings",
-     "qty": 46,
+     "qty": 47,
      "unit": "each",
      "rate": 20,
-     "amount": 920,
+     "amount": 940,
      "source": "Q2 #58 downlight housing",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (41 m + 26 m)",
-     "qty": 66.6,
+     "item": "LED strips: coves and carpentry (40 m + 44 m)",
+     "qty": 84.3,
      "unit": "m",
      "rate": 12,
-     "amount": 799,
+     "amount": 1012,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 66.6,
+     "qty": 84.3,
      "unit": "m",
      "rate": 9,
-     "amount": 599,
+     "amount": 759,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 25.6,
+     "qty": 43.8,
      "unit": "m",
      "rate": 10,
-     "amount": 256,
+     "amount": 438,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -4488,28 +4525,46 @@
     },
     {
      "cat": "Living & dining",
-     "item": "L Sofa Boucle with Chaise",
+     "item": "Cloud Sofa with Chaise",
      "qty": 1,
-     "price": 2497,
-     "amount": 2497,
-     "source": "Castlery Lena L-shape sectional",
+     "price": 2899,
+     "amount": 2899,
+     "source": "Cloud-style modular sofa with chaise, cream fabric (estimate)",
      "note": ""
     },
     {
      "cat": "Living & dining",
-     "item": "Loveseat by Window",
+     "item": "Lounge Chair by Window",
      "qty": 1,
-     "price": 999,
-     "amount": 999,
-     "source": "2-seater / loveseat (estimate)",
+     "price": 899,
+     "amount": 899,
+     "source": "Swivel lounge chair (estimate)",
      "note": ""
     },
     {
      "cat": "Living & dining",
-     "item": "Coffee table",
+     "item": "Reading Corner Lounge Chair",
      "qty": 1,
+     "price": 899,
+     "amount": 899,
+     "source": "Swivel lounge chair (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
+     "item": "Reading Corner Side Table",
+     "qty": 1,
+     "price": 379,
+     "amount": 379,
+     "source": "Castlery Lavine marble side table",
+     "note": ""
+    },
+    {
+     "cat": "Living & dining",
+     "item": "Coffee tables, pair",
+     "qty": 2,
      "price": 500,
-     "amount": 500,
+     "amount": 1000,
      "source": "Coffee table (estimate)",
      "note": ""
     },
@@ -4529,15 +4584,6 @@
      "price": 330,
      "amount": 2640,
      "source": "Castlery Kelsey leather chair (from the 4-chair set price)",
-     "note": ""
-    },
-    {
-     "cat": "Living & dining",
-     "item": "Counter stools",
-     "qty": 3,
-     "price": 150,
-     "amount": 450,
-     "source": "Counter stool (estimate)",
      "note": ""
     },
     {
@@ -4659,15 +4705,6 @@
     },
     {
      "cat": "Lighting & fans",
-     "item": "Bladeless tower fan (dining)",
-     "qty": 1,
-     "price": 499,
-     "amount": 499,
-     "source": "Bladeless tower fan (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Lighting & fans",
      "item": "Dining pendant",
      "qty": 1,
      "price": 350,
@@ -4691,6 +4728,42 @@
      "price": 120,
      "amount": 240,
      "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Lighting & fans",
+     "item": "Wall lights (living and dining)",
+     "qty": 2,
+     "price": 120,
+     "amount": 240,
+     "source": "Wall sconce (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Lighting & fans",
+     "item": "Round wall light over the coffee bar",
+     "qty": 1,
+     "price": 250,
+     "amount": 250,
+     "source": "Round wall light, 70 cm (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Round mirror with halo light (dressing table)",
+     "qty": 1,
+     "price": 180,
+     "amount": 180,
+     "source": "Round mirror with halo light (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Bedrooms",
+     "item": "Dressing stool",
+     "qty": 1,
+     "price": 150,
+     "amount": 150,
+     "source": "Upholstered stool (estimate)",
      "note": ""
     },
     {
@@ -4766,9 +4839,9 @@
      "note": ""
     }
    ],
-   "reno_total": 76048,
+   "reno_total": 82843,
    "optional_total": 10417,
-   "furn_total": 33039
+   "furn_total": 34990
   },
   "e": {
    "reno": [
@@ -4834,12 +4907,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -5220,16 +5293,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -5776,7 +5839,7 @@
      "note": ""
     }
    ],
-   "reno_total": 74365,
+   "reno_total": 74415,
    "optional_total": 10417,
    "furn_total": 33236
   },
@@ -5844,12 +5907,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -6230,16 +6293,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -6813,7 +6866,7 @@
      "note": ""
     }
    ],
-   "reno_total": 73525,
+   "reno_total": 73575,
    "optional_total": 10417,
    "furn_total": 35333
   },
@@ -6881,12 +6934,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -7307,16 +7360,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -7900,7 +7943,7 @@
      "note": ""
     }
    ],
-   "reno_total": 82292,
+   "reno_total": 82342,
    "optional_total": 10417,
    "furn_total": 35514
   },
@@ -7968,12 +8011,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -8364,16 +8407,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -8921,7 +8954,7 @@
      "note": ""
     }
    ],
-   "reno_total": 77682,
+   "reno_total": 77732,
    "optional_total": 10417,
    "furn_total": 31436
   },
@@ -8989,12 +9022,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -9395,16 +9428,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -9924,7 +9947,7 @@
      "note": ""
     }
    ],
-   "reno_total": 75521,
+   "reno_total": 75571,
    "optional_total": 10417,
    "furn_total": 29883
   },
@@ -9992,12 +10015,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -10358,16 +10381,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -10878,7 +10891,7 @@
      "note": ""
     }
    ],
-   "reno_total": 72827,
+   "reno_total": 72877,
    "optional_total": 10417,
    "furn_total": 29033
   },
@@ -10946,12 +10959,12 @@
     },
     {
      "cat": "Tiling & masonry",
-     "item": "Close up the small kitchen-yard window by the pipes",
-     "qty": 1,
+     "item": "Close up both narrow windows beside the yard door",
+     "qty": 2,
      "unit": "lump",
      "rate": 450,
-     "amount": 450,
-     "source": "estimate: remove the frame, brick in, plaster, tile/paint both sides",
+     "amount": 900,
+     "source": "estimate per window: remove the frame, brick in, plaster, tile/paint both sides",
      "note": ""
     },
     {
@@ -11382,16 +11395,6 @@
      "rate": 800,
      "amount": 800,
      "source": "Q1 #28 sliding door to yard",
-     "note": ""
-    },
-    {
-     "cat": "Doors & windows",
-     "item": "Fixed glass beside the yard door",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 400,
-     "amount": 400,
-     "source": "Q1 #29 fixed glass beside the yard door",
      "note": ""
     },
     {
@@ -11911,98 +11914,98 @@
      "note": ""
     }
    ],
-   "reno_total": 79061,
+   "reno_total": 79111,
    "optional_total": 10417,
    "furn_total": 28112
   }
  },
  "summary": {
   "a": {
-   "reno": 77684,
-   "items": 34102,
-   "appliances": 8391,
-   "furniture": 25711,
-   "total": 111786,
+   "reno": 81428,
+   "items": 34585,
+   "appliances": 8991,
+   "furniture": 25594,
+   "total": 116013,
    "optional": 10417
   },
   "b": {
-   "reno": 82930,
+   "reno": 82980,
    "items": 36113,
    "appliances": 8991,
    "furniture": 27122,
-   "total": 119043,
+   "total": 119093,
    "optional": 10417
   },
   "c": {
-   "reno": 78297,
+   "reno": 78347,
    "items": 35083,
    "appliances": 8991,
    "furniture": 26092,
-   "total": 113380,
+   "total": 113430,
    "optional": 10417
   },
   "d": {
-   "reno": 76048,
-   "items": 33039,
+   "reno": 82843,
+   "items": 34990,
    "appliances": 8991,
-   "furniture": 24048,
-   "total": 109087,
+   "furniture": 25999,
+   "total": 117833,
    "optional": 10417
   },
   "e": {
-   "reno": 74365,
+   "reno": 74415,
    "items": 33236,
    "appliances": 8991,
    "furniture": 24245,
-   "total": 107601,
+   "total": 107651,
    "optional": 10417
   },
   "f": {
-   "reno": 73525,
+   "reno": 73575,
    "items": 35333,
    "appliances": 8991,
    "furniture": 26342,
-   "total": 108858,
+   "total": 108908,
    "optional": 10417
   },
   "g": {
-   "reno": 82292,
+   "reno": 82342,
    "items": 35514,
    "appliances": 8991,
    "furniture": 26523,
-   "total": 117806,
+   "total": 117856,
    "optional": 10417
   },
   "h": {
-   "reno": 77682,
+   "reno": 77732,
    "items": 31436,
    "appliances": 8391,
    "furniture": 23045,
-   "total": 109118,
+   "total": 109168,
    "optional": 10417
   },
   "i": {
-   "reno": 75521,
+   "reno": 75571,
    "items": 29883,
    "appliances": 8091,
    "furniture": 21792,
-   "total": 105404,
+   "total": 105454,
    "optional": 10417
   },
   "j": {
-   "reno": 72827,
+   "reno": 72877,
    "items": 29033,
    "appliances": 8091,
    "furniture": 20942,
-   "total": 101860,
+   "total": 101910,
    "optional": 10417
   },
   "k": {
-   "reno": 79061,
+   "reno": 79111,
    "items": 28112,
    "appliances": 8091,
    "furniture": 20021,
-   "total": 107173,
+   "total": 107223,
    "optional": 10417
   }
  }

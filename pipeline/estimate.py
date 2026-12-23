@@ -20,7 +20,7 @@ R = {
     'floor_tiles':    (8100, 'lump', 'Q2 #5 + #5a + #6: tiles $6,000 + resin grout $1,600 + skirting $500 (Q1 #3 $10,000)'),
     'plinth':         (400, 'lump', 'Q1 #4 = Q2 #10'),
     'kerb_washer':    (300, 'lump', 'Q2 #29d (Q1 #5 $400)'),
-    'close_window':   (450, 'lump', 'estimate: remove the frame, brick in, plaster, tile/paint both sides'),
+    'close_window':   (450, 'lump', 'estimate per window: remove the frame, brick in, plaster, tile/paint both sides'),
     'bay_slide':      (380, 'lump', 'estimate: two laminate panels on a top track'),
     'dryer_point':    (200, 'lump', 'estimate: 13 A socket + condensate hose to the floor trap'),
     'remove_yard':    (500, 'lump', 'Q1 #6 (Lakeside scope)'),
@@ -90,6 +90,11 @@ F = {
     'sofa_cloud': (2899, 'Cloud-style modular sofa with chaise, cream fabric (estimate)'),
     'sofa_l':     (2497, 'Castlery Lena L-shape sectional'),
     'sofa_3':     (1199, 'Castlery Adams 3-seater'),
+    'sofa_curve': (2899, 'Curved boucle sofa, 3-seater (estimate)'),
+    'lounge_ch':  (899, 'Swivel lounge chair (estimate)'),
+    'halo_mirror': (180, 'Round mirror with halo light (estimate)'),
+    'pouf':       (150, 'Upholstered stool (estimate)'),
+    'round_light': (250, 'Round wall light, 70 cm (estimate)'),
     'sofa_bed':   (2199, 'Castlery Haven 3 Seater Sofa Bed (queen, 150 x 190 cm mattress), castlery.com/sg'),
     'sofa_2':     (999, '2-seater / loveseat (estimate)'),
     'sofa_mod':   (749, 'Castlery Tovi armless module'),
@@ -165,7 +170,7 @@ def estimate(key):
     add('Tiling & masonry', 'Cement plinth for kitchen cabinets', 'plinth')
     add('Tiling & masonry', 'Kerb for washer and dryer', 'kerb_washer')
     add('Tiling & masonry', 'Remove existing yard door/window, make good', 'remove_yard')
-    add('Tiling & masonry', 'Close up the small kitchen-yard window by the pipes', 'close_window')
+    add('Tiling & masonry', 'Close up both narrow windows beside the yard door', 'close_window', 2)
     add('Tiling & masonry', 'Brick partition with alcove at common bathroom', 'cb_wall')
     add('Tiling & masonry', 'Overlay master bathroom floor', 'mb_overlay')
     counter = has('KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back')
@@ -175,17 +180,27 @@ def estimate(key):
     if not open_k and not arched: add('Tiling & masonry', 'New wall between kitchen and dining (closed kitchen)', 'partition', 2900 / FT)
 
     # ---- carpentry: bedrooms
-    mw = L(by['Master_Wardrobe']) + L(by['Master_Tall_Cabinet'])
-    add('Carpentry – bedrooms', 'Master wardrobe + tall cabinet, full height', 'wardrobe', mw)
-    add('Carpentry – bedrooms', 'Bedroom 2 wardrobe, full height', 'wardrobe', L(by['Bedroom2_Wardrobe']))
-    b3 = by['Bedroom3_L_Wardrobe']; b3l = ((b3['x1'] - b3['x0']) + (b3['y1'] - b3['y0']) - 600) / FT
-    add('Carpentry – bedrooms', 'Bedroom 3 L-shaped wardrobe, full height', 'wardrobe', b3l)
-    add('Carpentry – bedrooms', 'L-shape corner surcharge (bedroom 3)', 'l_surcharge')
-    add('Carpentry – bedrooms', 'Bedroom 3 bedside nook, half height', 'half', L(by['Bedroom3_Bedside_Nook_Open_to_Room']))
+    light = has('Bedroom3_Wardrobe')                            # Plans A and D: no tall cabinet by the master window, straight bedroom 3 wardrobe
+    if light:
+        add('Carpentry – bedrooms', 'Master wardrobe, full height', 'wardrobe', L(by['Master_Wardrobe']))
+        add('Carpentry – bedrooms', 'Bedroom 2 wardrobe, full height', 'wardrobe', L(by['Bedroom2_Wardrobe']))
+        add('Carpentry – bedrooms', 'Bedroom 3 wardrobe, straight, full height', 'wardrobe', L(by['Bedroom3_Wardrobe']))
+        add('Carpentry – bedrooms', 'Master headboard wall: reeded lower panel with a ledge, 3.1 m', 'half', L(by['Master_Headboard_Wall_Reeded_with_Ledge']))
+        add('Carpentry – bedrooms', 'Master dressing table, floating, with drawer', 'top', 1200 / FT)
+        if has('Bedroom3_Study_Open_Shelves'): add('Carpentry – bedrooms', 'Bedroom 3 study: three open shelves', 'top', 1580 / FT)
+    else:
+        mw = L(by['Master_Wardrobe']) + L(by['Master_Tall_Cabinet'])
+        add('Carpentry – bedrooms', 'Master wardrobe + tall cabinet, full height', 'wardrobe', mw)
+        add('Carpentry – bedrooms', 'Bedroom 2 wardrobe, full height', 'wardrobe', L(by['Bedroom2_Wardrobe']))
+        b3 = by['Bedroom3_L_Wardrobe']; b3l = ((b3['x1'] - b3['x0']) + (b3['y1'] - b3['y0']) - 600) / FT
+        add('Carpentry – bedrooms', 'Bedroom 3 L-shaped wardrobe, full height', 'wardrobe', b3l)
+        add('Carpentry – bedrooms', 'L-shape corner surcharge (bedroom 3)', 'l_surcharge')
+        add('Carpentry – bedrooms', 'Bedroom 3 bedside nook, half height', 'half', L(by['Bedroom3_Bedside_Nook_Open_to_Room']))
     if 'Maid_Room_Wardrobe' in by: add('Carpentry – bedrooms', 'Maid room wardrobe, full height', 'wardrobe', L(by['Maid_Room_Wardrobe']))
 
     # ---- carpentry: foyer, shelter, living
     if arched: add('Carpentry – foyer & shelter', 'Tall shoe cabinets with rounded end and open oak niche', 'tall', 830 / FT)
+    elif has('Foyer_Open_Bench_Nook_Reeded_Back'): add('Carpentry – foyer & shelter', 'Open bench nook: reeded back, bench with shoe shelves', 'tall', L(by['Foyer_Open_Bench_Nook_Reeded_Back']))
     else: add('Carpentry – foyer & shelter', 'Shoe cabinet with niche + curved shoe bench and top cabinet', 'tall', L(by['Foyer_Shoe_Cabinet_with_Grab_and_Go_Niche']) + L(by['Foyer_Shoe_Bench_Curved']))
     add('Carpentry – foyer & shelter', 'DB box door in matching laminate', 'db_door')
     add('Carpentry – foyer & shelter', 'Shelter feature wall: concealed jib panel + cabinet run with display', 'hs_feature')
@@ -194,8 +209,11 @@ def estimate(key):
     tvw = [n for n in by if n.startswith('TV_Feature_Wall')]
     if tvw:
         cons = [L(by[n]) for n in by if n.startswith('TV_Console')]
+        if has('TV_Console_Long_Reeded_Walnut_Travertine_Top'): cons.append(4242 / FT)             # Plan D: runs on under the shelves
         add('Carpentry – living', 'TV feature wall with console (%s)' % tvw[0].replace('TV_Feature_Wall_', '').replace('_', ' ').lower(), 'tv_feature', max([L(by[tvw[0]])] + cons))   # priced on the longer of wall panel and console
-        if 'Plain_Panel' not in tvw[0]: add('Carpentry – living', 'Marble-look tile on TV feature wall', 'tile_feature')
+        if 'Limewash' in tvw[0]: add('Carpentry – living', 'Limewash plaster on the TV wall (feature-tile rate as a stand-in)', 'tile_feature')
+        elif 'Travertine' in tvw[0]: add('Carpentry – living', 'Travertine-look large-format tile on the TV wall', 'tile_feature')
+        elif 'Plain_Panel' not in tvw[0]: add('Carpentry – living', 'Marble-look tile on TV feature wall', 'tile_feature')
     if has('Living_Corner_TV_Wall_with_Storage_Behind'):
         add('Carpentry – living', 'Angled corner TV wall with console', 'tv_feature', 8.5)
         add('Carpentry – living', 'Full-height storage behind the angled TV wall', 'tall', 8.5)
@@ -205,13 +223,17 @@ def estimate(key):
                      ('Joinery_TV_Wall_Tall_Cabinet_and_Display_Bay', 'Tall cabinet and display bay beside the TV'),
                      ('Living_Tall_Storage_Cabinet', 'Living tall storage cabinet'),
                      ('Study_Full_Height_Cabinet_Sliding_Doors', 'Study full-height cabinet')):
-        if n in by: add('Carpentry – living', label, 'tall', L(by[n]))
+        if n in by: add('Carpentry – living', label, 'tall', L(by[n]) + (230 / FT if has('Living_Open_Bookshelf_on_Uprights') else 0))   # Plan D's reeded round end is an extrusion, not in the box
     if 'Lounge_Feature_Wall_Backlit_Onyx_with_Fluted_Walnut' in by:
         add('Carpentry – living', 'Lounge feature wall, fluted walnut (backlit onyx panel extra)', 'fluted', L(by['Lounge_Feature_Wall_Backlit_Onyx_with_Fluted_Walnut']), 'Onyx slab not in either quote')
 
     if 'West_Wall_Linen_Panels_Fluted_Bay' in by:                # Plan K: 4.8 m sofa wall
         add('Carpentry – living', 'Sofa wall: linen-look laminate panels with brass lines, 3.6 m', 'backing', 2, 'two backing panels as a stand-in')
         add('Carpentry – living', 'Sofa wall: fluted bay, full height', 'fluted', 1160 / FT)
+
+    if has('Living_Open_Bookshelf_on_Uprights'): add('Carpentry – living', 'Open walnut shelves on bronze uprights, reeded back', 'tall', L(by['Living_Open_Bookshelf_on_Uprights']))
+    if has('Living_Sofa_Wall_Reeded_Walnut_Dado_and_Ledge'): add('Carpentry – living', 'Sofa wall: low reeded panel with a stone ledge', 'half', L(by['Living_Sofa_Wall_Reeded_Walnut_Dado_and_Ledge']))
+    if has('Dining_Banquette_Channelled_Freestanding'): add('Carpentry – dining', 'Upholstered dining bench, freestanding (1.6 m)', 'half', L(by['Dining_Banquette_Channelled_Freestanding']), 'upholstery not in either quote')
 
     # ---- study fit-out (wall cabinets over the desks)
     for n in ('Study_Two_Standing_Desks_on_West_Wall', 'Study_Nook_Wall_Cabinets_and_Shelf'):
@@ -220,6 +242,11 @@ def estimate(key):
     # ---- dining / pantry
     if 'Coffee_Station_Tall_Cabinets_Lit_Niche' in by:          # Plan I: base + tall doors with a lit open niche, 1.7 m
         add('Carpentry – dining', 'Coffee station: base and upper cabinets, lit open niche with shelf (1.7 m)', 'tall', 5.6)
+    elif has('Dining_Coffee_Ledge_Oak_with_Reeded_Dado'):       # Plan A: no pantry cabinet
+        add('Carpentry – dining', 'Coffee ledge with a low reeded panel (1.7 m)', 'half', L(by['Dining_Coffee_Ledge_Oak_with_Reeded_Dado']))
+    elif has('Coffee_Bar_Floating_Walnut_Travertine'):          # Plan D
+        add('Carpentry – dining', 'Coffee bar: floating cabinet with top (1.7 m)', 'half', L(by['Coffee_Bar_Floating_Walnut_Travertine']))
+        add('Carpentry – dining', 'Coffee bar: reeded walnut wall and two shelves', 'fluted', L(by['Coffee_Bar_Floating_Walnut_Travertine']))
     elif arched:
         add('Carpentry – dining', 'Dry-pantry sideboard with top (1.7 m)', 'half', 5.6)
         add('Carpentry – dining', 'Lit fluted arch over the sideboard (1.5 m)', 'fluted', 4.9)
@@ -245,7 +272,8 @@ def estimate(key):
     elif open_k:
         add('Kitchen & yard', 'Counter facing dining, half height', 'half', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))
         add('Kitchen & yard', 'Sintered stone top for the counter', 'sint_top', L(by['KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back']))
-        add('Kitchen & yard', 'White laminate back panel on the counter', 'backing')
+        if has('Kitchen_Counter_Reeded_Walnut_Face'): add('Kitchen & yard', 'Reeded walnut face on the counter (half height, half the full-height rate)', 'fluted', L(by['Kitchen_Counter_Reeded_Walnut_Face']) / 2)
+        else: add('Kitchen & yard', 'White laminate back panel on the counter', 'backing')
         tu = by['KitchenOpen_Tall_Units_at_Yard_End_Larder_Microwave']; add('Kitchen & yard', 'Tall units at the yard end (larder, microwave)', 'tall', (tu['x1'] - tu['x0']) / FT)
     else:
         dw = L(by['Kitchen_Base_Drawers_Dining_Wall'])
@@ -277,6 +305,7 @@ def estimate(key):
             it = by[n]; ln = ((it['x1'] - it['x0']) + (it['y1'] - it['y0'])) / FT if 'Partition_Walls' in n or 'Half_Wall' in n else L(it)
             add('Partitions & glass', label, 'partition', ln)
     if 'Study_TV_Partition_Half_Wall_and_Framed_Glass' in by: add('Partitions & glass', 'Framed glass panels on the study half wall', 'fixed_glass', 2)
+    if has('Study_Fluted_Glass_Lights_Oak_Frames'): add('Partitions & glass', 'Fluted glass lights in the study partition', 'fixed_glass', 2)
     if 'Study_North_Half_Glass_Wall_Framed' in by: add('Partitions & glass', 'Framed glass panels on the study half wall', 'fixed_glass', 2)
     if 'Entry_Glass_Partition_Flush_with_Shelter_Wall' in by: add('Partitions & glass', 'Entrance partition with glass', 'fixed_glass', 1)
 
@@ -293,11 +322,10 @@ def estimate(key):
     sd = 2 if 'Study_Sliding_Doors_Fluted_Glass' in by or 'Study_Sliding_Doors_Black_Glass' in by else 1 if 'Study_Sliding_Door_Fluted_Glass' in by else 0
     if sd: add('Doors & windows', 'Study sliding door, black opaque glass' if 'Study_Sliding_Doors_Black_Glass' in by else 'Study sliding door, fluted glass', 'glass_slide', sd)
     add('Doors & windows', 'Sliding door to yard (no bottom track)', 'yard_door')
-    add('Doors & windows', 'Fixed glass beside the yard door', 'yard_glass')
     add('Doors & windows', 'Yard sliding window', 'yard_window')
 
     # ---- ceilings, lighting, electrical, aircon, plumbing, painting
-    zones = len([n for n in shown if layers.get(n) == 'False_Ceiling'])
+    zones = len([n for n in shown if layers.get(n) == 'False_Ceiling' and 'Patches' not in n])
     add('Ceilings & lighting', 'False ceiling zones with curtain pelmets (%d zones)' % zones, 'fceil', zones, 'Curved cove designs may cost more')
     nd = sum(down.values()); add('Ceilings & lighting', 'Downlight housings', 'downlight', nd)
     cm = sum(cove.values()) / 1000; lm = sum(v for k, v in led.items()) / 1000
@@ -332,20 +360,21 @@ def estimate(key):
     buy('Appliances', 'Fridge', 'fridge'); buy('Appliances', 'Induction hob', 'hob'); buy('Appliances', 'Cooker hood', 'hood')
     buy('Appliances', 'Built-in oven', 'oven'); buy('Appliances', 'Dishwasher', 'dishwasher'); buy('Appliances', 'Microwave', 'microwave')
     buy('Appliances', 'Gas water heater (installed)', 'heater'); buy('Appliances', '65-inch TV', 'tv65') if has('TV_65_inch') else buy('Appliances', '75-inch TV', 'tv75')
-    if has('Dry_Pantry_on_Toilet_Wall_Cabinet_Mirror_Robot_Bay'): buy('Appliances', 'Robot vacuum', 'robot')
+    if has('Dry_Pantry_on_Toilet_Wall_Cabinet_Mirror_Robot_Bay') or any(n.startswith('Robot_Vacuum_Dock') for n in shown): buy('Appliances', 'Robot vacuum', 'robot')
     sofas = {'Living_L_Sofa_Boucle_with_Chaise': 'sofa_l', 'Living_L_Sofa_West_Side_Facing_TV': 'sofa_l', 'Living_L_Sofa_on_Bedroom_Wall_Chaise_to_Dining': 'sofa_l',
              'Living_Loveseat_by_Window': 'sofa_2', 'Living_2_Seater_Sofa_by_Window': 'sofa_2', 'Living_3_Seater_Sofa_along_Wall': 'sofa_3',
-             'Lounge_Sofa_outside_Study': 'sofa_3', 'Living_West_Sofa_Facing_East': 'sofa_2', 'Living_East_Long_Sofa_Facing_West': 'sofa_3', 'Living_Cloud_Sofa_with_Chaise': 'sofa_cloud', 'Living_Cloud_Sofa_3_Seater': 'sofa_cloud3', 'Living_Boxy_Boucle_Sofa_3_Seater': 'sofa_3'}
+             'Lounge_Sofa_outside_Study': 'sofa_3', 'Living_West_Sofa_Facing_East': 'sofa_2', 'Living_East_Long_Sofa_Facing_West': 'sofa_3', 'Living_Cloud_Sofa_with_Chaise': 'sofa_cloud', 'Living_Cloud_Sofa_3_Seater': 'sofa_cloud3', 'Living_Curved_Boucle_Sofa': 'sofa_curve', 'Living_Lounge_Chair_by_Window': 'lounge_ch', 'Reading_Corner_Lounge_Chair': 'lounge_ch', 'Reading_Corner_Side_Table': 'side_table', 'Living_Boxy_Boucle_Sofa_3_Seater': 'sofa_3'}
     for n, k in sofas.items():
         if has(n): buy('Living & dining', n.replace('Living_', '').replace('Lounge_', 'Lounge ').replace('_', ' '), k)
     if has('Living_Window_Seats_x3_Modular'): buy('Living & dining', 'Window seat modules', 'sofa_mod', 3)
     if any(has(n) for n in ('Living_Coffee_Table_Travertine_Pebble', 'Living_Round_Coffee_Table_Travertine', 'Living_Round_Coffee_Table_Travertine_Fluted', 'Living_Coffee_Table_Organic_Stone_Walnut', 'Living_Coffee_Table_Organic_Stone_Bronze')): buy('Living & dining', 'Coffee table', 'coffee')
+    if has('Living_Coffee_Tables_Travertine_and_Oak') or has('Living_Coffee_Tables_Travertine_Drum_and_Walnut'): buy('Living & dining', 'Coffee tables, pair', 'coffee', 2)
     if has('Living_Olive_Tree_in_Planter'): buy('Living & dining', 'Olive tree in planter', 'olive')
     if has('Living_Side_Table_Round_Bronze'): buy('Living & dining', 'Round side table', 'side_table')
     if has('Lounge_Side_Table_Sculpture'): buy('Living & dining', 'Lounge side table', 'side_table')
     buy('Living & dining', 'Dining table', 'dining_tbl')
-    buy('Living & dining', 'Dining chairs', 'dining_ch', 7 if key == 'a' else 6 if key in ('i', 'j', 'k') else 8)
-    if counter: buy('Living & dining', 'Counter stools', 'stool', 3)
+    buy('Living & dining', 'Dining chairs', 'dining_ch', 4 if key == 'a' else 6 if key in ('i', 'j', 'k') else 8)
+    if counter and not has('Kitchen_Counter_Reeded_Walnut_Face'): buy('Living & dining', 'Counter stools', 'stool', 3)
     buy('Bedrooms', 'King bed frame (master)', 'king_bed'); buy('Bedrooms', 'King mattress', 'king_mat')
     buy('Bedrooms', 'Bedside tables (master)', 'bedside', 2)
     q3 = has('Bedroom3_Queen_Bed') or has('OptA_Bedroom3_Queen_Bed')
@@ -362,8 +391,12 @@ def estimate(key):
     if has('Dining_Bladeless_Tower_Fan'): buy('Lighting & fans', 'Bladeless tower fan (dining)', 'fan_less')
     buy('Lighting & fans', 'Dining pendant', 'pendant')
     if has('Lounge_Sculptural_Pendant_Cluster'): buy('Lighting & fans', 'Lounge pendant cluster', 'pend_clust')
-    buy('Lighting & fans', 'Floor lamps', 'floor_lamp', len([n for n in shown if n.endswith('Floor_Lamp')]))
+    buy('Lighting & fans', 'Floor lamps', 'floor_lamp', len([n for n in shown if n.endswith('Floor_Lamp') or 'Floor_Lamp_' in n or n == 'Reading_Corner_Arc_Lamp']))
     buy('Lighting & fans', 'Bedside wall sconces', 'sconce', 2)
+    wl = 2 * sum(has(n) for n in ('Living_Alabaster_Wall_Lights', 'Dining_Wall_Lights_Plaster_Discs'))
+    if wl: buy('Lighting & fans', 'Wall lights (living and dining)', 'sconce', wl)
+    if has('Coffee_Bar_Eclipse_Wall_Light'): buy('Lighting & fans', 'Round wall light over the coffee bar', 'round_light')
+    if light: buy('Bedrooms', 'Round mirror with halo light (dressing table)', 'halo_mirror'); buy('Bedrooms', 'Dressing stool', 'pouf')
     if has('Study_Ceiling_Light'): buy('Lighting & fans', 'Study ceiling light', 'ceil_light')
     buy('Soft furnishing & decor', 'Day + night curtains', 'curtain', len([n for n in shown if n.startswith('Curtains_')]))
     buy('Soft furnishing & decor', 'Wall art', 'art', 4 if has('Living_Wall_Art_Marble_Diptych') or not has('TV_65_inch') else 2)

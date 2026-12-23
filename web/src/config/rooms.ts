@@ -11,6 +11,7 @@ export const ROOMS: [string, RegExp][] = [
   ['Dining & dry pantry', /^(Dining|Dry pantry)/],
   ['Kitchen', /kitchen/i],
   ['Foyer & household shelter', /^(Foyer|Household shelter)/],
+  ['Corridor & lift lobby', /^Corridor/],
   ['Bedroom 3', /^Bedroom 3/],
   ['Bedroom 2 (kids)', /^Bedroom 2/],
   ['Master bedroom', /^(Master|Night – master)/],
@@ -24,7 +25,7 @@ export function roomOf(name: string): string {
   return 'Other';
 }
 
-const AREA_PREFIX = /^(Living|Lounge|Study nook|Study room|Study|Dining|Foyer|Master|Bedroom [23]|Open kitchen|Closed kitchen|Kitchen|Hall|Entrance screen|Night|Compare \d) – /;
+const AREA_PREFIX = /^(Living|Lounge|Study nook|Study room|Study|Dining|Foyer|Corridor|Master|Bedroom [23]|Open kitchen|Closed kitchen|Kitchen|Hall|Entrance screen|Night|Compare \d) – /;
 
 /** "Living – TV wall" -> "TV wall" (the room is already shown as the group / heading). */
 export function shortName(name: string): string {

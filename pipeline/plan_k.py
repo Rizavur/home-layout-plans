@@ -109,7 +109,7 @@ def petal(c, it, cx, cy, cz, a, b, rot, amp, dish):
 
 def oak_chair(c, it, cx, cy, back):
     """Dining chair of the reference: round tapered oak legs, the rear pair running up to a curved upholstered back pad."""
-    bd = {'-y': (0, -1), '+y': (0, 1)}[back]; px, py = -bd[1], bd[0]
+    bd = {'-y': (0, -1), '+y': (0, 1), '-x': (-1, 0), '+x': (1, 0)}[back]; px, py = -bd[1], bd[0]
     W = lambda s, f, z: (cx + px * s + bd[0] * f, cy + py * s + bd[1] * f, z)          # s sideways, f towards the back
     for s in (-1, 1):
         P.tube(it, [W(s * 212, -205, 0), W(s * 196, -188, 425)], 11, 'oakl', 12, 17)

@@ -99,6 +99,9 @@ def shoe_pair(c, it, cx, cy, z, toe, kind, ang=0.0):
             P.tube(it, [at(u, -hw, zs + h * 0.85), at(u, 0, zs + h + 2), at(u, hw, zs + h * 0.85)], 4, 'shoe_inner', 6)
 
 
+REED = ['oakl', 'oakl']      # timber of the reeded corner at the entrance: core, reeds (a plan sets its own)
+
+
 def foyer(c, corner='round'):
     B, PRZ, ARC, CYL, RRECT, cabinet = c.B, c.PRZ, c.ARC, c.CYL, c.RRECT, c.cabinet
     it = c.item('Foyer_Cabinet_Run_with_Display', 'Furniture')
@@ -114,6 +117,11 @@ def foyer(c, corner='round'):
         # Plan D: the hall run's rounded corner unit ends at y 6300; carry on with a plain tall door, flush and square
         cabinet(it, '+x', 6300, 6530, 2080, 230, 0, 2650, 1, WM, 100, [2100], None)
         B(it, 2078, 2082, 6296, 6300, 100, 2650, 'reveal')
+    elif corner == 'soft':
+        # Plans A and D: the run ends in one solid rounded corner, reeded in the plan's own timber
+        R = 150; pts = [(1850, 6530), (1850, 6300), (2068 - R, 6300)] + ARC(2068 - R, 6300 + R, R, -90, 0, 14)[1:] + [(2068, 6530)]
+        PRZ(it, P._offset(pts, -45), 0, 100, WM); PRZ(it, pts, 100, 2650, REED[0])
+        import refine as RF; RF.reeded(c, it, pts[1:], 100, 2650, REED[1], 11, 23.0)
     elif corner == 'niche':
         # straight end panel flush with the study wall, open niche for keys and daily items (Plan C)
         B(it, 1850, 2020, 6300, 6530, 0, 100, WM); B(it, 1850, 2080, 6300, 6530, 2560, 2650, WM)   # plinth set back 60 like the cabinets'
