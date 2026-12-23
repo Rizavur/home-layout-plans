@@ -56,7 +56,7 @@ NEW_MATS = {HANDLE_MAT: {'c': [52, 54, 57], 'a': 1.0, 'e': False}}
 
 
 GLASS_SETS = [(4940, 7240, 4, '+x'), (3990, 4939, 2, '-x')]     # open-kitchen bi-folds: run, panels, stacking end
-GLASS_SETS_BY_PLAN = {'j': ([(3990, 7399, 8, '-x')], 6750)}      # Plan J: one collapsible door folding into its pocket
+GLASS_SETS_BY_PLAN = {}
 GLASS_YC, GLASS_FOLD = 6750, math.radians(86)
 
 
@@ -159,11 +159,33 @@ def _curtains(d, out):
     return keep
 
 
+def _pocket_glass(d, out):
+    """Plan J: a telescopic sliding door. Each leaf runs on its own rail and slides east into the pocket behind the flush
+    panel; one opening, 'Kitchen glass'."""
+    import plan_j
+    leaves = plan_j.pocket_leaves(); w = leaves[0][1] - leaves[0][0]
+    root = len(d['doors']); keep = []
+    for k, (x0, x1, yr) in enumerate(leaves):
+        e = {'name': 'Kitchen glass' if k == 0 else 'Kitchen glass panel', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [round(7839 - w - x0, 1), 0]}
+        if k == 0: e['layer'] = 'Kitchen_Open'
+        else: e['parent'] = root
+        d['doors'].append(e)
+    for ch in out:
+        if ch['layer'] != 'Kitchen_Glass_Closed_White': keep.append(ch); continue
+        a = _decode(ch); cy = (a[:, :, 2].min(1) + a[:, :, 2].max(1)) / 2.0
+        which = np.array([min(range(len(leaves)), key=lambda k: abs(leaves[k][2] - y)) for y in cy])
+        for k in range(len(leaves)):
+            m = which == k
+            if m.any(): keep.append(dict(ch, b64=_encode(a[m]), n=int(m.sum() * 3), door=root + k))
+    return keep
+
+
 def _kitchen_glass(d, out, key=None):
     """Split the closed bi-fold glass into its panels and hang them as folding chains: each set folds into the kitchen
     and stacks at one end. One opening, 'Kitchen glass'; each tint has its own chain (a pivot sits in one layer)."""
     lays = [l for l in ('Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Closed_White') if any(ch['layer'] == l for ch in out)]
     if not lays: return out
+    if key == 'j': return _pocket_glass(d, out)
     root = None; keep = []
     panels = {}
     for lay in lays:

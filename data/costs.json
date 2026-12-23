@@ -10233,10 +10233,10 @@
     {
      "cat": "Kitchen & yard",
      "item": "Tall larder with microwave by the yard door",
-     "qty": 2.8,
+     "qty": 2.3,
      "unit": "ft",
      "rate": 270,
-     "amount": 756,
+     "amount": 621,
      "source": "Full-height casement cabinet at the wardrobe rate, Q2 #12 (Q2 tall shoe/kitchen $337/ft)",
      "note": ""
     },
@@ -10382,7 +10382,7 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Kitchen collapsible bi-fold pocket door, white opaque glass",
+     "item": "Kitchen telescopic sliding pocket door, 6 leaves, white opaque glass (slide-and-fold quote as a stand-in)",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -10443,17 +10443,17 @@
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (31 m + 28 m)",
-     "qty": 58.5,
+     "qty": 58.6,
      "unit": "m",
      "rate": 12,
-     "amount": 702,
+     "amount": 703,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 58.5,
+     "qty": 58.6,
      "unit": "m",
      "rate": 9,
      "amount": 527,
@@ -10918,7 +10918,7 @@
      "note": ""
     }
    ],
-   "reno_total": 73911,
+   "reno_total": 73777,
    "optional_total": 10417,
    "furn_total": 29033
   }
@@ -10997,11 +10997,11 @@
    "optional": 10417
   },
   "j": {
-   "reno": 73911,
+   "reno": 73777,
    "items": 29033,
    "appliances": 8091,
    "furniture": 20942,
-   "total": 102944,
+   "total": 102810,
    "optional": 10417
   }
  }

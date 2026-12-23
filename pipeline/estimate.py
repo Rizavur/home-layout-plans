@@ -271,7 +271,7 @@ def estimate(key):
     add('Doors & windows', 'Bathroom doors', 'toilet_door', 2)
     kglass = any('Kitchen' in n and 'Glass' in n for n in by)
     if not open_k or kglass:                                   # an open kitchen with no glass (Plan J) needs no door
-        add('Doors & windows', ('Kitchen collapsible bi-fold pocket door, white opaque glass' if not counter else 'Kitchen bi-fold glass, black or white opaque (open kitchen)') if open_k else 'Kitchen sliding pocket door (closed kitchen)', 'kitchen_bifold' if open_k else 'kitchen_slide')
+        add('Doors & windows', ('Kitchen telescopic sliding pocket door, 6 leaves, white opaque glass (slide-and-fold quote as a stand-in)' if not counter else 'Kitchen bi-fold glass, black or white opaque (open kitchen)') if open_k else 'Kitchen sliding pocket door (closed kitchen)', 'kitchen_bifold' if open_k else 'kitchen_slide')
     sd = 2 if 'Study_Sliding_Doors_Fluted_Glass' in by or 'Study_Sliding_Doors_Black_Glass' in by else 1 if 'Study_Sliding_Door_Fluted_Glass' in by else 0
     if sd: add('Doors & windows', 'Study sliding door, black opaque glass' if 'Study_Sliding_Doors_Black_Glass' in by else 'Study sliding door, fluted glass', 'glass_slide', sd)
     add('Doors & windows', 'Sliding door to yard (no bottom track)', 'yard_door')
