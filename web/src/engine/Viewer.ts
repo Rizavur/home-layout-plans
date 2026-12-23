@@ -24,8 +24,16 @@ const DAY_BG = 0xeae6df, NIGHT_BG = 0x14120f;
 const CEILING_HEIGHT = 2600;     // camera above this = looking from above (plan views)
 const MOBILE = Math.min(window.innerWidth, window.innerHeight) < 700 || /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
 // warm point lights switched on for the night mood: [x, y(plan), z]
-const NIGHT_LIGHT_SPOTS: [number, number, number][] = [[3200, 2900, 2300], [1150, 5100, 2300], [6150, 5600, 2300], [12900, 2600, 2300], [10000, 1800, 2300],
-  [7000, 1500, 2300], [5900, 8000, 2300], [2700, 7400, 2300], [9900, 6000, 2300], [12000, 6000, 2300]];
+const NIGHT_LIGHT_SPOTS: [number, number, number][] = [[3000, 2900, 1900], [1500, 5100, 1900], [4300, 5000, 1900], [6900, 5700, 1900], [12900, 2400, 1900], [10000, 1900, 1900],
+  [7100, 1900, 1900], [5900, 8100, 1900], [2800, 7300, 1900], [9700, 5950, 1900], [12000, 5950, 1900], [9200, 4450, 1900], [8600, 8100, 1900]];
+/** Night room light: the scene is in millimetres, so with decay 1 the light on a surface d mm away is intensity / d. */
+const NIGHT_ROOM = 1150, NIGHT_SOFT = 0.5;
+// the night room lights stand in for many downlights, so they give soft light only: no glint of a bulb on tiles, glass or the TV
+{
+  const c = THREE.ShaderChunk as unknown as Record<string, string>, k = 'lights_fragment_begin', at = 'PointLight pointLight;', end = '#if ( NUM_SPOT_LIGHTS > 0 )';
+  if (c[k].includes(at) && c[k].includes(end)) c[k] = c[k].replace(at, at + '\n\tvec3 noGlint = reflectedLight.directSpecular;')
+    .replace(end, '#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )\n\treflectedLight.directSpecular = noGlint;\n#endif\n' + end);
+}
 
 /**
  * Soft light of a bright room, as an equirectangular map: warm white above, brighter band at window height,
@@ -282,7 +290,7 @@ export class Viewer {
     this.fill = new THREE.DirectionalLight(0xdfe8ff, 0.25); this.fill.position.set(9000, 6000, 12000); scene.add(this.fill);
     this.amb = new THREE.AmbientLight(0xffffff, 0.12); scene.add(this.amb);
     this.nightLights = NIGHT_LIGHT_SPOTS.map(([x, z, y]) => {
-      const L = new THREE.PointLight(0xffc27a, 0, 5200, 1.2); L.position.set(x, y, z); L.visible = false; scene.add(L); return L;
+      const L = new THREE.PointLight(0xffe6cc, 0, 4600, 1); L.position.set(x, y, z); L.visible = false; scene.add(L); return L;
     });
     this.outdoors = new Outdoors(); scene.add(this.outdoors.group);
     this.outdoors.loadRealSky().then((ok) => { if (ok && this.outdoors.group.visible && !this.opts.night) { this.scene.background = this.outdoors.sky(false); this.dirty = true; } });
@@ -814,10 +822,14 @@ export class Viewer {
 			// probes beside a window see the sky straight on and over-light the wall next to it: roll the highlights off
 			float prbL = dot( prbI, vec3( 0.2126, 0.7152, 0.0722 ) );
 			if ( prbL > 3.0 ) { float prbC = 3.0 + ( prbL - 3.0 ) / ( 1.0 + ( prbL - 3.0 ) / 2.0 ); prbI *= prbC / prbL; }
+			// a corner no daylight reaches (an enclosed study) has its lamps on: shadows settle at a dim room light, not black
+			float prbD = dot( prbI, vec3( 0.2126, 0.7152, 0.0722 ) ); prbI += vec3( 1.0, 0.97, 0.93 ) * ( sqrt( prbD * prbD + 0.45 ) - prbD );
 			// outer face of the kitchen wall: the nearest probes sit inside its cabinets and would paint it black
 			if ( wn.z > 0.7 && vPrbW.z > 9320.0 ) prbI = max( prbI, vec3( 2.4 ) );
 			// outside of the main door wall and the side of the kitchen beside it: daylight (the probes there carry the foyer's light)
 			if ( ( wn.z > 0.7 && vPrbW.z > 8300.0 && vPrbW.x < 3800.0 ) || ( wn.x < -0.7 && vPrbW.z > 8600.0 && vPrbW.x < 4000.0 ) ) prbI = max( prbI, vec3( 2.4 ) );
+			// outside of the bathrooms, the yard's parapet and the ensuite end
+			if ( ( wn.z > 0.7 && ( ( vPrbW.x > 9500.0 && vPrbW.z > 6880.0 ) || ( vPrbW.x > 13450.0 && vPrbW.z > 5080.0 ) ) ) || ( wn.x > 0.7 && ( ( vPrbW.x > 9380.0 && vPrbW.x < 10400.0 && vPrbW.z > 6880.0 ) || ( vPrbW.x > 13450.0 && vPrbW.z > 5000.0 ) ) ) ) prbI = max( prbI, vec3( 2.4 ) );
 			irradiance = irradiance * (1.0 - uBake) + prbI * uBake;
 		}`).replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
       sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform vec3 uPrbO, uPrbStep, uPrbN;\nuniform float uPrbEmax;\n'
@@ -842,7 +854,8 @@ export class Viewer {
           'irradiance *= 1.0 - uBake;\n\t\tvec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.rgb * uLmEmax * uLmGain * uBake;'
             // walls right beside a window bake far brighter than the room around them and burn out to flat white:
             // above a knee the baked light is rolled off softly (hue kept), the way a camera's highlights shoulder
-            + '\n\t\t{ float lmL = dot( lightMapIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ); if ( lmL > 3.5 ) { float lmC = 3.5 + ( lmL - 3.5 ) / ( 1.0 + ( lmL - 3.5 ) / 2.5 ); lightMapIrradiance *= lmC / lmL; } }')
+            + '\n\t\t{ float lmL = dot( lightMapIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ); if ( lmL > 3.5 ) { float lmC = 3.5 + ( lmL - 3.5 ) / ( 1.0 + ( lmL - 3.5 ) / 2.5 ); lightMapIrradiance *= lmC / lmL; } '
+            + 'float lmD = dot( lightMapIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ); lightMapIrradiance += uBake * vec3( 1.0, 0.97, 0.93 ) * ( sqrt( lmD * lmD + 0.45 ) - lmD ); }')
         .replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - uBake );');
       sh.fragmentShader = 'uniform float uBake;\nuniform float uLmGain;\nuniform float uLmEmax;\n' + sh.fragmentShader.replace('#include <lights_fragment_maps>', maps);
       if (floor) this._floorReflect(sh);
@@ -1042,14 +1055,16 @@ export class Viewer {
     this.scene.fog = outside ? new THREE.Fog(n ? 0x0b0c10 : 0xdfe6ee, 90000, 1800000) : null;
     this.scene.environment = hq ? this.envTex : null;
     // realistic mode lights the rooms mostly with the soft environment (like daylight bouncing around a room)
-    this.hemi.intensity = n ? 0.04 : hq ? 0.25 : 1.1;
+    this.hemi.intensity = n ? NIGHT_SOFT : hq ? 0.25 : 1.1;
+    this.hemi.color.set(n ? 0xffecd8 : 0xfff6ea); this.hemi.groundColor.set(n ? 0xd6bfa4 : 0xa89a86);
     this.sun.intensity = n ? 0 : hq ? 3.0 : 1.4; this.sun.castShadow = hq;
-    this.fill.intensity = n ? 0.02 : hq ? 0.12 : 0.25;
+    this.fill.intensity = hq ? 0 : n ? 0.02 : 0.25;            // it has no shadows: it shone through the kitchen wall as a bluish glint on floors and steel
     this.amb.intensity = n ? 0.04 : hq ? 0.0 : 0.3;
-    for (const L of this.nightLights) { L.intensity = n ? 0.9 : 0; L.visible = n; }
-    for (const m of Object.values(this.materials)) m.envMapIntensity = n ? 0.08 : 1.05;
+    for (const L of this.nightLights) { L.intensity = n ? NIGHT_ROOM : 0; L.visible = n; }
+    for (const m of Object.values(this.materials)) m.envMapIntensity = n ? ((m as THREE.MeshStandardMaterial).metalness > 0.5 ? 0.65 : 0.3) : 1.05;     // steel is lit by what it reflects
     this.bakeU.uBake.value = n ? 0 : 1;          // night: the lightmap is daylight
-    for (const m of this.emissive) m.emissiveIntensity = n ? 2.4 : 0.22;   // by day the strips read as a soft line, not a glare
+    for (const k in this.materials) if (/Curtain_Sheer|Blind_Light/.test(k)) for (const m of [this.materials[k]].flat() as THREE.MeshStandardMaterial[]) if (m.emissive) m.emissiveIntensity = n ? 0.04 : 0.34;      // sheers glow with daylight behind them
+    for (const m of this.emissive) m.emissiveIntensity = n ? (/Onyx|Halo|Paper/.test(m.name) ? 0.55 : /Wash|Diffuser/.test(m.name) ? 1.1 : 2.4) : 0.22;   // by day the strips read as a soft line, not a glare
     this.renderer.toneMappingExposure = n ? 1.25 : 1.0;
     this.renderer.shadowMap.needsUpdate = true;
     this._buildLabels();

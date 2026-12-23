@@ -23,7 +23,7 @@ LEAVES = [
 TARGET = {'hinged': math.radians(90), 'bifold': math.radians(88)}
 
 # Openable windows: every casement opens out by 70° and every top-row pane is top-hung and tilts out 30°, as in
-# the show flat; only the frosted bottom row of the living-room windows is fixed.
+# the show flat; only the bottom row of the living-room windows is fixed (clear glass, as in the tour).
 # (room, pane box x0, x1, y0, y1, z0, z1, hinge side, outward side, has its own sash frame in the model)
 #   south windows and the middle yard panes: the glass sits straight in the fixed frame, so each opening pane gets a
 #   slim sash frame and a handle here; the outer yard casements, the kitchen side lights and the bathroom windows
@@ -78,6 +78,13 @@ def _lever(xf, s, yc, z):
 
 
 YD_Y0, YD_Y1, YD_Z0, YD_Z1, YD_FOLD = 7679, 8524, 10, 2240, math.radians(86)
+
+
+def true_windows(d):
+    """HDB's windows as in the virtual tour: every living-room pane is clear, the frames are near-black powder coat."""
+    for ch in d['chunks']:
+        if ch['layer'] == 'Windows' and ch['mat'] == 'Glass_Frosted': ch['mat'] = 'Glass'
+    if 'Window_Frame_Powder_Coat_Grey' in d['mats']: d['mats']['Window_Frame_Powder_Coat_Grey']['c'] = [66, 66, 69]
 
 
 def _show_flat(d):
@@ -456,6 +463,7 @@ def apply(key, verbose=True):
             arr = np.concatenate(arrs)
             out.append({'layer': 'Doors', 'v': 0, 'mat': mat, 'n': int(len(arr) * 3), 'b64': _encode(arr), 'door': k})
     for dd in d['doors']: dd.setdefault('kind', 'door')
+    true_windows(dict(d, chunks=out))
     if key == '0':                                         # room doors and their frames are an HDB optional item: own layer
         for ch in out:
             if ch['layer'] == 'Doors' and (ch.get('door') is not None or ch['mat'].startswith('Door_')) and ch['mat'] != 'Door_Frame_White': ch['layer'] = 'Tour_Flat_Doors'

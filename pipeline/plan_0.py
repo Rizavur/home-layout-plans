@@ -103,8 +103,7 @@ NO_CEIL_VARIANTS = True
 # finishes of the show flat, by shell material name
 FLOOR_MATS = {'Floor_Homogeneous_Cream_600x600': ('Floor_Cement_Bare', 194, 191, 185, 255),
               'Floor_Kitchen_Tile_600x600': ('Floor_Kitchen_Tile_Grey_600x600', 168, 165, 159, 255),
-              'Main_Door_Woodgrain_Greige_Laminate': ('Main_Door_Oak_Grey_Brown', 152, 144, 134, 255), 'Door_Matt_Greige_Lacquer': ('Door_Oak_Grey_Brown', 186, 176, 164, 255),
-              'Window_Frame_Powder_Coat_Grey': ('Window_Frame_Powder_Coat_Grey', 74, 74, 76, 255)}
+              'Main_Door_Woodgrain_Greige_Laminate': ('Main_Door_Oak_Grey_Brown', 152, 144, 134, 255), 'Door_Matt_Greige_Lacquer': ('Door_Oak_Grey_Brown', 186, 176, 164, 255)}
 INFO = ("Plan 0. The bare unit as handed over without HDB's optional floor finishes, internal doors and sanitary fittings: cement floors in the living area and bedrooms, "
         "open doorways to the bedrooms and bathrooms, and capped water points where the basins and showers will go. The kitchen, service yard, bathrooms and shelter are tiled, the kitchen is open, "
         "and the yard is open with its pipes, tap, rail and drying rack. Matched to HDB's virtual tour of this flat type; switch 'HDB optional items' in the Design tab to see the tour flat's finishes.")

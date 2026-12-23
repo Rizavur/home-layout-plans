@@ -200,7 +200,7 @@ MATS = {'white': ('Joinery_White_Matt', 238, 236, 231, 255), 'oak': ('Light_Oak'
         'linen': ('Bed_Linen_White', 244, 243, 239, 255), 'duvet': ('Duvet_Warm_Grey', 200, 196, 188, 255), 'headb': ('Headboard_Fabric_Beige', 196, 184, 166, 255),
         'ceramic': ('Ceramic_White', 250, 250, 250, 255), 'ceramic2': ('Ceramic_Seat_White', 242, 242, 242, 255), 'mirror': ('Mirror', 205, 218, 224, 255),
         'quartz': ('Quartz_Top_White', 230, 229, 225, 255), 'glassblk': ('Hob_Black_Glass', 25, 25, 28, 255), 'appl': ('Appliance_White', 236, 236, 234, 255),
-        'silver': ('Fridge_Silver', 188, 190, 193, 255), 'screen': ('Screen_Black', 18, 18, 20, 255), 'curtain': ('Curtain_Light_Grey', 214, 212, 206, 255),
+        'silver': ('Fridge_Silver', 194, 191, 186, 255), 'screen': ('Screen_Black', 18, 18, 20, 255), 'curtain': ('Curtain_Light_Grey', 214, 212, 206, 255),
         'seat': ('Dining_Seat_Velvet_Taupe', 142, 126, 112, 255), 'chrome': ('Chrome', 200, 202, 206, 255), 'frame': ('Window_Frame_Powder_Coat_Grey', 118, 121, 125, 255),
         'glass': ('Glass', 175, 205, 218, 85), 'lightw': ('Light_Diffuser_Opal', 252, 252, 248, 255),
         'mortar_k': ('Mortar_Base_Kitchen_Tile', 214, 211, 205, 255), 'mortar_y': ('Mortar_Base_Yard_Tile', 206, 205, 201, 255),
