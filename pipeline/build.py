@@ -29,7 +29,7 @@ PLANS = [
  {'key': 'h', 'short': 'Plan H', 'title': 'Plan H – Drawn to the design rules', 'bullets': ['Every main walkway at least 900 mm', 'Dining for 6 by the shelter, 900 mm behind every chair', 'Sofa and loveseat 450 mm from the coffee table', 'Study room by the kitchen, bedroom 3 bed or desks']},
  {'key': 'i', 'short': 'Plan I', 'title': 'Plan I – Warm white minimalist', 'bullets': ['Warm white flush joinery with a rounded end', 'Plain TV wall with LED slots, long floating console', 'Cloud sofa, stone-and-walnut tables, lit curtain pocket', 'Coffee station with a lit niche by the dining table']},
  {'key': 'j', 'short': 'Plan J', 'title': 'Plan J – Soft greige curves', 'bullets': ['One greige laminate on every cabinet, seamless greige floor', 'Handleless storage wall with a deep rounded end', 'Open kitchen, flush sliding pocket door on rails under the beam', 'Cloud sofa, travertine tables, white shell dining chairs']},
- {'key': 'k', 'short': 'Plan K', 'title': 'Plan K – Latte arches', 'bullets': ['Marble, slat and brass TV wall on the bedroom 3 side', 'Lit fluted arch over a dry-pantry sideboard', 'Arched glass kitchen door and windows over a half wall', 'Tall entrance cabinets with a rounded corner niche']},
+ {'key': 'k', 'short': 'Plan K', 'title': 'Plan K – Latte arches', 'bullets': ['Marble, slat and brass TV wall on the bedroom 3 side', 'Lit fluted arch over a dry-pantry sideboard', 'Arched glass kitchen door, and arched windows that fold away over the counter', 'Tall entrance cabinets with a rounded corner niche']},
 ]
 
 # Interior themes: base themes plus the extra ones, in the order shown in the side panel.

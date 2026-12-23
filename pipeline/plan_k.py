@@ -67,6 +67,32 @@ def arch_bay(c, it, x0, x1, z0, z1, rail=None, fr=34, mu=20, y0=6737, y1=6773):
     return zs
 
 
+FOLD_X0, FOLD_X1, FOLD_N, FOLD_Y = 4950, 7830, 6, (6737, 6773)      # folding arched windows: run, leaves, faces (doors.py hangs them)
+
+
+def arch_fold_leaves(c, it, z0, z1, fr=30, ms=13):
+    """The three arches as six folding leaves: each arch is split at its centre bar, so every leaf carries half an arch
+    and is only 480 wide (folded, the stack stays over the 600 counter)."""
+    B = c.B; w = (FOLD_X1 - FOLD_X0) / float(FOLD_N); (y0, y1) = FOLD_Y
+    rx = w - fr; rz = min(rx, z1 - fr - z0 - 200); zs = z1 - fr - rz
+    for b in range(FOLD_N // 2):
+        xm = FOLD_X0 + (2 * b + 1) * w
+        for s in (-1, 1):
+            X = lambda u: xm + s * u                                                       # u from the centre bar outwards
+            def bx(u0, u1, ya, yb, za, zb, m): B(it, min(X(u0), X(u1)), max(X(u0), X(u1)), ya, yb, za, zb, m)
+            bx(1, ms, y0, y1, z0, z1, 'archw'); bx(w - fr, w - 1, y0, y1, z0, z1, 'archw')
+            bx(ms, w - fr, y0, y1, z0, z0 + fr, 'archw'); bx(ms, w - fr, y0, y1, z1 - fr, z1, 'archw')
+            bx(ms, w - fr, y0 + 4, y1 - 4, zs - 10, zs + 10, 'archw')
+            n = 18; arc = lambda r_, z_: [(ms + (r_ - ms) * math.cos(math.pi / 2 * k / n), zs + z_ * math.sin(math.pi / 2 * k / n)) for k in range(n + 1)]
+            a, o = arc(rx - 22, rz - 22), arc(rx, rz)
+            for k in range(n):
+                q = [a[k], o[k], o[k + 1], a[k + 1]]
+                if s < 0: q = q[::-1]
+                it['prisms'].append((3, ([(X(u), y0 + 4, z) for (u, z) in q], [(X(u), y1 - 4, z) for (u, z) in q]), 0, 0, 'archw'))
+            bx(ms, w - fr, 6751, 6759, z0 + fr, z1 - fr, 'archg')
+    for (ya, yb) in ((y0 - 9, y0), (y1, y1 + 9)): B(it, FOLD_X0 + 8, FOLD_X0 + 20, ya, yb, 1180, 1330, 'archw')      # slim pull on the leading leaf
+
+
 def petal(c, it, cx, cy, cz, a, b, rot, amp, dish):
     """Thin plaster petal: an oval sheet with a gentle double wave, 10 mm at the rim and thicker at the heart."""
     n = 40; R = []
@@ -154,8 +180,9 @@ def kitchen_front_k(c):
     B(it, 4940, 8050, 6694, 6702, 0, H, 'smokedd')
     B(it, 4940, 7840, 6680, 6808, H, H + 22, 'oaktab'); B(it, 7840, 8050, 6680, 6700, H, H + 22, 'oaktab')
     it = c.item('Kitchen_Arched_Glass_Windows_x3', 'Kitchen')
-    w = 2900 / 3.0
-    for k in range(3): arch_bay(c, it, 4940 + k * w, 4940 + (k + 1) * w, H + 22, 2254)
+    B(it, 4940, 7840, 6731, 6779, 2234, 2254, 'archw'); B(it, 4940, 7840, 6731, 6779, H + 22, H + 28, 'archw')      # head and sill tracks
+    B(it, 4940, 4949, 6737, 6773, H + 28, 2234, 'archw'); B(it, 7831, 7840, 6737, 6773, H + 28, 2234, 'archw')
+    it = c.item('Kitchen_Arched_Folding_Leaves_x6', 'Kitchen_Arch_Windows'); arch_fold_leaves(c, it, H + 32, 2230)
     it = c.item('Kitchen_Arched_Door_Frame', 'Kitchen')
     B(it, 3990, 4024, 6737, 6773, 0, 2254, 'archw'); B(it, 4906, 4940, 6737, 6773, 0, 2254, 'archw'); B(it, 4024, 4906, 6737, 6773, 2216, 2254, 'archw')
     it = c.item('Kitchen_Arched_Glass_Door', 'Kitchen_Arch_Door')
@@ -169,7 +196,7 @@ def kitchen_front_k(c):
     B(it, 7283, 7837, 7382, 7400, 150, 330, WM); B(it, 7283, 7837, 7382, 7400, 334, 866, 'appl'); B(it, 7315, 7690, 7400, 7402, 380, 820, 'glassblk')   # built-in microwave
     it = c.item('Sintered_Stone_Top_Partition_Counter', 'Kitchen'); B(it, 4948, 7840, 6808, 7420, 870, 900, 'sintered')
     it = c.item('Kitchen_Cup_and_Saucer', 'Decor')
-    P.lathe(it, 6300, 7150, 900, [(30, 0), (72, 8), (76, 12), (28, 10)], 'ceramic', 28); P.lathe(it, 6300, 7150, 910, [(24, 0), (38, 20), (43, 58), (39, 58), (32, 14)], 'ceramic', 24)
+    P.lathe(it, 6300, 7325, 900, [(30, 0), (72, 8), (76, 12), (28, 10)], 'ceramic', 28); P.lathe(it, 6300, 7325, 910, [(24, 0), (38, 20), (43, 58), (39, 58), (32, 14)], 'ceramic', 24)
     it = c.item('Kitchen_Linear_Ceiling_Light', 'Lighting'); B(it, 5100, 7300, 7990, 8080, 2596, 2650, 'lightw')
 
 
@@ -357,7 +384,7 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 0, 50, 'matf', 15, 2)        # last section, two layers
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
-    K.power_common(c, [('x', 5503, -1, 3000, 1300, True), ('x', 5503, -1, 2200, 1300), ('x', 288, 1, 1620, 300), ('x', 288, 1, 4300, 300), ('x', 8356, -1, 6620, 1000), ('x', 8550, -1, 3100, 650), ('y', 6808, 1, 5400, 1010)])
+    K.power_common(c, [('x', 5503, -1, 3000, 1300, True), ('x', 5503, -1, 2200, 1300), ('x', 288, 1, 1620, 300), ('x', 288, 1, 4300, 300), ('x', 8356, -1, 6620, 1000), ('x', 8550, -1, 3100, 650), ('x', 7836, -1, 7325, 1005)])
     K.trunking_common(c, [])
     J._post(c)
     c.MATS['blackout'] = (c.MATS['blackout'][0], 186, 173, 158, 255)
@@ -373,10 +400,12 @@ VIEWS = VC.HEAD + [
  ('Living – TV wall and dining, wide', (330, 5200, 1600), (6500, 4500, 1200), 88, ''),
  ('Living – sofa wall', (5250, 3500, 1450), (250, 3560, 1230), 80, ''),
  ('Living – TV wall straight on', (1500, 2750, 1300), (5550, 2750, 1200), 78, ''),
- ('Entrance and dining – corner niche and arched kitchen front', (2150, 3900, 1600), (4500, 7000, 1230), 76, ''),
+ ('Entrance and dining – corner niche and arched kitchen front', (2150, 3900, 1600), (4500, 7000, 1230), 76, '', '', {'d:Arched windows': False}),
  ('Dining – lit arch and petal pendants', (4500, 4900, 1500), (8400, 5750, 1200), 64, ''),
- ('Dining – arched windows and fluted half wall', (5300, 4100, 1550), (6300, 6700, 1150), 78, ''),
- ('Kitchen – arched windows from inside', (7450, 7850, 1600), (4000, 7450, 1200), 74, ''),
+ ('Dining – arched windows and fluted half wall', (5300, 4100, 1550), (6300, 6700, 1150), 78, '', '', {'d:Arched windows': False}),
+ ('Dining – arched windows folded open', (5300, 4100, 1550), (6300, 6700, 1150), 78, '', '', {'d:Arched windows': True}),
+ ('Kitchen – arched windows folded open, from inside', (4600, 8400, 1600), (7100, 6700, 1200), 78, '', '', {'d:Arched windows': True}),
+ ('Kitchen – arched windows from inside', (7450, 7850, 1600), (4000, 7450, 1200), 74, '', '', {'d:Arched windows': False}),
  ('Kitchen – hob wall and yard door', (4350, 7350, 1600), (7600, 8900, 1100), 80, ''),
  ('Foyer – tall cabinets and corner niche', (2350, 5900, 1550), (3600, 7300, 1200), 76, ''),
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, ''),
@@ -391,7 +420,7 @@ DIMS = [((9285, 6965), (9285, 8640), 'Helper mattress 700 × 1800'), ((5850, 140
         ((1330, 2850), (5458, 2850), 'Sofa → TV ≈ 4130'), ((4940, 6620), (7840, 6620), 'Arched windows 3 × 967')]
 INFO = ("Plan K – latte arches. The TV wall is on the bedroom 3 side: a pale marble panel floated between light lines, brass inlays, oak slats at the corridor end and a long louvred console. "
         "The sofa wall opposite has linen panels with brass lines and a fluted bay between light lines. The dining alcove has a lit arch of fluted smoked oak over a sideboard that serves as the dry pantry; "
-        "an oval cream table on an oak drum seats six under two plaster petal pendants. The kitchen front is an arched glass door in the existing doorway and three arched windows over a fluted half wall, with a counter behind. "
+        "an oval cream table on an oak drum seats six under two plaster petal pendants. The kitchen front is an arched glass door in the existing doorway and three arched windows over a fluted half wall, with a counter behind. The windows are six slim leaves that fold back over the counter and stack at the yard end, opening the kitchen to the dining table. "
         "Tall cabinets by the main door end in a rounded corner with an open oak niche. Beige marble-look 600 × 1200 tiles, warm beige walls. Bedroom 3 is the study and the helper's foldable mattress is in the yard, as in Plan D. "
         "Replacing the kitchen front wall with a half wall and glass must be confirmed with HDB / your ID. Power points and trunking are indicative.")
 # the shell's own surfaces in this plan's palette

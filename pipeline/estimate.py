@@ -286,7 +286,7 @@ def estimate(key):
     if has('Maid_Room_Concealed_Door_Fluted_Walnut'): add('Doors & windows', 'Maid room door (concealed in fluted wall)', 'bedroom_door', 1)
     add('Doors & windows', 'Bathroom doors', 'toilet_door', 2)
     if arched:
-        add('Doors & windows', 'Arched framed glass, 3 fixed panels (standard fixed-glass rate, arches will cost more)', 'fixed_glass', 3)
+        add('Doors & windows', 'Arched framed glass folding windows, 6 leaves over the half wall (slide-and-fold quote as a stand-in, arches will cost more)', 'kitchen_bifold')
         add('Doors & windows', 'Arched framed glass kitchen door (sliding-door quote as a stand-in)', 'kitchen_slide')
     kglass = not arched and any('Kitchen' in n and 'Glass' in n for n in by)
     if not arched and (not open_k or kglass):                                   # an open kitchen with no glass (Plan J) needs no door

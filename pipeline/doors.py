@@ -436,6 +436,22 @@ def apply(key, verbose=True):
         i = len(d['doors'])
         d['doors'].append({'name': 'Kitchen', 'kind': 'door', 'p': [4026, 6755], 'a': round(-math.radians(88), 4), 'layer': 'Kitchen_Arch_Door'})
         for ch in ad: ch['door'] = i
+    aw = [ch for ch in out if ch['layer'] == 'Kitchen_Arch_Windows']
+    if aw:                                                                    # and its arched windows: six leaves folding over the counter, stacked at the yard end
+        import plan_k as PK
+        w = (PK.FOLD_X1 - PK.FOLD_X0) / float(PK.FOLD_N); (yd, yk) = PK.FOLD_Y; root = len(d['doors'])
+        for k in range(PK.FOLD_N):                                            # pins sit on the faces that meet, so the leaves close flat on each other
+            e = {'name': 'Arched windows' if k == 0 else 'Arched window leaf', 'kind': 'door', 'p': [round(PK.FOLD_X1 - k * w, 1), yk if k % 2 == 0 else yd],
+                 'a': round(math.radians(88) * (1 if k % 2 == 0 else -1), 4)}
+            if k == 0: e['layer'] = 'Kitchen_Arch_Windows'
+            else: e['parent'] = root; e['link'] = root + k - 1
+            d['doors'].append(e)
+        out = [ch for ch in out if ch['layer'] != 'Kitchen_Arch_Windows']
+        for ch in aw:
+            a = _decode(ch); lf = np.clip(((PK.FOLD_X1 - a[:, :, 0].mean(1)) / w).astype(int), 0, PK.FOLD_N - 1)
+            for k in range(PK.FOLD_N):
+                m = lf == k
+                if m.any(): out.append(dict(ch, b64=_encode(a[m]), n=int(m.sum() * 3), door=root + k))
     kd = [ch for ch in out if ch['layer'] == 'Kitchen_Door_Closed']
     if kd:
         i = len(d['doors'])

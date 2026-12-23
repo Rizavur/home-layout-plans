@@ -11406,12 +11406,12 @@
     },
     {
      "cat": "Doors & windows",
-     "item": "Arched framed glass, 3 fixed panels (standard fixed-glass rate, arches will cost more)",
-     "qty": 3,
-     "unit": "panel",
-     "rate": 400,
-     "amount": 1200,
-     "source": "Q1 #29 aluminium-framed fixed glass",
+     "item": "Arched framed glass folding windows, 6 leaves over the half wall (slide-and-fold quote as a stand-in, arches will cost more)",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 2100,
+     "amount": 2100,
+     "source": "Q1 #27 slide & fold aluminium door + window at kitchen entrance",
      "note": ""
     },
     {
@@ -11961,7 +11961,7 @@
      "note": ""
     }
    ],
-   "reno_total": 80151,
+   "reno_total": 81051,
    "optional_total": 10417,
    "furn_total": 28112
   }
@@ -12048,11 +12048,11 @@
    "optional": 10417
   },
   "k": {
-   "reno": 80151,
+   "reno": 81051,
    "items": 28112,
    "appliances": 8091,
    "furniture": 20021,
-   "total": 108263,
+   "total": 109163,
    "optional": 10417
   }
  }
