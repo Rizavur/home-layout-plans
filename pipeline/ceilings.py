@@ -214,7 +214,9 @@ def flat_hall(c, key, **k):
     if key == 'b': return wall_light(c, slots=False, **k)
     x0 = WEST[key]; it = c.item('False_Ceiling_Living_and_Hall_Flat', 'False_Ceiling')
     drop(c, it, [pocket(x0, 5550), (_edge(key)[1:] + OUT[key], False)]); beam_glow(c, it, x0, 5550)
+    if key == 'g': _maid_room(c); it = c.item('False_Ceiling_Hall_Lights', 'False_Ceiling')          # as many items as the drawn design, so the rest of the flat still lines up
     c.downlights(it, pairs([(x0 + 900, 2000, 'x'), (4700, 2000, 'x'), (x0 + 900, 3900, 'x'), (4700, 3800, 'x'), (3000, 4900, 'x'), (4500, 5500, 'y'), (4200, 6400, 'x')]), Z0)
+    if key == 'g': _study_g(c)
 
 
 def one_curve(c):
@@ -264,13 +266,21 @@ def light_lines(c):
     c.downlights(it, pairs([(2400, 4750, 'x'), (3700, 4750, 'x'), (2400, 5950, 'x'), (4100, 6400, 'x')]), Z0)
 
 
+def _maid_room(c):
+    it = c.item('False_Ceiling_Maid_Room', 'False_Ceiling'); drop(c, it, [pocket(290, 1980), ([(1980, 4300), (290, 4300)], False)]); beam_glow(c, it, 290, 1980); c.downlights(it, pairs([(1130, 2100, 'x'), (1130, 3900, 'x')]), Z0)
+
+
+def _study_g(c):
+    it = c.item('False_Ceiling_Study', 'False_Ceiling'); drop(c, it, [([(290, 4400), (1980, 4400), (1980, 6300), (290, 6300)], False)]); c.downlights(it, pairs([(700, 4750, 'x'), (1550, 4750, 'x'), (1130, 5950, 'x')]), Z0)
+
+
 def floating_panel(c):
     """Plan G: the slab stays as it is and one rounded panel floats under it, lit from behind its edge."""
     it = c.item('False_Ceiling_Floating_Panel', 'False_Ceiling'); panel(c, it, c.RRECT(2560, 5090, 1900, 3960, 260, 10)); c.downlights(it, pairs([(2880, 2200, 'x'), (4770, 2200, 'x'), (2880, 3680, 'x'), (4770, 3680, 'x')]), Z0)
-    it = c.item('False_Ceiling_Maid_Room', 'False_Ceiling'); drop(c, it, [pocket(290, 1980), ([(1980, 4300), (290, 4300)], False)]); beam_glow(c, it, 290, 1980); c.downlights(it, pairs([(1130, 2100, 'x'), (1130, 3900, 'x')]), Z0)
+    _maid_room(c)
     it = c.item('False_Ceiling_Hall_Flat', 'False_Ceiling'); e = [(5290, 4400), (5290, 4950), (5550, 4950), (5550, 6700), (3740, 6700), (3740, 6300), (2080, 6300)]
     drop(c, it, [([(2080, 4400), (5290, 4400)], True), (e[1:], False)], reach=380); c.downlights(it, pairs([(2900, 4750, 'x'), (2900, 5900, 'x'), (4500, 5500, 'y'), (4200, 6400, 'x')]), Z0)
-    it = c.item('False_Ceiling_Study', 'False_Ceiling'); drop(c, it, [([(290, 4400), (1980, 4400), (1980, 6300), (290, 6300)], False)]); c.downlights(it, pairs([(700, 4750, 'x'), (1550, 4750, 'x'), (1130, 5950, 'x')]), Z0)
+    _study_g(c)
 
 
 def one_dish(c, cx=1700, cy=4950, r=880):
