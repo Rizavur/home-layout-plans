@@ -491,7 +491,9 @@ import appliances as A
 
 def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     """stack=True: washer and dryer stacked in the south-east yard corner, freeing the space under the north yard counter.
-    The stack, its wall cabinet and the drying rack go on stack_lay (Plan D offers yard_laundry_split as the other way)."""
+    The stack, its wall cabinet and the drying rack go on stack_lay (Plan D offers yard_laundry_split as the other way).
+    stack=False: dryer under the counter, washer by the pipes, on the layer Yard_Laundry_Split. In every plan the default is
+    yard_laundry_north: stacked by the yard door."""
     B, V, cabinet, krun, CYL, CYLY, PRZ, RRECT = c.B, c.V, c.cabinet, c.krun, c.CYL, c.CYLY, c.PRZ, c.RRECT
     it = c.item('Kitchen_Base_Hob_Oven_Sink_Dishwasher', 'Kitchen')
     # work order fridge - hob - prep - sink: the hob sits one module in from the fridge landing, ~880 mm of worktop to the sink
@@ -532,19 +534,20 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
             B(it, 8660, 9260, 8690, 9290, z0, z1, 'appl'); P.front_loader(c, it, 8660, 9260, 8690, -1, z0, z1)
         B(it, 8650, 9270, 8680, 9290, 850, 880, 'steel')                                   # stacking kit with pull-out shelf
     else:
+        stack_lay = 'Yard_Laundry_Split'
         for (nm, y0, y1, fy, s) in (('Dryer', 6960, 7560, 7560, 1), ('Washing_Machine', 8690, 9290, 8690, -1)):
-            it = c.item(nm, 'Kitchen'); B(it, 8660, 9260, y0, y1, 0, 850, 'appl'); P.front_loader(c, it, 8660, 9260, fy, s, 0, 850)
+            it = c.item(nm, stack_lay); B(it, 8660, 9260, y0, y1, 0, 850, 'appl'); P.front_loader(c, it, 8660, 9260, fy, s, 0, 850)
     it = c.item('Yard_Pipe_Boxup', 'Kitchen'); B(it, 7940, 8630, 8650, 9300, 0, 2650, 'white')
-    it = c.item('Yard_Cabinets_and_Tabletops', 'Yard_North_Counter' if stack else 'Kitchen')      # own layer: yard_laundry_north replaces it
+    it = c.item('Yard_Cabinets_and_Tabletops', 'Yard_North_Counter' if stack else stack_lay)      # own layer: yard_laundry_north replaces it
     # stack=True: the base cabinet is narrowed so the open space under the counter is 820 wide – the helper's mattress feet go in there at night
     cabinet(c.item('Yard_Base_Cabinet', stack_lay) if stack else it, '+y', 7940, 8450 if stack else 8640, 7560, 610, 0, 870, 1, 'white', 150, None, 'bar', base='mortar_y')
     B(it, 7940, 9290, 6950, 7580, 870, 900, 'quartz')
     if not stack: B(it, 8640, 9290, 8670, 9300, 870, 900, 'quartz')
     # no wall cabinet over the yard counter: the drying rack runs the length of the window and needs the room to come down
-    it = c.item('Yard_Wall_Cabinet_over_Washer', stack_lay if stack else 'Kitchen')
+    it = c.item('Yard_Wall_Cabinet_over_Washer', stack_lay)
     cabinet(it, '-y', 8640, 9290, 8950, 350, 1800 if stack else 1500, 2650, 1, 'white', 0, [2250], 'bar')
     # the rack keeps 150 mm off the north wall and short of the wall cabinet / stacked washer-dryer
-    drying_rack(c, stack_lay if stack else 'Kitchen', 7100, 8540 if stack else 8800, 'north')
+    drying_rack(c, stack_lay, 7100, 8540 if stack else 8800, 'north')
 
 
 def yard_laundry_split(c, lay='Yard_Laundry_Split'):
@@ -574,18 +577,19 @@ def yard_laundry_split(c, lay='Yard_Laundry_Split'):
         B(it, x0, x1, y0, y0 + 18, 15, 842, 'white')
         if lay2 == 'Yard_Bay_Door_B': B(it, x1 - 60, x1 - 40, y0 + 18, y0 + 20, 300, 560, 'charcoal')   # finger pull
 
-def yard_laundry_north(c, lay='Yard_Laundry_North'):
+def yard_laundry_north(c, lay='Yard_Laundry_North', bed=True):
     """Washer and dryer stacked on the side of the yard away from the pipes: north wall, right beside the yard door. The
     window end keeps its light and air: a short counter there with the helper's mattress under it, and the gas water heater
     above it by the window. The pipes are 1.7 m away, so the washer's supply and drain run in a slim cover along the foot of
-    the parapet and of the north wall. A table top by the pipes, open underneath: the bed needs that floor."""
+    the parapet and of the north wall. A table top by the pipes, open underneath: the bed needs that floor.
+    bed=False (no helper's mattress in the yard): a base cabinet under the short counter, a laundry basket under the table top."""
     B = c.B
     it = c.item('Washer_and_Dryer_Stacked_by_Yard_Door', lay)
     for (z0, z1) in ((0, 850), (880, 1730)):
         B(it, 7955, 8555, 6960, 7560, z0, z1, 'appl'); P.front_loader(c, it, 7955, 8555, 7560, 1, z0, z1)
     B(it, 7950, 8560, 6960, 7570, 850, 880, 'steel')
     it = c.item('Yard_Top_Cabinet_over_Stack', lay); c.cabinet(it, '+y', 7940, 8578, 7300, 350, 1800, 2650, 1, 'white', 0, [2250], 'bar')
-    it = c.item('Yard_Short_Counter_over_Mattress_Bay', lay)
+    it = c.item('Yard_Short_Counter_over_Mattress_Bay' if bed else 'Yard_Short_Counter', lay)
     B(it, 8560, 9290, 6950, 7580, 870, 900, 'quartz'); B(it, 8560, 8578, 6950, 7560, 0, 870, 'white')
     water_heaters(c, 8934, '_North')
     it = c.item('Washer_Supply_and_Drain_Cover_along_Parapet', lay)
@@ -595,6 +599,11 @@ def yard_laundry_north(c, lay='Yard_Laundry_North'):
     B(it, 8630, 9290, 8700, 9300, 870, 900, 'quartz')
     for bx in ((8630, 8650, 8720, 9300), (9270, 9290, 8720, 9300), (8650, 9270, 9280, 9300)): B(it, *bx, 830, 870, 'white')
     drying_rack(c, lay, 7450, 9120, 'south')
+    if not bed:
+        it = c.item('Yard_Base_Cabinet_under_Short_Counter', lay); c.cabinet(it, '+y', 8578, 9262, 7560, 585, 0, 870, 2, 'white', 150, None, 'bar', base='mortar_y')
+        B(it, 9262, 9290, 6975, 7542, 130, 870, 'white')                                                    # filler above the pipe cover
+        A.laundry_basket(c, c.item('Yard_Laundry_Basket', lay), 8950, 9000)
+        return
     x0, x1 = 8584, 9258
     it = c.item('Yard_Foldable_Mattress_Folded_under_Short_Counter', 'Yard_Mattress_Day_North')
     for k in range(4): P.soft_slab(c, it, c.RRECT(x0, x1, 7010, 7460, 25, 3), k * 50, k * 50 + 49, 'matf', 15, 2)

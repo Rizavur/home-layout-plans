@@ -340,3 +340,11 @@ def water_dispenser(c, it, ex, ey, z):
     P.soft_slab(c, it, c.RRECT(ex + 60, ex + 370, ey - 115, ey + 115, 45, 6), z, z + 390, 'white', 12, 3)
     c.B(it, ex, ex + 70, ey - 95, ey + 95, z, z + 16, 'white')
     P.tube(it, [(ex + 65, ey, z + 305), (ex + 25, ey, z + 305), (ex + 25, ey, z + 260)], 13, 'machine', 12)
+
+
+def laundry_basket(c, it, x, y):
+    """Round woven laundry basket, 400 across and 520 high, with a towel over the rim."""
+    P.lathe(it, x, y, 0, [(168, 0), (176, 10), (196, 500), (200, 520), (186, 520), (182, 500), (164, 60), (0, 60)], 'linen2', 40)
+    for z in (90, 180, 270, 360, 450): P.lathe(it, x, y, z, [(178 + z * 0.036, 0), (182 + z * 0.036, 6), (178 + z * 0.036, 12)], 'linen2', 40)
+    P.soft_slab(c, it, c.RRECT(x - 120, x + 120, y - 120, y + 120, 90, 6), 420, 515, 'towel', 40, 4)
+    P.soft_slab(c, it, c.RRECT(x - 90, x + 130, y - 60, y + 110, 70, 6), 510, 560, 'towel2', 24, 4)

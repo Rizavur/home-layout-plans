@@ -22,6 +22,7 @@ R = {
     'kerb_washer':    (300, 'lump', 'Q2 #29d (Q1 #5 $400)'),
     'close_window':   (450, 'lump', 'estimate per window: remove the frame, brick in, plaster, tile/paint both sides'),
     'bay_slide':      (380, 'lump', 'estimate: two laminate panels on a top track'),
+    'washer_run':     (300, 'lump', 'estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover'),
     'dryer_point':    (200, 'lump', 'estimate: 13 A socket + condensate hose to the floor trap'),
     'remove_yard':    (500, 'lump', 'Q1 #6 (Lakeside scope)'),
     'cb_wall':        (950, 'lump', 'Q1 #7 (Lakeside scope)'),
@@ -187,7 +188,8 @@ def estimate(key):
         add('Carpentry – bedrooms', 'Bedroom 2 wardrobe, full height', 'wardrobe', L(by['Bedroom2_Wardrobe']))
         add('Carpentry – bedrooms', 'Bedroom 3 wardrobe, straight, full height', 'wardrobe', L(by['Bedroom3_Wardrobe']))
         add('Carpentry – bedrooms', 'Master headboard wall: reeded lower panel with a ledge, 3.1 m', 'half', L(by['Master_Headboard_Wall_Reeded_with_Ledge']))
-        add('Carpentry – bedrooms', 'Master dressing table, floating, with drawer', 'top', 1200 / FT)
+        if has('Master_Dressing_Table_by_Window'): add('Carpentry – bedrooms', 'Master dressing table, floating, with drawer', 'top', 1200 / FT)
+        else: add('Carpentry – bedrooms', 'Master tall cabinet by the window, full height', 'wardrobe', L(by['Master_Tall_Cabinet_by_Window']))
         if has('Bedroom3_Study_Open_Shelves'): add('Carpentry – bedrooms', 'Bedroom 3 study: three open shelves', 'top', 1580 / FT)
     else:
         mw = L(by['Master_Wardrobe']) + L(by['Master_Tall_Cabinet'])
@@ -284,10 +286,17 @@ def estimate(key):
     if 'Dryer_under_Yard_Counter' in by: add('Kitchen & yard', 'Yard: counter top over the dryer and the mattress bay', 'kitchen_tb', 1.5)
     if 'Yard_Table_Top_over_Washer' in by: add('Kitchen & yard', 'Yard: table top over the washer', 'kitchen_tb', 0.5)
     if 'Yard_Top_Cabinet_over_Washer' in by: add('Kitchen & yard', 'Yard: top cabinet over the washer', 'kitchen_tb', 1.0)
-    if 'Mattress_Bay_Sliding_Panel' in by: add('Kitchen & yard', 'Yard: sliding panels closing the mattress bay', 'bay_slide')
+    north = 'Washer_and_Dryer_Stacked_by_Yard_Door' in by            # the default in every plan
+    if north:
+        add('Kitchen & yard', 'Yard: washer supply and drain to the yard door, covered', 'washer_run')
+        add('Kitchen & yard', 'Yard: top cabinet over the stacked washer and dryer', 'top', L(by['Yard_Top_Cabinet_over_Stack']))
+        if has('Yard_Base_Cabinet_under_Short_Counter'): add('Kitchen & yard', 'Yard: base cabinet under the short counter', 'half', L(by['Yard_Base_Cabinet_under_Short_Counter']))
+        add('Kitchen & yard', 'Yard: sintered stone tops (short counter, table top by the pipes)', 'sint_top', (730 + 660) / FT)
+    elif 'Mattress_Bay_Sliding_Panel' in by: add('Kitchen & yard', 'Yard: sliding panels closing the mattress bay', 'bay_slide')
     else: add('Kitchen & yard', 'Yard: top + bottom cabinet', 'kitchen_tb', 1.7 if 'Washer_and_Dryer_Stacked' in by else 2.3)
-    add('Kitchen & yard', 'Yard: top cabinet over gas heater', 'top', 2.1)
-    add('Kitchen & yard', 'Yard: sintered stone tops', 'sint_top', 4.4)
+    if not north:
+        add('Kitchen & yard', 'Yard: top cabinet over gas heater', 'top', 2.1)
+        add('Kitchen & yard', 'Yard: sintered stone tops', 'sint_top', 4.4)
     add('Kitchen & yard', 'Box up yard pipes', 'pipe_box')
 
     # ---- bathrooms
@@ -358,7 +367,7 @@ def estimate(key):
 
     # ---------------------------------------------------------------- furniture & appliances
     buy('Appliances', 'Washing machine', 'washer'); buy('Appliances', 'Dryer', 'dryer')
-    if has('Washer_and_Dryer_Stacked'): buy('Appliances', 'Stacking kit', 'stack_kit')
+    if north or has('Washer_and_Dryer_Stacked'): buy('Appliances', 'Stacking kit', 'stack_kit')
     buy('Appliances', 'Fridge', 'fridge'); buy('Appliances', 'Induction hob', 'hob'); buy('Appliances', 'Cooker hood', 'hood')
     buy('Appliances', 'Built-in oven', 'oven'); buy('Appliances', 'Dishwasher', 'dishwasher'); buy('Appliances', 'Microwave', 'microwave')
     buy('Appliances', 'Gas water heater (installed)', 'heater'); buy('Appliances', '65-inch TV', 'tv65') if has('TV_65_inch') else buy('Appliances', '75-inch TV', 'tv75')
@@ -385,7 +394,7 @@ def estimate(key):
     if has('Maid_Room_Single_Bed'): buy('Bedrooms', 'Single bed frame (maid room)', 'single_bed'); buy('Bedrooms', 'Single mattress (maid room)', 'single_mat')
     buy('Bedrooms', 'Helper tri-fold mattress (shelter)', 'trifold')
     if has('Bedroom2_Kids_Study_Desk_and_Chair'): buy('Bedrooms', 'Kids study desk and lamp (bedroom 2)', 'kid_desk'); buy('Bedrooms', 'Kids study chair (bedroom 2)', 'kid_chair')
-    if has('Yard_Foldable_Mattress_Folded_under_Counter'): buy('Bedrooms', 'Helper foldable mattress (yard)', 'okemia')
+    if has('Yard_Foldable_Mattress_Folded_under_Counter') or has('Yard_Foldable_Mattress_Folded_under_Short_Counter'): buy('Bedrooms', 'Helper foldable mattress (yard)', 'okemia')
     desks = 2 if any(has(n) for n in ('Study_Two_Standing_Desks_on_West_Wall', 'Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Study_Nook_Two_Standing_Desks_on_West_Wall', 'OptA_Study_Two_Standing_Desks')) else 0
     buy('Study', 'Electric standing desks', 'desk', desks); buy('Study', 'Ergonomic chairs', 'chair', desks); buy('Study', '27-inch 4K monitors', 'monitor', desks)
     fans = len([n for n in shown if n.startswith('Ceiling_Fan')])
@@ -398,7 +407,7 @@ def estimate(key):
     wl = 2 * sum(has(n) for n in ('Living_Alabaster_Wall_Lights', 'Dining_Wall_Lights_Plaster_Discs'))
     if wl: buy('Lighting & fans', 'Wall lights (living and dining)', 'sconce', wl)
     if has('Coffee_Bar_Eclipse_Wall_Light'): buy('Lighting & fans', 'Round wall light over the coffee bar', 'round_light')
-    if light: buy('Bedrooms', 'Round mirror with halo light (dressing table)', 'halo_mirror'); buy('Bedrooms', 'Dressing stool', 'pouf')
+    if has('Master_Dressing_Table_by_Window'): buy('Bedrooms', 'Round mirror with halo light (dressing table)', 'halo_mirror'); buy('Bedrooms', 'Dressing stool', 'pouf')
     if has('Study_Ceiling_Light'): buy('Lighting & fans', 'Study ceiling light', 'ceil_light')
     buy('Soft furnishing & decor', 'Day + night curtains', 'curtain', len([n for n in shown if n.startswith('Curtains_')]))
     buy('Soft furnishing & decor', 'Wall art', 'art', 4 if has('Living_Wall_Art_Marble_Diptych') or not has('TV_65_inch') else 2)

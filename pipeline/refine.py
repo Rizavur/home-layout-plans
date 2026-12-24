@@ -204,15 +204,22 @@ def headboard_wall(c, wall, panel='oakl', reed='oakl', art=None, metal='gold'):
     it = c.item('Master_Bedside_Styling', 'Decor'); book_stack(c, it, X - 200, 3900, 536, 2, 170, 120); P.vase(it, X - 160, 1520, 536, 38, 110)
 
 
-def vanity(c, wood='oakl', metal='gold'):
-    """Dressing table by the master window, where the tall cabinet stood: light from the side, one drawer line, round mirror, stool."""
-    X = 14350; it = c.item('Master_Dressing_Table_by_Window', 'Furniture')
+def master_corner(c, wood='oakl', metal='gold'):
+    """Between the master window and the bed: a tall cabinet or a dressing table (views_common.master_corner says which is the plan's own)."""
+    it = c.item('Master_Tall_Cabinet_by_Window', 'Master_Corner_Cabinet')
+    c.cabinet(it, '-x', 350, 1247, 13750, 600, 0, 2560, 2, K.WM, 100, [2250], None); c.B(it, 13775, 13795, 380, 1217, 94, 100, 'led')      # up to the false ceiling
+    vanity(c, wood, metal)
+
+
+def vanity(c, wood='oakl', metal='gold', lay='Master_Corner_Dresser'):
+    """Dressing table by the master window, in place of the tall cabinet: light from the side, one drawer line, round mirror, stool."""
+    X = 14350; it = c.item('Master_Dressing_Table_by_Window', lay)
     P.soft_slab(c, it, round_poly([(X, 380), (X, 1230), (X - 430, 1230), (X - 430, 380)], [0, 120, 40, 0], 10), 610, 744, wood, 10, 2); c.B(it, X - 434, X - 426, 420, 1110, 676, 682, 'reveal')
     P.soft_slab(c, it, round_poly([(X, 374), (X, 1236), (X - 438, 1236), (X - 438, 374)], [0, 124, 44, 0], 10), 744, 760, 'traver', 5, 2)
-    it = c.item('Master_Dressing_Mirror_Round_Halo', 'Decor')
+    it = c.item('Master_Dressing_Mirror_Round_Halo', lay)
     on_x(c, it, X, ellipse(805, 1330, 300, 300, 60), -16, 0, 'cove'); on_x(c, it, X - 16, ellipse(805, 1330, 285, 285, 60), -10, 0, metal); on_x(c, it, X - 26, ellipse(805, 1330, 277, 277, 60), -3, 0, 'mirror')
     P.lathe(it, X - 130, 500, 760, [(34, 0), (38, 8), (38, 60), (20, 70), (0, 70)], 'ceramic', 24); P.lathe(it, X - 190, 580, 760, [(18, 0), (20, 6), (20, 96), (9, 104), (9, 126), (0, 126)], metal, 20); book_stack(c, it, X - 180, 1060, 760, 2, 170, 120)
-    it = c.item('Master_Dressing_Stool_Boucle', 'Furniture')
+    it = c.item('Master_Dressing_Stool_Boucle', lay)
     P.soft_slab(c, it, ellipse(13640, 800, 205, 205, 40), 60, 430, 'loungeb', 60, 5); P.lathe(it, 13640, 800, 0, [(170, 0), (176, 60), (0, 60)], wood, 32)
 
 

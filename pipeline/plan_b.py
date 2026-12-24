@@ -88,7 +88,7 @@ def build(c):
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     # ---------- kitchen: closed + open + folding glass ----------
-    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c)
+    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c)
     K.yard_baths(c)
     # ---------- improvements ----------
     K.power_common(c, [('x', 252, 1, 1600, 1050), ('x', 252, 1, 2420, 1050, True), ('x', 252, 1, 3250, 1050),         # study desks
@@ -104,7 +104,7 @@ _KITCHEN_B = {
 }
 KITCHEN_DOORS = VC.KITCHEN_DOORS
 GROUPS = [('Kitchen', [(k, v['label'], v['hide']) for k, v in _KITCHEN_B.items()]), VC.BR2]
-GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.LAUNDRY, VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = [
  ('Overview', (-3500, 14500, 15500), (7300, 4800, 0), 40, 'top'),
@@ -128,7 +128,7 @@ VIEWS = [
  ('Dining – table for 8', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
  ('Dining – flat ceiling', (4500, 4000, 1300), (6800, 5600, 2500), 85, ''),
-] + VC.KITCHEN_OPEN_VIEWS + [v if not v[0].startswith('NIGHT · Living') else ('NIGHT · Living and lounge', (5000, 4300, 1650), (1500, 4300, 1000), 85, 'night') for v in VC.tail(True)]
+] + VC.KITCHEN_OPEN_VIEWS + VC.LAUNDRY_VIEWS + [v if not v[0].startswith('NIGHT · Living') else ('NIGHT · Living and lounge', (5000, 4300, 1650), (1500, 4300, 1000), 85, 'night') for v in VC.tail(True)]
 LABELS = [
  ('Living', 3900, 2600), ('Lounge sofa', 900, 5000), ('Path to study door', 1800, 4100), ('Study', 1250, 2400), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850),
  ('Kitchen', 5900, 8000), ('Service yard', 8900, 8000), ('Foyer', 2700, 7500), ('Household shelter', 900, 7600), ('Bedroom 3', 7000, 1500),

@@ -58,14 +58,14 @@ def build(c):
     K.bedrooms(c, br3='none'); K.fans_ac(c, (2880, 3350), 2650)
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
-    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
+    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     K.power_common(c, [('f', 1900, 0, 4700, 0), ('f', 2880, 0, 3350, 0), ('x', 290, 1, 2700, 300), ('x', 5550, -1, 2000, 300), ('x', 8535, -1, 1750, 1050, True)])
     K.trunking_common(c, [])
 KITCHEN_DOORS = VC.KITCHEN_DOORS
 GROUPS = [VC.KITCHEN, 
           ('Bedroom 3', [('', 'Queen bed', ['Option_B_Bedroom3_Desks']), ('.br3desk', 'Study with 2 standing desks', ['Option_A_Bedroom3_Bed'])]),
           VC.BR2]
-GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.LAUNDRY, VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – lounge seating from the TV corner', (1750, 4950, 1600), (3300, 2500, 700), 80, ''),
@@ -79,7 +79,7 @@ VIEWS = VC.HEAD + [
  ('Bedroom 3 – queen bed', (8350, 3450, 1650), (5850, 1450, 1200), 88, '', 'open'),
  ('Bedroom 3 – as study (2 standing desks)', (6450, 2950, 1650), (8550, 1300, 700), 85, '', '.br3desk'),
  ('Bedroom 3 – towards the door', (6150, 700, 1600), (8100, 3300, 1000), 85, '', 'open'),
-] + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
+] + VC.KITCHEN_OPEN_VIEWS + VC.LAUNDRY_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2880, 3000), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3', 7000, 1500)]
 DIMS = [((1280, 5355), (2880, 3350), 'TV → coffee table ≈ 2560'), ((2600, 6360), (3740, 6360), 'Clear way in from foyer ≈ 1140'), ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
 INFO = ("Plan E. Living room: three modular seats along the window, a sofa on each side, a round travertine coffee table "

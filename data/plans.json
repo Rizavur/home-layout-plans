@@ -22,11 +22,11 @@
    "Open entrance bench and coffee ledge, closed kitchen"
   ],
   "cost": {
-   "reno": 80080,
-   "items": 34585,
-   "appliances": 8991,
+   "reno": 80093,
+   "items": 34645,
+   "appliances": 9051,
    "furniture": 25594,
-   "total": 114665,
+   "total": 114738,
    "optional": 10417
   }
  },
@@ -41,11 +41,11 @@
    "Open or closed kitchen with bi-fold glass"
   ],
   "cost": {
-   "reno": 81777,
-   "items": 36113,
-   "appliances": 8991,
+   "reno": 81790,
+   "items": 36173,
+   "appliances": 9051,
    "furniture": 27122,
-   "total": 117890,
+   "total": 117963,
    "optional": 10417
   }
  },
@@ -61,11 +61,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 76265,
-   "items": 35083,
-   "appliances": 8991,
+   "reno": 76278,
+   "items": 35143,
+   "appliances": 9051,
    "furniture": 26092,
-   "total": 111348,
+   "total": 111421,
    "optional": 10417
   }
  },
@@ -81,11 +81,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 82433,
-   "items": 34990,
-   "appliances": 8991,
-   "furniture": 25999,
-   "total": 117423,
+   "reno": 81416,
+   "items": 34720,
+   "appliances": 9051,
+   "furniture": 25669,
+   "total": 116136,
    "optional": 10417
   }
  },
@@ -101,11 +101,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 74116,
-   "items": 33236,
-   "appliances": 8991,
+   "reno": 74129,
+   "items": 33296,
+   "appliances": 9051,
    "furniture": 24245,
-   "total": 107352,
+   "total": 107425,
    "optional": 10417
   }
  },
@@ -121,11 +121,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 72286,
-   "items": 35333,
-   "appliances": 8991,
+   "reno": 72299,
+   "items": 35393,
+   "appliances": 9051,
    "furniture": 26342,
-   "total": 107619,
+   "total": 107692,
    "optional": 10417
   }
  },
@@ -141,11 +141,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 81855,
-   "items": 35514,
-   "appliances": 8991,
+   "reno": 81868,
+   "items": 35574,
+   "appliances": 9051,
    "furniture": 26523,
-   "total": 117369,
+   "total": 117442,
    "optional": 10417
   }
  },
@@ -160,11 +160,11 @@
    "Study room by the kitchen, bedroom 3 bed or desks"
   ],
   "cost": {
-   "reno": 76521,
-   "items": 31436,
-   "appliances": 8391,
+   "reno": 76534,
+   "items": 31496,
+   "appliances": 8451,
    "furniture": 23045,
-   "total": 107957,
+   "total": 108030,
    "optional": 10417
   }
  },
@@ -179,11 +179,11 @@
    "Coffee station with a lit niche by the dining table"
   ],
   "cost": {
-   "reno": 74368,
-   "items": 29883,
-   "appliances": 8091,
+   "reno": 73196,
+   "items": 29943,
+   "appliances": 8151,
    "furniture": 21792,
-   "total": 104251,
+   "total": 103139,
    "optional": 10417
   }
  },
@@ -198,11 +198,11 @@
    "Cloud sofa, travertine tables, white shell dining chairs"
   ],
   "cost": {
-   "reno": 72604,
-   "items": 29033,
-   "appliances": 8091,
+   "reno": 71432,
+   "items": 29093,
+   "appliances": 8151,
    "furniture": 20942,
-   "total": 101637,
+   "total": 100525,
    "optional": 10417
   }
  },
@@ -217,11 +217,11 @@
    "Tall entrance cabinets with a rounded corner niche"
   ],
   "cost": {
-   "reno": 78839,
-   "items": 28112,
-   "appliances": 8091,
+   "reno": 77667,
+   "items": 28172,
+   "appliances": 8151,
    "furniture": 20021,
-   "total": 106951,
+   "total": 105839,
    "optional": 10417
   }
  }

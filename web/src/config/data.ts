@@ -13,14 +13,14 @@ export const THEMES = themes as unknown as Record<string, Theme>;
 export const CEILINGS: Record<string, string> = { wave: 'This plan’s design', plain: 'Plain and flat' };
 
 /** Water heaters: which layers each choice shows (the _North ones belong to the layout with the washer by the yard door). */
-export const HEATERS: Record<string, { name: string; note: string; layers: string[] }> = {
-  gas: { name: 'Gas heater', note: 'In the yard', layers: ['Yard_Heater', 'Yard_Heater_North'] },
-  tank: { name: 'Electric tank, in view', note: '40 litres, above the common toilet, on the pipes HDB left there', layers: ['Bath_Tank'] },
-  cabinet: { name: 'Electric tank in a cabinet', note: '40 litres, behind doors above the common toilet', layers: ['Bath_Tank_Cabinet'] },
-  ceiling: { name: 'Electric tank above the ceiling', note: '30 litres slim, over a flush ceiling in the common toilet', layers: ['Bath_Tank_Ceiling'] },
+export const HEATERS: Record<string, { name: string; note: string; layers: string[]; /** scene that shows it */ view?: string }> = {
+  gas: { name: 'Gas heater', note: 'In the yard', layers: ['Yard_Heater', 'Yard_Heater_North'], view: 'Service yard – water heater' },
+  tank: { name: 'Electric tank, in view', note: '40 litres, above the common toilet, on the pipes HDB left there', layers: ['Bath_Tank'], view: 'Common bathroom – toilet corner' },
+  cabinet: { name: 'Electric tank in a cabinet', note: '40 litres, behind doors above the common toilet', layers: ['Bath_Tank_Cabinet'], view: 'Common bathroom – toilet corner' },
+  ceiling: { name: 'Electric tank above the ceiling', note: '30 litres slim, over a flush ceiling in the common toilet', layers: ['Bath_Tank_Ceiling'], view: 'Common bathroom – toilet corner' },
   vanity: { name: 'Two small tanks in the vanities', note: '15 litres in each toilet, nothing in view', layers: [] },
-  yard: { name: 'Electric tank in the yard', note: '40 litres, needs new pipes to the bathrooms', layers: ['Yard_Tank', 'Yard_Tank_North'] },
-  instant: { name: 'Two instant heaters', note: 'One in each shower, nothing in the yard', layers: ['Heater_Instant'] },
+  yard: { name: 'Electric tank in the yard', note: '40 litres, needs new pipes to the bathrooms', layers: ['Yard_Tank', 'Yard_Tank_North'], view: 'Service yard – water heater' },
+  instant: { name: 'Two instant heaters', note: 'One in each shower, nothing in the yard', layers: ['Heater_Instant'], view: 'Common bathroom – shower' },
 };
 
 /** Screen of the master shower: the layer each choice shows. */

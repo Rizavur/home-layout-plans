@@ -434,14 +434,9 @@ VIEWS = VC.HEAD + [
  ('Foyer – tall cabinets and corner niche', (2350, 5900, 1550), (3600, 7300, 1200), 76, ''),
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, ''),
  ('Bedroom 3 study – from window side', (8300, 650, 1700), (6500, 2700, 800), 85, ''),
- ('Yard – washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
- ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
- ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
- ('Yard – stacked washer and dryer', (8250, 7750, 1550), (8960, 9100, 1000), 80, '', '.stack'),
-] + VC.YARD_NORTH_VIEWS + [
-] + [v for v in VC.tail(False) if 'bench' not in v[0]]
+] + VC.YARD_VIEWS + [v for v in VC.tail(False) if 'bench' not in v[0]]
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Dining', 6450, 5600), ('Sideboard', 8220, 5850), ('Bedroom 3 = study', 7000, 2000)]
-DIMS = [((9285, 6965), (9285, 8640), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5500, 5080), (7400, 5080), 'Table 1900 × 900'),
+DIMS = [((9285, 6980), (9285, 8780), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5500, 5080), (7400, 5080), 'Table 1900 × 900'),
         ((1330, 2850), (5458, 2850), 'Sofa → TV ≈ 4130'), ((4940, 6620), (7840, 6620), 'Arched windows 3 × 967')]
 INFO = ("Plan K – latte arches. The TV wall is on the bedroom 3 side: a pale marble panel floated between light lines, brass inlays, oak slats at the corridor end and a long louvred console. "
         "The sofa wall opposite has linen panels with brass lines and a fluted bay between light lines. The dining alcove has a lit arch of fluted smoked oak over a sideboard that serves as the dry pantry; "

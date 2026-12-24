@@ -44,13 +44,13 @@ def build(c):
     K.dining9(c); K.foyer(c, 'niche'); K.curtains_bed(c); K.bedrooms(c, 'bed'); K.fans_ac(c, (3000, 2800), 2650)
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
-    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
+    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     K.power_common(c, [('x', 5452, -1, 2350, 300, True), ('x', 5452, -1, 3050, 300), ('x', 290, 1, 1600, 300), ('x', 290, 1, 4100, 300),
                        ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050)])
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)]])
 KITCHEN_DOORS = VC.KITCHEN_DOORS
 GROUPS = [VC.KITCHEN, VC.BR2]
-GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.LAUNDRY, VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – TV wall now on the east side', (1500, 2700, 1350), (5500, 2700, 950), 75, ''),
@@ -62,7 +62,7 @@ VIEWS = VC.HEAD + [
  ('Hall – key niche by the study door', (3500, 5650, 1550), (2050, 6420, 1100), 68, ''),
  ('Dining – table for 8 outside kitchen', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry end', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
-] + VC.KITCHEN_OPEN_VIEWS + VC.tail(True)
+] + VC.KITCHEN_OPEN_VIEWS + VC.LAUNDRY_VIEWS + VC.tail(True)
 LABELS = VC.COMMON_LABELS + [('Living', 3000, 2600), ('Study', 1130, 5300), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3', 7000, 1500)]
 DIMS = [((1330, 2745), (5452, 2745), 'Sofa → TV ≈ 4120'), ((290, 5300), (1980, 5300), 'Study width 1690'), ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
 INFO = ("Plan C. Changes: the TV and sofas are swapped – the marble TV wall, 75\" TV and console now sit on the east wall (bedroom 3 side, with an acoustic "

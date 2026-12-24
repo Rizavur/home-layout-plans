@@ -200,17 +200,9 @@ VIEWS = VC.HEAD + [
  ('Dining – coffee station', (5600, 4300, 1500), (8300, 5800, 1100), 75, ''),
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
  ('Bedroom 3 study – from window side', (8300, 650, 1700), (6500, 2700, 800), 85, '', 'open'),   # window corner, across the desks to the door
- ('Yard – washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
- ('Yard – dryer under the counter', (8780, 8400, 1500), (8250, 7100, 450), 80, ''),
- ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
- ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
- ('Yard – mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat', {'d:Mattress cupboard': True}),
- ('Yard – stacked washer and dryer', (8250, 7750, 1550), (8960, 9100, 1000), 80, '', '.stack'),
-] + VC.YARD_NORTH_VIEWS + [
- ('Yard – stacked: mattress, head under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat.stack'),
-] + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
+] + VC.YARD_VIEWS + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Dining', 6150, 5600), ('Coffee station', 8150, 5850), ('Bedroom 3 = study', 7000, 2000)]
-DIMS = [((9285, 6965), (9285, 8640), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5250, 5050), (7050, 5050), 'Table 1800 × 900'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
+DIMS = [((9285, 6980), (9285, 8780), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5250, 5050), (7050, 5050), 'Table 1800 × 900'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
 INFO = ("Plan I – warm white minimalist, on Plan D's layout. Flush, handleless full-height joinery in warm white with a rounded end, "
         "a plain TV wall lit by LED slots on both sides above a long floating console, a flat ceiling with a lit curtain pocket and sheer curtains, "
         "a low cloud sofa with chaise and an organic stone-and-walnut coffee table. The dining set is a cream stone table on a walnut pedestal with six "

@@ -174,11 +174,11 @@ def build(c):
     for cy in (1200, 2300): P.sdesk(c, it, '+x', 7950, cy, 1050, 585); c.station(it, '+x', 7950, cy, 585); c.chair2(it, '+x', 7550, cy)
     PRZ(it, RRECT(6400, 7700, 900, 2600, 60, 4), 0, 10, 'rug2')
     K.bedrooms(c, br3='none'); K.foyer(c, 'soft'); RF.entrance(c); K.curtains_bed(c); K.fans_ac(c, (3150, 2850), 2650)
-    RF.lighter_wardrobes(c); RF.headboard_wall(c, 'lime'); RF.vanity(c)
+    RF.lighter_wardrobes(c); RF.headboard_wall(c, 'lime'); RF.master_corner(c)
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (7500, 4450), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     CL.plan(c, 'a')
     K.ceil_rooms(c, 30); K.led(c, [(7825, 7845, 5140, 6670)])
-    K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_baths(c)
+    K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.yard_baths(c)
     K.power_common(c, [('x', 293, 1, 2350, 300, True), ('x', 293, 1, 3050, 300), ('y', 6700, -1, 5900, 1050, True), ('y', 6700, -1, 7500, 1050), ('x', 8535, -1, 1750, 1050, True), ('y', 6700, -1, 5380, 1080)])
     K.trunking_common(c, [[(6850, 5320), (6850, 4400)], [(360, 2750), (360, 4400), (5340, 4400)]])
     RF.recolour(c, ('Kitchen_Sliding_Door', 'Kitchen_Door_Frame'), {'charcoal': 'frameb', 'metal': 'frameb'}); RF.finish(c, (198, 184, 162))
@@ -187,7 +187,7 @@ GROUPS = [
                                   ('optB', 'Study as a single bedroom · bedroom 3 as study', ['Option_A_Study_Desks', 'Option_A_Bedroom3_Bed'])]),
     VC.BR2,
 ]
-GROUPS = GROUPS + [VC.dining('Table 1.8 m for 7'), VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.LAUNDRY, VC.master_corner('dresser'), VC.dining('Table 1.8 m for 7'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – limewash TV wall and niche', (4700, 3500, 1500), (260, 3000, 1100), 78, ''),
@@ -207,14 +207,14 @@ VIEWS = VC.HEAD + [
  ('Kitchen – towards the door', (7300, 8600, 1600), (4300, 6800, 1000), 85, '', 'optA'),
  ('Kitchen – from the service yard end', (7550, 8050, 1600), (3900, 7600, 1000), 85, '', 'optA'),
  ('Kitchen – from the dining side', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'optA'),
- ('Master – dressing table by the window', (12100, 2300, 1550), (14200, 800, 1000), 70, ''),
-] + VC.tail(False)
+ *VC.MASTER_CORNER_VIEWS[::-1],
+] + VC.LAUNDRY_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 3000, 2600), ('Dining', 1230, 5300), ('Study room', 6950, 5900), ('Coffee ledge', 5380, 5850), ('Bedroom 3', 7000, 1500)]
 DIMS = [((2650, 5300), (5215, 5300), 'Dining chair → ledge ≈ 2500'), ((330, 4700), (2130, 4700), 'Table 1800 × 860'), ((5650, 5900), (7800, 5900), 'Study room width 2150'), ((5850, 2700), (8400, 2700), 'Bedroom 3 width 2550')]
 INFO = ("Plan A – oak and limewash. The original layout, pared back: dining by the household shelter, study beside the kitchen, closed kitchen. The TV wall is one field of limewashed plaster with a "
         "rounded, lit niche and a floating console in reeded oak; a curved sofa faces it. The dining table is oval, with a banquette on one side that stands in front of the shelter without being fixed to it. "
         "The old pantry cabinet and mirror are gone: the study's side wall has a reeded oak dado, a coffee ledge and fluted-glass lights that bring daylight into the study. "
-        "The entrance has an open bench nook, and the tall cabinets by the master and bedroom 3 windows are removed; the master gets a dressing table there instead. "
+        "The entrance has an open bench nook, and the tall cabinets by the master and bedroom 3 windows are removed; the master gets a dressing table there instead (or the tall cabinet, see Design). "
         "Use the option menu for the study as an office or a single bedroom. Power points and trunking are indicative only.")
 FLOOR_MATS = {'Floor_Homogeneous_Cream_600x600': ('Floor_Homogeneous_Limestone_Ivory_600x600', 224, 215, 200, 255),
               'Wall_Paint_White': ('Wall_Paint_Warm_White', 242, 237, 228, 255), 'Ceiling_Paint_White': ('Ceiling_Paint_Warm_White', 246, 243, 237, 255),

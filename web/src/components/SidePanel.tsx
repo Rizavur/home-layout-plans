@@ -68,6 +68,11 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
     const speed = d.dy / Math.max(1, performance.now() - d.t);
     if (d.dy > el.clientHeight * 0.3 || speed > 0.6) onClose();
   };
+  /** A text button beside a section's title: opens the scene that shows this choice. */
+  const see = (name?: string): React.ReactNode => {
+    const i = name && plan ? plan.views.findIndex((v) => v.name === name) : -1;
+    return i < 0 ? null : <button className="see" onClick={() => onView(i)}>See it</button>;
+  };
   return (
     <aside id="panel" ref={sheet} className={open ? '' : 'closed'} aria-label="Layout options">
       <button className="grabber" aria-label="Close Options" onClick={onClose} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
@@ -130,18 +135,9 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
               </>
             )}
 
-            <div className="sec">Theme</div>
-            <div id="themes" role="radiogroup" aria-label="Theme">
-              {Object.entries(THEMES).map(([k, t]) => (
-                <button key={k} role="radio" aria-checked={k === theme} className={k === theme ? 'on' : ''} onClick={() => onTheme(k)}>
-                  <span className="sw" aria-hidden="true">{t.sw.map((c) => <i key={c} style={{ background: c }} />)}</span>{t.name}
-                </button>
-              ))}
-            </div>
-
             {plan?.chunks.some((c) => c.layer === 'Yard_Heater') && (
               <>
-                <div className="sec">Water heater</div>
+                <div className="sec">Water heater{see(HEATERS[heater]?.view)}</div>
                 <div className="rows two" role="radiogroup" aria-label="Water heater">
                   {Object.entries(HEATERS).map(([k, h]) => (
                     <button key={k} role="radio" aria-checked={k === heater} className={k === heater ? 'on' : ''} onClick={() => onHeater(k)}>
@@ -152,9 +148,18 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
               </>
             )}
 
+            <div className="sec">Theme</div>
+            <div id="themes" role="radiogroup" aria-label="Theme">
+              {Object.entries(THEMES).map(([k, t]) => (
+                <button key={k} role="radio" aria-checked={k === theme} className={k === theme ? 'on' : ''} onClick={() => onTheme(k)}>
+                  <span className="sw" aria-hidden="true">{t.sw.map((c) => <i key={c} style={{ background: c }} />)}</span>{t.name}
+                </button>
+              ))}
+            </div>
+
             {plan?.chunks.some((c) => c.layer === 'Shower_Screen_Reeded') && (
               <>
-                <div className="sec">Master shower screen</div>
+                <div className="sec">Master shower screen{see('Ensuite')}</div>
                 <div className="rows two" role="radiogroup" aria-label="Master shower screen">
                   {Object.entries(SHOWERS).map(([k, h]) => (
                     <button key={k} role="radio" aria-checked={k === shower} className={k === shower ? 'on' : ''} onClick={() => onShower(k)}>
@@ -167,7 +172,7 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
 
             {plan?.chunks.some((c) => c.layer === 'Corridor_Star_Panel') && (
               <>
-                <div className="sec">Bedroom corridor ceiling</div>
+                <div className="sec">Bedroom corridor ceiling{see('Hall – bedroom corridor')}</div>
                 <div className="rows two" role="radiogroup" aria-label="Bedroom corridor ceiling">
                   {Object.entries(CORRIDORS).map(([k, h]) => (
                     <button key={k} role="radio" aria-checked={k === corridor} className={k === corridor ? 'on' : ''} onClick={() => onCorridor(k)}>

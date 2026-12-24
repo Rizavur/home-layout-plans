@@ -263,6 +263,7 @@ canvas#gl { display:block; width:100%; height:100%; touch-action:none; outline:n
 label.tg span { display:flex; flex-direction:column; } label.tg small { color:var(--muted); font-size:13px; line-height:1.3; margin-top:1px; }
 #scroll { overflow:auto; padding:6px 16px 28px; flex:1; scrollbar-width:thin; overscroll-behavior:contain; }
 .sec { margin:22px 4px 8px; font:600 13px var(--sans); color:var(--muted); }
+.see { float:right; margin:-13px -8px -13px 0; padding:0 8px; min-height:44px; background:none; border:0; font:600 15px var(--sans); color:var(--acc); cursor:pointer; }
 select#mode { width:100%; min-height:44px; padding:0 12px; border-radius:var(--r-m); border:0; background:var(--surface); box-shadow:0 0 0 1px var(--line); font:500 15px var(--sans); color:var(--ink); cursor:pointer; }
 #themes { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 #themes button { display:flex; align-items:center; gap:9px; min-height:40px; padding:0 10px; border-radius:var(--r-m); border:0; background:var(--surface); box-shadow:0 0 0 1px var(--line); color:var(--ink); font:500 14px var(--sans); cursor:pointer; text-align:left; transition:background .2s, box-shadow .2s; }

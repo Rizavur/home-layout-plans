@@ -38,13 +38,13 @@ def build(c):
     K.fans_ac(c, (3700, 2800))
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
-    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
+    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('x', 250, 1, 4600, 1050, True), ('x', 250, 1, 5500, 1050), ('x', 8550, -1, 3100, 650)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 
 KITCHEN_DOORS = VC.KITCHEN_DOORS
 GROUPS = [VC.KITCHEN, VC.BR2]
-GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.LAUNDRY, VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – sofas', (5300, 4400, 1650), (300, 1300, 700), 88, ''),
@@ -54,7 +54,7 @@ VIEWS = VC.HEAD + [
  ('Study nook – from the sofa', (3600, 2600, 1300), (900, 5400, 1000), 70, ''),
  ('Dining – table for 8', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
-] + VC.KITCHEN_OPEN_VIEWS + VC.tail(True)
+] + VC.KITCHEN_OPEN_VIEWS + VC.LAUNDRY_VIEWS + VC.tail(True)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Study nook', 1200, 5350), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3', 7000, 1500)]
 DIMS = [((296, 5350), (2060, 5350), 'Study nook 1760 deep'), ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
 INFO = ("Plan F – open study nook. Instead of a closed study room, two standing desks sit against the west wall in an open nook beside the living room, "

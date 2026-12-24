@@ -31,9 +31,11 @@ def tail(br3_view=True):
      ('Hall – bedroom corridor', (7750, 4470, 1550), (10150, 4450, 1950), 72, ''),
      ('Common bathroom', (9100, 5300, 1600), (9350, 6800, 1250), 80, ''),
      ('Common bathroom – toilet corner', (9200, 6250, 1550), (10700, 5400, 1450), 80, ''),
+     ('Common bathroom – shower', (9250, 5650, 1550), (10820, 6260, 1450), 74, ''),
      ('Ensuite', (12150, 5300, 1650), (10950, 6700, 650), 85, ''),
      ('Service yard', (8300, 8450, 1650), (8900, 7000, 900), 85, ''),
      ('Service yard – towards the kitchen', (9150, 7650, 1500), (7600, 8400, 900), 85, ''),
+     ('Service yard – water heater', (8860, 8500, 1550), (8680, 6950, 1560), 76, ''),
      ('NIGHT · Living', (5000, 4300, 1650), (1500, 2500, 1000), 85, 'night'),
      ('NIGHT · Master bedroom', (11950, 2560, 1550), (14350, 2560, 1450), 85, 'night'),
      ('SERVICES · Power points + aircon trunking', (-2500, 13500, 13000), (7300, 4800, 0), 40, 'services'),
@@ -88,15 +90,38 @@ def dining(big):
     return ('Dining', [('', big, ['Dining_Small']), ('.dining6', 'Table 1.6 m for 6', ['Dining_Large'])])
 
 
+# An option may carry a fourth field: another name for its key part. Views use it to name a group's first option, whose part is ''.
 _NORTH = ['Yard_Heater_North', 'Yard_Tank_North', 'Yard_Laundry_North', 'Yard_Mattress_Day_North', 'Yard_Mattress_Night_North']
-YARD = [('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split', 'Yard_Mattress_Night_North']),
+_BY_DOOR = 'Stacked by the yard door, away from the pipes'
+YARD = [('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split', 'Yard_Mattress_Night_North'], '.day'),
                           ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day', 'Yard_Mattress_Day_North'])]),
-        ('Washer & dryer', [('', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night'] + _NORTH),
-                            ('.stack', 'Stacked by the pipes', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B'] + _NORTH),
-                            ('.north', 'Stacked by the yard door, away from the pipes', ['Yard_Heater', 'Yard_Tank', 'Yard_Laundry_Split', 'Yard_Laundry_Stack', 'Yard_North_Counter', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B',
-                                                                                     'Yard_Mattress_Day', 'Yard_Mattress_Night', 'Yard_Mattress_Night_Split'])])]
-YARD_NORTH_VIEWS = [('Yard – washer and dryer stacked by the door', (8900, 8580, 1650), (8330, 7100, 950), 88, '', '.north', {'d:Service yard': True}),
-                    ('Yard – stacked by the door, mattress flat, feet under the tabletop', (8900, 7650, 1500), (8950, 9200, 400), 85, '', '.mat.north', {'d:Service yard': True})]
+        ('Washer & dryer', [('', _BY_DOOR, ['Yard_Heater', 'Yard_Tank', 'Yard_Laundry_Split', 'Yard_Laundry_Stack', 'Yard_North_Counter', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B',
+                                            'Yard_Mattress_Day', 'Yard_Mattress_Night', 'Yard_Mattress_Night_Split'], '.north'),
+                            ('.split', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night'] + _NORTH),
+                            ('.stack', 'Stacked by the pipes', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B'] + _NORTH)])]
+YARD_VIEWS = [('Yard – washer and dryer stacked by the door', (8900, 8580, 1650), (8330, 7100, 950), 88, '', '.north', {'d:Service yard': True}),
+              ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, '', '.day.north'),
+              ('Yard – mattress laid out, feet under the tabletop', (8900, 7650, 1500), (8950, 9200, 400), 85, '', '.mat.north', {'d:Service yard': True}),
+              ('Yard – apart: washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, '', '.split'),
+              ('Yard – apart: dryer under the counter', (8780, 8400, 1500), (8250, 7100, 450), 80, '', '.split'),
+              ('Yard – apart: mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat.split', {'d:Mattress cupboard': True}),
+              ('Yard – stacked by the pipes', (8250, 7750, 1550), (8960, 9100, 1000), 80, '', '.stack'),
+              ('Yard – stacked by the pipes: mattress, head under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat.stack')]
+# plans without the helper's mattress in the yard
+LAUNDRY = ('Washer & dryer', [('', _BY_DOOR, ['Yard_Heater', 'Yard_Tank', 'Yard_Laundry_Split'], '.north'),
+                              ('.split', 'Dryer under the counter, washer by the pipes', _NORTH)])
+LAUNDRY_VIEWS = [YARD_VIEWS[0], YARD_VIEWS[3], YARD_VIEWS[4]]
+
+
+def master_corner(first):
+    """The corner between the master window and the bed (refine.master_corner): a tall cabinet or a dressing table; `first` is the plan's own."""
+    cab = ('Tall cabinet by the window', ['Master_Corner_Dresser'], '.tallcab'); dress = ('Dressing table by the window', ['Master_Corner_Cabinet'], '.dresser')
+    a, b = (cab, dress) if first == 'cabinet' else (dress, cab)
+    return ('Master bedroom corner', [('', a[0], a[1], a[2]), (b[2], b[0], b[1])])
+
+
+MASTER_CORNER_VIEWS = [('Master – tall cabinet by the window', (12100, 2300, 1550), (14200, 800, 1000), 70, '', '.tallcab'),
+                       ('Master – dressing table by the window', (12100, 2300, 1550), (14200, 800, 1000), 70, '', '.dresser')]
 
 
 def combine(groups):
@@ -121,9 +146,11 @@ def view_sel(groups, tag):
     out = {}; rest = tag or ''
     for gi, (_, opts) in enumerate(groups):
         best = None
+        part = ''
         for oi, o in enumerate(opts):
-            if o[0] and rest.startswith(o[0]) and (best is None or len(o[0]) > len(opts[best][0])): best = oi
-        if best is not None: out[gi] = best; rest = rest[len(opts[best][0]):]
+            for name in (o[0],) + tuple(o[3:]):
+                if name and rest.startswith(name) and len(name) > len(part): best, part = oi, name
+        if best is not None: out[gi] = best; rest = rest[len(part):]
     assert not rest, 'unknown layout tag %r' % tag
     return out
 

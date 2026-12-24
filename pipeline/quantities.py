@@ -34,8 +34,9 @@ OPTIONAL = {'Bath_Tank', 'Bath_Tank_Cabinet', 'Bath_Tank_Ceiling', 'Heater_Insta
 def extras():
     """After items()/names(): downlight counts and cove perimeters (mm) per item, LED strip length (mm) per item."""
     led = {}
+    hidden = OPTIONAL | {l for l in _L.get('hide', ()) if l.startswith('Master_Corner')}
     for it in _L['L']['ITEMS']:
-        if it['layer'] in OPTIONAL: continue
+        if it['layer'] in hidden: continue
         for b in ([] if it.get('_cove_mm') else it['boxes'].get('led', [])):           # strips in the ceiling are counted as coves below
             dx, dy = abs(b[1] - b[0]), abs(b[3] - b[2])
             led[it['name']] = led.get(it['name'], 0) + max(dx, dy)
@@ -58,6 +59,7 @@ def items(modname):
     hide = set()
     modes = getattr(mod, 'MODES', {})
     if modes: hide = set(list(modes.values())[0]['hide'])
+    _L['hide'] = hide
     out = []
     for (name, layer), a in agg.items():
         out.append({'name': name, 'layer': layer, 'hidden': layer in hide, 'x0': a[0], 'x1': a[1], 'y0': a[2], 'y1': a[3], 'z0': a[4], 'z1': a[5]})

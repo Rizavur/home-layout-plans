@@ -36,6 +36,11 @@
    "unit": "lump",
    "source": "estimate: two laminate panels on a top track"
   },
+  "washer_run": {
+   "rate": 300,
+   "unit": "lump",
+   "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover"
+  },
   "dryer_point": {
    "rate": 200,
    "unit": "lump",
@@ -847,17 +852,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "item": "Yard: washer supply and drain to the yard door, covered",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -867,11 +872,21 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: base cabinet under the short counter",
+     "qty": 2.3,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 391,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -1205,6 +1220,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -1595,9 +1619,9 @@
      "note": ""
     }
    ],
-   "reno_total": 80080,
+   "reno_total": 80093,
    "optional_total": 10417,
-   "furn_total": 34585
+   "furn_total": 34645
   },
   "b": {
    "reno": [
@@ -1923,17 +1947,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "item": "Yard: washer supply and drain to the yard door, covered",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -1943,11 +1967,21 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: base cabinet under the short counter",
+     "qty": 2.3,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 391,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -2291,6 +2325,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -2681,9 +2724,9 @@
      "note": ""
     }
    ],
-   "reno_total": 81777,
+   "reno_total": 81790,
    "optional_total": 10417,
-   "furn_total": 36113
+   "furn_total": 36173
   },
   "c": {
    "reno": [
@@ -2999,17 +3042,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "item": "Yard: washer supply and drain to the yard door, covered",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -3019,11 +3062,21 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: base cabinet under the short counter",
+     "qty": 2.3,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 391,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -3367,6 +3420,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -3739,9 +3801,9 @@
      "note": ""
     }
    ],
-   "reno_total": 76265,
+   "reno_total": 76278,
    "optional_total": 10417,
-   "furn_total": 35083
+   "furn_total": 35143
   },
   "d": {
    "reno": [
@@ -3877,12 +3939,12 @@
     },
     {
      "cat": "Carpentry \u2013 bedrooms",
-     "item": "Master dressing table, floating, with drawer",
-     "qty": 3.9,
+     "item": "Master tall cabinet by the window, full height",
+     "qty": 2.9,
      "unit": "ft",
-     "rate": 168,
-     "amount": 655,
-     "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
+     "rate": 270,
+     "amount": 783,
+     "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
      "note": ""
     },
     {
@@ -4047,16 +4109,6 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Dryer under the yard counter: socket + condensate hose",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 200,
-     "amount": 200,
-     "source": "estimate: 13 A socket + condensate hose to the floor trap",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
      "item": "Counter facing dining, half height",
      "qty": 7.6,
      "unit": "ft",
@@ -4097,47 +4149,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: counter top over the dryer and the mattress bay",
-     "qty": 1.5,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 458,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: table top over the washer",
-     "qty": 0.5,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 153,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over the washer",
-     "qty": 1.0,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 305,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sliding panels closing the mattress bay",
+     "item": "Yard: washer supply and drain to the yard door, covered",
      "qty": 1,
      "unit": "lump",
-     "rate": 380,
-     "amount": 380,
-     "source": "estimate: two laminate panels on a top track",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -4147,11 +4169,11 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -4297,31 +4319,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (25 m + 44 m)",
-     "qty": 69.0,
+     "item": "LED strips: coves and carpentry (25 m + 45 m)",
+     "qty": 69.9,
      "unit": "m",
      "rate": 12,
-     "amount": 828,
+     "amount": 839,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 69.0,
+     "qty": 69.9,
      "unit": "m",
      "rate": 9,
-     "amount": 621,
+     "amount": 629,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 43.8,
+     "qty": 44.6,
      "unit": "m",
      "rate": 10,
-     "amount": 438,
+     "amount": 446,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -4455,6 +4477,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -4764,24 +4795,6 @@
      "note": ""
     },
     {
-     "cat": "Bedrooms",
-     "item": "Round mirror with halo light (dressing table)",
-     "qty": 1,
-     "price": 180,
-     "amount": 180,
-     "source": "Round mirror with halo light (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Bedrooms",
-     "item": "Dressing stool",
-     "qty": 1,
-     "price": 150,
-     "amount": 150,
-     "source": "Upholstered stool (estimate)",
-     "note": ""
-    },
-    {
      "cat": "Soft furnishing & decor",
      "item": "Day + night curtains",
      "qty": 4,
@@ -4854,9 +4867,9 @@
      "note": ""
     }
    ],
-   "reno_total": 82433,
+   "reno_total": 81416,
    "optional_total": 10417,
-   "furn_total": 34990
+   "furn_total": 34720
   },
   "e": {
    "reno": [
@@ -5172,17 +5185,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "item": "Yard: washer supply and drain to the yard door, covered",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -5192,11 +5205,21 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: base cabinet under the short counter",
+     "qty": 2.3,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 391,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -5500,6 +5523,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -5854,9 +5886,9 @@
      "note": ""
     }
    ],
-   "reno_total": 74116,
+   "reno_total": 74129,
    "optional_total": 10417,
-   "furn_total": 33236
+   "furn_total": 33296
   },
   "f": {
    "reno": [
@@ -6182,17 +6214,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "item": "Yard: washer supply and drain to the yard door, covered",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -6202,11 +6234,21 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: base cabinet under the short counter",
+     "qty": 2.3,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 391,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -6500,6 +6542,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -6881,9 +6932,9 @@
      "note": ""
     }
    ],
-   "reno_total": 72286,
+   "reno_total": 72299,
    "optional_total": 10417,
-   "furn_total": 35333
+   "furn_total": 35393
   },
   "g": {
    "reno": [
@@ -7209,17 +7260,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "item": "Yard: washer supply and drain to the yard door, covered",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -7229,11 +7280,21 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: base cabinet under the short counter",
+     "qty": 2.3,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 391,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -7577,6 +7638,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -7958,9 +8028,9 @@
      "note": ""
     }
    ],
-   "reno_total": 81855,
+   "reno_total": 81868,
    "optional_total": 10417,
-   "furn_total": 35514
+   "furn_total": 35574
   },
   "h": {
    "reno": [
@@ -8276,17 +8346,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top + bottom cabinet",
-     "qty": 2.3,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 702,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
+     "item": "Yard: washer supply and drain to the yard door, covered",
+     "qty": 1,
+     "unit": "lump",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -8296,11 +8366,21 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: base cabinet under the short counter",
+     "qty": 2.3,
+     "unit": "ft",
+     "rate": 170,
+     "amount": 391,
+     "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
+     "note": ""
+    },
+    {
+     "cat": "Kitchen & yard",
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -8624,6 +8704,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -8969,9 +9058,9 @@
      "note": ""
     }
    ],
-   "reno_total": 76521,
+   "reno_total": 76534,
    "optional_total": 10417,
-   "furn_total": 31436
+   "furn_total": 31496
   },
   "i": {
    "reno": [
@@ -9237,16 +9326,6 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Dryer under the yard counter: socket + condensate hose",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 200,
-     "amount": 200,
-     "source": "estimate: 13 A socket + condensate hose to the floor trap",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
      "item": "Counter facing dining, half height",
      "qty": 7.6,
      "unit": "ft",
@@ -9287,47 +9366,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: counter top over the dryer and the mattress bay",
-     "qty": 1.5,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 458,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: table top over the washer",
-     "qty": 0.5,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 153,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over the washer",
-     "qty": 1.0,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 305,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sliding panels closing the mattress bay",
+     "item": "Yard: washer supply and drain to the yard door, covered",
      "qty": 1,
      "unit": "lump",
-     "rate": 380,
-     "amount": 380,
-     "source": "estimate: two laminate panels on a top track",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -9337,11 +9386,11 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -9635,6 +9684,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -9962,9 +10020,9 @@
      "note": ""
     }
    ],
-   "reno_total": 74368,
+   "reno_total": 73196,
    "optional_total": 10417,
-   "furn_total": 29883
+   "furn_total": 29943
   },
   "j": {
    "reno": [
@@ -10220,16 +10278,6 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Dryer under the yard counter: socket + condensate hose",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 200,
-     "amount": 200,
-     "source": "estimate: 13 A socket + condensate hose to the floor trap",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
      "item": "Tall larder with microwave by the yard door",
      "qty": 2.3,
      "unit": "ft",
@@ -10240,47 +10288,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: counter top over the dryer and the mattress bay",
-     "qty": 1.5,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 458,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: table top over the washer",
-     "qty": 0.5,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 153,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over the washer",
-     "qty": 1.0,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 305,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sliding panels closing the mattress bay",
+     "item": "Yard: washer supply and drain to the yard door, covered",
      "qty": 1,
      "unit": "lump",
-     "rate": 380,
-     "amount": 380,
-     "source": "estimate: two laminate panels on a top track",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -10290,11 +10308,11 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -10588,6 +10606,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -10906,9 +10933,9 @@
      "note": ""
     }
    ],
-   "reno_total": 72604,
+   "reno_total": 71432,
    "optional_total": 10417,
-   "furn_total": 29033
+   "furn_total": 29093
   },
   "k": {
    "reno": [
@@ -11194,16 +11221,6 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Dryer under the yard counter: socket + condensate hose",
-     "qty": 1,
-     "unit": "lump",
-     "rate": 200,
-     "amount": 200,
-     "source": "estimate: 13 A socket + condensate hose to the floor trap",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
      "item": "Base cabinets under the arched windows",
      "qty": 9.4,
      "unit": "ft",
@@ -11244,47 +11261,17 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: counter top over the dryer and the mattress bay",
-     "qty": 1.5,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 458,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: table top over the washer",
-     "qty": 0.5,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 153,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over the washer",
-     "qty": 1.0,
-     "unit": "ft",
-     "rate": 305,
-     "amount": 305,
-     "source": "Q1 #22 $2,900 / 9.5 ft (Q2 $337/ft)",
-     "note": ""
-    },
-    {
-     "cat": "Kitchen & yard",
-     "item": "Yard: sliding panels closing the mattress bay",
+     "item": "Yard: washer supply and drain to the yard door, covered",
      "qty": 1,
      "unit": "lump",
-     "rate": 380,
-     "amount": 380,
-     "source": "estimate: two laminate panels on a top track",
+     "rate": 300,
+     "amount": 300,
+     "source": "estimate: water supply and drain run 3 m from the pipes to the yard door, with a cover",
      "note": ""
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: top cabinet over gas heater",
+     "item": "Yard: top cabinet over the stacked washer and dryer",
      "qty": 2.1,
      "unit": "ft",
      "rate": 168,
@@ -11294,11 +11281,11 @@
     },
     {
      "cat": "Kitchen & yard",
-     "item": "Yard: sintered stone tops",
-     "qty": 4.4,
+     "item": "Yard: sintered stone tops (short counter, table top by the pipes)",
+     "qty": 4.6,
      "unit": "ft",
      "rate": 120,
-     "amount": 528,
+     "amount": 552,
      "source": "Q1 #23 $1,140 / 9.5 ft",
      "note": ""
     },
@@ -11602,6 +11589,15 @@
      "price": 1140,
      "amount": 1140,
      "source": "Midea 9 kg heat-pump dryer, Courts",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Stacking kit",
+     "qty": 1,
+     "price": 60,
+     "amount": 60,
+     "source": "Stacking kit (estimate)",
      "note": ""
     },
     {
@@ -11929,98 +11925,98 @@
      "note": ""
     }
    ],
-   "reno_total": 78839,
+   "reno_total": 77667,
    "optional_total": 10417,
-   "furn_total": 28112
+   "furn_total": 28172
   }
  },
  "summary": {
   "a": {
-   "reno": 80080,
-   "items": 34585,
-   "appliances": 8991,
+   "reno": 80093,
+   "items": 34645,
+   "appliances": 9051,
    "furniture": 25594,
-   "total": 114665,
+   "total": 114738,
    "optional": 10417
   },
   "b": {
-   "reno": 81777,
-   "items": 36113,
-   "appliances": 8991,
+   "reno": 81790,
+   "items": 36173,
+   "appliances": 9051,
    "furniture": 27122,
-   "total": 117890,
+   "total": 117963,
    "optional": 10417
   },
   "c": {
-   "reno": 76265,
-   "items": 35083,
-   "appliances": 8991,
+   "reno": 76278,
+   "items": 35143,
+   "appliances": 9051,
    "furniture": 26092,
-   "total": 111348,
+   "total": 111421,
    "optional": 10417
   },
   "d": {
-   "reno": 82433,
-   "items": 34990,
-   "appliances": 8991,
-   "furniture": 25999,
-   "total": 117423,
+   "reno": 81416,
+   "items": 34720,
+   "appliances": 9051,
+   "furniture": 25669,
+   "total": 116136,
    "optional": 10417
   },
   "e": {
-   "reno": 74116,
-   "items": 33236,
-   "appliances": 8991,
+   "reno": 74129,
+   "items": 33296,
+   "appliances": 9051,
    "furniture": 24245,
-   "total": 107352,
+   "total": 107425,
    "optional": 10417
   },
   "f": {
-   "reno": 72286,
-   "items": 35333,
-   "appliances": 8991,
+   "reno": 72299,
+   "items": 35393,
+   "appliances": 9051,
    "furniture": 26342,
-   "total": 107619,
+   "total": 107692,
    "optional": 10417
   },
   "g": {
-   "reno": 81855,
-   "items": 35514,
-   "appliances": 8991,
+   "reno": 81868,
+   "items": 35574,
+   "appliances": 9051,
    "furniture": 26523,
-   "total": 117369,
+   "total": 117442,
    "optional": 10417
   },
   "h": {
-   "reno": 76521,
-   "items": 31436,
-   "appliances": 8391,
+   "reno": 76534,
+   "items": 31496,
+   "appliances": 8451,
    "furniture": 23045,
-   "total": 107957,
+   "total": 108030,
    "optional": 10417
   },
   "i": {
-   "reno": 74368,
-   "items": 29883,
-   "appliances": 8091,
+   "reno": 73196,
+   "items": 29943,
+   "appliances": 8151,
    "furniture": 21792,
-   "total": 104251,
+   "total": 103139,
    "optional": 10417
   },
   "j": {
-   "reno": 72604,
-   "items": 29033,
-   "appliances": 8091,
+   "reno": 71432,
+   "items": 29093,
+   "appliances": 8151,
    "furniture": 20942,
-   "total": 101637,
+   "total": 100525,
    "optional": 10417
   },
   "k": {
-   "reno": 78839,
-   "items": 28112,
-   "appliances": 8091,
+   "reno": 77667,
+   "items": 28172,
+   "appliances": 8151,
    "furniture": 20021,
-   "total": 106951,
+   "total": 105839,
    "optional": 10417
   }
  }

@@ -67,7 +67,7 @@ def build(c):
     K.dining9(c); K.foyer(c, 'niche'); K.curtains_bed(c); K.bedrooms(c, 'bed'); K.fans_ac(c, (3700, 2700))
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
-    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
+    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     K.power_common(c, [('x', 2153, 1, 2100, 300, True), ('x', 2153, 1, 2800, 300), ('x', 5520, -1, 1600, 300), ('x', 296, 1, 2000, 450, True),
                        ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050)])
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)], [(1870, 2950), (1870, 4400)]])
@@ -75,7 +75,7 @@ def build(c):
 
 KITCHEN_DOORS = VC.KITCHEN_DOORS
 GROUPS = [VC.KITCHEN, VC.BR2]
-GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.LAUNDRY, VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – TV feature wall', (5000, 2500, 1350), (2100, 2450, 950), 75, ''),
@@ -90,7 +90,7 @@ VIEWS = VC.HEAD + [
  ('Hall – key niche', (3150, 5900, 1500), (2050, 6420, 1150), 60, ''),
  ('Dining – table for 8', (4300, 4100, 1600), (7000, 6000, 700), 80, ''),
  ('Dining – from pantry', (7950, 4300, 1600), (4500, 6200, 800), 80, ''),
-] + VC.KITCHEN_OPEN_VIEWS + VC.tail(True)
+] + VC.KITCHEN_OPEN_VIEWS + VC.LAUNDRY_VIEWS + VC.tail(True)
 LABELS = VC.COMMON_LABELS + [('Living', 3800, 2600), ('Maid room', 1130, 3000), ('Study', 1130, 5300), ('Dining', 6150, 5600), ('Dry pantry', 8150, 5850), ('Bedroom 3', 7000, 1500)]
 DIMS = [((2153, 3700), (4500, 3700), 'TV → sofa front ≈ 2350'), ((290, 2000), (1980, 2000), 'Maid room 1690 × 2900'), ((290, 5300), (1980, 5300), 'Study 1690 × 1900'),
         ((5150, 5050), (7150, 5050), 'Table 2000 × 1000'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]

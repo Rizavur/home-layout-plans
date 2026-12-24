@@ -149,7 +149,7 @@ def build(c):
     dining(c, 1000, K.DIN_L, True); dining(c, 800, K.DIN_S, False); coffee_bar(c)
     it = c.item('Dining_Aircon_on_Walkway_Beam', 'Aircon'); P.wall_aircon(c, it, '-x', 8400, 4000, 4900, 2250)
     K.foyer(c, 'flush'); RF.entrance(c, 'walnut2', 'walnut', 'traver', 'bronze'); K.curtains_bed(c); K.bedrooms(c, br3='study')
-    RF.lighter_wardrobes(c); RF.headboard_wall(c, 'lime', 'walnut', 'walnut2', 'stems', 'bronze'); RF.vanity(c, 'walnut', 'bronze')
+    RF.lighter_wardrobes(c); RF.headboard_wall(c, 'lime', 'walnut', 'walnut2', 'stems', 'bronze'); RF.master_corner(c, 'walnut', 'bronze')
     # ---- Bedroom 3 as the study: 2 x 1000 standing desks facing the window ----
     it = c.item('Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Furniture')
     for cx in (6450, 7550): P.sdesk(c, it, '-y', 1000, cx, 1000, 585); c.station(it, '-y', cx, 1000, 585)
@@ -205,7 +205,7 @@ KITCHEN_DOORS = VC.KITCHEN_DOORS
 GROUPS = [VC.KITCHEN, 
           *VC.YARD,
           VC.BR2]
-GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
+GROUPS = GROUPS + [VC.master_corner('cabinet'), VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [
  ('Living – travertine wall, shelves and reading corner', (5000, 3300, 1550), (260, 4000, 1050), 82, ''),
@@ -218,25 +218,17 @@ VIEWS = VC.HEAD + [
  ('Dining – travertine table and coffee bar', (4350, 4300, 1550), (7600, 5900, 950), 74, ''),
  ('Dining – coffee bar and eclipse light', (6500, 4350, 1500), (8380, 5850, 1200), 70, ''),
  ('Dining – from the coffee bar end', (7750, 4250, 1600), (4500, 6100, 850), 80, ''),
- ('Master – dressing table by the window', (12100, 2300, 1550), (14200, 800, 1000), 70, ''),
+ *VC.MASTER_CORNER_VIEWS,
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
  ('Bedroom 3 study – from window side', (8300, 650, 1700), (6300, 2500, 1000), 85, '', 'open'),   # window corner, across the desks to the door
- ('Yard – washer by the pipes', (8250, 7750, 1550), (8960, 9100, 500), 80, ''),
- ('Yard – dryer under the counter', (8780, 8400, 1500), (8250, 7100, 450), 80, ''),
- ('Yard – folded mattress under the counter', (8700, 8500, 1350), (8870, 7250, 300), 80, ''),
- ('Yard – mattress laid out at night', (8150, 8450, 2250), (8900, 7650, 0), 88, '', '.mat', {'d:Mattress cupboard': True}),
- ('Yard – mattress, legs under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat', {'d:Mattress cupboard': True}),
- ('Yard – stacked washer and dryer', (8250, 7750, 1550), (8960, 9100, 1000), 80, '', '.stack'),
-] + VC.YARD_NORTH_VIEWS + [
- ('Yard – stacked: mattress, head under the counter', (8870, 8560, 1700), (8870, 7100, 150), 88, '', '.mat.stack'),
-] + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
+] + VC.YARD_VIEWS + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 3000, 2600), ('Dining', 6150, 5600), ('Coffee bar', 8180, 5850), ('Reading corner', 1400, 5000), ('Bedroom 3 = study', 7000, 2000)]
-DIMS = [((9285, 6965), (9285, 8640), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5150, 5050), (7150, 5050), 'Table 2000 × 900'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800'), ((690, 3400), (4460, 3400), 'Console → sofa ≈ 3770')]
+DIMS = [((9285, 6980), (9285, 8780), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5150, 5050), (7150, 5050), 'Table 2000 × 900'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800'), ((690, 3400), (4460, 3400), 'Console → sofa ≈ 3770')]
 INFO = ("Plan D – walnut and travertine. Bedroom 3 is the study, with two 1000 mm standing desks facing the window and open shelves. The tall cabinets that filled the west wall of the hall are gone: "
         "a travertine wall carries the TV over one long low console, which runs on under open walnut shelves to a reading corner. One storage wall is kept, in front of the household shelter without being fixed to it. "
         "The pantry mirror and cabinet are replaced by a slim floating coffee bar with a round light. The dining table seats eight under alabaster globes, and the open kitchen's counter has a reeded walnut face. "
         "Kitchen: open or closed, with bi-fold glass. HDB hands the flat over with an open kitchen, so a closed one means building a new wall. "
-        "Service yard: the dryer stands under the counter and the washer by the pipes; both can also be stacked by the yard door or by the pipes (see Design). "
+        "The master has a tall cabinet by the window (or a dressing table, see Design). Service yard: the washer and dryer are stacked by the yard door; they can also stand apart or be stacked by the pipes (see Design). "
         "The helper's foldable mattress (700 × 1800 × 50) folds away under the counter by day. Power points and trunking are indicative.")
 FLOOR_MATS = {'Floor_Homogeneous_Cream_600x600': ('Floor_Homogeneous_Latte_Travertine_600x1200', 212, 197, 178, 255),
               'Wall_Paint_White': ('Wall_Paint_Warm_White', 240, 234, 225, 255), 'Ceiling_Paint_White': ('Ceiling_Paint_Warm_White', 246, 242, 236, 255),
