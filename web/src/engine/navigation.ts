@@ -32,6 +32,8 @@ export class Navigator {
   /** touch fling: turning speed (rad/ms) that carries on after the finger lifts, slowing down */
   private spin = { yaw: 0, pitch: 0, last: 0, samples: [] as [number, number, number][] };
   tween: Tween | null = null;
+  /** the view was turned or zoomed by hand since the last frame */
+  private turned = false;
   keys = new Set<string>();
   private _off: (() => void)[] = [];
 
@@ -61,7 +63,7 @@ export class Navigator {
   applyLook() { this.camera.lookAt(this.camera.position.clone().add(this.lookDir())); this.invalidate(); }
   zoomLens(factor: number): void {
     this.camera.fov = Math.max(20, Math.min(100, this.camera.fov * factor));
-    this.camera.updateProjectionMatrix(); this.invalidate();
+    this.camera.updateProjectionMatrix(); this.turned = true; this.invalidate();
   }
   /** Where the camera is looking at, whichever mode drives it. */
   currentTarget(): THREE.Vector3 {
@@ -146,6 +148,7 @@ export class Navigator {
     if (!moved) moved = this.walkStep();
     if (!moved) moved = this.spinStep(now);
     if (this.nav === 'orbit' && this.controls.update()) moved = true;   // damping still settling
+    if (this.turned) { this.turned = false; moved = true; }             // counts as movement, so that the finished frame follows once it stops
     return moved;
   }
   /** Momentum after a touch flick (eases out over about half a second). */
@@ -203,7 +206,7 @@ export class Navigator {
           const t = performance.now(); this.spin.samples.push([t, dy, dp]);
           while (this.spin.samples.length && t - this.spin.samples[0][0] > 90) this.spin.samples.shift();
         }
-        this.applyLook();
+        this.applyLook(); this.turned = true;
       } else if (look.pointers.size === 2) {
         const [a, b] = [...look.pointers.values()]; const dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
         if (look.lastPinch) this.zoomLens(look.lastPinch / dist);

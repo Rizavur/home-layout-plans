@@ -30,10 +30,12 @@ def names(modname):
     return [(it['name'], it['layer']) for it in _L['L']['ITEMS']]
 
 
+OPTIONAL = {'Bath_Tank', 'Bath_Tank_Cabinet', 'Bath_Tank_Ceiling', 'Heater_Instant', 'Corridor_Star_Panel'}          # shown only when picked in the app: not in the budget
 def extras():
     """After items()/names(): downlight counts and cove perimeters (mm) per item, LED strip length (mm) per item."""
     led = {}
     for it in _L['L']['ITEMS']:
+        if it['layer'] in OPTIONAL: continue
         for b in ([] if it.get('_cove_mm') else it['boxes'].get('led', [])):           # strips in the ceiling are counted as coves below
             dx, dy = abs(b[1] - b[0]), abs(b[3] - b[2])
             led[it['name']] = led.get(it['name'], 0) + max(dx, dy)

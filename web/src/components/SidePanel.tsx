@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
 import Icon from './Icon';
 import ViewList from './ViewList';
-import { THEMES, CEILINGS, HEATERS } from '../config/data';
+import { THEMES, CEILINGS, HEATERS, KITCHEN_DOORS, CORRIDORS } from '../config/data';
 import type { PlanData, ViewOptions } from '../types';
 import { openingsOf } from '../types';
 import { withOption } from '../lib/viewOptions';
 
 /** Display switches, grouped by what they affect. */
 const SHOW: { title: string; items: [keyof ViewOptions, string, string?][] }[] = [
-  { title: 'Room', items: [['night', 'Night', 'Evening light with lamps on'], ['cur', 'Curtains']] },
+  { title: 'Room', items: [['night', 'Night', 'Evening light with lamps on'], ['cur', 'Curtains', 'Show or hide them all']] },
   { title: 'Ceiling', items: [['fc', 'False ceiling and lights']] },
   { title: 'Planning overlays', items: [['lab', 'Room names and sizes'], ['pwr', 'Power points'], ['ac', 'Aircon trunking']] },
 ];
@@ -24,6 +24,12 @@ interface SidePanelProps {
   onTheme: (key: string) => void;
   ceiling: string;
   heater: string;
+  /** finish of the kitchen's folding front */
+  kitchenDoor: string;
+  onKitchenDoor: (key: string) => void;
+  /** ceiling of the bedroom corridor */
+  corridor: string;
+  onCorridor: (key: string) => void;
   onHeater: (k: string) => void;
   onCeiling: (key: string) => void;
   opts: ViewOptions;
@@ -36,7 +42,7 @@ interface SidePanelProps {
 }
 
 /** Right-hand panel: theme, false-ceiling design, layout option, what to show, scenes by room, notes. */
-export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, onCeiling, heater, onHeater, opts, onOption, hq, onHq, viewIndex, onView, onClose }: SidePanelProps) {
+export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, onCeiling, heater, onHeater, kitchenDoor, onKitchenDoor, corridor, onCorridor, opts, onOption, hq, onHq, viewIndex, onView, onClose }: SidePanelProps) {
   const openings = openingsOf(plan?.doors, plan?.modes[opts.mode]?.hide);
   const ceilings = Object.entries(CEILINGS).filter(([k]) => k === 'wave' || plan?.ceils?.includes(k));
   const [tab, setTab] = useState<Tab>(() => { try { return (sessionStorage.getItem('lvp.tab') as Tab) || 'views'; } catch { return 'views'; } });
@@ -108,6 +114,19 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
               </>
             )}
 
+            {!!plan?.kdoors?.length && (
+              <>
+                <div className="sec">Kitchen doors</div>
+                <div className="rows two" role="radiogroup" aria-label="Kitchen doors">
+                  {plan.kdoors.map((k) => { const on = k === kitchenDoor && !plan.modes[opts.mode]?.hide.includes('Kitchen_Open'); return (
+                    <button key={k} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => onKitchenDoor(k)}>
+                      <span>{KITCHEN_DOORS[k].name}<small>{KITCHEN_DOORS[k].note}</small></span>{on && <Icon name="check" size={18} />}
+                    </button>
+                  ); })}
+                </div>
+              </>
+            )}
+
             <div className="sec">Theme</div>
             <div id="themes" role="radiogroup" aria-label="Theme">
               {Object.entries(THEMES).map(([k, t]) => (
@@ -124,6 +143,19 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
                   {Object.entries(HEATERS).map(([k, h]) => (
                     <button key={k} role="radio" aria-checked={k === heater} className={k === heater ? 'on' : ''} onClick={() => onHeater(k)}>
                       <span>{h.name}<small>{h.note}</small></span>{k === heater && <Icon name="check" size={18} />}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {plan?.chunks.some((c) => c.layer === 'Corridor_Star_Panel') && (
+              <>
+                <div className="sec">Bedroom corridor ceiling</div>
+                <div className="rows two" role="radiogroup" aria-label="Bedroom corridor ceiling">
+                  {Object.entries(CORRIDORS).map(([k, h]) => (
+                    <button key={k} role="radio" aria-checked={k === corridor} className={k === corridor ? 'on' : ''} onClick={() => onCorridor(k)}>
+                      <span>{h.name}<small>{h.note}</small></span>{k === corridor && <Icon name="check" size={18} />}
                     </button>
                   ))}
                 </div>
@@ -156,6 +188,29 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
                 </div>
               </div>
             ))}
+            {(() => {
+              // each window has a light and a dark curtain (or blind) of its own; a key in opts.open means drawn closed
+              const list = openings.filter((o) => o.kind === 'curtain'); if (!list.length) return null;
+              const shut = (keys: string[], on: boolean) => onOption({ open: on ? [...new Set([...opts.open, ...keys])] : opts.open.filter((k) => !keys.includes(k)) });
+              const rooms = [...new Set(list.map((o) => o.label.split(' – ')[0]))];
+              const row = (name: string, mine: typeof list) => (
+                <div key={name} className="crow" role="group" aria-label={name + ' curtains'}><span>{name}</span><div className="chips">
+                  {(['light', 'dark'] as const).map((tone) => {
+                    const keys = mine.filter((o) => o.label.includes(tone)).map((o) => o.key), on = keys.length > 0 && keys.every((k) => opts.open.includes(k));
+                    return <button key={tone} aria-pressed={on} className={on ? 'on' : ''} disabled={!keys.length} onClick={() => shut(keys, !on)}>{tone === 'light' ? 'Light' : 'Dark'}</button>;
+                  })}
+                </div></div>
+              );
+              return (
+                <div>
+                  <div className="sec">Close curtains</div>
+                  <div className="switches">
+                    {rooms.length > 1 && row('All rooms', list)}
+                    {rooms.map((r) => row(r, list.filter((o) => o.label.startsWith(r + ' – '))))}
+                  </div>
+                </div>
+              );
+            })()}
             {(['door', 'window'] as const).map((kind) => {
               const list = openings.filter((o) => o.kind === kind); if (!list.length) return null;
               const all = list.every((o) => opts.open.includes(o.key));
@@ -173,23 +228,6 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
                 </div>
               );
             })}
-            {(() => {
-              // curtains and blinds: switched on = open (gathered / rolled up); a key in opts.open means drawn closed
-              const list = openings.filter((o) => o.kind === 'curtain'); if (!list.length) return null;
-              const shut = (keys: string[], on: boolean) => onOption({ open: on ? [...new Set([...opts.open, ...keys])] : opts.open.filter((k) => !keys.includes(k)) });
-              return (
-                <div>
-                  <div className="sec">Open curtains</div>
-                  <div className="switches">
-                    <label className="tg"><span>All curtains and blinds<small>Light and dark separately below</small></span>
-                      <input type="checkbox" role="switch" checked={list.every((o) => !opts.open.includes(o.key))} onChange={(e) => shut(list.map((o) => o.key), !e.target.checked)} /></label>
-                    {list.map((o) => (
-                      <label key={o.key} className="tg sub"><span>{o.label}</span><input type="checkbox" role="switch" checked={!opts.open.includes(o.key)} onChange={(e) => shut([o.key], !e.target.checked)} /></label>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
             {SHOW.slice(1).map((g) => (
               <div key={g.title}>
                 <div className="sec">{g.title}</div>

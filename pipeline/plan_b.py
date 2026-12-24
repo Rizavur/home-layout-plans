@@ -102,7 +102,8 @@ _KITCHEN_B = {
     'closed': {'label': 'Closed kitchen', 'hide': ['Kitchen_Door_Open', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed']},
     'open': {'label': 'Open kitchen', 'hide': ['Kitchen_Closed', 'Kitchen_Door_Closed', 'Kitchen_Door_Open']},
 }
-GROUPS = [('Kitchen', [(k, v['label'], v['hide']) for k, v in _KITCHEN_B.items()]), VC.KITCHEN_GLASS, VC.BR2]
+KITCHEN_DOORS = VC.KITCHEN_DOORS
+GROUPS = [('Kitchen', [(k, v['label'], v['hide']) for k, v in _KITCHEN_B.items()]), VC.BR2]
 GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = [

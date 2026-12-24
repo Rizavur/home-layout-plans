@@ -14,8 +14,10 @@ def build(c):
     it = c.item('Study_Nook_Wall_Cabinets_and_Shelf', 'Furniture')
     c.cabinet(it, '+x', 4440, 6240, 640, 350, 1650, 2550, 4, K.WM, 0, None, 'bar', hm='gold'); B(it, 610, 630, 4460, 6220, 1644, 1650, 'led')
     B(it, 296, 520, 4440, 6240, 1380, 1405, 'walnut')
-    for (cy, h) in ((4700, 220), (5050, 180), (5950, 240)): B(it, 330, 500, cy, cy + 40 + h // 6, 1405, 1405 + h, 'linen2')
-    CYL(it, 420, 6100, 60, 1405, 1560, 'ceramic', 16)
+    import refine as RF                                                                                       # books, two boxes and a plant instead of plain blocks
+    RF.books_y(c, it, 330, 510, 4480, 4860, 1405, hmax=215, seed=3); RF.books_y(c, it, 330, 510, 5700, 5990, 1405, hmax=205, seed=9)
+    for (y0, m) in ((4960, 'linen2'), (5170, 'greige')): P.soft_slab(c, it, RRECT(318, 512, y0, y0 + 190, 10, 3), 1405, 1530, m, 5, 2); P.soft_slab(c, it, RRECT(315, 515, y0 - 3, y0 + 193, 11, 3), 1530, 1556, m, 5, 2); B(it, 515, 517, y0 + 75, y0 + 115, 1470, 1492, 'gold')
+    P.vase(it, 415, 6110, 1405, 52, 150)
     it = c.item('Study_Nook_Chairs_x2', 'Furniture'); c.chair2(it, '-x', 1290, 4875); c.chair2(it, '-x', 1290, 5825)
     it = c.item('Study_Nook_Rug', 'Decor'); PRZ(it, RRECT(950, 1850, 4500, 6200, 80, 5), 0, 8, 'rug1')
     # ---- Living (A layout, TV on the seamless marble wall) ----
@@ -40,7 +42,8 @@ def build(c):
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('x', 250, 1, 4600, 1050, True), ('x', 250, 1, 5500, 1050), ('x', 8550, -1, 3100, 650)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 
-GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS, VC.BR2]
+KITCHEN_DOORS = VC.KITCHEN_DOORS
+GROUPS = [VC.KITCHEN, VC.BR2]
 GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [

@@ -207,7 +207,9 @@ def _curtains(d, out):
         d['doors'].append({'name': name, 'kind': 'curtain', 'p': [x0, yc], 'a': 0, 'squash': s, 'layer': lay})
         d['doors'].append({'name': name + ' (right)', 'kind': 'curtain', 'p': [x1, yc], 'a': 0, 'squash': s, 'parent': i})
         for k, m in enumerate((cx < (x0 + x1) / 2.0, cx >= (x0 + x1) / 2.0)):
-            keep.append(dict(base, b64=_encode(a[m]), n=int(m.sum() * 3), door=i + k))
+            h = a[m].astype(float); px = x0 if k == 0 else x1                             # the halves overlap by 50 mm, or a line of daylight shows between them
+            h[:, :, 0] = px + (h[:, :, 0] - px) * (half + 25.0) / half
+            keep.append(dict(base, b64=_encode(np.round(h).astype(a.dtype)), n=int(m.sum() * 3), door=i + k))
     return keep
 
 
@@ -234,23 +236,23 @@ def _pocket_glass(d, out):
 
 def _kitchen_glass(d, out, key=None):
     """Split the closed bi-fold glass into its panels and hang them as folding chains: each set folds into the kitchen
-    and stacks at one end. One opening, 'Kitchen glass'; each tint has its own chain (a pivot sits in one layer)."""
-    lays = [l for l in ('Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Closed_White') if any(ch['layer'] == l for ch in out)]
+    and stacks at one end. Two openings, the doorway and the counter; each tint has its own chain (a pivot sits in one layer)."""
+    lays = sorted({ch['layer'] for ch in out if ch['layer'].startswith('Kitchen_Glass_Closed_')})
     if not lays: return out
     if key == 'j': return _pocket_glass(d, out)
-    root = None; keep = []
+    roots = {}; keep = []                                                            # one opening for the doorway pair, one for the counter set
     panels = {}
     for lay in lays:
         sets, yc = GLASS_SETS_BY_PLAN.get(key, (GLASS_SETS, GLASS_YC))
         for (x0, x1, n, end) in sets:
-            w = (x1 - x0) / n; prev = -1
+            w = (x1 - x0) / n; prev = -1; part = 'doorway' if n == 2 else 'counter'; root = roots.get(part)
             for k in range(n):
                 if end == '+x': a, b, h, th = x1 - (k + 1) * w, x1 - k * w, x1 - k * w, (-1 if k % 2 == 0 else 1)
                 else: a, b, h, th = x0 + k * w, x0 + (k + 1) * w, x0 + k * w, (1 if k % 2 == 0 else -1)
                 i = len(d['doors'])
-                door = {'name': 'Kitchen glass' if root is None else 'Kitchen glass panel', 'kind': 'door', 'p': [round(h, 1), yc],
+                door = {'name': 'Kitchen glass – ' + part if root is None else 'Kitchen glass panel', 'kind': 'door', 'p': [round(h, 1), yc],
                         'a': round(-th * GLASS_FOLD, 4)}
-                if root is None: root = i; door['layer'] = 'Kitchen_Open'
+                if root is None: root = roots[part] = i; door['layer'] = 'Kitchen_Open'
                 else: door['parent'] = root; door['link'] = prev
                 d['doors'].append(door); panels.setdefault(lay, []).append((a - 0.5, b + 0.5, i)); prev = i
     for ch in out:

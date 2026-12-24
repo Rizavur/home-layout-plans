@@ -140,7 +140,6 @@ def kitchen_counter(c):
     B(it, 4944, 7240, 6690, 6700, 100, 870, 'walnut'); RF.reeded(c, it, [(4950, 6690), (7236, 6690)], 100, 868, 'walnut2', 11, 23.0)
     P.soft_slab(c, it, c.RRECT(4926, 7244, 6660, 6712, 20, 5), 866, 902, 'sintered', 12, 3); B(it, 4980, 7220, 6694, 6704, 860, 866, 'led')
     it = c.item('Kitchen_Counter_Stone_Bowl_and_Boards', 'Decor')
-    for (k, h, w) in ((0, 420, 250), (1, 340, 210)): P.soft_slab(c, it, c.RRECT(7100 - k * 26, 7118 - k * 26, 7010 - w / 2.0, 7010 + w / 2.0, 6, 3), 900, 900 + h, 'walnut' if k == 0 else 'cane', 4, 2)
 
 
 def build(c):
@@ -202,7 +201,8 @@ def build(c):
     K.power_common(c, [('x', 296, 1, 2300, 560, True), ('x', 296, 1, 3000, 560), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650), ('x', 8368, -1, 6100, 1000)])
     K.trunking_common(c, [[(360, 2750), (360, 4400), (5340, 4400)]])
     RF.recolour(c, ('Kitchen_Sliding_Door', 'Kitchen_Door_Frame', 'Kitchen_Glass_Track'), {'charcoal': 'frameb', 'metal': 'frameb'}); RF.finish(c, (164, 146, 124))
-GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS,
+KITCHEN_DOORS = VC.KITCHEN_DOORS
+GROUPS = [VC.KITCHEN, 
           *VC.YARD,
           VC.BR2]
 GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]

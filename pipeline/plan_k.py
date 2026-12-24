@@ -1,6 +1,6 @@
 import appliances as A
 import math
-import planlib as P, blocks as K, views_common as VC, plan_j as J
+import planlib as P, blocks as K, views_common as VC, plan_j as J, ceilings as CL
 # Plan K – latte arches. A close copy of a published home of the same flat type (five photos: TV wall, dining alcove,
 # kitchen front, kitchen, sofa wall). Sizes were scaled off the photos against the shell: the sofa wall (4.8 m), the alcove wall
 # (1.7 m) and the kitchen front (one 950 door bay + three equal bays) all match this unit.
@@ -14,8 +14,6 @@ def latte_mats(c):
     M['sintered'] = ('Cream_Stone_Taupe_Worktop', 204, 186, 166, 255)
     M['walltex'] = ('Wall_Paint_Cream_Textured', 235, 225, 208, 255)
     M['mocha'] = ('Wall_Paint_Mocha', 186, 167, 151, 255)
-    M['halo1'] = ('Halo_Arch_Near', 206, 164, 116, 255); M['halo3'] = ('Halo_Panel_Near', 246, 218, 178, 255)      # soft light spill beside the LED lines
-    M['halo2'] = ('Halo_Arch_Far', 172, 146, 124, 255); M['halo4'] = ('Halo_Panel_Far', 226, 208, 184, 255)
     M['linenp'] = ('Wall_Panel_Linen_Latte', 206, 190, 171, 255)
     M['stonep'] = ('TV_Panel_Cream_Stone', 243, 235, 222, 255)
     M['slat'] = ('Slat_Oak_Pale', 232, 212, 186, 255)
@@ -232,7 +230,9 @@ def living_k(c):
     B(it, X - 46, X - 18, Y0, YB, Z0, Z1, 'stonep'); B(it, X - 18, X - 6, Y0 + 60, YB - 20, Z0 + 50, Z1 - 50, 'smokedd')   # stone panel floated off the wall
     B(it, X - 17, X - 9, Y0 + 20, YB - 6, Z1 - 12, Z1 - 3, 'led'); B(it, X - 17, X - 9, Y0 + 20, YB - 6, Z0 + 3, Z0 + 12, 'led')     # light washes the wall above and below it
     
-    for (a, b, m) in ((0, 30, 'halo3'), (30, 66, 'halo4')): B(it, X - 8, X - 6, Y0, YB - 795, Z1 + a, Z1 + b, m); B(it, X - 8, X - 6, Y0, YB - 795, Z0 - b, Z0 - a, m)
+    CL.mats(c)
+    for k in range(CL.N):                                                                 # the light fades out on the wall
+        for (za, zb) in ((Z1 + 6 * k, Z1 + 6 * k + 6), (Z0 - 6 * k - 6, Z0 - 6 * k)): B(it, X - 7.4, X - 6.4, Y0, YB - 795, za, zb, 'gw%d' % (k + 1))
     for y in (3541, 3640, 2314): B(it, X - 48, X - 45, y - 5, y + 5, Z0, Z1, 'gold')
     for (za, zb) in ((Z1 + 4, ZT), (400, Z0 - 4)):                                        # pale oak slats above and below, at the corridor end
         B(it, X - 14, X - 6, YB - 795, YB, za, zb, 'slat'); y = YB - 795.0
@@ -293,7 +293,8 @@ def dining_k(c):
     XW, ZB, CY, R, ZS = 8400, 820, 5850, 748, 1180                                       # alcove wall x 8400, sideboard 820 high, arch radius 748 springing at 1180
     it = c.item('Dining_Arch_Fluted_Alcove_Mocha_Wall', 'Furniture')
     B(it, XW - 8, XW, 5000, 6700, ZB, 2550, 'mocha'); B(it, 8690, 8700, 3900, 5000, 2250, 2650, 'mocha')
-    arch_band(c, it, 'y', XW - 12, XW - 8, CY, ZS, (R, R), (R + 26, R + 26), 'halo1', ZB); arch_band(c, it, 'y', XW - 10, XW - 8, CY, ZS, (R + 26, R + 26), (R + 70, R + 70), 'halo2', ZB)
+    CL.mats(c)
+    for k in range(CL.N): arch_band(c, it, 'y', XW - 10, XW - 9, CY, ZS, (R + 8 * k,) * 2, (R + 8 * k + 8,) * 2, 'gw%d' % (k + 1), ZB)          # the light fades out on the wall
     arch_band(c, it, 'y', XW - 34, XW - 12, CY, ZS, (R - 7, R - 7), (R, R), 'led', ZB)
     pts = [(CY + R - 8, ZB)] + arch_pts(CY, ZS, R - 8, R - 8) + [(CY - R + 8, ZB)]
     it['prisms'].append((3, ([(XW - 8, u, z) for (u, z) in pts], [(XW - 16, u, z) for (u, z) in pts]), 0, 0, 'smokedd'))

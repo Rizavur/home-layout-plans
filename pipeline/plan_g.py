@@ -73,7 +73,8 @@ def build(c):
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)], [(1870, 2950), (1870, 4400)]])
 
 
-GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS, VC.BR2]
+KITCHEN_DOORS = VC.KITCHEN_DOORS
+GROUPS = [VC.KITCHEN, VC.BR2]
 GROUPS = GROUPS + [VC.dining('Table 2.0 m for 8'), VC.BED_WINDOWS]
 MODES, MODE_GROUPS = VC.combine(GROUPS)
 VIEWS = VC.HEAD + [

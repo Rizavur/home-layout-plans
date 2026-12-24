@@ -1049,27 +1049,38 @@ def front_loader(c, it, x0, x1, fy, s, z0, z1):
 SKIP_LAYERS = ('Walls_and_Beams', 'Floor', 'Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Toilet_Pipe_Boxups', 'Lighting', 'Power', 'Labels', 'Aircon')
 
 
+def leaf_tris(p, d, up, L, W, fold=0.22):
+    """One small leaf as four triangles: from p along d, its blade turned to face up, slightly folded along the middle."""
+    n = lambda v: tuple(q / (math.sqrt(sum(w * w for w in v)) or 1.0) for q in v)
+    cr = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    d = n(d); sd = n(cr(d, up)); nn = n(cr(sd, d)); at = lambda t, s, h: tuple(p[i] + d[i] * L * t + sd[i] * W * s + nn[i] * W * h for i in range(3))
+    b, m, e, l, r = at(0, 0, 0), at(.48, 0, -fold), at(1, 0, -.1), at(.45, .5, .1), at(.45, -.5, .1)
+    return [((b, m, l), nn), ((l, m, e), nn), ((b, r, m), nn), ((r, e, m), nn)]
+
+
 def olive_tree(c, it, x, y):
-    """1.6 m olive tree in a 450 mm stone-grey planter."""
-    M = c.MATS
-    M.setdefault('planter', ('Planter_Stone_Grey', 168, 162, 152, 255))
-    M.setdefault('soil', ('Soil_Dark', 70, 58, 48, 255))
-    M.setdefault('bark', ('Olive_Bark', 112, 96, 80, 255))
-    M.setdefault('olive1', ('Olive_Leaf_Sage', 128, 140, 104, 255))
-    M.setdefault('olive2', ('Olive_Leaf_Silver', 150, 160, 128, 255))
-    lathe(it, x, y, 0, [(170, 0), (200, 20), (225, 300), (228, 470), (212, 480), (205, 440)], 'planter', 32)
+    """1.75 m olive tree in a 450 mm stone planter: a leaning trunk, five limbs that fork into thin twigs, and narrow leaves in pairs."""
+    import random; R = random.Random(7); M = c.MATS
+    M.setdefault('planter', ('Planter_Stone_Grey', 168, 162, 152, 255)); M.setdefault('soil', ('Soil_Dark', 70, 58, 48, 255)); M.setdefault('bark', ('Olive_Bark', 112, 96, 80, 255))
+    M['olive1'] = ('Olive_Leaf_Sage', 98, 112, 74, 255); M['olive2'] = ('Olive_Leaf_Silver', 134, 146, 112, 255)
+    lathe(it, x, y, 0, [(170, 0), (200, 20), (225, 300), (228, 470), (212, 480), (205, 440)], 'planter', 40)
     c.CYL(it, x, y, 206, 440, 450, 'soil', 28)
-    trunk = [(x, y, 440), (x + 20, y - 10, 700), (x - 10, y + 15, 950), (x + 15, y, 1150)]
-    tube(it, trunk, 30, 'bark', 10, 20)
-    heads = [(x + 160, y - 60, 1380), (x - 150, y + 70, 1420), (x + 40, y + 150, 1560), (x - 60, y - 130, 1580), (x + 10, y, 1700)]
-    for (hx, hy, hz) in heads:
-        tube(it, [trunk[-1], ((trunk[-1][0] + hx) / 2, (trunk[-1][1] + hy) / 2, (trunk[-1][2] + hz) / 2 - 30), (hx, hy, hz - 60)], 12, 'bark', 8, 6)
-    k = 0
-    for (hx, hy, hz) in heads:                                                    # loose clumps of small leaf clusters
-        for j in range(7):
-            a = 2.399 * (k + j); r = 70 + 50 * ((j * 37) % 3)
-            ellipsoid(it, hx + r * math.cos(a), hy + r * math.sin(a), hz + 40 * math.sin(a * 1.7), 95, 85, 70, 'olive1' if (j + k) % 3 else 'olive2', 10, 6)
-        k += 7
+    trunk = [(x, y, 440), (x + 14, y - 8, 620), (x - 6, y + 10, 800), (x + 10, y + 4, 960)]; tube(it, trunk, 24, 'bark', 12, 17); T = {'olive1': [], 'olive2': []}
+    def bend(a, b, s): return tuple((a[i] + b[i]) / 2 + s[i] for i in range(3))
+    for k in range(6):
+        a = 2.399 * k + .4; r = 170 + 60 * R.random() if k else 20; h = 1290 + 170 * R.random() if k else 1500
+        e = (x + r * math.cos(a), y + r * math.sin(a), h); q = bend(trunk[-1], e, (40 * math.cos(a), 40 * math.sin(a), -20)); tube(it, [trunk[-1], q, e], 11, 'bark', 8, 6)
+        for j in range(6):
+            b = a + (j - 2.5) * .62 + R.uniform(-.25, .25); f = .45 + .55 * j / 5.0; o = tuple(q[i] + (e[i] - q[i]) * f for i in range(3)); L = 230 + 130 * R.random(); up = R.uniform(.25, .95)
+            t = (o[0] + L * math.cos(b) * (1 - up * .45), o[1] + L * math.sin(b) * (1 - up * .45), o[2] + L * up); m = bend(o, t, (0, 0, 26)); tube(it, [o, m, t], 4.2, 'bark', 6, 1.6)
+            nl = 15
+            for i in range(2, nl + 1):
+                w = i / float(nl); P0 = tuple((1 - w) ** 2 * o[n] + 2 * w * (1 - w) * m[n] + w * w * t[n] for n in range(3)); dr = tuple(2 * (1 - w) * (m[n] - o[n]) + 2 * w * (t[n] - m[n]) for n in range(3)); g = math.sqrt(sum(v * v for v in dr))
+                dr = tuple(v / g for v in dr); s = (-dr[1], dr[0], 0.0); g = math.hypot(s[0], s[1]) or 1.0; s = (s[0] / g, s[1] / g, 0.0); tw = 1.57 * (i % 2); zz = (0.0, 0.0, 1.0)
+                for sg in (-1, 1):
+                    side = tuple(math.cos(tw) * s[n] + math.sin(tw) * zz[n] for n in range(3)); d = tuple(dr[n] * .75 + sg * side[n] * .8 + R.uniform(-.15, .15) for n in range(3))
+                    T['olive1' if R.random() < .72 else 'olive2'] += leaf_tris(P0, d, (R.uniform(-.4, .4), R.uniform(-.4, .4), 1.0), 62 + 18 * R.random(), 15 + 4 * R.random())
+    for (m, t) in T.items(): it['prisms'].append((5, t, 0, 0, m))
 
 
 def place_living_plant(c, L, items_faces, wall_faces=(), views=()):

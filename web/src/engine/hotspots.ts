@@ -22,7 +22,11 @@ export interface HotspotHost {
 const REACH = 7000;          // markers show up to 7 m away
 const CELL = 50, GX = 360, GY = 340, OX = -2000, OY = -2000;      // line-of-sight grid (mm)
 
-interface Spot { i: number; el: HTMLButtonElement; label: HTMLSpanElement; anchor: THREE.Object3D; key: string }
+interface Spot {
+  i: number; el: HTMLElement; label: HTMLSpanElement | null; anchor: THREE.Object3D; key: string;
+  /** a window's curtains: one button for the light pair and one for the dark, and how far along the window they may slide */
+  tones?: { root: number; btn: HTMLButtonElement; name: string }[]; span?: [number, number];
+}
 
 export class Hotspots {
   private root: HTMLDivElement;
@@ -60,7 +64,8 @@ export class Hotspots {
   private verb(i: number, group = false): string {
     const d = this.h.doors()[i], root = d.parent != null ? d.parent : i, open = this.h.goal(root) > 0.5;
     if (d.kind === 'curtain') { const blind = d.sqax === 'z'; return (open ? 'Open ' : 'Close ') + (blind ? 'blind' : 'curtains'); }     // for a curtain "open" is the squeezed state
-    return (open ? 'Close ' : 'Open ') + (d.kind === 'window' ? (group ? 'windows' : 'window') : /glass|panels/i.test(this.h.doors()[root].name) ? 'panels' : 'door');
+    const name = this.h.doors()[root].name;
+    return (open ? 'Close ' : 'Open ') + (d.kind === 'window' ? (group ? 'windows' : 'window') : /doorway/i.test(name) ? 'kitchen door' : /counter|folding/i.test(name) ? 'counter panels' : /glass|panels/i.test(name) ? 'panels' : 'door');
   }
 
   private tip(t: { i: number; x: number; y: number } | null): void {
@@ -91,7 +96,7 @@ export class Hotspots {
     for (const s of this.spots) { s.el.remove(); s.anchor.removeFromParent(); }
     this.spots = []; this.tip(null);
     const doors = this.h.doors(), seen = new Map<string, number[]>();
-    doors.forEach((_, i) => { const k = openingKey(doors, i) + '|' + (doors[i].kind === 'curtain' ? doors[i].layer || doors[doors[i].parent ?? i]?.layer : ''); if (!seen.has(k)) seen.set(k, []); seen.get(k)!.push(i); });
+    doors.forEach((_, i) => { const c = doors[i].kind === 'curtain', k = (c ? 'curtains' : openingKey(doors, i)) + '|' + (c || doors[i].kind !== 'window' ? this.h.pivot(i)?.parent?.name : ''); if (!seen.has(k)) seen.set(k, []); seen.get(k)!.push(i); });
     for (const [k, list] of seen) {
       const box = new THREE.Box3(), boxes = list.map((i) => { const p = this.h.pivot(i); return p ? this.leafBox(p) : new THREE.Box3(); });
       boxes.forEach((b) => box.union(b)); if (box.isEmpty()) continue;
@@ -101,9 +106,10 @@ export class Hotspots {
       if (kind === 'window') { let bd = Infinity; list.forEach((i, j) => { if (boxes[j].isEmpty()) return; const c = boxes[j].getCenter(new THREE.Vector3()), d = Math.abs(c.x - mid.x) + Math.abs(c.z - mid.z) + (doors[i].ax === 'x' ? 5000 : 0); if (d < bd) { bd = d; at = j; } }); }
       else if (kind !== 'curtain' && list.length > 1 && doors[list[1]].link !== -1 && !doors[list[0]].slide) at = list.length - 1;
       const i = list[at], b = boxes[at], p = this.h.pivot(i); if (!p || b.isEmpty()) continue;
-      const d = doors[i], c = b.getCenter(new THREE.Vector3()), y = Math.min(b.max.y - 100, Math.max(b.min.y + 100, kind === 'door' ? 1050 : kind === 'curtain' ? 1350 : c.y));
+      const d = doors[i], c = b.getCenter(new THREE.Vector3()), y = Math.min(b.max.y - 100, Math.max(b.min.y + 100, kind === 'door' ? 1050 : kind === 'curtain' ? 880 : c.y));
       const pos = new THREE.Vector3(c.x, y, c.z);
       if (kind === 'curtain') pos.set(mid.x, y, mid.z);
+      else if (kind === 'door' && b.min.y > 500 && d.ax !== 'x') pos.y = b.min.y + 560;                     // panels over a counter: the middle of the leading one
       else if (d.slide) pos.x += (d.slide[0] >= 0 ? -1 : 1) * ((b.max.x - b.min.x) / 2 - 70);
       else if (d.ax !== 'x') {                                // free edge, away from the hinge
         if (b.max.x - b.min.x > b.max.z - b.min.z) pos.x = Math.abs(b.min.x - d.p[0]) > Math.abs(b.max.x - d.p[0]) ? b.min.x + 60 : b.max.x - 60;
@@ -112,6 +118,7 @@ export class Hotspots {
       const anchor = new THREE.Object3D();
       if (kind === 'curtain') { anchor.position.copy(pos); p.parent!.add(anchor); }
       else { anchor.position.set(pos.x - (d.ax === 'x' ? 0 : d.p[0]), pos.y - (d.ax === 'x' ? d.h || 0 : 0), pos.z - d.p[1]); if (d.slide) anchor.position.copy(pos); p.add(anchor); }
+      if (kind === 'curtain') { this.spots.push(this.curtainSpot(list, i, anchor, k, [box.min.x, box.max.x])); continue; }
       const el = document.createElement('button'); el.className = 'hot'; el.type = 'button'; el.innerHTML = '<i></i>'; const label = document.createElement('span'); el.appendChild(label);
       const root = d.parent ?? i;
       el.onclick = (e) => { e.stopPropagation(); this.h.toggle(root, false); };
@@ -119,6 +126,19 @@ export class Hotspots {
       this.root.appendChild(el); this.spots.push({ i, el, label, anchor, key: k });
     }
     this.buildGrid();
+  }
+
+  /** The light and the dark curtain (or blind) of one window, each with its own button; filled = drawn closed. */
+  private curtainSpot(list: number[], i: number, anchor: THREE.Object3D, key: string, x: [number, number]): Spot {
+    const doors = this.h.doors(), el = document.createElement('div'); el.className = 'hot-pair'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', doors[doors[i].parent ?? i].name.split(' – ')[0] + ' curtains');
+    const tones = list.filter((j) => doors[j].parent == null).map((root) => {
+      const btn = document.createElement('button'), dark = /dark/i.test(doors[root].name); btn.type = 'button'; btn.textContent = dark ? 'Dark' : 'Light';
+      btn.onclick = (e) => { e.stopPropagation(); this.h.toggle(root, false); };
+      el.appendChild(btn); return { root, btn, name: doors[root].name };
+    });
+    this.root.appendChild(el);
+    const pad = Math.min(500, (x[1] - x[0]) / 3);
+    return { i, el, label: null, anchor, key, tones, span: [x[0] + pad, x[1] - pad] };
   }
 
   /** Bounds of a leaf as drawn shut, in plan millimetres. */
@@ -163,11 +183,12 @@ export class Hotspots {
     for (let i = 0; i < doors.length; i++) {
       const d = doors[i]; if (d.kind === 'window' || openingKey(doors, i) === own) continue;
       const p = this.h.pivot(i); if (!p || !p.parent?.visible) continue;
+      if (d.kind === 'curtain' && doors[skip].kind === 'curtain' && p.parent === this.h.pivot(skip)?.parent) continue;
       const root = d.parent ?? i, open = this.h.goal(root) > 0.5; if (d.kind === 'curtain' ? !open || (doors[skip].kind !== 'window' && /light/.test(doors[root].name)) : open) continue;
       const b = this.leafBox(p); if (b.isEmpty() || b.max.y < 1300) continue;
-      const alongX = b.max.x - b.min.x > b.max.z - b.min.z;
-      if (alongX) { const z = (b.min.z + b.max.z) / 2, t = (z - from.z) / (dz || 1e-9), x = from.x + dx * t; if (t > 0.01 && t < 0.995 && x > b.min.x && x < b.max.x) return false; }
-      else { const x = (b.min.x + b.max.x) / 2, t = (x - from.x) / (dx || 1e-9), z = from.z + dz * t; if (t > 0.01 && t < 0.995 && z > b.min.z && z < b.max.z) return false; }
+      const alongX = b.max.x - b.min.x > b.max.z - b.min.z, f = d.kind === 'door' ? 80 : 0;          // a door's frame hides things too
+      if (alongX) { const z = (b.min.z + b.max.z) / 2, t = (z - from.z) / (dz || 1e-9), x = from.x + dx * t; if (t > 0.01 && t < 0.995 && x > b.min.x - f && x < b.max.x + f) return false; }
+      else { const x = (b.min.x + b.max.x) / 2, t = (x - from.x) / (dx || 1e-9), z = from.z + dz * t; if (t > 0.01 && t < 0.995 && z > b.min.z - f && z < b.max.z + f) return false; }
     }
     return true;
   }
@@ -181,24 +202,39 @@ export class Hotspots {
   /** Keep the markers on their handles. */
   place(): void {
     const on = this.h.enabled(); this.root.style.display = on ? '' : 'none'; if (!on) return;
-    const cam = this.h.camera, w = this.h.container.clientWidth, hgt = this.h.container.clientHeight, p = new THREE.Vector3(), doors = this.h.doors();
+    const cam = this.h.camera, w = this.h.container.clientWidth, hgt = this.h.container.clientHeight, p = new THREE.Vector3();
     for (const s of this.spots) {
-      const d = doors[s.i]; let show = !!s.anchor.parent && !!this.h.pivot(s.i)?.parent?.visible;
-      if (show && d.kind === 'curtain' && this.h.goal(d.parent ?? s.i) < 0.5) show = false;        // gathered curtains need no marker: tap the curtain itself
+      let show = !!s.anchor.parent && !!this.h.pivot(s.i)?.parent?.visible;
       if (show) {
-        s.anchor.getWorldPosition(p); const dist = p.distanceTo(cam.position);
+        s.anchor.getWorldPosition(p);
+        if (s.span) this.slide(p, s.span, cam);
+        const dist = p.distanceTo(cam.position);
         show = dist < REACH && dist > 250;
         if (show) {
           const q = p.clone().project(cam); show = q.z < 1 && Math.abs(q.x) < 0.98 && Math.abs(q.y) < 0.96 && this.inSight(cam.position, p, s.i);
           if (show) {
             const k = Math.max(0.62, Math.min(1.1, 2600 / dist));
             s.el.style.transform = `translate(${(q.x * 0.5 + 0.5) * w}px, ${(-q.y * 0.5 + 0.5) * hgt}px) translate(-50%, -50%)`; s.el.style.setProperty('--k', k.toFixed(2));
-            const text = this.verb(s.i, true); if (s.label.textContent !== text) { s.label.textContent = text; s.el.setAttribute('aria-label', `${text}: ${s.el.dataset.name}`); }
+            if (s.tones) for (const t of s.tones) {
+              const shut = this.h.goal(t.root) > 0.5, text = (shut ? 'Open ' : 'Close ') + (t.name.split(' – ')[1] || t.name);
+              if (t.btn.title !== text) { t.btn.title = text; t.btn.setAttribute('aria-label', text); t.btn.setAttribute('aria-pressed', String(shut)); }
+            }
+            const text = s.label ? this.verb(s.i, true) : ''; if (s.label && s.label.textContent !== text) { s.label.textContent = text; s.el.setAttribute('aria-label', `${text}: ${s.el.dataset.name}`); }
           }
         }
       }
-      s.el.classList.toggle('on', show); s.el.tabIndex = show ? 0 : -1;
+      s.el.classList.toggle('on', show); if (s.tones) s.tones.forEach((t) => { t.btn.tabIndex = show ? 0 : -1; }); else s.el.tabIndex = show ? 0 : -1;
     }
+  }
+
+  /** A wide window can run past both sides of a phone's screen: move its buttons along it to where they can be seen. */
+  private slide(p: THREE.Vector3, [a, b]: [number, number], cam: THREE.PerspectiveCamera): void {
+    const q = new THREE.Vector3(), mid = p.x; let best = Infinity, at = mid;
+    for (let k = 0; k <= 24; k++) {
+      const x = a + (b - a) * k / 24; q.set(x, p.y, p.z).project(cam);
+      if (q.z < 1 && Math.abs(q.x) < 0.62 && Math.abs(x - mid) < best) { best = Math.abs(x - mid); at = x; }
+    }
+    q.set(mid, p.y, p.z).project(cam); if (q.z >= 1 || Math.abs(q.x) > 0.62) p.x = at;
   }
 
   dispose(): void { this.off.forEach((f) => f()); this.root.remove(); }

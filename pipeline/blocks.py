@@ -311,7 +311,7 @@ def curtain_set(c, lay, name, x0, x1, bands, ztop, zbot):
         c.B(it, x0, x1, yc - 6, yc + 6, ztop - 12, ztop, 'steel')                                         # rail
         A = max(4.0, (yb - ya) / 2.0 - 3)                                                                  # fold depth either side of the rail line
         t = 1.6 if mat == 'sheer' else 3.0                                                                 # fabric thickness
-        for (xa, xb) in ((x0 + 5, xm - 3), (xm + 3, x1 - 5)):
+        for (xa, xb) in ((x0 + 5, xm - 1), (xm + 1, x1 - 5)):                                              # the halves are split at the middle by doors.py: see the overlap below
             n = max(4, int(round((xb - xa) / 120.0)))                                                      # folds about 120 mm apart, like a wave heading
             M = n * 8
             pts = []
@@ -371,7 +371,7 @@ def lights(c, pts):
     for (cx, cy) in pts: c.CYL(it, cx, cy, 200, 2615, 2650, 'lightw', 32)
 
 def ceil_rooms(c, proud=12):
-    import ceilings; ceilings.bedrooms(c, proud)
+    import ceilings, star_screen; ceilings.bedrooms(c, proud); star_screen.corridor(c)
 
 def led(c, extra):
     it = c.item('LED_Strips_Under_Carpentry_Warm_3000K', 'LED_Strips')
@@ -454,6 +454,26 @@ def bath_tank(c):
     A.tank(c, it, lambda u, d, h: (10820 - d, cy + u, z + h))
     for (x, zz) in ((10752, 2130), (10650, 2150)): P.tube(it, [(x, 5100, zz), (x, 5128, zz), (x, 5150, zz - 25)], 11, 'steel', 14)
     P.tube(it, [(10640, 5420, z - 184), (10640, 5420, z - 250)], 8, 'chrome', 10)
+
+
+def bath_tank_hidden(c):
+    """The same tank, out of sight. (1) In a cabinet that carries HDB's pipe box down over the toilet: two push-open doors, open at
+    the top so that the pipe grille above can still be reached, and a shelf under it. (2) A slim tank over a flush ceiling that joins the
+    undersides of the two pipe boxes (2230) and the beam: the 420 mm above it is empty today. One large lift-out panel."""
+    B = c.B; W = WM; x0, x1, y0, y1 = 10386, 10820, 5100, 5862; z0, z1 = 1700, 2229
+    it = c.item('Cabinet_for_Water_Tank_above_Common_Toilet', 'Bath_Tank_Cabinet'); ym = (y0 + y1) / 2.0
+    B(it, x0 + 20, x1, y0, y0 + 18, z0, z1, W); B(it, x0 + 20, x1, y1 - 18, y1, z0, z1, W); B(it, x0 + 20, x1, y0 + 18, y1 - 18, z0, z0 + 18, W)
+    B(it, x0 + 19, x0 + 21, y0 + 2, y1 - 2, z0 + 2, z1 - 2, 'bgap')
+    for (a, b) in ((y0, ym - 1.5), (ym + 1.5, y1)): B(it, x0, x0 + 18, a, b, z0 - 14, z1 - 4, W)                            # doors run 14 mm below the box: the finger pull
+    B(it, x1 - 210, x1, y0, y1, 1420, 1442, 'btop'); B(it, x1 - 210, x1, y1 - 18, y1, 1442, z0, W); B(it, x1 - 10, x1, y0, y1 - 18, 1442, z0, W)   # shelf
+    B(it, x1 - 190, x1 - 176, y0 + 20, y1 - 38, z0 - 5, z0, 'led')
+    P.soft_slab(c, it, c.RRECT(x1 - 190, x1 - 40, y0 + 60, y0 + 290, 14, 3), 1442, 1502, 'towel', 14, 3); P.soft_slab(c, it, c.RRECT(x1 - 186, x1 - 44, y0 + 64, y0 + 286, 14, 3), 1502, 1558, 'towel2', 14, 3)
+    P.vase(it, x1 - 110, y1 - 190, 1442, 52, 150)
+    it = c.item('Flush_Ceiling_with_Tank_above_in_Common_Bath', 'Bath_Tank_Ceiling'); z = 2230
+    X0, X1, Y0, Y1 = 8801, 10370, 5281, 6402; px0, px1, py0, py1 = 9420, 10290, 5560, 6120                                      # the lift-out panel sits right under the tank
+    for (a, b, e, f) in ((X0, X1, Y0, py0), (X0, X1, py1, Y1), (X0, px0, py0, py1), (px1, X1, py0, py1)): B(it, a, b, e, f, z, z + 12, 'fceil')
+    B(it, px0 + 3, px1 - 3, py0 + 3, py1 - 3, z, z + 12, 'fceil'); B(it, px0 - 2, px1 + 2, py0 - 2, py1 + 2, z + 8, z + 11, 'bgap')
+    for (x, y) in ((9120, 5440), (9120, 6240), (10200, 5420), (9780, 6260)): c.CYL(it, x, y, 42, z - 2, z + 2, 'white', 32); c.CYL(it, x, y, 34, z - 3, z - 1, 'lightw', 32)
 
 
 def instant_heaters(c):
@@ -610,18 +630,11 @@ def kitchen_open(c, lay='Kitchen_Open'):
     it = c.item('KitchenOpen_LED_Plinth', lay); B(it, 4960, 7220, 6712, 6730, 94, 100, 'led')
 
 def kitchen_glass(c):
-    it = c.item('Kitchen_Glass_Track_and_Head', 'Kitchen_Open'); c.B(it, 3990, 7240, 6735, 6765, 2215, 2250, 'metal')
-    c.MATS['gl_black'] = ('Kitchen_Glass_Black_Opaque', 30, 31, 34, 255)
-    c.MATS['gl_white'] = ('Kitchen_Glass_White_Opaque', 240, 240, 237, 255)
-    for (tint, gm) in (('Black', 'gl_black'), ('White', 'gl_white')):
-        it = c.item('Kitchen_Bifold_Glass_CLOSED_' + tint, 'Kitchen_Glass_Closed_' + tint)
-        # one continuous run from wall to wall: doorway pair 3990-4940, counter set 4940-7240 sitting right on the worktop
-        # drawn closed; the viewer folds the panels (counter set to the tall units, doorway pair to the wall)
-        P.bifold(c, it, 4940, 7240, 6750, 900, 2215, 4, 'closed', glass=gm); P.bifold(c, it, 3990, 4939, 6750, 0, 2215, 2, 'closed', glass=gm)
+    import kitchen_doors; kitchen_doors.all_(c)
 
 def yard_baths(c):
     B, CYL = c.B, c.CYL
-    import baths; baths.fittings(c); instant_heaters(c); bath_tank(c)
+    import baths; baths.fittings(c); instant_heaters(c); bath_tank(c); bath_tank_hidden(c)
 
 def power_common(c, extra=()):
     it = c.item('Power_Points_Indicative', 'Power_Points')

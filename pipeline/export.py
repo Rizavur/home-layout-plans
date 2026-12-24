@@ -1,8 +1,9 @@
+import numpy as np
 import math
 import json, base64, struct, sys, importlib, math
 import core, mesh, planlib
 import views_common as VC
-EMISSIVE = {'Paper_Shade_Washi', 'Cove_Wash_Warm', 'Cove_Wash_Soft', 'LED_Strip_Warm_3000K', 'Cove_Light_Warm', 'Light_Diffuser_Opal', 'Onyx_Backlit_Honey', 'Halo_Arch_Near', 'Halo_Arch_Far', 'Halo_Panel_Near', 'Halo_Panel_Far'}
+EMISSIVE = {'Light_Panel_Bright', 'Paper_Shade_Washi', 'Cove_Wash_Warm', 'Cove_Wash_Soft', 'LED_Strip_Warm_3000K', 'Cove_Light_Warm', 'Light_Diffuser_Opal', 'Onyx_Backlit_Honey', 'Halo_Arch_Near', 'Halo_Arch_Far', 'Halo_Panel_Near', 'Halo_Panel_Far'}
 
 import re as _re
 _MAP = [
@@ -89,7 +90,7 @@ def build_plan(modname, style='lux', only=None, ceil='wave'):
 def pano_points(mod, items):
     """Walk-through points: each room label, nudged to a spot with clear floor around it (default layout option)."""
     modes = getattr(mod, 'MODES', {}); hide = set(list(modes.values())[0]['hide']) if modes else set()
-    skip = {'Ceiling', 'False_Ceiling', 'Lighting', 'Curtains', 'Aircon_Trunking', 'Power_Points', 'Ceiling_Wood', 'Windows', 'Walls_and_Beams', 'Decor'}
+    skip = {'Ceiling', 'False_Ceiling', 'Lighting', 'Curtains', 'Aircon_Trunking', 'Power_Points', 'Ceiling_Wood', 'Windows', 'Walls_and_Beams', 'Decor', 'Doors'}
     obs = []
     for it in items:
         if it['layer'] in hide or it['layer'] in skip or it['layer'].startswith(('Curtains_', 'Win_')): continue
@@ -107,16 +108,51 @@ def pano_points(mod, items):
                     for q in r: xs.append(q[0]); ys.append(q[1]); zs.append(q[2])
         if not xs or min(zs) > 1700 or max(zs) < 150: continue
         obs.append((min(xs), max(xs), min(ys), max(ys)))
+    for it in items:          # hanging lamps at head height
+        if it['layer'] != 'Lighting' and not _re.search('Pendant|Lamp', it['name']): continue
+        for bs in it['boxes'].values(): obs += [tuple(b[:4]) for b in bs if b[4] < 1950 and b[5] > 1250]
+        for (ax, pts, a0, a1, m) in it['prisms']:
+            q = [(u, v, z) for (u, v) in pts for z in (a0, a1)] if ax == 2 else list(pts[0]) + list(pts[1]) if ax == 3 else [q for r in pts[0] for q in r] if ax == 4 else []
+            if q and min(v[2] for v in q) < 1950 and max(v[2] for v in q) > 1250: obs.append((min(v[0] for v in q), max(v[0] for v in q), min(v[1] for v in q), max(v[1] for v in q)))
     def clear(x, y):
         d = 1e9
         for (x0, x1, y0, y1) in obs:
             dx = max(x0 - x, 0, x - x1); dy = max(y0 - y, 0, y - y1); d = min(d, (dx * dx + dy * dy) ** 0.5)
         return d
+    def cut(h):
+        """The walls as line segments on the floor plan, cut at one height."""
+        out = []
+        for cap in core.CAPTURE:
+            if (cap['layer'] or 'Walls_and_Beams') != 'Walls_and_Beams': continue
+            for (_rgba, o, holes) in cap['faces']:
+                if min(q[2] for q in o) > h or max(q[2] for q in o) < h: continue
+                for tri in mesh.triangulate(o, holes):
+                    e = [(p[0] + (q[0] - p[0]) * (h - p[2]) / (q[2] - p[2]), -p[1] - (q[1] - p[1]) * (h - p[2]) / (q[2] - p[2])) for p, q in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])) if (p[2] - h) * (q[2] - h) < 0]          # the captured faces carry y negated
+                    if len(e) == 2: out.append(e)
+        return out
+    walls = cut(400); heads = cut(2400)          # low down the doorways are gaps; up at the beams they are closed, so a spot never wanders into the next room
+    for it in items:
+        if it['layer'] in hide or not _re.search('Partition|Wall', it['name']): continue
+        for bs in it['boxes'].values():
+            for b in bs:
+                if b[4] < 300 and b[5] > 2000: walls += [((b[0], b[2]), (b[1], b[3])), ((b[0], b[3]), (b[1], b[2]))]
+    side = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    def seen(x0, y0, x1, y1):
+        """No wall between the label and the spot: the walk-through must stay in the room it is named after."""
+        p, q = (x0, y0), (x1, y1)
+        return not any(side(p, q, a) * side(p, q, b) <= 0 and side(a, b, p) * side(a, b, q) <= 0 for (a, b) in walls + heads)
+    def room(x, y):
+        """Free space around a spot: to the furniture, and to the walls."""
+        d = clear(x, y)
+        for (a, b) in walls:
+            ux, uy = b[0] - a[0], b[1] - a[1]; L = ux * ux + uy * uy or 1.0; t = max(0.0, min(1.0, ((x - a[0]) * ux + (y - a[1]) * uy) / L)); d = min(d, math.hypot(a[0] + t * ux - x, a[1] + t * uy - y))
+        return d
     out = []
-    for (name, x, y) in list(mod.LABELS) + [('Bedroom corridor', 8400, 4150), ('Bedroom corridor – end', 11600, 4150)]:
-        cands = [(x, y)] + [(x + r * math.cos(k * math.pi / 8), y + r * math.sin(k * math.pi / 8)) for r in range(100, 700, 100) for k in range(16)]
-        good = [c for c in cands if clear(*c) >= 330]
-        best = good[0] if good else max(cands[:1 + 16 * 3], key=lambda c: clear(*c))
+    for (name, x, y) in list(mod.LABELS) + [('Bedroom corridor', 8700, 4450), ('Master bedroom entrance', 11600, 4450)]:
+        ring = lambda r0, r1: [c for c in ((x + r * math.cos(k * math.pi / 8), y + r * math.sin(k * math.pi / 8)) for r in range(r0, r1, 100) for k in range(16)) if seen(x, y, *c)]
+        near = [(x, y)] + ring(100, 700); far = ring(700, 1500) if clear(x, y) < 1 and not _re.match('(Study|Study room|Maid room)$', name) else []          # the label sits on a cabinet or a table: stand beside it (small rooms: stay inside)
+        good = next((g for g in ([c for c in cs if room(*c) >= gap] for (gap, cs) in ((330, near), (330, far), (240, near), (160, near))) if g), None)
+        best = good[0] if good else max(near, key=lambda c: round(room(*c)))
         out.append([name, round(best[0]), round(best[1])])
     return out
 
@@ -124,11 +160,18 @@ VARIABLE = None
 CVAR = None
 CEILS = ['plain']
 FAMILIES = ['japandi', 'scandi', 'midcentury', 'industrial', 'classic']
+def _one_face(q):
+    """Light painted on a ceiling or wall is a stack of paper-thin slabs, added to what lies behind them. Keep one face of each:
+    the second face would add the light twice, and the thin edges drew a bright line between one slab and the next."""
+    t = np.array(q, dtype=float).reshape(-1, 3, 3); e = np.ptp(t, axis=1); n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    keep = ~((e > 0) & (e <= 1.5)).any(1) & (np.abs(n).sum(1) > 0) & ((n * (1.0, 1.0, 1.0)).sum(1) > 0)
+    return [int(v) for v in t[keep].reshape(-1)]
 def pack(chunks, mats, mod):
     out = []
     ntri = 0
     for (layer, mname), arr in sorted(chunks.items()):
         q = [int(round(v)) for v in arr]
+        if mname.startswith('Cove_Glow'): q = _one_face(q)
         ntri += len(q) // 9
         var = {'|v': 1, '|c': 2}.get(layer[-2:], 0); layer = layer[:-2] if var else layer
         out.append({'layer': layer, 'v': var, 'mat': mname, 'n': len(q) // 3, 'b64': base64.b64encode(struct.pack('<%dh' % len(q), *q)).decode()})
@@ -176,7 +219,7 @@ if __name__ == '__main__':
     bad = cam_check(mod.VIEWS, boxes, mod)
     for b in bad: print('CAMERA CLASH', b)
     data['views'] = [_view_json(mod, v) for v in mod.VIEWS]
-    data['modeLabel'] = getattr(mod, 'MODE_LABEL', 'Layout option'); data['labels'] = mod.LABELS; data['dims'] = mod.DIMS; data['info'] = mod.INFO; data['modes'] = mod.MODES; data['groups'] = getattr(mod, 'MODE_GROUPS', None); data['hideDefault'] = []; data['families'] = fams; data['ceils'] = ceils
+    data['modeLabel'] = getattr(mod, 'MODE_LABEL', 'Layout option'); data['labels'] = mod.LABELS; data['dims'] = mod.DIMS; data['info'] = mod.INFO; data['modes'] = mod.MODES; data['groups'] = getattr(mod, 'MODE_GROUPS', None); data['kdoors'] = getattr(mod, 'KITCHEN_DOORS', None); data['hideDefault'] = []; data['families'] = fams; data['ceils'] = ceils
     data['pano'] = pano_points(mod, build_plan.items)
     s = json.dumps(data, separators=(',', ':'))
     open(modname + '.json', 'w').write(s)

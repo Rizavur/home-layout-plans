@@ -92,6 +92,7 @@ function skyTexture(night: boolean): THREE.DataTexture {
 export class PhotoRenderer {
   private tracer: PathTracer | null = null;
   private swaps: Swap[] = [];
+  private glows: THREE.Mesh[] = [];
   private tangents: THREE.BufferGeometry[] = [];
   private saved: { env: THREE.Texture | null; bg: THREE.Color | THREE.Texture | null; hemi: number; amb: number; fill: number; exposure: number } | null = null;
   private sky: THREE.DataTexture | null = null;
@@ -141,6 +142,7 @@ export class PhotoRenderer {
     scene.traverseVisible((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
+      if (mesh.userData.glow) { this.glows.push(mesh); return; }          // painted light: here the strips themselves light the room
       const m = mesh.material as THREE.MeshStandardMaterial;
       if (Array.isArray(m) || !m.isMeshStandardMaterial) return;
       let rep = physical[m.uuid];
@@ -169,6 +171,7 @@ export class PhotoRenderer {
       if (!g.attributes.tangent) { g.setAttribute('tangent', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4)); this.tangents.push(g); }
     });
 
+    this.glows.forEach((m) => { m.visible = false; });
     if (!this.night) {
       // the flat only (not the neighbourhood outside), so each window light faces into the rooms
       const box = new THREE.Box3();
@@ -221,6 +224,7 @@ export class PhotoRenderer {
   /** Put the scene back the way the raster view expects it. */
   stop(): void {
     for (const s of this.swaps) s.mesh.material = s.material;
+    this.glows.forEach((m) => { m.visible = true; }); this.glows = [];
     for (const g of this.tangents) g.deleteAttribute('tangent');
     this.swaps = []; this.tangents = [];
     if (this.saved) {

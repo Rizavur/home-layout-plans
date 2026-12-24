@@ -28,7 +28,9 @@ def tail(br3_view=True):
      ('Master – bed, painting, wall lights', (11950, 2560, 1550), (14350, 2560, 1450), 85, ''),
      ('Master – organic wave mirror', (13300, 2300, 1500), (11450, 850, 1050), 70, ''),
      ('Master – from the bedside', (14050, 4050, 1600), (11800, 1300, 1000), 85, ''),
+     ('Hall – bedroom corridor', (7750, 4470, 1550), (10150, 4450, 1950), 72, ''),
      ('Common bathroom', (9100, 5300, 1600), (9350, 6800, 1250), 80, ''),
+     ('Common bathroom – toilet corner', (9200, 6250, 1550), (10700, 5400, 1450), 80, ''),
      ('Ensuite', (12150, 5300, 1650), (10950, 6700, 650), 85, ''),
      ('Service yard', (8300, 8450, 1650), (8900, 7000, 900), 85, ''),
      ('Service yard – towards the kitchen', (9150, 7650, 1500), (7600, 8400, 900), 85, ''),
@@ -38,8 +40,8 @@ def tail(br3_view=True):
     ]
     return v
 KITCHEN_OPEN_VIEWS = [
- ('OPEN kitchen – glass folded away', (5800, 4300, 1650), (6300, 8500, 900), 80, '', 'open', {'d:Kitchen glass': True}),
- ('OPEN kitchen – glass closed (cooking)', (5800, 4300, 1650), (6300, 8500, 900), 80, '', 'open', {'d:Kitchen glass': False}),
+ ('OPEN kitchen – glass folded away', (5800, 4300, 1650), (6300, 8500, 900), 80, '', 'open', {'d:Kitchen glass – doorway': True, 'd:Kitchen glass – counter': True}),
+ ('OPEN kitchen – glass closed (cooking)', (5800, 4300, 1650), (6300, 8500, 900), 80, '', 'open', {'d:Kitchen glass – doorway': False, 'd:Kitchen glass – counter': False}),
  ('OPEN kitchen – counter and tall units', (5300, 7300, 1650), (7700, 7100, 1100), 80, '', 'open'),
  ('OPEN kitchen – stove side top cabinets', (6000, 7550, 1650), (6200, 9300, 1400), 80, '', 'open'),
  ('OPEN kitchen – towards dining and living', (6600, 8550, 1600), (4800, 4600, 1000), 85, '', 'open'),
@@ -59,12 +61,11 @@ KMODES = {
 # option). A view may name a partial key ('closed', '.sofabed'): only the groups it names change.
 KITCHEN = ('Kitchen', [(k, v['label'], v['hide']) for k, v in KMODES.items()])
 BR2_SOFA = ['BR2_Sofa_Bed', 'BR2_Sofa_Bed_Open', 'BR2_Sofa_Bed_Art']
-KITCHEN_GLASS = ('Kitchen glass', [
-    ('', 'Black glass', ['Kitchen_Glass_Closed_White', 'Kitchen_Glass_Open_White']),
-    ('.white', 'White glass', ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Open_Black']),
-])
-# the kitchen options name the glass layers without a tint: they cover both tints
-_TINTED = {'Kitchen_Glass_Closed': ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Closed_White'], 'Kitchen_Glass_Open': ['Kitchen_Glass_Open_Black', 'Kitchen_Glass_Open_White']}
+# finishes of the open kitchen's folding front; the page switches them on its own (viewer: setKitchenDoor), the first is the default
+KITCHEN_DOORS = ['black', 'white', 'slat', 'arch', 'brass', 'grid']
+# the kitchen options name the folding front without a finish: they cover all of them
+import kitchen_doors as _KD
+_TINTED = {'Kitchen_Glass_Closed': _KD.layers()}
 BR2 = ('Bedroom 2', [
     ('', 'Kids floor bed', ['BR2_Sofa_Bed', 'BR2_Sofa_Bed_Open', 'BR2_Sofa_Bed_Art']),
     ('.sofabed', 'Haven 3-seater sofa bed', ['BR2_Kids_Bed', 'BR2_Sofa_Bed_Open']),

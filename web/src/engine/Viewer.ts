@@ -16,13 +16,15 @@ import { textureFor, addBoxUVs, setTextureLoadCallback } from './textures';
 import { TapeMeasure } from './tape';
 import { Outdoors } from './context';
 import { Walk, EYE_HEIGHT } from './walk';
-import { HEATERS, THEMES, planUrl } from '../config/data';
+import { HEATERS, KITCHEN_DOORS, THEMES, planUrl } from '../config/data';
 import type { Chunk, PlanData, Tool, VariantData, View, ViewOptions, ViewTag } from '../types';
 import { leafOpen } from '../types';
 import { Hotspots } from './hotspots';
 
 const DAY_BG = 0xeae6df, NIGHT_BG = 0x14120f;
 const CEILING_HEIGHT = 2600;     // camera above this = looking from above (plan views)
+/** This phone once ran out of graphics memory: keep the pictures at the lighter size. */
+const lowGraphics = (): boolean => { try { return localStorage.getItem('low-graphics') === '1'; } catch { return false; } };
 const MOBILE = Math.min(window.innerWidth, window.innerHeight) < 700 || /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
 // warm point lights switched on for the night mood: [x, y(plan), z]
 const NIGHT_LIGHT_SPOTS: [number, number, number][] = [[3000, 2900, 1900], [1500, 5100, 1900], [4300, 5000, 1900], [6900, 5700, 1900], [12900, 2400, 1900], [10000, 1900, 1900],
@@ -216,7 +218,7 @@ export class Viewer {
   /** time of the last camera movement; ambient occlusion is added once the view has been still for a moment */
   private lastMove = 0;
   private aoDone = false;
-  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass'] };
+  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'd:Kitchen glass – doorway', 'd:Kitchen glass – counter'] };
   viewTag: ViewTag = '';
   currentView: View | null = null;
   theme = 'lux';
@@ -297,7 +299,7 @@ export class Viewer {
     // phones drop the graphics context when photo mode needs more memory than they have: say so and reload cleanly
     this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      const wasPhoto = !!this.photo; this.photo = null;
+      const wasPhoto = !!this.photo; this.photo = null; if (!wasPhoto) try { localStorage.setItem('low-graphics', '1'); } catch { /* private window */ }
       this.events.onPhoto(null, 0);
       this.events.onLoading(wasPhoto ? 'This device ran out of graphics memory for the photo – reloading…' : 'Graphics reset – reloading…');
       setTimeout(() => location.reload(), 1800);
@@ -311,7 +313,8 @@ export class Viewer {
   private _setupRenderer(): void {
     // preserveDrawingBuffer keeps the last frame so screenshots work in every browser (Safari clears it otherwise)
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-    r.setPixelRatio(Math.min(window.devicePixelRatio, MOBILE ? 1.25 : 1.5));
+    this.stillRatio = Math.min(window.devicePixelRatio, MOBILE ? (lowGraphics() ? 1.25 : 2) : 1.5); this.moveRatio = MOBILE ? Math.min(this.stillRatio, 1.25) : this.stillRatio;
+    r.setPixelRatio(this.stillRatio);
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -347,25 +350,25 @@ export class Viewer {
     this.labelEls = [];
   }
 
-  /** Full pixel ratio for still frames; a lower one while the camera moves, if this device is struggling. */
-  private fullRatio = 1;
-  private lowRes = false;
+  /** Pixels per point: sharp once the view is still, fewer while it moves, fewer still if this device can't keep up. */
+  private stillRatio = 1;
+  private moveRatio = 1;
+  private pace: 'still' | 'move' | 'slow' = 'still';
   private frameMs: number[] = [];
   private lastFrame = 0;
   /** path-tracer passes per frame (more on fast GPUs) */
   private ticksPerFrame = 1;
 
-  private _setLowRes(on: boolean): void {
-    if (on === this.lowRes) return;
-    this.lowRes = on;
-    const r = this.renderer, w = this.container.clientWidth, h = this.container.clientHeight;
-    r.setPixelRatio(on ? Math.max(0.6, this.fullRatio * 0.6) : this.fullRatio);
-    r.setSize(w, h, false);
+  private _setPace(p: 'still' | 'move' | 'slow'): void {
+    if (p === this.pace) return;
+    this.pace = p;
+    const r = this.renderer, k = p === 'still' ? this.stillRatio : p === 'move' ? this.moveRatio : Math.max(0.75, this.moveRatio * 0.7);
+    if (Math.abs(k - r.getPixelRatio()) < 0.01) return;
+    r.setPixelRatio(k); r.setSize(this.container.clientWidth, this.container.clientHeight, false);
   }
 
   private _startLoop(): void {
     let lastAbove: boolean | null = null;
-    this.fullRatio = this.renderer.getPixelRatio();
     this.renderer.setAnimationLoop((now) => {
       if (!this.plan || this.baking) return;
       const dt = this.lastFrame ? now - this.lastFrame : 16; this.lastFrame = now;
@@ -385,16 +388,17 @@ export class Viewer {
         this.doorGoal.forEach((g, i) => { const c = this.doorOpen[i] || 0, d = g - c; this.doorOpen[i] = Math.abs(d) <= step ? g : c + Math.sign(d) * step; });
         this._poseDoors(); this.renderer.shadowMap.needsUpdate = true; this.dirty = true; this.aoDone = false;
       }
+      let resized = false;
       if (moved) {
         this.dirty = true; this.lastMove = now; this.aoDone = false;
         // adaptive resolution: if moving frames take long (slow GPU, big Retina screen), draw fewer pixels until it stops
         this.frameMs.push(dt); if (this.frameMs.length > 12) this.frameMs.shift();
         const slow = this.frameMs.length >= 6 && this.frameMs.slice().sort((a, b) => a - b)[this.frameMs.length >> 1] > 28;
-        if (slow && !this.lowRes) this._setLowRes(true);
-      } else if (this.lowRes && now - this.lastMove > 120) { this._setLowRes(false); this.frameMs = []; this.dirty = true; }
+        if (slow) this._setPace('slow'); else if (this.pace === 'still') this._setPace('move');
+      } else if (this.pace !== 'still' && now - this.lastMove > 120) { this._setPace('still'); this.frameMs = []; resized = true; this.dirty = true; }
       else if (!moved && now - this.lastMove > 400) this.frameMs = [];
       // realistic mode: once the camera has been still for a moment, redraw once with ambient occlusion
-      const wantAO = this.hq && !this.aoDone && now - this.lastMove > 180;
+      const wantAO = !this.aoDone && now - this.lastMove > 120 && this.pace === 'still';
       if (!this.dirty && !wantAO) return;             // nothing changed: skip the frame (saves battery)
       this.dirty = false;
       const above = this.isAboveCeiling();
@@ -402,8 +406,8 @@ export class Viewer {
       this._updateClipping();
       if (this.walk.active) this.walk.place();
       if (this.walk.render()) { this.aoDone = true; }       // standing at a point with a saved 360° photo
-      else if (wantAO) { if (this._captureMirror()) { this.dirty = true; return; } this._renderFinal(); this.aoDone = true; }
-      else { this._renderMoving(); if (!this.hq) this.aoDone = true; }
+      else if (wantAO) { if (this._captureMirror()) { if (resized) this._renderMoving(); this.dirty = true; return; } this._renderFinal(); this.aoDone = true; }
+      else this._renderMoving();
       if (this.opts.lab) this._placeLabels();
       this.hot.place();
       this.tape.place(this.container.clientWidth, this.container.clientHeight);
@@ -423,31 +427,33 @@ export class Viewer {
     return new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.22, 0.45, 1.6);
   }
 
-  /** A frame while the camera moves: on desktops in realistic mode the window glow too (no occlusion: too slow). */
+  /** A frame without ambient occlusion: while the camera moves, and always when realistic rendering is off. The scene is
+   *  drawn in linear light and tone-mapped at the end, like the finished frame: drawn straight to the screen, light that
+   *  is added on top (the glow of a hidden strip) would add up in display values and burn out to white. */
   private _renderMoving(): void {
-    if (!this.hq || MOBILE || this.isAboveCeiling()) { this.renderer.render(this.scene, this.camera); return; }
-    this._renderReflection();
+    if (this.isAboveCeiling()) { this.renderer.render(this.scene, this.camera); return; }
+    if (this.hq) this._renderReflection();
+    const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
     if (!this.moveComposer) {
-      const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
-      const c = this.moveComposer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }));
+      const c = this.moveComposer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 }));
       c.setPixelRatio(this.renderer.getPixelRatio()); c.setSize(w, h);
-      c.addPass(new RenderPass(this.scene, this.camera)); c.addPass(new ShaderPass(SANITIZE)); c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
+      c.addPass(new RenderPass(this.scene, this.camera)); c.addPass(new ShaderPass(SANITIZE)); if (this.hq && !MOBILE) c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
     }
-    this._renderMirrors();
+    if (this.hq) this._renderMirrors();
     this.moveComposer.setPixelRatio(this.renderer.getPixelRatio());
     this.moveComposer.render();
   }
 
   /** The finished frame: ambient occlusion in realistic mode when looking at rooms, a plain render otherwise. */
   private _renderFinal(): void {
-    if (!this.hq || this.isAboveCeiling()) { this.renderer.render(this.scene, this.camera); return; }
+    if (!this.hq || this.isAboveCeiling()) { this._renderMoving(); return; }
     this._renderReflection();
     this._renderMirrors();
     if (!this.composer) {
       const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
       const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 });
       const c = this.composer = new EffectComposer(this.renderer, rt);
-      c.setPixelRatio(this.renderer.getPixelRatio()); c.setSize(w, h);
+      c.setPixelRatio(this.stillRatio); c.setSize(w, h);
       // contact shading only (the bake already carries the large-scale occlusion). N8AO renders the scene itself;
       // it runs once when the view settles, so it can afford many samples and a wide, depth-aware denoise:
       // GTAO's fixed noise left a visible grain on flat walls.
@@ -508,7 +514,7 @@ export class Viewer {
     if (!this.plan) return null;
     this.stopPhoto();
     this.settleDoors();
-    this._setLowRes(false);
+    this._setPace('still');
     const r = this.renderer, size = r.getSize(new THREE.Vector2()), ratio = r.getPixelRatio();
     const p = new PhotoRenderer(r, this.scene, this.camera, { hemi: this.hemi, amb: this.amb, fill: this.fill }, this.opts.night, MOBILE,
       { equirectAt: new THREE.Vector3(x, EYE_HEIGHT, y), samples });
@@ -583,7 +589,8 @@ export class Viewer {
     const plan = this.plan!;
     this._clearModel();
     // v = 1: default furniture (swapped by other furniture families); v = 2: default false ceiling (swapped by other designs)
-    plan.chunks.forEach((ch, i) => this._addChunk(ch, ch.v === 1 ? 'lux' : ch.v === 2 ? 'c:wave' : null, i));
+    const tagOf = (ch: Chunk): string | null => (ch.v === 1 ? 'lux' : ch.v === 2 ? 'c:wave' : null);
+    plan.chunks.forEach((ch, i) => this._addChunk(ch, tagOf(ch), i)); this._addGlow(plan.chunks, tagOf);
     for (const [a, b] of plan.dims) {
       const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0], 60, a[1]), new THREE.Vector3(b[0], 60, b[1])]);
       this.dimGroup.add(new THREE.Line(g, this.lineMat));
@@ -947,10 +954,6 @@ export class Viewer {
           roughness: /Fluted/.test(name) ? 0.42 : 0.32, color: colour.clone().lerp(new THREE.Color(1, 1, 1), 0.4), attenuationColor: colour.clone(), attenuationDistance: 60 })
       : new THREE.MeshStandardMaterial(params);
     mat.name = name;
-    if (/Cove_Glow/.test(name)) {                              // light washing a ceiling or a wall: added to whatever lies behind it
-      mat.color.setRGB(0, 0, 0); mat.emissive = colour.clone(); mat.emissiveIntensity = 0.3; mat.opacity = m.a; mat.transparent = true; mat.depthWrite = false;
-      mat.blending = THREE.AdditiveBlending; mat.roughness = 1; this.emissive.push(mat); this.materials[name] = mat; return mat;
-    }
     if (frosted && !blurGlass) { mat.roughness = 0.4; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.22; }   // frosted glass glows with the light passing through it
     if (blurGlass) { mat.emissive = colour.clone(); mat.emissiveIntensity = 0.05; }
     // sheer curtains and screen blinds: a milky veil that glows with the daylight behind it, not near-invisible glass
@@ -970,7 +973,32 @@ export class Viewer {
   }
 
   /** @param variant  tag of a swappable group ('lux', 'japandi', 'c:wave', ...) or null */
+  /** The light of hidden strips on ceilings and walls. The model has it as narrow bands, each a little fainter than the last;
+   *  a corner that two bands share gets the mean of both, so that together they shade smoothly. Pure added light. */
+  private glow = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  private _addGlow(chunks: Chunk[], tagOf: (ch: Chunk) => string | null): void {
+    const sets = new Map<string, Chunk[]>();
+    for (const ch of chunks) if (/^Cove_Glow/.test(ch.mat)) { const k = ch.layer + '|' + (tagOf(ch) || ''); (sets.get(k) || sets.set(k, []).get(k)!).push(ch); }
+    for (const [k, list] of sets) {
+      const [layer, tag] = k.split('|'), parts = list.map((ch) => ({ pos: decodePositions(ch.b64), a: this.plan!.mats[ch.mat].a }));
+      const at = new Map<string, Set<number>>(), id = (p: Float32Array, i: number): string => p[i] + ',' + p[i + 1] + ',' + p[i + 2];
+      for (const { pos, a } of parts) for (let i = 0; i < pos.length; i += 3) { const q = id(pos, i); (at.get(q) || at.set(q, new Set()).get(q)!).add(a); }
+      const n = parts.reduce((s, p) => s + p.pos.length, 0), P = new Float32Array(n), C = new Float32Array(n); let o = 0;
+      for (const { pos } of parts) {
+        P.set(pos, o);
+        for (let i = 0; i < pos.length; i += 3) { const v = [...at.get(id(pos, i))!], m = v.reduce((s, x) => s + x, 0) / v.length; C[o + i] = C[o + i + 1] = C[o + i + 2] = m; }
+        o += pos.length;
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+      const mesh = new THREE.Mesh(g, this.glow); mesh.renderOrder = 2; mesh.userData.glow = true; mesh.userData.treatAsOpaque = true;     // light on a wall: the corner shading under it stays
+      if (tag) { mesh.userData.variant = tag; mesh.visible = this._variantVisible(tag); }
+      if (!this.layers[layer]) { const grp = new THREE.Group(); grp.name = layer; this.layers[layer] = grp; this.root.add(grp); }
+      this.layers[layer].add(mesh);
+    }
+  }
+
   private _addChunk(chunk: Chunk, variant: string | null, index?: number): void {
+    if (/^Cove_Glow/.test(chunk.mat)) return;                 // see _addGlow
     let g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(decodePositions(chunk.b64), 3));
     let lmUV = this.hq && this.lm && index != null ? this.lm.uv[String(index)] : undefined;
@@ -1049,6 +1077,13 @@ export class Viewer {
     this.invalidate(); void this._ensureVariants();
   }
 
+  /** ceiling of the bedroom corridor (CORRIDORS) */
+  corridor = 'plain';
+  setCorridor(key: string): void { this.corridor = key; if (this.plan) this.applyVisibility(); }
+  /** finish of the kitchen's folding front; '' or one the plan lacks: the plan's own */
+  private kdoor = '';
+  kitchenDoor(): string { const l = this.plan?.kdoors || []; return l.includes(this.kdoor) ? this.kdoor : l[0] || ''; }
+  setKitchenDoor(key: string): void { this.kdoor = key; if (this.plan) this.applyVisibility(); }
   setHeater(key: string): void { this.heater = key; if (this.plan) this.applyVisibility(); }
   setCeiling(key: string): void { this.ceiling = key; if (this.plan) void this._ensureVariants(); }
 
@@ -1074,12 +1109,13 @@ export class Viewer {
       for (const k in data.mats) if (!this.plan.mats[k]) this.plan.mats[k] = data.mats[k];
       this.loadedVariants.add(tag);
       for (const ch of data.chunks) this._addChunk(ch, tag);
+      this._addGlow(data.chunks, () => tag);
     }
     return true;
   }
 
   /** High-quality rendering (textures, shadows, reflections). Rebuilds the model. */
-  setHQ(on: boolean): void { this.hq = on; if (this.plan) { this._rebuild(); void this._ensureVariants(); } }
+  setHQ(on: boolean): void { this.hq = on; this.moveComposer?.dispose(); this.moveComposer = null; if (this.plan) { this._rebuild(); void this._ensureVariants(); } }
 
   // ---------------------------------------------------------------- visibility and lighting
   setOptions(opts: Partial<ViewOptions>): void { Object.assign(this.opts, opts); this.applyVisibility(); }
@@ -1091,13 +1127,15 @@ export class Viewer {
     const o = this.opts, tag = this.viewTag;
     const planLike = tag === 'top' || tag === 'plan' || tag === 'services';
     const hide = new Set(['Beams_Highlight', 'Structural_Highlight', ...(this.plan.modes[o.mode]?.hide || [])]);
-    if (planLike || this.isAboveCeiling()) hide.add('Ceiling');
+    if (planLike || this.isAboveCeiling()) ['Ceiling', 'Corridor_Star_Panel', 'Bath_Tank_Ceiling'].forEach((l) => hide.add(l));
     if (!o.fc || planLike) { hide.add('False_Ceiling'); hide.add('Lighting'); }
     if (!o.wood || !o.fc || planLike) hide.add('Ceiling_Wood');
     if (!o.pwr) hide.add('Power_Points');
     if (!o.ac) hide.add('Aircon_Trunking');
     if (!o.cur || tag === 'plan') hide.add('Curtains');
     for (const [k, h] of Object.entries(HEATERS)) if (k !== this.heater) h.layers.forEach((l) => hide.add(l));
+    if (this.corridor !== 'star') hide.add('Corridor_Star_Panel');
+    if (this.plan.kdoors) { const mine = this.kitchenDoor(); for (const [k, f] of Object.entries(KITCHEN_DOORS)) if (k !== mine) { hide.add('Kitchen_Glass_Closed_' + f.layer); hide.add('Kitchen_Glass_Head_' + f.layer); } }
     const doors = this.plan?.doors || [], open = new Set(o.open || []);
     const goal = doors.map((_, i) => (leafOpen(doors, open, i) ? 1 : 0));
     if (goal.length !== this.doorGoal.length || goal.some((g, i) => g !== this.doorGoal[i])) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }
@@ -1123,7 +1161,8 @@ export class Viewer {
     for (const [k, m] of Object.entries(this.materials)) if (/^Glass(@|$)/.test(k)) { m.userData.op ??= m.opacity; m.opacity = n ? 0.07 : m.userData.op; }      // window glass doesn't fog up under the room lights
     this.bakeU.uBake.value = n ? 0 : 1;          // night: the lightmap is daylight
     for (const k in this.materials) if (/Curtain_Sheer|Blind_Light/.test(k)) for (const m of [this.materials[k]].flat() as THREE.MeshStandardMaterial[]) if (m.emissive) m.emissiveIntensity = n ? 0.04 : 0.34;      // sheers glow with daylight behind them
-    for (const m of this.emissive) m.emissiveIntensity = /Cove_Glow/.test(m.name) ? (n ? 1.5 : 0.5) : n ? (/Onyx|Halo|Paper/.test(m.name) ? 0.55 : /Wash|Diffuser/.test(m.name) ? 1.1 : 2.4) : /^(Light|Lamp|Downlight)/.test(m.name) ? 0.75 : 0.3;   // by day the strips read as a soft line, not a glare
+    for (const m of this.emissive) m.emissiveIntensity = /^Light_Panel/.test(m.name) ? (n ? 2.2 : 1.5) : n ? (/Onyx|Halo|Paper/.test(m.name) ? 0.55 : /Wash/.test(m.name) ? 0.7 : /Diffuser/.test(m.name) ? 1.1 : 2.4) : /^LED/.test(m.name) ? 0.7 : /^(Light|Lamp|Downlight)/.test(m.name) ? 0.5 : 0.3;   // by day the strips read as a soft line, not a glare
+    this.glow.color.set(0xffe2be).multiplyScalar(n ? 1.3 : 0.6);
     this.renderer.toneMappingExposure = n ? 1.25 : 1.0;
     this.renderer.shadowMap.needsUpdate = true;
     this._buildLabels();
@@ -1261,7 +1300,7 @@ export class Viewer {
     this.camera.aspect = w / h;
     if (this.currentView) this.camera.fov = this._fovFor(this.currentView);
     this.camera.updateProjectionMatrix();
-    if (this.composer) { this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h); }
+    if (this.composer) { this.composer.setPixelRatio(this.stillRatio); this.composer.setSize(w, h); }
     if (this.moveComposer) { this.moveComposer.setPixelRatio(this.renderer.getPixelRatio()); this.moveComposer.setSize(w, h); }
     this.aoDone = false; this.invalidate();
   }

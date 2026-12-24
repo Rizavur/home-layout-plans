@@ -106,6 +106,8 @@ export interface PlanData {
   modes: Record<string, Mode>;
   groups?: ModeGroup[] | null;
   modeLabel?: string;
+  /** finishes of the kitchen's folding front (KITCHEN_DOORS keys), the plan's own first */
+  kdoors?: string[] | null;
   /** room names: [text, x, y] */
   labels: [string, number, number][];
   /** dimension lines: [start, end, text] */

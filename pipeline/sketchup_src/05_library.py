@@ -202,7 +202,7 @@ MATS = {'white': ('Joinery_White_Matt', 238, 236, 231, 255), 'oak': ('Light_Oak'
         'quartz': ('Quartz_Top_White', 230, 229, 225, 255), 'glassblk': ('Hob_Black_Glass', 25, 25, 28, 255), 'appl': ('Appliance_White', 236, 236, 234, 255),
         'silver': ('Fridge_Silver', 194, 191, 186, 255), 'screen': ('Screen_Black', 18, 18, 20, 255), 'curtain': ('Curtain_Light_Grey', 214, 212, 206, 255),
         'seat': ('Dining_Seat_Velvet_Taupe', 142, 126, 112, 255), 'chrome': ('Chrome', 200, 202, 206, 255), 'frame': ('Window_Frame_Powder_Coat_Grey', 118, 121, 125, 255),
-        'glass': ('Glass', 175, 205, 218, 85), 'lightw': ('Light_Diffuser_Opal', 252, 252, 248, 255),
+        'glass': ('Glass', 208, 222, 224, 56), 'lightw': ('Light_Diffuser_Opal', 252, 252, 248, 255),
         'mortar_k': ('Mortar_Base_Kitchen_Tile', 214, 211, 205, 255), 'mortar_y': ('Mortar_Base_Yard_Tile', 206, 205, 201, 255),
         'art1': ('Art_Canvas_Sage', 152, 163, 140, 255), 'art2': ('Art_Canvas_Sand', 205, 185, 150, 255), 'art3': ('Art_Canvas_Terracotta', 176, 120, 95, 255),
         'fceil': ('False_Ceiling_White', 248, 248, 246, 255), 'cove': ('Cove_Light_Warm', 255, 240, 210, 255),
@@ -215,7 +215,7 @@ MATS['wallp'] = ('Wall_Paint_Partition', 243, 243, 241, 255)
 MATS['sintered'] = ('Sintered_Stone_Grey_Veined', 200, 197, 192, 255)
 MATS['leather'] = ('Leather_Caramel', 176, 105, 60, 255)
 MATS['cush'] = ('Boucle_Cushion_Cream', 240, 236, 226, 255)
-MATS['led'] = ('LED_Strip_Warm_3000K', 255, 214, 140, 255)
+MATS['led'] = ('LED_Strip_Warm_3000K', 255, 233, 196, 255)
 MATS['walnut'] = ('Walnut_Veneer_Dark', 96, 66, 48, 255)
 MATS['walnut2'] = ('Walnut_Fluted_Dark', 82, 56, 41, 255)
 MATS['traver'] = ('Travertine_Honed_Warm', 214, 200, 178, 255)
@@ -239,6 +239,8 @@ def orient(l, d):
     if n[0] * d[0] + n[1] * d[1] + n[2] * d[2] < 0: l = list(reversed(l))
     return l
 def prism_faces(ax, pts, a0, a1, m):
+    if ax == 5:                                                       # ready-made triangles: [(three points, outward normal), ...]
+        return [(m, 0, 0, orient([(round(p[0], 2), round(-p[1], 2), round(p[2], 2)) for p in t], (n[0], -n[1], n[2])), []) for (t, n) in pts]
     if ax == 4:
         # smooth sweep: a list of rings (same point count) joined side by side; caps only on the first / last ring
         rings, cap0, cap1 = pts

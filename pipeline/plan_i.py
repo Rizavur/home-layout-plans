@@ -186,10 +186,8 @@ def build(c):
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 NO_CEIL_VARIANTS = True      # the ceiling is already flat
-KITCHEN_GLASS_WHITE = ('Kitchen glass', [                                         # white glass first: it keeps the open kitchen cream
-    ('', 'White glass', ['Kitchen_Glass_Closed_Black', 'Kitchen_Glass_Open_Black']),
-    ('.black', 'Black glass', ['Kitchen_Glass_Closed_White', 'Kitchen_Glass_Open_White'])])
-GROUPS = [VC.KITCHEN, KITCHEN_GLASS_WHITE,
+KITCHEN_DOORS = ['white'] + [k for k in VC.KITCHEN_DOORS if k != 'white']                 # white glass first: it keeps the open kitchen cream
+GROUPS = [VC.KITCHEN,
           *VC.YARD,
           VC.BR2]
 GROUPS = GROUPS + [VC.BED_WINDOWS]
