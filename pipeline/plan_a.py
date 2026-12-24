@@ -160,7 +160,6 @@ def study(c):
     for cx in (6170, 7250): P.sdesk(c, it, '+y', 6100, cx, 1000, 585); c.station(it, '+y', cx, 6100, 585)
     it = c.item('OptA_Study_Chairs_x2', 'Option_A_Study_Desks'); c.chair2(it, '+y', 6170, 5700); c.chair2(it, '+y', 7250, 5700)
     it = c.item('OptB_Study_as_Single_Bedroom', 'Option_B_Study_Single_Bed'); P.bed2(c, it, 5650, 7650, 5650, 6680, '-x', 1); c.nightstand(it, 5660, 6060, 5170, 5560)
-    it = c.item('OptB_Study_Painting', 'Option_B_Study_Single_Bed'); P.painting(c, it, 'x', 5650, 1, 5800, 6550, 1250, 1800, 'artw')
 
 
 def build(c):

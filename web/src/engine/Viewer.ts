@@ -157,6 +157,7 @@ function fixNormals(g: THREE.BufferGeometry): void {
  *  The bakes hold daylight only, so those rooms came out flat and muddy: each lamp adds its own pool of light, as an opal disc facing
  *  down would, plus the light the room bounces back (the ceiling gets only that). Each lamp stays inside its room's walls. */
 const ROOM_LAMPS = `
+uniform vec4 uStudyB, uStudyL;
 vec3 roomLamp( vec3 p, vec3 n, vec3 lp, vec4 box, float k ) {
 	if ( p.x < box.x || p.x > box.y || p.z < box.z || p.z > box.w || p.y > 2660.0 ) return vec3( 0.0 );
 	vec3 d = ( lp - p ) / 1000.0; float d2 = dot( d, d ); vec3 l = d / sqrt( d2 );
@@ -172,9 +173,16 @@ vec3 roomLamps( vec3 p, vec3 n ) {
 	e += roomLamp( p, n, vec3( 7000.0, 2615.0, 8050.0 ), vec4( 3980.0, 7860.0, 6830.0, 9310.0 ), 0.9 );
 	e += roomLamp( p, n, vec3( 9300.0, 2615.0, 4450.0 ), vec4( 8410.0, 10170.0, 3871.0, 5029.0 ), 0.8 );
 	e += roomLamp( p, n, vec3( 925.0, 2615.0, 7600.0 ), vec4( 140.0, 1700.0, 6440.0, 8760.0 ), 0.8 );
+	e += roomLamp( p, n, uStudyL.xyz, uStudyB, uStudyL.w );                 // the plan's enclosed study, if it has one
 	return e;
 }
 `;
+
+/** Enclosed studies with no window of their own: floor area [x0, x1, y0, y1] and the ceiling light [x, height, y, strength]. */
+const STUDY_LAMPS: Record<string, [number[], number[]]> = {
+  c: [[250, 2095, 4225, 6310], [1130, 2540, 5300, 1.05]], g: [[250, 2095, 4350, 6310], [1130, 2540, 5350, 1.15]],
+  a: [[5560, 7860, 5050, 6720], [6975, 2615, 5900, 0.55]], h: [[5560, 7860, 5050, 6720], [6975, 2615, 5900, 0.55]],
+};
 
 /** Last line of defence before the glow blur: any NaN or infinite pixel becomes black and very bright pixels are capped,
  *  so one bad pixel can never bloom into a block. */
@@ -253,6 +261,7 @@ export class Viewer {
   /** baked daylight of the current plan, and the shader switches shared by every baked material */
   private lm: Lightmap | null = null;
   private bakeU = {
+    uStudyB: { value: new THREE.Vector4(1, 0, 1, 0) }, uStudyL: { value: new THREE.Vector4() },
     uBake: { value: 1 }, uLmGain: { value: LM_GAIN }, uLmEmax: { value: 1 },
     uPrbO: { value: new THREE.Vector3() }, uPrbStep: { value: new THREE.Vector3(1, 1, 1) }, uPrbN: { value: new THREE.Vector3(1, 1, 1) }, uPrbEmax: { value: 1 },
     uPrb0: { value: null as THREE.Texture | null }, uPrb1: { value: null as THREE.Texture | null }, uPrb2: { value: null as THREE.Texture | null },
@@ -554,6 +563,7 @@ export class Viewer {
     this.lm?.tex.dispose(); this.lm = await fetchLightmap(key);
     if (this.lm) {
       const U = this.bakeU, P = this.lm.probes; U.uLmEmax.value = this.lm.emax;
+      const st = STUDY_LAMPS[key.replace('plan_', '')]; U.uStudyB.value.fromArray(st ? st[0] : [1, 0, 1, 0]); U.uStudyL.value.fromArray(st ? st[1] : [0, 0, 0, 0]);
       if (P?.tex) {
         const zs = P.z.length > 1 ? P.z[1] - P.z[0] : 1000;
         U.uPrbO.value.set(P.x0, P.z[0], P.y0); U.uPrbStep.value.set(P.step, zs, P.step); U.uPrbN.value.set(P.nx, P.ny, P.z.length); U.uPrbEmax.value = P.emax;

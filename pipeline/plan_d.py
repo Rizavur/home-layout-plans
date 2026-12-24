@@ -73,10 +73,10 @@ def living(c):
     for (y, r, s, m, lean) in ((1960, 5150, 460, 'pil1', 18), (2190, 5070, 380, 'pil2', 24), (3420, 5150, 450, 'pil1', 18)): P.cushion3d(c, it, (r, y, 480 + s / 2.0 - 14), (0.0, 1.0, 0.0), P._vec_tilt((-1.0, 0.0), lean), s, s, 150, m, 0.55)
     it = c.item('Living_Lounge_Chair_by_Window', 'Furniture'); RF.lounge(c, it, 2010, 1960, 58, 'loungeb', 'walnut')
     it = c.item('Living_Coffee_Tables_Travertine_Drum_and_Walnut', 'Furniture')
-    P.soft_slab(c, it, RF.ellipse(3120, 2280, 400, 400, 72), 0, 316, 'traver', 34, 5)
-    P.lathe(it, 2560, 2960, 0, [(190, 0), (196, 14), (40, 40), (34, 90), (34, 380), (60, 404)], 'walnut', 44); P.soft_slab(c, it, RF.ellipse(2560, 2960, 262, 262, 60), 404, 432, 'walnut', 11, 3)
+    P.soft_slab(c, it, RF.ellipse(3480, 2200, 400, 400, 72), 0, 316, 'traver', 34, 5)
+    P.lathe(it, 2880, 2700, 0, [(190, 0), (196, 14), (40, 40), (34, 90), (34, 380), (60, 404)], 'walnut', 44); P.soft_slab(c, it, RF.ellipse(2880, 2700, 262, 262, 60), 404, 432, 'walnut', 11, 3)
     it = c.item('Living_Coffee_Table_Styling', 'Decor')
-    z = RF.book_stack(c, it, 3160, 2400, 316, 2, 270, 200, ('sand', 'white')); P.ellipsoid(it, 3160, 2400, z + 32, 34, 60, 32, 'bronze', 28, 14); P.bowl(c, it, 3030, 2150, 316, 120, 66, 'clay'); P.lathe(it, 2560, 2960, 432, [(26, 0), (38, 16), (41, 66), (37, 66), (30, 12)], 'ceramic', 26)
+    z = RF.book_stack(c, it, 3520, 2320, 316, 2, 270, 200, ('sand', 'white')); P.ellipsoid(it, 3520, 2320, z + 32, 34, 60, 32, 'bronze', 28, 14); P.bowl(c, it, 3390, 2070, 316, 120, 66, 'clay'); P.lathe(it, 2880, 2700, 432, [(26, 0), (38, 16), (41, 66), (37, 66), (30, 12)], 'ceramic', 26)
     # sofa wall: low reeded walnut panel with a stone ledge, a relief above it and a pair of alabaster wall lights
     it = c.item('Living_Sofa_Wall_Reeded_Walnut_Dado_and_Ledge', 'Furniture'); X = 5550
     B(it, X - 16, X, 1500, 3896, 0, 930, 'walnut'); RF.reeded(c, it, [(X - 16, 1506), (X - 16, 3892)], 60, 926, 'walnut2', 11, 23.0); P.soft_slab(c, it, [(X - 96, 1500), (X, 1500), (X, 3896), (X - 96, 3896)], 930, 956, 'traver', 7, 2); B(it, X - 22, X - 10, 1540, 3860, 956, 962, 'led')

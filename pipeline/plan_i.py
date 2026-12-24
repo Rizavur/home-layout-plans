@@ -102,10 +102,10 @@ def build(c):
     B(it, 380, 470, 3300, 3380, 460, 520, 'white')                                    # little clock
     it = c.item('Living_Cloud_Sofa_with_Chaise', 'Furniture'); cloud_sofa(c, it, '-x', 4420, 2745, 2390, 1050, (-1195, -395, 800))
     it = c.item('Living_Coffee_Table_Organic_Stone_Walnut', 'Furniture')
-    top = P.blob(2900, 3000, 470, 330, 0.9, 0.12, 56)
+    top = P.blob(3400, 2340, 470, 330, 0.9, 0.12, 56)
     P.soft_slab(c, it, top, 360, 400, 'stonec', 12, 2)
-    for (dx, dy) in ((-170, -40), (190, 60)): c.PRZ(it, RRECT(2900 + dx - 60, 2900 + dx + 60, 3000 + dy - 120, 3000 + dy + 120, 40, 4), 0, 360, 'walnut')
-    B(it, 2980, 3160, 2950, 3080, 400, 430, 'artbg'); B(it, 2990, 3150, 2960, 3070, 430, 448, 'white')   # two books on the table
+    for (dx, dy) in ((-170, -40), (190, 60)): c.PRZ(it, RRECT(3400 + dx - 60, 3400 + dx + 60, 2340 + dy - 120, 2340 + dy + 120, 40, 4), 0, 360, 'walnut')
+    B(it, 3480, 3660, 2290, 2420, 400, 430, 'artbg'); B(it, 3490, 3650, 2300, 2410, 430, 448, 'white')   # two books on the table
     K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     CL.plan(c, 'i')
     # ---- Dining: cream stone table on a walnut pedestal, six cream chairs, slim bronze linear pendant ----

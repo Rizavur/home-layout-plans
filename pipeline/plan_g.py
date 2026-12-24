@@ -36,7 +36,7 @@ def build(c):
     # ---- Living: L-sofa on the bedroom-3 wall, chaise towards the dining side ----
     it = c.item('Living_L_Sofa_on_Bedroom_Wall_Chaise_to_Dining', 'Furniture')
     c.sofa2(it, '-x', 4500, 2550, 2200, 1000, 3, False, True, (-1100, -300, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))   # 2.2 m: ~800 mm clear past the dining chairs
-    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3450, 2330, 480, 360, 0.7, 400, 'traver', 'walnut', True); P.bowl(c, it, 3600, 2300, 400, 110, 50)
+    it = c.item('Living_Coffee_Table_Travertine_Pebble', 'Furniture'); P.ppebble(c, it, 3620, 2080, 400, 330, 0.7, 400, 'traver', 'walnut', True); P.bowl(c, it, 3700, 2060, 400, 105, 50)   # 480 mm from the seats, 440 mm from the chaise
     it = c.item('Living_Wall_Art_Marble_Diptych_above_Sofa', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1800, 2520, 1050, 1950, 'artm'); P.painting(c, it, 'x', 5550, -1, 2580, 3300, 1050, 1950, 'artm')
     K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 2080, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 5300, 4050)
