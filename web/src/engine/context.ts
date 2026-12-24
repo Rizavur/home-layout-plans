@@ -12,7 +12,7 @@ import { commonArea } from './commonArea';
 export const FLOOR_HEIGHT = 20600;
 export const STOREY = 2800;
 const DECK = FLOOR_HEIGHT - 6 * STOREY;                    // ground-floor void deck: 3.8 m
-const GROUND = -FLOOR_HEIGHT;
+export const GROUND = -FLOOR_HEIGHT;
 
 /** A block wing: an oriented rectangle. a = angle (degrees), L along it, D deep; front: which long side has the living rooms. */
 interface Wing { x: number; y: number; L: number; D: number; a: number; storeys: number; front: 1 | -1; units: number; old?: boolean }

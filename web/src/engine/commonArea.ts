@@ -2,7 +2,7 @@
 // north side, the lift lobby between this flat and the next one (three lifts, stairs behind), the link to the flats to the
 // north and the refuse chutes. Every storey gets its slab and parapet, so the view across is right too.
 import type { Mesher, V2 } from './context';
-import { STOREY } from './context';
+import { GROUND, STOREY } from './context';
 
 const Y0 = 9550, Y1 = 11150;                         // corridor between the flats' wall and its parapet
 const XE = -26200, XW = 16300;                       // it runs from the east wing to the west wing
@@ -37,6 +37,10 @@ export function commonArea(M: Mesher): void {
     const z = -6 * STOREY + s * STOREY; if (s === 6) continue;                                             // our own storey is drawn in full below
     slabs.forEach((p) => M.prism('slab', p, z - 130, z)); parapet(z, 'white', false);
   }
+  // the lift and stair core runs through every storey, from the void deck to its machine room on the roof
+  const core: V2[] = [[STAIR_X, LOBBY_Y], [LOBBY_X, LOBBY_Y], [LOBBY_X, 8900], [STAIR_X, 8900]];
+  M.prism('white', core, GROUND, -170); M.prism('white', core, STOREY, 10 * STOREY + 3200); M.box('white', STAIR_X, LIFT_X, LOBBY_Y, 8880, -170, STOREY);
+  M.wall('white', [STAIR_X, LOBBY_Y - 8], [LOBBY_X, LOBBY_Y - 8], -170, STOREY); M.wall('white', [LOBBY_X, LOBBY_Y - 68], [0, LOBBY_Y - 68], -170, 1014);
   // ---- this storey
   const Z = -6;                                                                                             // a hair below the flat's floor finish
   for (const p of slabs) { M.flat('cfloor', p, Z, true, 6000); M.prism('slab', p, -170, Z - 4); M.flat('cceil', p, CEIL, false, 1200); M.prism('slab', p, CEIL + 4, STOREY); }
