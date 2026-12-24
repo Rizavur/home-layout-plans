@@ -433,6 +433,37 @@ def drying_rack(c, lay, r0, r1, cleat):
         B(it, 9200, 9240, 9265, 9300, 1400, 1480, 'steel')
 
 
+def water_heaters(c, cx, sfx):
+    """On the yard's north wall, centred on x = cx: the gas heater, or in its place a 40-litre electric tank (640 x 380 x 400).
+    Behind this wall is the common bathroom, whose pipe box-up runs on into the master bathroom."""
+    B, CYL = c.B, c.CYL
+    it = c.item('Gas_Water_Heater' + sfx, 'Yard_Heater' + sfx); P.soft_slab(c, it, c.RRECT(cx - 180, cx + 180, 6962, 7160, 14, 3), 1560, 2120, 'appl', 10, 3)
+    B(it, cx - 150, cx + 150, 6950, 6964, 1600, 2080, 'steel'); B(it, cx - 45, cx + 45, 7160, 7162, 1640, 1690, 'screen'); CYL(it, cx, 7060, 45, 2120, 2210, 'steel', 24)
+    P.tube(it, [(cx, 7060, 2205), (cx, 7060, 2275)], 32, 'steel', 18)                                                               # flue stub
+    for dx in (-90, 0, 90): P.tube(it, [(cx + dx, 7010, 1562), (cx + dx, 7010, 1470), (cx + dx, 6955, 1450)], 9, 'steel', 10)       # gas, cold, hot
+    it = c.item('Electric_Water_Tank_40L' + sfx, 'Yard_Tank' + sfx); z, r = 2030, 185
+    prof = [(0, -320), (120, -318), (165, -305), (r, -270), (r, 270), (165, 305), (120, 318), (0, 320)]; rows = []
+    for (rr, dx) in prof: rows.append([(cx + dx, 7150 + max(rr, .5) * math.cos(2 * math.pi * k / 40.0), z + max(rr, .5) * math.sin(2 * math.pi * k / 40.0)) for k in range(40)])
+    P.sweep(it, rows, 'appl')
+    for dx in (-190, 190): B(it, cx + dx - 20, cx + dx + 20, 6950, 6975, z - 200, z + 200, 'steel')                                 # wall brackets
+    CYLX = lambda x0, x1, rr, m: P.tube(it, [(x0, 7150, z), (x1, 7150, z)], rr, m, 28)
+    CYLX(cx + 312, cx + 326, 62, 'metal')                                                                                            # thermostat cap
+    for (dx, up) in ((-120, 1), (120, 0)):
+        P.tube(it, [(cx + dx, 7060, z - 150), (cx + dx, 7030, z - 235), (cx + dx, 6955, z - 235)], 9, 'steel', 10)                  # hot and cold into the bathroom behind
+    P.tube(it, [(cx + 40, 7100, z - 175), (cx + 40, 7100, z - 250)], 8, 'chrome', 10)                                                # relief valve
+    B(it, cx - 250, cx - 164, 6950, 6960, 1560, 1646, 'white'); B(it, cx - 222, cx - 192, 6960, 6966, 1588, 1618, 'pwrred')          # 20 A switch
+
+
+def instant_heaters(c):
+    """One slim electric instant heater in each shower, beside the shower set."""
+    it = c.item('Instant_Water_Heaters_in_Both_Showers', 'Heater_Instant')
+    for (face, a, w0) in (('-x', 6215, 10820), ('-y', 12560, 6850)):
+        box = (lambda d0, d1, u0, u1, z0, z1, m: c.B(it, w0 - d1, w0 - d0, a + u0, a + u1, z0, z1, m)) if face == '-x' else (lambda d0, d1, u0, u1, z0, z1, m: c.B(it, a + u0, a + u1, w0 - d1, w0 - d0, z0, z1, m))
+        box(0, 82, -105, 105, 1330, 1690, 'appl'); box(82, 84, -80, 80, 1560, 1660, 'screen'); box(84, 100, -22, 22, 1440, 1484, 'steel')
+        for u in (-60, 60): box(20, 36, u - 8, u + 8, 1150, 1330, 'steel')
+        box(0, 8, -43, 43, 1880, 1966, 'white')
+
+
 def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     """stack=True: washer and dryer stacked in the south-east yard corner, freeing the space under the north yard counter.
     The stack, its wall cabinet and the drying rack go on stack_lay (Plan D offers yard_laundry_split as the other way)."""
@@ -470,7 +501,7 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     it = c.item('Kitchen_LED_Under_Wall_Cabinets', 'LED_Strips'); B(it, 4830, 5400, 8980, 9000, 1494, 1500, 'led'); B(it, 6020, 6840, 8980, 9000, 1494, 1500, 'led'); B(it, 7460, 7820, 8980, 9000, 1494, 1500, 'led')
     it = c.item('Fridge', 'Kitchen')
     B(it, 4000, 4800, 8600, 9280, 0, 20, 'metal'); B(it, 4000, 4800, 8600, 9280, 20, 1800, 'silver'); B(it, 4000, 4398, 8580, 8600, 1000, 1800, 'silver'); B(it, 4402, 4800, 8580, 8600, 1000, 1800, 'silver'); B(it, 4000, 4800, 8580, 8600, 60, 996, 'silver')
-    it = c.item('Gas_Water_Heater_Wall_Mounted', 'Yard_Heater'); B(it, 8035, 8535, 6950, 7370, 1550, 2300, 'appl')
+    water_heaters(c, 8285, '')
     if stack:
         it = c.item('Washer_and_Dryer_Stacked', stack_lay)
         for (z0, z1) in ((0, 850), (880, 1730)):
@@ -523,7 +554,7 @@ def yard_laundry_north(c, lay='Yard_Laundry_North'):
     """Washer and dryer stacked on the side of the yard away from the pipes: north wall, right beside the yard door. The
     window end keeps its light and air: a short counter there with the helper's mattress under it, and the gas water heater
     above it by the window. The pipes are 1.7 m away, so the washer's supply and drain run in a slim cover along the foot of
-    the parapet and of the north wall. A base cabinet takes the corner by the pipes."""
+    the parapet and of the north wall. A table top by the pipes, open underneath: the bed needs that floor."""
     B = c.B
     it = c.item('Washer_and_Dryer_Stacked_by_Yard_Door', lay)
     for (z0, z1) in ((0, 850), (880, 1730)):
@@ -532,23 +563,23 @@ def yard_laundry_north(c, lay='Yard_Laundry_North'):
     it = c.item('Yard_Top_Cabinet_over_Stack', lay); c.cabinet(it, '+y', 7940, 8578, 7300, 350, 1800, 2650, 1, 'white', 0, [2250], 'bar')
     it = c.item('Yard_Short_Counter_over_Mattress_Bay', lay)
     B(it, 8560, 9290, 6950, 7580, 870, 900, 'quartz'); B(it, 8560, 8578, 6950, 7560, 0, 870, 'white')
-    it = c.item('Gas_Water_Heater_by_Window', lay); B(it, 8730, 9230, 6950, 7370, 1550, 2300, 'appl')
+    water_heaters(c, 8934, '_North')
     it = c.item('Washer_Supply_and_Drain_Cover_along_Parapet', lay)
-    B(it, 9262, 9290, 6962, 8700, 40, 130, 'white'); B(it, 8578, 9290, 6950, 6972, 40, 130, 'white'); B(it, 8600, 8670, 6950, 6962, 1000, 1080, 'white')   # cover; new socket over the counter
-    it = c.item('Yard_Base_Cabinet_by_Pipes', lay)
-    c.cabinet(it, '-y', 8640, 9290, 8720, 580, 0, 870, 1, 'white', 150, None, 'bar', base='mortar_y'); B(it, 8630, 9290, 8700, 9300, 870, 900, 'quartz')
+    B(it, 9262, 9290, 6962, 9300, 40, 130, 'white'); B(it, 8578, 9290, 6950, 6972, 40, 130, 'white'); B(it, 8600, 8670, 6950, 6962, 1000, 1080, 'white')   # cover; new socket over the counter
+    # open under this top: the helper's bed lies flat, its feet reach in here. The top sits on battens on the box-up and the two walls.
+    it = c.item('Yard_Tabletop_by_Pipes', lay)
+    B(it, 8630, 9290, 8700, 9300, 870, 900, 'quartz')
+    for bx in ((8630, 8650, 8720, 9300), (9270, 9290, 8720, 9300), (8650, 9270, 9280, 9300)): B(it, *bx, 830, 870, 'white')
     drying_rack(c, lay, 7450, 9120, 'south')
     x0, x1 = 8584, 9258
     it = c.item('Yard_Foldable_Mattress_Folded_under_Short_Counter', 'Yard_Mattress_Day_North')
     for k in range(4): P.soft_slab(c, it, c.RRECT(x0, x1, 7010, 7460, 25, 3), k * 50, k * 50 + 49, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(x0 + 50, x1 - 50, 7050, 7410, 60, 4), 200, 300, 'linen2', 40, 3)
-    it = c.item('Yard_Mattress_700x1800_Head_under_Short_Counter_Feet_Turned_up', 'Yard_Mattress_Night_North')
-    for k in range(4):                                                                  # 1720 mm to the base cabinet: the last 80 mm at the feet turns up
-        a, b = 6980 + k * 450 + (2 if k else 0), 6980 + (k + 1) * 450 - (2 if k < 3 else 0)
-        P.soft_slab(c, it, c.RRECT(x0, x1, a, min(b, 8672), 25, 3), 0, 50, 'matf', 15, 2)
-    B(it, x0 + 10, x1 - 10, 8672, 8700, 0, 105, 'matf')
+    it = c.item('Yard_Mattress_700x1800_Flat_Head_under_Short_Counter', 'Yard_Mattress_Night_North')
+    for k in range(4):                                                                  # 2350 mm from wall to wall: all four sections lie flat
+        P.soft_slab(c, it, c.RRECT(x0, x1, 6980 + k * 450 + (2 if k else 0), 6980 + (k + 1) * 450 - (2 if k < 3 else 0), 25, 3), 0, 50, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(x0 + 60, x1 - 60, 7010, 7360, 60, 4), 50, 160, 'linen2', 45, 3)
-    P.soft_slab(c, it, c.RRECT(x0 + 30, x1 - 30, 7770, 8660, 40, 4), 50, 100, 'duvet', 20, 2)
+    P.soft_slab(c, it, c.RRECT(x0 + 30, x1 - 30, 7770, 8765, 40, 4), 50, 100, 'duvet', 20, 2)
 
 
 def kitchen_open(c, lay='Kitchen_Open'):
@@ -582,11 +613,11 @@ def kitchen_glass(c):
 
 def yard_baths(c):
     B, CYL = c.B, c.CYL
-    import baths; baths.fittings(c)
+    import baths; baths.fittings(c); instant_heaters(c)
 
 def power_common(c, extra=()):
     it = c.item('Power_Points_Indicative', 'Power_Points')
-    pts = [('x', 5850, 1, 560, 600), ('x', 5850, 1, 2380, 600),            # bedroom 3 bedsides
+    pts = [('x', 5850, 1, 560, 600), ('x', 5650, 1, 2380, 600),            # bedroom 3 bedsides (the wall steps back towards the door)
            ('x', 14350, -1, 1300, 650), ('x', 14350, -1, 3820, 650),       # master bedsides
            ('y', 350, 1, 10900, 350), ('x', 11350, -1, 700, 350),          # bedroom 2
            ('y', 9285, -1, 5100, 1150), ('y', 9285, -1, 5700, 1150), ('y', 9285, -1, 7600, 1150),  # kitchen backsplash

@@ -93,7 +93,7 @@ def build(c):
     K.power_common(c, [('x', 252, 1, 1600, 1050), ('x', 252, 1, 2420, 1050, True), ('x', 252, 1, 3250, 1050),         # study desks
                        ('x', 2443, 1, 2350, 300, True), ('x', 2443, 1, 3050, 300),                                     # TV wall
                        ('x', 310, 1, 4100, 300), ('x', 310, 1, 4700, 300),                                              # lounge
-                       ('x', 4940, 1, 7200, 1150)])
+                       ])
     K.trunking_common(c, [[(2140, 2550), (2140, 3950), (2400, 3950), (2400, 4400), (5340, 4400)]])
 
 HIDE_DEF = ['Ceiling', 'Beams_Highlight', 'Structural_Highlight', 'Kitchen_Door_Closed', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed', 'Power_Points', 'Aircon_Trunking']

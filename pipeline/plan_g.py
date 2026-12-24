@@ -68,7 +68,7 @@ def build(c):
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     K.power_common(c, [('x', 2153, 1, 2100, 300, True), ('x', 2153, 1, 2800, 300), ('x', 5520, -1, 1600, 300), ('x', 296, 1, 2000, 450, True),
-                       ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050), ('x', 4940, 1, 7200, 1150)])
+                       ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050)])
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)], [(1870, 2950), (1870, 4400)]])
 
 

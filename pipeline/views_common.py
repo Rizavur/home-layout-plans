@@ -87,15 +87,15 @@ def dining(big):
     return ('Dining', [('', big, ['Dining_Small']), ('.dining6', 'Table 1.6 m for 6', ['Dining_Large'])])
 
 
-_NORTH = ['Yard_Laundry_North', 'Yard_Mattress_Day_North', 'Yard_Mattress_Night_North']
+_NORTH = ['Yard_Heater_North', 'Yard_Tank_North', 'Yard_Laundry_North', 'Yard_Mattress_Day_North', 'Yard_Mattress_Night_North']
 YARD = [('Service yard', [('', 'Day – helper mattress folded under the counter', ['Yard_Mattress_Night', 'Yard_Mattress_Night_Split', 'Yard_Mattress_Night_North']),
                           ('.mat', 'Night – helper mattress laid out', ['Yard_Mattress_Day', 'Yard_Mattress_Day_North'])]),
         ('Washer & dryer', [('', 'Dryer under the counter, washer by the pipes', ['Yard_Laundry_Stack', 'Yard_Mattress_Night'] + _NORTH),
                             ('.stack', 'Stacked by the pipes', ['Yard_Laundry_Split', 'Yard_Mattress_Night_Split', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B'] + _NORTH),
-                            ('.north', 'Stacked by the yard door, away from the pipes', ['Yard_Heater', 'Yard_Laundry_Split', 'Yard_Laundry_Stack', 'Yard_North_Counter', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B',
+                            ('.north', 'Stacked by the yard door, away from the pipes', ['Yard_Heater', 'Yard_Tank', 'Yard_Laundry_Split', 'Yard_Laundry_Stack', 'Yard_North_Counter', 'Yard_Bay_Door_A', 'Yard_Bay_Door_B',
                                                                                      'Yard_Mattress_Day', 'Yard_Mattress_Night', 'Yard_Mattress_Night_Split'])])]
 YARD_NORTH_VIEWS = [('Yard – washer and dryer stacked by the door', (8900, 8580, 1650), (8330, 7100, 950), 88, '', '.north', {'d:Service yard': True}),
-                    ('Yard – stacked by the door, mattress out', (8800, 8560, 2050), (8850, 7450, 0), 92, '', '.mat.north', {'d:Service yard': True})]
+                    ('Yard – stacked by the door, mattress flat, feet under the tabletop', (8900, 7650, 1500), (8950, 9200, 400), 85, '', '.mat.north', {'d:Service yard': True})]
 
 
 def combine(groups):

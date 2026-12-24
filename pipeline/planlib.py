@@ -206,6 +206,7 @@ def setup(L, LQ):
     M['artm'] = ('Art_Marble_Gold_Vein', 232, 229, 223, 255)
     M['artw'] = ('Art_Abstract_Sand_Wash', 214, 196, 170, 255)
     M['power'] = ('Power_Point_White', 250, 250, 250, 255)
+    M['pwrred'] = ('Switch_Neon_Red', 196, 52, 44, 255)
     M['pwrmark'] = ('Power_Point_Marker_Orange', 240, 120, 40, 255)
     M['trunk'] = ('Aircon_Trunking_Indicative', 120, 170, 230, 255)
     M['acoustic'] = ('Acoustic_Panel_Felt_Greige', 160, 152, 142, 255)
@@ -841,12 +842,16 @@ def ellipsoid(it, cx, cy, cz, a, b, h, m, nu=18, nv=8, squash=1.0):
 def tube(it, pts, r, m, n=10, r1=None):
     """Round tube along a 3D polyline (radius r, tapering to r1)."""
     r1 = r if r1 is None else r1
-    R = []
+    R = []; pu = None
     for i, p in enumerate(pts):
         q0 = pts[max(0, i - 1)]; q1 = pts[min(len(pts) - 1, i + 1)]
         d = (q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]); L = math.sqrt(sum(x * x for x in d)) or 1.0; d = (d[0] / L, d[1] / L, d[2] / L)
         up = (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0)
-        u = (d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]); Lu = math.sqrt(sum(x * x for x in u)); u = (u[0] / Lu, u[1] / Lu, u[2] / Lu)
+        u = (d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0])
+        if pu:                                                   # carry the last ring's direction along, so rings standing upright are not pinched
+            k_ = sum(a_ * b_ for a_, b_ in zip(pu, d)); w_ = tuple(a_ - k_ * b_ for a_, b_ in zip(pu, d))
+            if sum(x * x for x in w_) > 0.01: u = w_
+        Lu = math.sqrt(sum(x * x for x in u)); u = (u[0] / Lu, u[1] / Lu, u[2] / Lu); pu = u
         v = (d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0])
         rr = r + (r1 - r) * i / max(1, len(pts) - 1)
         R.append([(p[0] + rr * (math.cos(2 * math.pi * k / n) * u[0] + math.sin(2 * math.pi * k / n) * v[0]),

@@ -16,7 +16,7 @@ import { textureFor, addBoxUVs, setTextureLoadCallback } from './textures';
 import { TapeMeasure } from './tape';
 import { Outdoors } from './context';
 import { Walk, EYE_HEIGHT } from './walk';
-import { THEMES, planUrl } from '../config/data';
+import { HEATERS, THEMES, planUrl } from '../config/data';
 import type { Chunk, PlanData, Tool, VariantData, View, ViewOptions, ViewTag } from '../types';
 import { leafOpen } from '../types';
 import { Hotspots } from './hotspots';
@@ -221,6 +221,7 @@ export class Viewer {
   currentView: View | null = null;
   theme = 'lux';
   ceiling = 'wave';
+  heater = 'gas';
   dirty = true;
   // three.js objects (created in _setupRenderer / _setupScene)
   renderer!: THREE.WebGLRenderer;
@@ -1048,6 +1049,7 @@ export class Viewer {
     this.invalidate(); void this._ensureVariants();
   }
 
+  setHeater(key: string): void { this.heater = key; if (this.plan) this.applyVisibility(); }
   setCeiling(key: string): void { this.ceiling = key; if (this.plan) void this._ensureVariants(); }
 
   /** Load (once) and show the furniture family and ceiling design that the current choices need. */
@@ -1095,6 +1097,7 @@ export class Viewer {
     if (!o.pwr) hide.add('Power_Points');
     if (!o.ac) hide.add('Aircon_Trunking');
     if (!o.cur || tag === 'plan') hide.add('Curtains');
+    for (const [k, h] of Object.entries(HEATERS)) if (k !== this.heater) h.layers.forEach((l) => hide.add(l));
     const doors = this.plan?.doors || [], open = new Set(o.open || []);
     const goal = doors.map((_, i) => (leafOpen(doors, open, i) ? 1 : 0));
     if (goal.length !== this.doorGoal.length || goal.some((g, i) => g !== this.doorGoal[i])) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }

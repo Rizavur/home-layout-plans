@@ -1,7 +1,7 @@
 // The whole app: home page + 3D viewer. State lives here; the 3D engine (engine/Viewer.js) does the drawing.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Viewer } from './engine/Viewer';
-import { PLANS, THEMES, CEILINGS, isNarrow } from './config/data';
+import { PLANS, THEMES, CEILINGS, HEATERS, isNarrow } from './config/data';
 import { roomOf, shortName } from './config/rooms';
 import { buildPrompt } from './config/prompts';
 import { optionsForView, startView } from './lib/viewOptions';
@@ -44,6 +44,7 @@ export default function App() {
   // ---- remembered choices
   const [theme, setTheme] = useStoredState<string>('theme', 'lux', (v) => typeof v === 'string' && !!THEMES[v]);
   const [ceiling, setCeiling] = useStoredState<string>('ceil', 'wave', (v) => typeof v === 'string' && !!CEILINGS[v]);
+  const [heater, setHeater] = useStoredState<string>('heater', 'gas', (v) => typeof v === 'string' && !!HEATERS[v]);
   const [hq, setHq] = useStoredState<boolean>('hq', true, (v) => typeof v === 'boolean');
   // ---- layout
   const [panelOpen, setPanelOpen] = useState(false);       // narrow screens: slide-over panel
@@ -60,7 +61,7 @@ export default function App() {
   // ---------------------------------------------------------------- engine lifecycle
   useEffect(() => {
     const v = new Viewer(stageRef.current!, labelsRef.current!, { onTool: setTool, onLoading: setLoading, onPhoto: (s, t) => setPhoto(s === null ? null : { samples: s, target: t }), onLeaf: (i, single) => { const d = live.current.plan?.doors; if (d) setOpts((o) => ({ ...o, open: toggleLeaf(d, o.open, i, single) })); }, onWalk: () => setWalkVersion((n) => n + 1), onError: (m) => alert(m) });
-    v.hq = hq; v.theme = theme; v.ceiling = ceiling;
+    v.hq = hq; v.theme = theme; v.ceiling = ceiling; v.heater = heater;
     viewerRef.current = v;
     (window as unknown as { __viewer?: Viewer }).__viewer = v;   // handy for debugging in the browser console
     const ro = new ResizeObserver(() => v.resize()); ro.observe(stageRef.current!);
@@ -69,6 +70,7 @@ export default function App() {
 
   useEffect(() => { viewerRef.current?.setTheme(theme); }, [theme]);
   useEffect(() => { viewerRef.current?.setCeiling(ceiling); }, [ceiling]);
+  useEffect(() => { viewerRef.current?.setHeater(heater); }, [heater]);
   useEffect(() => { viewerRef.current?.setOptions(opts); }, [opts]);
   useEffect(() => {
     const v = viewerRef.current; if (!v || v.hq === hq) return;
@@ -212,7 +214,7 @@ export default function App() {
           <WalkBar viewer={viewerRef.current} version={walkVersion} planShort={PLANS.find((p) => p.key === planKey)?.short || 'Plan'} onOpenPlan={(k) => openPlan(k)} />
           <PhotoBar progress={photo} onSave={savePhoto} onClose={() => viewerRef.current?.stopPhoto()} />
         </div>
-        <SidePanel open={panelOpen} title={planTitle} plan={plan} theme={theme} onTheme={setTheme} ceiling={ceiling} onCeiling={setCeiling}
+        <SidePanel open={panelOpen} title={planTitle} plan={plan} theme={theme} onTheme={setTheme} ceiling={ceiling} onCeiling={setCeiling} heater={heater} onHeater={setHeater}
           opts={opts} onOption={(o) => setOpts((cur) => ({ ...cur, ...o, ...(o.open ? { open: settleLeaves(plan?.doors, cur.open, o.open) } : {}) }))} hq={hq} onHq={setHq}
           viewIndex={viewIndex} onView={goView} onClose={() => setPanelOpen(false)} />
       </div>
