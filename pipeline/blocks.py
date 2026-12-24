@@ -389,7 +389,7 @@ def kitchen_closed(c, lay='Kitchen_Closed'):
     it = c.item('Kitchen_Tall_Larder_Dry_Goods_with_Microwave_and_Door_Pocket', lay)
     cabinet(it, '+y', 6890, 7363, 7500, 700, 0, 2650, 1, WM, 100, [1350, 2250], 'bar', hm='gold')
     cabinet(it, '+y', 7367, 7840, 7500, 700, 0, 1350, 1, WM, 100, None, 'bar', hm='gold')
-    B(it, 7367, 7840, 6820, 7460, 1350, 1753, WM); B(it, 7390, 7817, 7460, 7498, 1368, 1735, 'appl'); B(it, 7412, 7720, 7497, 7500, 1400, 1700, 'glassblk')
+    B(it, 7367, 7840, 6820, 7460, 1350, 1753, WM); A.microwave(c, it, 7387, 7820, 1368, 1735, 7500)
     cabinet(it, '+y', 7367, 7840, 7500, 700, 1753, 2650, 1, WM, 0, [2250], 'bar', hm='gold')
     it = c.item('Kitchen_Base_Drawers_Dining_Wall', lay)
     krun(it, '+y', 7500, 585, 0, 870, 150, [(4955, 5890, 'drawers4')], 'top')
@@ -441,17 +441,19 @@ def water_heaters(c, cx, sfx):
     B(it, cx - 150, cx + 150, 6950, 6964, 1600, 2080, 'steel'); B(it, cx - 45, cx + 45, 7160, 7162, 1640, 1690, 'screen'); CYL(it, cx, 7060, 45, 2120, 2210, 'steel', 24)
     P.tube(it, [(cx, 7060, 2205), (cx, 7060, 2275)], 32, 'steel', 18)                                                               # flue stub
     for dx in (-90, 0, 90): P.tube(it, [(cx + dx, 7010, 1562), (cx + dx, 7010, 1470), (cx + dx, 6955, 1450)], 9, 'steel', 10)       # gas, cold, hot
-    it = c.item('Electric_Water_Tank_40L' + sfx, 'Yard_Tank' + sfx); z, r = 2030, 185
-    prof = [(0, -320), (120, -318), (165, -305), (r, -270), (r, 270), (165, 305), (120, 318), (0, 320)]; rows = []
-    for (rr, dx) in prof: rows.append([(cx + dx, 7150 + max(rr, .5) * math.cos(2 * math.pi * k / 40.0), z + max(rr, .5) * math.sin(2 * math.pi * k / 40.0)) for k in range(40)])
-    P.sweep(it, rows, 'appl')
-    for dx in (-190, 190): B(it, cx + dx - 20, cx + dx + 20, 6950, 6975, z - 200, z + 200, 'steel')                                 # wall brackets
-    CYLX = lambda x0, x1, rr, m: P.tube(it, [(x0, 7150, z), (x1, 7150, z)], rr, m, 28)
-    CYLX(cx + 312, cx + 326, 62, 'metal')                                                                                            # thermostat cap
-    for (dx, up) in ((-120, 1), (120, 0)):
-        P.tube(it, [(cx + dx, 7060, z - 150), (cx + dx, 7030, z - 235), (cx + dx, 6955, z - 235)], 9, 'steel', 10)                  # hot and cold into the bathroom behind
-    P.tube(it, [(cx + 40, 7100, z - 175), (cx + 40, 7100, z - 250)], 8, 'chrome', 10)                                                # relief valve
+    it = c.item('Electric_Water_Tank_40L' + sfx, 'Yard_Tank' + sfx); z = 2030
+    A.tank(c, it, lambda u, d, h: (cx + u, 6950 + d, z + h))
+    for (dx, m) in ((-120, 'steel'), (120, 'steel')): P.tube(it, [(cx + dx, 7060, z - 150), (cx + dx, 7030, z - 235), (cx + dx, 6955, z - 235)], 9, m, 12)     # hot and cold
+    P.tube(it, [(cx + 40, 7100, z - 175), (cx + 40, 7100, z - 250)], 8, 'chrome', 10)                                                                    # relief valve
     B(it, cx - 250, cx - 164, 6950, 6960, 1560, 1646, 'white'); B(it, cx - 222, cx - 192, 6960, 6966, 1588, 1618, 'pwrred')          # 20 A switch
+
+
+def bath_tank(c):
+    """The 40-litre tank where HDB left the heater connection: over the common toilet, beside the two pipe ends in the corner."""
+    it = c.item('Electric_Water_Tank_40L_above_Common_Toilet', 'Bath_Tank'); cy, z = 5450, 2022
+    A.tank(c, it, lambda u, d, h: (10820 - d, cy + u, z + h))
+    for (x, zz) in ((10752, 2130), (10650, 2150)): P.tube(it, [(x, 5100, zz), (x, 5128, zz), (x, 5150, zz - 25)], 11, 'steel', 14)
+    P.tube(it, [(10640, 5420, z - 184), (10640, 5420, z - 250)], 8, 'chrome', 10)
 
 
 def instant_heaters(c):
@@ -464,15 +466,19 @@ def instant_heaters(c):
         box(0, 8, -43, 43, 1880, 1966, 'white')
 
 
+import appliances as A
+
+
 def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     """stack=True: washer and dryer stacked in the south-east yard corner, freeing the space under the north yard counter.
     The stack, its wall cabinet and the drying rack go on stack_lay (Plan D offers yard_laundry_split as the other way)."""
     B, V, cabinet, krun, CYL, CYLY, PRZ, RRECT = c.B, c.V, c.cabinet, c.krun, c.CYL, c.CYLY, c.PRZ, c.RRECT
     it = c.item('Kitchen_Base_Hob_Oven_Sink_Dishwasher', 'Kitchen')
     # work order fridge - hob - prep - sink: the hob sits one module in from the fridge landing, ~880 mm of worktop to the sink
-    krun(it, '-y', 8700, 600, 0, 870, 150, [(4810, 5410, 'drawers4'), (5410, 6010, 'skip'), (6010, 6610, 'drawers'), (6610, 6850, 'door'), (6850, 7450, 'door2'), (7450, 7840, 'door')], 'top')
-    V(it, 6880, 7420, 8760, 9220, 700, 870, 'white')
-    B(it, 5413, 6007, 8700, 8720, 150, 230, 'white'); B(it, 5413, 6007, 8700, 8720, 233, 867, 'glassblk'); B(it, 5480, 5940, 8680, 8700, 800, 812, 'steel'); B(it, 5500, 5920, 8698, 8700, 300, 700, 'smoke')
+    krun(it, '-y', 8700, 600, 0, 870, 150, [(4810, 5410, 'drawers4'), (5410, 6010, 'skip'), (6010, 6610, 'drawers'), (6610, 6850, 'door')], 'top')
+    krun(it, '-y', 8700, 600, 0, 870, 150, [(6850, 7450, 'door2')], 'top', carcass=False); krun(it, '-y', 8700, 600, 0, 870, 150, [(7450, 7840, 'door')], 'top')
+    B(it, 6850, 7450, 8720, 9300, 150, 168, 'white'); B(it, 6850, 7450, 9284, 9300, 168, 870, 'white')     # sink cabinet: open at the top for the bowl
+    B(it, 5413, 6007, 8700, 8720, 150, 230, 'white'); A.oven(c, it, 5413, 6007, 8700)
     it = c.item('Sintered_Stone_Top_and_Backsplash_Hob_Wall', 'Kitchen')
     B(it, 4810, 7840, 8680, 9300, 870, 900, 'sintered'); V(it, 6900, 7400, 8780, 9200, 870, 900, 'sintered'); B(it, 4810, 7840, 9285, 9300, 900, 1500, 'sintered')
     it = c.item('Kitchen_Wall_Cabinets_Stove_Side_KEPT', 'Kitchen')
@@ -488,19 +494,21 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
         B(it, 6870, 7430, 8975, 8985, z, z + 8, 'steel'); B(it, 6870, 7430, 9255, 9265, z, z + 8, 'steel')
         xx = 6890
         while xx < 7420: B(it, xx, xx + 5, 8985, 9255, z, z + 6, 'steel'); xx += 35
-    for k in range(6): B(it, 6900 + k * 28, 6912 + k * 28, 9040, 9230, 1568, 1790, 'ceramic')   # a few plates standing in the rack
+    for k in range(6): P.tube(it, [(6905 + k * 28, 9120, 1676), (6909 + k * 28, 9120, 1676), (6915 + k * 28, 9120, 1676)], 66, 'ceramic', 36, 108)   # a few plates standing in the rack
     krun(it, '-y', 8600, 700, 1900, 2650, 0, [(3990, 4400, 'door'), (4400, 4810, 'door')], 'bottom')
     it = c.item('Kitchen_Sink_and_Tap', 'Kitchen')
-    B(it, 6880, 7420, 8760, 9220, 700, 870, 'steel'); V(it, 6900, 7400, 8780, 9200, 720, 870, 'steel')
+    A.sink(c, it, 6894, 7406, 8774, 9206, 871)
     P.kitchen_tap(it, 7150, 9240, 900, 0, -1)
-    it = c.item('Kitchen_Induction_Hob', 'Kitchen'); B(it, 5420, 6000, 8780, 9230, 900, 906, 'glassblk')
-    for (x, y, r) in ((5570, 8900, 85), (5850, 8900, 100), (5570, 9110, 100), (5850, 9110, 85)): P.tube(it, [(x + r * math.cos(2 * math.pi * k / 40.0), y + r * math.sin(2 * math.pi * k / 40.0), 906.5) for k in range(41)], 1.6, 'steel', 6)   # printed zone rings
+    it = c.item('Kitchen_Induction_Hob', 'Kitchen'); A.hob(c, it, 5420, 6000, 8760, 9240, 900)
     it = c.item('Kitchen_Ducted_Hood_in_Upper_Cabinets', 'Kitchen')
-    B(it, 5410, 6010, 8900, 9300, 1500, 1560, 'steel'); B(it, 5460, 5960, 8895, 8900, 1515, 1545, 'metal')
+    B(it, 5410, 6010, 8900, 9300, 1500, 1560, 'steel'); B(it, 5410, 6010, 8890, 8900, 1503, 1556, 'steel')
+    for (x0, x1) in ((5440, 5705), (5715, 5980)): B(it, x0, x1, 8960, 9240, 1497, 1500, 'metal')            # grease filters
+    for x in (5500, 5920): B(it, x - 28, x + 28, 8912, 8936, 1496, 1500, 'lightw')
+    for k in range(3): B(it, 5900 + k * 24, 5910 + k * 24, 8889.2, 8890, 1526, 1536, 'charcoal')
     it = c.item('Kitchen_Hood_Duct_to_Yard_indicative', 'Aircon_Trunking'); B(it, 5650, 5770, 9150, 9270, 1560, 2640, 'trunk'); B(it, 5650, 8700, 9150, 9270, 2540, 2640, 'trunk')
     it = c.item('Kitchen_LED_Under_Wall_Cabinets', 'LED_Strips'); B(it, 4830, 5400, 8980, 9000, 1494, 1500, 'led'); B(it, 6020, 6840, 8980, 9000, 1494, 1500, 'led'); B(it, 7460, 7820, 8980, 9000, 1494, 1500, 'led')
     it = c.item('Fridge', 'Kitchen')
-    B(it, 4000, 4800, 8600, 9280, 0, 20, 'metal'); B(it, 4000, 4800, 8600, 9280, 20, 1800, 'silver'); B(it, 4000, 4398, 8580, 8600, 1000, 1800, 'silver'); B(it, 4402, 4800, 8580, 8600, 1000, 1800, 'silver'); B(it, 4000, 4800, 8580, 8600, 60, 996, 'silver')
+    A.fridge(c, it, 4004, 4796, 8570, 9280)
     water_heaters(c, 8285, '')
     if stack:
         it = c.item('Washer_and_Dryer_Stacked', stack_lay)
@@ -579,7 +587,7 @@ def yard_laundry_north(c, lay='Yard_Laundry_North'):
     for k in range(4):                                                                  # 2350 mm from wall to wall: all four sections lie flat
         P.soft_slab(c, it, c.RRECT(x0, x1, 6980 + k * 450 + (2 if k else 0), 6980 + (k + 1) * 450 - (2 if k < 3 else 0), 25, 3), 0, 50, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(x0 + 60, x1 - 60, 7010, 7360, 60, 4), 50, 160, 'linen2', 45, 3)
-    P.soft_slab(c, it, c.RRECT(x0 + 30, x1 - 30, 7770, 8765, 40, 4), 50, 100, 'duvet', 20, 2)
+    A.drape(it, 8764, 7770, x0 + 34, x1 - 34, 92, 52, 'duvet', 1.0, 0, 5, swap=True)
 
 
 def kitchen_open(c, lay='Kitchen_Open'):
@@ -593,7 +601,7 @@ def kitchen_open(c, lay='Kitchen_Open'):
     it = c.item('KitchenOpen_Tall_Units_at_Yard_End_Larder_Microwave', lay)
     # full depth to the old wall line (flush with the counter's back) and full height to the ceiling
     cabinet(it, '+y', 7244, 7840, 7400, 700, 0, 1300, 1, WM, 100, None, 'bar', hm='gold')
-    B(it, 7244, 7840, 6700, 7380, 1300, 1720, WM); B(it, 7270, 7815, 7380, 7398, 1330, 1690, 'appl'); B(it, 7300, 7620, 7397, 7400, 1370, 1660, 'glassblk')
+    B(it, 7244, 7840, 6700, 7380, 1300, 1720, WM); A.microwave(c, it, 7264, 7820, 1320, 1700, 7400)
     cabinet(it, '+y', 7244, 7840, 7400, 700, 1720, 2250, 1, WM, 0, None, 'bar', hm='gold')
     cabinet(it, '+y', 7244, 7840, 7400, 550, 2253, 2650, 1, WM, 0, None, None)
     # finished back facing the dining / dry pantry side: plain white, like the wall
@@ -613,13 +621,13 @@ def kitchen_glass(c):
 
 def yard_baths(c):
     B, CYL = c.B, c.CYL
-    import baths; baths.fittings(c); instant_heaters(c)
+    import baths; baths.fittings(c); instant_heaters(c); bath_tank(c)
 
 def power_common(c, extra=()):
     it = c.item('Power_Points_Indicative', 'Power_Points')
     pts = [('x', 5850, 1, 560, 600), ('x', 5650, 1, 2380, 600),            # bedroom 3 bedsides (the wall steps back towards the door)
            ('x', 14350, -1, 1300, 650), ('x', 14350, -1, 3820, 650),       # master bedsides
-           ('y', 350, 1, 10900, 350), ('x', 11350, -1, 700, 350),          # bedroom 2
+           ('y', 150, 1, 10900, 350), ('x', 11350, -1, 700, 350),          # bedroom 2
            ('y', 9285, -1, 5100, 1150), ('y', 9285, -1, 5700, 1150), ('y', 9285, -1, 7600, 1150),  # kitchen backsplash
            ('x', 8378, -1, 5300, 1100)]                                    # pantry
     for p in list(pts) + list(extra): P.power_point(c, it, p[0], p[1], p[2], p[3], p[4], *(p[5:] if len(p) > 5 else ()))
@@ -652,7 +660,7 @@ def haven_sofa_bed(c):
     for yy in (y0 + arm + 80, y1 - arm - 80): CYL(it, xw - DO + 110, yy, 22, 0, 110, 'walnut', 12)
     mx0, mx1 = xw - DO + 50, xw - DO + 50 + 1900; my0, my1 = cy - 750, cy + 750
     P.soft_slab(c, it, RRECT(mx0, mx1, my0, my1, 60, 5), 460, 620, 'linen', 30, 3)
-    P.soft_slab(c, it, RRECT(mx0 - 20, mx0 + 1300, my0 - 20, my1 + 20, 40, 4), 600, 640, 'duvet', 20, 2)
+    A.bedding(it, mx0, mx1, my0, my1, 636, 500, .68, False, puff=6, over=18)
     for (a0, a1) in ((my0 + 60, cy - 30), (cy + 30, my1 - 60)):
         P.soft_slab(c, it, RRECT(mx1 - 520, mx1 - 80, a0, a1, 70, 5), 620, 740, 'linen2', 45, 3)
 

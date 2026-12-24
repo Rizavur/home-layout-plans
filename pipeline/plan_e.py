@@ -1,4 +1,5 @@
 import math
+import appliances as A
 import ceilings as CL, planlib as P, blocks as K, views_common as VC
 def build(c):
     B, CYL, PRZ, RRECT, SLABH = c.B, c.CYL, c.PRZ, c.RRECT, c.SLABH
@@ -33,7 +34,8 @@ def build(c):
     P.rbox(c, it, tx, ty, 1560, 6, ang, 294, 300, 'led', 0, -210)
     for s in (-1, 1): P.rbox(c, it, tx, ty, 8, 300, ang, 410, 418, 'gold', s * 400, -210)
     P.rbox(c, it, tx, ty, 80, 80, ang, 540, 760, 'ceramic', 600, -230)
-    it = c.item('TV_75_inch', 'Furniture'); P.rbox(c, it, tx, ty, 1660, 30, ang, 900, 1835, 'screen', 0, -40)
+    it = c.item('TV_75_inch', 'Furniture'); a = math.radians(ang); ux, uy = math.cos(a), math.sin(a); n = (uy, -ux)          # faces the living room
+    A.tv(c, it, (tx + n[0] * 55, ty + n[1] * 55), (ux, uy), n, 1660, 900, 1835, 30)
     it = c.item('Living_Floor_Lamp', 'Lighting'); P.floor_lamp(c, it, 560, 2700)
     K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20)
     it = c.item('Living_Wall_Art_Marble_Diptych', 'Decor'); P.painting(c, it, 'x', 5550, -1, 1990, 2730, 1300, 2150, 'artm'); P.painting(c, it, 'x', 5550, -1, 2790, 3530, 1300, 2150, 'artm')

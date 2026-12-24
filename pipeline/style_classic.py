@@ -1,6 +1,7 @@
 # Furniture family: MODERN CLASSIC / PARISIAN (also suits an Art Deco palette).
 # Rolled arms, deep button tufting, turned legs, wingback headboard, pedestal bases, brass lanterns.
 import math
+import appliances as A
 import planlib as P
 
 _loft = P._loft
@@ -228,16 +229,7 @@ def bed(c, it, x0, x1, y0, y1, head, npil, deco=True):
     L = bx1 - bx0
     if s > 0: dx0, dx1 = bx0 - 28, bx0 + L * 0.66
     else: dx0, dx1 = bx1 - L * 0.66, bx1 + 28
-    P.soft_slab(c, it, RR(dx0, dx1, by0 - 28, by1 + 28, 40, 5), 550, 618, 'duvet', 30, 2)
-    c.B(it, dx0, dx1, by0 - 30, by0 - 8, 290, 560, 'duvet'); c.B(it, dx0, dx1, by1 + 8, by1 + 30, 290, 560, 'duvet')
-    fxx = dx0 if s > 0 else dx1 - 22
-    c.B(it, fxx, fxx + 22, by0 - 28, by1 + 28, 290, 560, 'duvet')
-    tb = (dx1 - 140, dx1) if s > 0 else (dx0, dx0 + 140)
-    P.soft_slab(c, it, RR(tb[0], tb[1], by0 - 26, by1 + 26, 30, 4), 606, 646, 'linen2', 18, 2)
-    if deco:
-        tx = (bx0 + 110, bx0 + 470) if s > 0 else (bx1 - 470, bx1 - 110)
-        PRZ(it, RR(tx[0], tx[1], by0 - 40, by1 + 40, 18, 3), 618, 640, 'throw')
-        c.B(it, tx[0], tx[1], by0 - 46, by0 - 32, 360, 640, 'throw'); c.B(it, tx[0], tx[1], by1 + 32, by1 + 46, 360, 640, 'throw')
+    A.bedding(it, bx0 if s > 0 else bx1, bx1 if s > 0 else bx0, by0, by1, 596, 292, .66, deco, over=30, turn_hem=430)
     # pillows: upright euro shams, sleeping pillows, bolster
     Fd = (-s * 1.0, 0.0, 0.0); Uy = (0.0, 1.0 if s > 0 else -1.0, 0.0)
     Wd = by1 - by0; pw = (Wd - 50) / float(npil)

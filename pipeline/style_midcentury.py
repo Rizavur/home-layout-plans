@@ -1,6 +1,7 @@
 # Mid-century modern furniture family (1950s-60s): warm walnut frames, tapered splayed legs,
 # tufted bench cushions, bolsters, organic rounded tops, opal globe lights on brass.
 import math
+import appliances as A
 import planlib as P
 
 _FV = {'+x': (1.0, 0.0), '-x': (-1.0, 0.0), '+y': (0.0, 1.0), '-y': (0.0, -1.0)}
@@ -187,16 +188,7 @@ def bed(c, it, x0, x1, y0, y1, head, npil, deco=True):
     # neat, tucked duvet with a folded linen turn-down
     if s > 0: dx0, dx1 = bx0 + 25, bx0 + L * 0.70
     else: dx0, dx1 = bx1 - L * 0.70, bx1 - 25
-    P.soft_slab(c, it, RRECT(dx0, dx1, y0 + 22, y1 - 22, 40, 4), 530, 585, 'duvet', 22, 2)
-    c.B(it, dx0, dx1, y0 + 18, y0 + 40, 380, 570, 'duvet'); c.B(it, dx0, dx1, y1 - 40, y1 - 18, 380, 570, 'duvet')
-    fx = dx0 if s > 0 else dx1 - 22
-    c.B(it, fx, fx + 22, y0 + 18, y1 - 18, 380, 570, 'duvet')
-    tb = (dx1 - 150, dx1) if s > 0 else (dx0, dx0 + 150)
-    P.soft_slab(c, it, RRECT(tb[0], tb[1], y0 + 20, y1 - 20, 22, 3), 575, 605, 'linen2', 12, 2)
-    if deco:   # folded blanket stripe across the foot
-        tx = (bx0 + 140, bx0 + 440) if s > 0 else (bx1 - 440, bx1 - 140)
-        PRZ(it, RRECT(tx[0], tx[1], y0 + 12, y1 - 12, 16, 3), 583, 600, 'throw')
-        c.B(it, tx[0], tx[1], y0 + 6, y0 + 18, 420, 600, 'throw'); c.B(it, tx[0], tx[1], y1 - 18, y1 - 6, 420, 600, 'throw')
+    A.bedding(it, bx0 + 45 if s > 0 else bx1 - 45, bx1 if s > 0 else bx0, y0 + 45, y1 - 45, 572, 372, .68, deco, over=20)
     # pillows standing upright against the headboard
     F = (-s, 0.0, 0.0); U = (0.0, 1.0, 0.0) if s > 0 else (0.0, -1.0, 0.0)
     W = y1 - y0; pw = (W - 60) / float(npil)

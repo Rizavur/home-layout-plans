@@ -1,3 +1,4 @@
+import appliances as A
 import math
 import ceilings as CL, planlib as P, blocks as K, views_common as VC, refine as RF, plan_j as J, plan_k as PK
 # Plan D - walnut and travertine. The study stays in bedroom 3 and the kitchen stays open. The tall cabinets that filled the west wall of
@@ -34,7 +35,7 @@ def west_wall(c):
         zs = (0, 1290, 2556) if k % 2 else (0, 640, 1930, 2556)
         for (a, b) in zip(zs, zs[1:]): B(it, X + 14, XF, YC0 + k * w + (2 if k else 0), YC0 + (k + 1) * w - (2 if k < n - 1 else 0), a + (2 if a else 0), b - (2 if b < 2556 else 0), 'trav')
     B(it, X, X + 30, YC1 + 4, YC1 + 34, 0, 2556, 'walnut'); B(it, X + 6, X + 34, YC1 + 12, YC1 + 24, 462, 2540, 'led')      # light line where stone meets timber
-    it = c.item('TV_75_inch', 'Furniture'); B(it, XF + 40, XF + 66, 1960, 3620, 900, 1833, 'screen'); B(it, XF, XF + 40, 2480, 3100, 1100, 1500, 'metal')
+    it = c.item('TV_75_inch', 'Furniture'); A.tv(c, it, (XF + 66, 2790), (0, -1), (1, 0), 1660, 900, 1833, 26); B(it, XF, XF + 40, 2480, 3100, 1100, 1500, 'metal')
     # one long console, stone top, reeded walnut drawers; it carries on under the shelves as a low bench
     it = c.item('TV_Console_Long_Reeded_Walnut_Travertine_Top', 'Furniture'); D = 440; ya, yb = 1548, 5790
     body = lambda o: RF.round_poly([(XF, ya + o), (X + D - o, ya + o), (X + D - o, yb), (XF, yb)], [0, 190 - o, 0, 0], 14)
@@ -188,7 +189,7 @@ def build(c):
         P.soft_slab(c, it, c.RRECT(8598, 9258, max(a, 7008), b, 25, 3), 0, 50, 'matf', 15, 2)
     c.B(it, 8610, 9250, 6980, 7008, 0, 115, 'matf')                                              # the end turned up at the wall
     P.soft_slab(c, it, c.RRECT(8658, 9200, y1 - 380, y1 - 30, 60, 4), 50, 160, 'linen2', 45, 3)  # pillow at the washer
-    P.soft_slab(c, it, c.RRECT(8630, 9230, 7010, 7900, 40, 4), 50, 100, 'duvet', 20, 2)
+    A.drape(it, 7012, 7900, 8634, 9226, 92, 52, 'duvet', 1.0, 0, 5, swap=True)
     # Washer and dryer stacked in the corner: the stack leaves 1675 mm from the north wall, 125 mm short of the 1800 mm
     # mattress, so its last section folds up against the stack. Head under the counter.
     it = c.item('Yard_Mattress_700x1800_Head_under_Counter_Last_Section_Folded', 'Yard_Mattress_Night')
@@ -198,7 +199,7 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 0, 50, 'matf', 15, 2)        # last section, two layers
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
-    K.power_common(c, [('x', 296, 1, 2300, 560, True), ('x', 296, 1, 3000, 560), ('y', 350, 1, 6450, 650, True), ('y', 350, 1, 7550, 650), ('x', 8550, -1, 3100, 650), ('x', 8368, -1, 6100, 1000)])
+    K.power_common(c, [('x', 296, 1, 2300, 560, True), ('x', 296, 1, 3000, 560), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650), ('x', 8368, -1, 6100, 1000)])
     K.trunking_common(c, [[(360, 2750), (360, 4400), (5340, 4400)]])
     RF.recolour(c, ('Kitchen_Sliding_Door', 'Kitchen_Door_Frame', 'Kitchen_Glass_Track'), {'charcoal': 'frameb', 'metal': 'frameb'}); RF.finish(c, (164, 146, 124))
 GROUPS = [VC.KITCHEN, VC.KITCHEN_GLASS,

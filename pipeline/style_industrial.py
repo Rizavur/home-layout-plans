@@ -1,6 +1,7 @@
 """INDUSTRIAL LOFT furniture family: black powder-coated steel frames, thick smoked-oak slabs,
 leather / boxy upholstery with straps, exposed structure and metal factory shades."""
 import math
+import appliances as A
 import planlib as P
 
 ST = 'blksteel'
@@ -179,16 +180,7 @@ def bed(c, it, x0, x1, y0, y1, head, npil, deco=True):
     L = mx1 - mx0
     if s > 0: dx0, dx1 = mx0 - 20, mx0 + L * 0.7
     else: dx0, dx1 = mx1 - L * 0.7, mx1 + 20
-    P.soft_slab(c, it, RRECT(dx0, dx1, y0 - 22, y1 + 22, 35, 4), 535, 595, 'duvet', 25, 2)
-    B(it, dx0, dx1, y0 - 24, y0 - 4, 330, 560, 'duvet'); B(it, dx0, dx1, y1 + 4, y1 + 24, 330, 560, 'duvet')
-    ffx = dx0 if s > 0 else dx1 - 20
-    B(it, ffx, ffx + 20, y0 - 22, y1 + 22, 450, 560, 'duvet')
-    tb = (dx1 - 110, dx1) if s > 0 else (dx0, dx0 + 110)
-    P.soft_slab(c, it, RRECT(tb[0], tb[1], y0 - 20, y1 + 20, 25, 4), 585, 622, 'linen2', 15, 2)
-    # knitted throw folded over the foot
-    tx = (mx0 + 100, mx0 + 450) if s > 0 else (mx1 - 450, mx1 - 100)
-    PRZ(it, RRECT(tx[0], tx[1], y0 - 30, y1 + 30, 15, 3), 595, 615, 'throw')
-    B(it, tx[0], tx[1], y0 - 36, y0 - 26, 400, 615, 'throw'); B(it, tx[0], tx[1], y1 + 26, y1 + 36, 400, 615, 'throw')
+    A.bedding(it, mx0 if s > 0 else mx1, mx1 if s > 0 else mx0, y0 + 8, y1 - 8, 572, 330, .70, True, puff=8)
     # pillows
     F = (-s, 0.0, 0.0); U = (0.0, 1.0, 0.0) if s > 0 else (0.0, -1.0, 0.0)
     Wd = y1 - y0; pw = (Wd - 60) / float(npil)

@@ -1,3 +1,4 @@
+import appliances as A
 import math
 import ceilings as CL, planlib as P, blocks as K, views_common as VC
 def warm_mats(c):
@@ -93,7 +94,7 @@ def build(c):
     B(it, 1848, 1852, 5838, 5842, 100, 2650, 'reveal')
     B(it, 2082, 2090, 6230, 6290, 120, 2600, 'led')                                   # light line down the rounded end, as at the entrance
     # ---- Living (A layout, TV on the seamless marble wall) ----
-    it = c.item('TV_65_inch', 'Furniture'); B(it, 300, 330, 1880, 3320, 1000, 1810, 'screen')
+    it = c.item('TV_65_inch', 'Furniture'); A.tv(c, it, (330, 2600), (0, -1), (1, 0), 1440, 1000, 1810, 30)
     it = c.item('TV_Console_Floating_Warm_White_Drawers', 'Furniture')
     c.cabinet(it, '+x', 1560, 3520, 760, 460, 0, 440, 5, K.WM, 140, None, None)      # low drawers on a recessed plinth: it seems to float
     B(it, 300, 770, 1552, 3528, 440, 460, K.WM)
@@ -172,7 +173,7 @@ def build(c):
         P.soft_slab(c, it, c.RRECT(8598, 9258, max(a, 7008), b, 25, 3), 0, 50, 'matf', 15, 2)
     c.B(it, 8610, 9250, 6980, 7008, 0, 115, 'matf')                                              # the end turned up at the wall
     P.soft_slab(c, it, c.RRECT(8658, 9200, y1 - 380, y1 - 30, 60, 4), 50, 160, 'linen2', 45, 3)  # pillow at the washer
-    P.soft_slab(c, it, c.RRECT(8630, 9230, 7010, 7900, 40, 4), 50, 100, 'duvet', 20, 2)
+    A.drape(it, 7012, 7900, 8634, 9226, 92, 52, 'duvet', 1.0, 0, 5, swap=True)
     # Washer and dryer stacked in the corner: the stack leaves 1675 mm from the north wall, 125 mm short of the 1800 mm
     # mattress, so its last section folds up against the stack. Head under the counter.
     it = c.item('Yard_Mattress_700x1800_Head_under_Counter_Last_Section_Folded', 'Yard_Mattress_Night')
@@ -182,7 +183,7 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 0, 50, 'matf', 15, 2)        # last section, two layers
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
-    K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('y', 350, 1, 6450, 650, True), ('y', 350, 1, 7550, 650), ('x', 8550, -1, 3100, 650)])
+    K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 NO_CEIL_VARIANTS = True      # the ceiling is already flat
 KITCHEN_GLASS_WHITE = ('Kitchen glass', [                                         # white glass first: it keeps the open kitchen cream

@@ -15,7 +15,8 @@ export const CEILINGS: Record<string, string> = { wave: 'This plan’s design', 
 /** Water heaters: which layers each choice shows (the _North ones belong to the layout with the washer by the yard door). */
 export const HEATERS: Record<string, { name: string; note: string; layers: string[] }> = {
   gas: { name: 'Gas heater', note: 'In the yard', layers: ['Yard_Heater', 'Yard_Heater_North'] },
-  tank: { name: 'Electric tank, 40 litres', note: 'In the yard, same spot, feeds both bathrooms', layers: ['Yard_Tank', 'Yard_Tank_North'] },
+  tank: { name: 'Electric tank in the common bathroom', note: '40 litres, above the toilet, on the pipes HDB left there', layers: ['Bath_Tank'] },
+  yard: { name: 'Electric tank in the yard', note: '40 litres, needs new pipes to the bathrooms', layers: ['Yard_Tank', 'Yard_Tank_North'] },
   instant: { name: 'Two instant heaters', note: 'One in each shower, nothing in the yard', layers: ['Heater_Instant'] },
 };
 

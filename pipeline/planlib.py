@@ -167,21 +167,8 @@ def bedside_sconce(c, it, wx, cy, side=-1, z=1250):
 
 
 def wall_aircon(c, it, face, wall, a0, a1, z0=2180):
-    """Wall-mounted split aircon (1000 x 300 x 230 mm) high on a wall.
-    face = direction the unit blows ('-x', '+x', '-y', '+y'); wall = the wall-face coordinate; a0..a1 = span along the wall."""
-    d, h = 230, 300
-    s = -1 if face[0] == '-' else 1
-    w0, w1 = sorted((wall, wall + s * d))
-    if face[1] == 'x':
-        c.PRZ(it, c.RRECT(w0, w1, a0, a1, 45, 4), z0, z0 + h, 'white')
-        fx = wall + s * d
-        c.B(it, min(fx, fx + s * 4), max(fx, fx + s * 4), a0 + 50, a1 - 50, z0 + 18, z0 + 62, 'charcoal')     # air outlet
-        c.B(it, min(fx, fx + s * 3), max(fx, fx + s * 3), a1 - 140, a1 - 110, z0 + 150, z0 + 162, 'lightw')   # display
-    else:
-        c.PRZ(it, c.RRECT(a0, a1, w0, w1, 45, 4), z0, z0 + h, 'white')
-        fy = wall + s * d
-        c.B(it, a0 + 50, a1 - 50, min(fy, fy + s * 4), max(fy, fy + s * 4), z0 + 18, z0 + 62, 'charcoal')
-        c.B(it, a1 - 140, a1 - 110, min(fy, fy + s * 3), max(fy, fy + s * 3), z0 + 150, z0 + 162, 'lightw')
+    """Wall-mounted aircon. face = direction the unit blows ('-x', '+x', '-y', '+y'); wall = the wall-face coordinate; a0..a1 = span along the wall."""
+    import appliances as A; A.aircon(c, it, face[1], wall, -1 if face[0] == '-' else 1, a0, a1, z0)
 
 def bladeless_fan(c, it, x, y, tx, ty):
     """Free-standing bladeless tower fan (about 1.05 m tall) at (x, y), facing the point (tx, ty)."""
@@ -201,6 +188,7 @@ def setup(L, LQ):
     c = Ctx()
     for k, v in L.items(): setattr(c, k, v)
     for k, v in LQ.items(): setattr(c, k, v)
+    import appliances as A; c.nightstand = lambda it, x0, x1, y0, y1: A.nightstand(c, it, x0, x1, y0, y1); c.fan = lambda it, cx, cy, mz, ceil=2650, rb=650: A.fan(c, it, cx, cy, mz, ceil, rb)
     M = L['MATS']
     M['onyx'] = ('Onyx_Backlit_Honey', 238, 214, 168, 255)
     M['artm'] = ('Art_Marble_Gold_Vein', 232, 229, 223, 255)
@@ -244,11 +232,7 @@ def setup(L, LQ):
 
 # ---------- small helpers ----------
 def aircon2(c, it, axis, wall, s, a0, a1, z0=2300):
-    B = c.B
-    if axis == 'y':
-        B(it, a0, a1, wall, wall + s * 215, z0, z0 + 300, 'appl'); B(it, a0 + 40, a1 - 40, wall + s * 205, wall + s * 220, z0 + 15, z0 + 45, 'metal')
-    else:
-        B(it, wall, wall + s * 215, a0, a1, z0, z0 + 300, 'appl'); B(it, wall + s * 205, wall + s * 220, a0 + 40, a1 - 40, z0 + 15, z0 + 45, 'metal')
+    import appliances as A; A.aircon(c, it, axis, wall, s, a0, a1, z0)
 
 ART_FAMILIES = ('arch', 'forms', 'horizon', 'stones', 'curve')
 
@@ -359,6 +343,7 @@ def bed2(c, it, x0, x1, y0, y1, head, npil, deco=True):
             pillow(c, it, px, cy, pw - 40, 420, 540, 170, 'linen2', 'y')
             if deco: pillow(c, it, px2, cy, min(pw - 120, 450), 300, 555, 150, 'pil1' if i % 2 == 0 else 'pil2', 'y')
     else:
+        import appliances as A
         hy0, hy1 = (y1 - hb, y1) if head == '+y' else (y0, y0 + hb)
         by0, by1 = (y0, y1 - hb) if head == '+y' else (y0 + hb, y1)
         PRZ(it, RRECT(x0 - 20, x1 + 20, hy0, hy1, 30, 4), 0, 1050, 'headb')
@@ -367,14 +352,16 @@ def bed2(c, it, x0, x1, y0, y1, head, npil, deco=True):
         PRZ(it, RRECT(x0 + 12, x1 - 12, by0 + 10, by1 - 10, 60, 5), 330, 540, 'linen')
         L = by1 - by0
         if head == '+y':
-            PRZ(it, RRECT(x0 - 20, x1 + 20, by0 - 20, by0 + L * 0.7, 30, 4), 400, 575, 'duvet'); py = by1 - 300; py2 = by1 - 470
+            A.bedding(it, by0, by1, x0, x1, 575, 318, .70, deco, swap=True); py = by1 - 300; py2 = by1 - 470
         else:
-            PRZ(it, RRECT(x0 - 20, x1 + 20, by1 - L * 0.7, by1 + 20, 30, 4), 400, 575, 'duvet'); py = by0 + 300; py2 = by0 + 470
+            A.bedding(it, by1, by0, x0, x1, 575, 318, .70, deco, swap=True); py = by0 + 300; py2 = by0 + 470
         W = x1 - x0; pw = (W - 80) / float(npil)
         for i in range(npil):
             cx = x0 + 40 + pw * (i + 0.5)
-            pillow(c, it, cx, py, pw - 40, 420, 540, 170, 'linen2', 'x')
-            if deco: pillow(c, it, cx, py2, min(pw - 120, 450), 300, 555, 150, 'pil1' if i % 2 == 0 else 'pil2', 'x')
+            sy = 1.0 if head == '+y' else -1.0; F = (0.0, -sy, 0.0); U = (-sy, 0.0, 0.0); hy = by1 if head == '+y' else by0
+            cushion3d(c, it, (cx, hy - sy * 95, 735), U, _vec_tilt(F, 20), pw - 40, 430, 150, 'linen2', 0.5)
+            cushion3d(c, it, (cx, hy - sy * 215, 712), U, _vec_tilt(F, 27), pw - 60, 400, 140, 'linen2', 0.5)
+            if deco: cushion3d(c, it, (cx, hy - sy * 335, 690), U, _vec_tilt(F, 32), min(pw - 120, 430), 300, 120, 'pil1' if i % 2 == 0 else 'pil2', 0.5)
 
 def sdesk(c, it, face, front, ca, W, D=585):
     """Standing desk (shown at sitting height 750). front = user edge coordinate; ca = centre along the wall."""
@@ -501,9 +488,7 @@ def wallbed_down(c, it, x0, x1, y0, y1, foot):
     B(it, foot, foot + 40, y0 + 60, y1 - 60, 0, 330, 'metal')         # fold-out legs
     soft_slab(c, it, RRECT(foot + 10, x0 + 30, y0 + 40, y1 - 40, 60, 5), 352, 560, 'linen', 40, 3)
     dx1 = foot + (x0 - foot) * 0.7
-    soft_slab(c, it, RRECT(foot - 20, dx1, y0 + 10, y1 - 10, 30, 4), 540, 600, 'duvet', 25, 2)
-    B(it, foot - 20, dx1, y0 - 4, y0 + 18, 320, 570, 'duvet'); B(it, foot - 20, dx1, y1 - 18, y1 + 4, 320, 570, 'duvet'); B(it, foot - 44, foot - 20, y0 + 10, y1 - 10, 320, 570, 'duvet')
-    soft_slab(c, it, RRECT(dx1 - 110, dx1, y0 + 12, y1 - 12, 25, 4), 590, 625, 'linen2', 15, 2)
+    import appliances as A; A.bedding(it, foot + 10, x0, y0 + 40, y1 - 40, 588, 330, .72, False)
     cushion3d(c, it, (x0 - 170, (y0 + y1) / 2.0, 760), (0.0, -1.0, 0.0), _vec_tilt((-1.0, 0.0, 0.0), 26), (y1 - y0) - 260, 460, 160, 'linen2', 0.5)
 
 
@@ -679,20 +664,13 @@ def bed3(c, it, x0, x1, y0, y1, head, npil, deco=True):
     soft_slab(c, it, RRECT(bx0, bx1, y0, y1, 50, 5), 110, 330, 'headb', 30, 2)
     soft_slab(c, it, RRECT(bx0 + 15, bx1 - 15, y0 + 15, y1 - 15, 70, 5), 330, 560, 'linen', 45, 3)
     L = bx1 - bx0
-    # duvet: covers foot 72% with soft rolled edge, drapes down both sides and the foot
-    if s > 0: dx0, dx1 = bx0 - 30, bx0 + L * 0.72
-    else: dx0, dx1 = bx1 - L * 0.72, bx1 + 30
-    soft_slab(c, it, RRECT(dx0, dx1, y0 - 30, y1 + 30, 40, 5), 540, 610, 'duvet', 30, 2)
-    B(it, dx0, dx1, y0 - 32, y0 - 8, 300, 560, 'duvet'); B(it, dx0, dx1, y1 + 8, y1 + 32, 300, 560, 'duvet')
-    fx = dx0 if s > 0 else dx1 - 24
-    B(it, fx, fx + 24, y0 - 30, y1 + 30, 300, 560, 'duvet')
-    # folded turn-down band at the head end of the duvet
-    tb = (dx1 - 120, dx1) if s > 0 else (dx0, dx0 + 120)
-    soft_slab(c, it, RRECT(tb[0], tb[1], y0 - 28, y1 + 28, 30, 4), 600, 640, 'linen2', 18, 2)
-    # throw across the foot
-    tx = (bx0 + 120, bx0 + 520) if s > 0 else (bx1 - 520, bx1 - 120)
-    PRZ(it, RRECT(tx[0], tx[1], y0 - 40, y1 + 40, 20, 3), 610, 632, 'throw')
-    B(it, tx[0], tx[1], y0 - 46, y0 - 32, 380, 632, 'throw'); B(it, tx[0], tx[1], y1 + 32, y1 + 46, 380, 632, 'throw')
+    # quilt over the foot 72%, folded back at the head end, and a throw across the foot
+    import appliances as A
+    foot, inn = (bx0, 1) if s > 0 else (bx1, -1)
+    sd = (x0 + y0) % 7
+    A.drape(it, foot, foot + inn * L * 0.72, y0, y1, 588, 318, 'duvet', sd)
+    A.drape(it, foot + inn * (L * 0.72 - 210), foot + inn * (L * 0.72 + 6), y0, y1, 598, 420, 'linen2', sd, 32, 7, False, 24)
+    A.drape(it, foot + inn * 130, foot + inn * 560, y0, y1, 596, 372, 'throw', sd, 33, 7, False, 14)
     # pillows leaning on the headboard
     F = (-s, 0.0, 0.0); U = (0.0, 1.0, 0.0)
     if s < 0: U = (0.0, -1.0, 0.0)
@@ -1019,7 +997,8 @@ def bowl(c, it, cx, cy, z, R, H, m='ceramic', fruit=0):
 
 def vase(it, cx, cy, z, R, H, m='ceramic'):
     """A turned vase: rounded belly, narrow neck, slight lip."""
-    lathe(it, cx, cy, z, [(0.55 * R, 0), (0.88 * R, 0.08 * H), (R, 0.32 * H), (0.86 * R, 0.62 * H), (0.42 * R, 0.84 * H), (0.36 * R, 0.96 * H), (0.46 * R, H), (0.32 * R, H)], m, 28)
+    import appliances as A
+    lathe(it, cx, cy, z, A.bez([(0.55 * R, 0), (0.88 * R, 0.08 * H), (R, 0.32 * H), (0.86 * R, 0.62 * H), (0.42 * R, 0.84 * H), (0.36 * R, 0.96 * H), (0.46 * R, H)], 4) + [(0.32 * R, H)], m, 44)
 
 
 def basin_mixer(it, face, am, fr, depth, z=850, m='chrome'):

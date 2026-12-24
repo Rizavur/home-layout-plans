@@ -1,5 +1,6 @@
 # Scandinavian / Nordic furniture family: light oak, slim tapered splayed legs, raised airy forms, soft rounded shapes.
 import math
+import appliances as A
 import planlib as P
 
 _loft = P._loft
@@ -110,14 +111,7 @@ def bed(c, it, x0, x1, y0, y1, head, npil, deco=True):
     Lb = bx1 - bx0
     if s > 0: dx0, dx1 = bx0 - 25, bx0 + Lb * 0.70
     else: dx0, dx1 = bx1 - Lb * 0.70, bx1 + 25
-    P.soft_slab(c, it, RRECT(dx0, dx1, y0 - 25, y1 + 25, 70, 5), 500, 640, 'duvet', 60, 4)
-    P.soft_slab(c, it, RRECT(dx0, dx1, y0 - 28, y0 - 2, 12, 2), 360, 560, 'duvet', 10, 2)
-    P.soft_slab(c, it, RRECT(dx0, dx1, y1 + 2, y1 + 28, 12, 2), 360, 560, 'duvet', 10, 2)
-    fx = dx0 if s > 0 else dx1 - 26
-    P.soft_slab(c, it, RRECT(fx, fx + 26, y0 - 25, y1 + 25, 12, 2), 360, 560, 'duvet', 10, 2)
-    # soft roll at the turned-down edge
-    tb = (dx1 - 150, dx1 + 10) if s > 0 else (dx0 - 10, dx0 + 150)
-    P.soft_slab(c, it, RRECT(tb[0], tb[1], y0 - 22, y1 + 22, 60, 4), 560, 650, 'duvet', 40, 3)
+    A.bedding(it, bx0 if s > 0 else bx1, bx1 if s > 0 else bx0, y0, y1, 584, 356, .70, False, 'duvet', 170, 13, 28, turn_hem=430)
     # upright pillows leaning against the headboard
     F = (-float(s), 0.0, 0.0); Up = (0.0, 1.0, 0.0) if s > 0 else (0.0, -1.0, 0.0)
     Wb = y1 - y0; pw = (Wb - 60) / float(npil)

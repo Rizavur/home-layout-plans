@@ -1,3 +1,4 @@
+import appliances as A
 import math
 import planlib as P, blocks as K, views_common as VC
 def greige_mats(c):
@@ -193,7 +194,7 @@ def build(c):
     it = c.item('TV_Feature_Wall_Plain_Panel_with_LED_Slots', 'Furniture')
     B(it, 250, 300, TC - 1000, TC + 1000, 0, 2650, 'wwpanel')                         # panel 50 mm proud of the wall, centred on the wall
     for (y0, y1) in ((TC - 1028, TC - 1012), (TC + 1012, TC + 1028)): B(it, 250, 258, y0, y1, 470, 2640, 'led')   # vertical light slots
-    it = c.item('TV_65_inch', 'Furniture'); B(it, 300, 330, TC - 720, TC + 720, 1000, 1810, 'screen')
+    it = c.item('TV_65_inch', 'Furniture'); A.tv(c, it, (330, TC), (0, -1), (1, 0), 1440, 1000, 1810, 30)
     it = c.item('TV_Console_Floating_Greige_Drawers', 'Furniture')
     c.cabinet(it, '+x', 1510, 5830, 760, 460, 0, 440, 8, K.WM, 140, None, None)      # one long floating console, window corner to the storage wall
     B(it, 300, 770, 1502, 5834, 440, 460, K.WM)
@@ -302,7 +303,7 @@ def build(c):
         P.soft_slab(c, it, c.RRECT(8598, 9258, max(a, 7008), b, 25, 3), 0, 50, 'matf', 15, 2)
     c.B(it, 8610, 9250, 6980, 7008, 0, 115, 'matf')                                              # the end turned up at the wall
     P.soft_slab(c, it, c.RRECT(8658, 9200, y1 - 380, y1 - 30, 60, 4), 50, 160, 'linen2', 45, 3)  # pillow at the washer
-    P.soft_slab(c, it, c.RRECT(8630, 9230, 7010, 7900, 40, 4), 50, 100, 'duvet', 20, 2)
+    A.drape(it, 7012, 7900, 8634, 9226, 92, 52, 'duvet', 1.0, 0, 5, swap=True)
     # Washer and dryer stacked in the corner: the stack leaves 1675 mm from the north wall, 125 mm short of the 1800 mm
     # mattress, so its last section folds up against the stack. Head under the counter.
     it = c.item('Yard_Mattress_700x1800_Head_under_Counter_Last_Section_Folded', 'Yard_Mattress_Night')
@@ -312,7 +313,7 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 0, 50, 'matf', 15, 2)        # last section, two layers
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
-    K.power_common(c, [('x', 8180, -1, 5560, 1060), ('x', 296, 1, 3300, 300, True), ('x', 296, 1, 4100, 300), ('y', 350, 1, 6450, 650, True), ('y', 350, 1, 7550, 650), ('x', 8550, -1, 3100, 650)])
+    K.power_common(c, [('x', 8180, -1, 5560, 1060), ('x', 296, 1, 3300, 300, True), ('x', 296, 1, 4100, 300), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650)])
     K.trunking_common(c, [[(360, 2750), (360, 4400), (5340, 4400)]])
     _post(c)
 NO_CEIL_VARIANTS = True      # the ceiling is already flat

@@ -64,6 +64,14 @@ def build(c):
     for y in (7000, 8125, 9250): P.tube(it, [(9320, y, 1050), (9330, y, 1110), (9395, y, 1220)], 9, 'steel', 8)
     K.drying_rack(c, 'Fixtures', 7150, 9000, 'north')
     import baths; baths.fittings(c, bare=True)
+    # where a storage or gas water heater connects: two pipe ends over the common toilet, looped together for now, and the
+    # tape HDB leaves on the tiles over the hidden pipes (blue cold, red hot, black)
+    it = c.item('Water_Heater_Connection_Common_Bath', 'Fixtures')
+    P.tube(it, [(10650, 5100, 2150), (10650, 5215, 2150), (10654, 5238, 2149), (10668, 5250, 2147), (10735, 5250, 2135), (10748, 5238, 2132), (10752, 5215, 2130), (10752, 5100, 2130)], 13, 'pipe0', 16)
+    P.tube(it, [(10700, 5100, 2055), (10700, 5170, 2055)], 13, 'pipe0', 16); P.tube(it, [(10700, 5168, 2055), (10700, 5182, 2055)], 16, 'pipe0', 16)
+    c.MATS['tape_b'] = ('Tape_Blue', 38, 52, 120, 255); c.MATS['tape_r'] = ('Tape_Red', 196, 62, 50, 255); c.MATS['tape_k'] = ('Tape_Black', 36, 37, 40, 255)
+    for (x, m, zt) in ((10776, 'tape_b', 2130), (10752, 'tape_r', 2116), (10728, 'tape_k', 2041)):
+        B(it, x - 3, x + 3, 5100, 5100.6, 150, zt, m); B(it, 10819.4, 10820, 5100, 6700, {'tape_b': 190, 'tape_r': 170, 'tape_k': 150}[m] - 3, {'tape_b': 190, 'tape_r': 170, 'tape_k': 150}[m] + 3, m)
     it = c.item('Common_Bath_Basin', 'Tour_Flat_Finishes'); basin(c, it, '-y', 6850, 9340)
     it = c.item('Common_Bath_Shower_Set', 'Tour_Flat_Finishes'); baths.shower(it, '-x', 10820, 6500)
     it = c.item('Ensuite_Basin', 'Tour_Flat_Finishes'); basin(c, it, '+x', 10920, 5595)

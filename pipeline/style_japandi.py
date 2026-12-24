@@ -1,5 +1,6 @@
 """Japandi furniture family: low, calm, light oak, slats, linen, paper lanterns."""
 import math
+import appliances as A
 import planlib as P
 
 soft_slab = P.soft_slab
@@ -134,17 +135,7 @@ def bed(c, it, x0, x1, y0, y1, head, npil, deco=True):
     # duvet covering the foot ~65 %, draped over the sides, folded back at the top
     if s > 0: dx0, dx1 = mx0 - 25, mx0 + L * 0.66
     else: dx0, dx1 = mx1 - L * 0.66, mx1 + 25
-    soft_slab(c, it, RR(dx0, dx1, my0 - 25, my1 + 25, 30, 4), 440, 490, 'duvet', 20, 2)
-    c.B(it, dx0, dx1, my0 - 27, my0 - 8, 300, 470, 'duvet'); c.B(it, dx0, dx1, my1 + 8, my1 + 27, 300, 470, 'duvet')
-    fx = dx0 if s > 0 else dx1 - 20
-    c.B(it, fx, fx + 20, my0 - 25, my1 + 25, 300, 470, 'duvet')
-    tb = (dx1 - 170, dx1 + 10) if s > 0 else (dx0 - 10, dx0 + 170)
-    soft_slab(c, it, RR(tb[0], tb[1], my0 - 22, my1 + 22, 30, 4), 480, 520, 'duvet', 16, 2)
-    # folded linen throw across the foot
-    if deco:
-        tx = (mx0 + 140, mx0 + 470) if s > 0 else (mx1 - 470, mx1 - 140)
-        PRZ(it, RR(tx[0], tx[1], my0 - 30, my1 + 30, 12, 2), 490, 506, 'throw')
-        c.B(it, tx[0], tx[1], my0 - 36, my0 - 26, 380, 506, 'throw'); c.B(it, tx[0], tx[1], my1 + 26, my1 + 36, 380, 506, 'throw')
+    A.bedding(it, mx0 if s > 0 else mx1, mx1 if s > 0 else mx0, my0, my1, 478, 290, .66, deco, 'duvet', 170, over=22)
     # pillows lying flat
     Wm = my1 - my0; pw = (Wm - 40) / float(npil)
     pxc = (mx1 - 280) if s > 0 else (mx0 + 280)

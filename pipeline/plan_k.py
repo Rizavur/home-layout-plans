@@ -1,3 +1,4 @@
+import appliances as A
 import math
 import planlib as P, blocks as K, views_common as VC, plan_j as J
 # Plan K – latte arches. A close copy of a published home of the same flat type (five photos: TV wall, dining alcove,
@@ -213,7 +214,7 @@ def kitchen_front_k(c):
     it = c.item('Kitchen_Counter_along_Arched_Windows', 'Kitchen')
     c.krun(it, '+y', 7400, 600, 0, 870, 150, [(4960, 5560, 'drawers4'), (5560, 6160, 'drawers'), (6160, 6760, 'door2'), (6760, 7280, 'drawers'), (7280, 7840, 'skip')], 'top')
     B(it, 7280, 7840, 6800, 7382, 150, 870, WM); B(it, 7280, 7840, 6800, 7340, 0, 150, WM)
-    B(it, 7283, 7837, 7382, 7400, 150, 330, WM); B(it, 7283, 7837, 7382, 7400, 334, 866, 'appl'); B(it, 7315, 7690, 7400, 7402, 380, 820, 'glassblk')   # built-in microwave
+    B(it, 7283, 7837, 7382, 7400, 150, 330, WM); A.microwave(c, it, 7283, 7837, 334, 866, 7400)   # built-in microwave
     it = c.item('Sintered_Stone_Top_Partition_Counter', 'Kitchen'); B(it, 4948, 7840, 6808, 7420, 870, 900, 'sintered')
     it = c.item('Kitchen_Cup_and_Saucer', 'Decor')
     P.lathe(it, 6300, 7325, 900, [(30, 0), (72, 8), (76, 12), (28, 10)], 'ceramic', 28); P.lathe(it, 6300, 7325, 910, [(24, 0), (38, 20), (43, 58), (39, 58), (32, 14)], 'ceramic', 24)
@@ -236,7 +237,7 @@ def living_k(c):
     for (za, zb) in ((Z1 + 4, ZT), (400, Z0 - 4)):                                        # pale oak slats above and below, at the corridor end
         B(it, X - 14, X - 6, YB - 795, YB, za, zb, 'slat'); y = YB - 795.0
         while y < YB - 18: B(it, X - 40, X - 14, y, y + 20, za, zb, 'slat'); y += 36.1
-    it = c.item('TV_65_inch', 'Furniture'); B(it, X - 92, X - 58, 1875, 3325, 945, 1775, 'screen'); B(it, X - 58, X - 46, 2350, 2850, 1200, 1500, 'metal')
+    it = c.item('TV_65_inch', 'Furniture'); A.tv(c, it, (X - 92, 2600), (0, 1), (-1, 0), 1450, 945, 1775, 34); B(it, X - 58, X - 46, 2350, 2850, 1200, 1500, 'metal')
     it = c.item('TV_Console_Latte_Louvred', 'Furniture')
     XF, R = 5140, 130
     body = [(X, 1400), (X, YB)] + ARC(XF + 14 + R, YB - R, R, 90, 180, 14) + [(XF + 14, 1400)]
@@ -394,7 +395,7 @@ def build(c):
         P.soft_slab(c, it, c.RRECT(8598, 9258, max(a, 7008), b, 25, 3), 0, 50, 'matf', 15, 2)
     c.B(it, 8610, 9250, 6980, 7008, 0, 115, 'matf')                                              # the end turned up at the wall
     P.soft_slab(c, it, c.RRECT(8658, 9200, y1 - 380, y1 - 30, 60, 4), 50, 160, 'linen2', 45, 3)  # pillow at the washer
-    P.soft_slab(c, it, c.RRECT(8630, 9230, 7010, 7900, 40, 4), 50, 100, 'duvet', 20, 2)
+    A.drape(it, 7012, 7900, 8634, 9226, 92, 52, 'duvet', 1.0, 0, 5, swap=True)
     # Washer and dryer stacked in the corner: the stack leaves 1675 mm from the north wall, 125 mm short of the 1800 mm
     # mattress, so its last section folds up against the stack. Head under the counter.
     it = c.item('Yard_Mattress_700x1800_Head_under_Counter_Last_Section_Folded', 'Yard_Mattress_Night')

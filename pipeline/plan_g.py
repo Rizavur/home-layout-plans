@@ -1,3 +1,4 @@
+import appliances as A
 import math
 import ceilings as CL, planlib as P, blocks as K, views_common as VC
 
@@ -26,7 +27,7 @@ def build(c):
     B(it, 2082, 2108, 3456, 4244, 5, 2090, 'walnut'); y = 3470.0
     while y < 4236: CYL(it, 2108, y, 10, 5, 2090, 'walnut2', 8); y += 22
     B(it, 2112, 2122, 4150, 4165, 900, 1300, 'gold')
-    it = c.item('TV_75_inch', 'Furniture'); B(it, 2123, 2153, 1600, 3260, 860, 1795, 'screen')
+    it = c.item('TV_75_inch', 'Furniture'); A.tv(c, it, (2153, 2430), (0, -1), (1, 0), 1660, 860, 1795, 30)
     it = c.item('TV_Console_Walnut_Fluted_Marble_Top', 'Furniture')
     PRZ(it, RR(2120, 2550, 1620, 3240, 110, (1, 0, 0, 0)), 240, 480, 'walnut'); y = 1730
     while y < 3230: CYL(it, 2550, y, 13, 262, 456, 'walnut2', 8); y += 30

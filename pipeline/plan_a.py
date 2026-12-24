@@ -1,3 +1,4 @@
+import appliances as A
 import math
 import ceilings as CL, planlib as P, blocks as K, views_common as VC, refine as RF, plan_k as PK
 # Plan A - oak and limewash. The layout is the original one (dining by the shelter, study beside the kitchen, closed kitchen); the
@@ -37,7 +38,7 @@ def tv_wall(c):
     # the screen floats on a soft-cornered plaster panel with a halo
     pn = lambda o: RF.round_poly([(1690 - o, 700 - o), (3490 + o, 700 - o), (3490 + o, 2060 + o), (1690 - o, 2060 + o)], 110 + o, 10)
     RF.on_x(c, it, X + 18, pn(26), 0, 3, 'glow1'); RF.on_x(c, it, X + 18, pn(9), 3, 14, 'led'); RF.on_x(c, it, X + 32, pn(0), 0, 26, 'lime2')
-    it = c.item('TV_75_inch', 'Furniture'); B(it, X + 66, X + 92, 1760, 3420, 905, 1838, 'screen'); B(it, X + 58, X + 66, 2300, 2880, 1100, 1500, 'metal')
+    it = c.item('TV_75_inch', 'Furniture'); A.tv(c, it, (X + 92, 2590), (0, -1), (1, 0), 1660, 905, 1838, 26); B(it, X + 58, X + 66, 2300, 2880, 1100, 1500, 'metal')
     it = c.item('TV_Console_Floating_Reeded_Oak', 'Furniture')
     D = 420; body = lambda o: RF.round_poly([(X + 18, 1545 + o), (X + D - o, 1545 + o), (X + D - o, 3600 - o), (X + 18, 3600 - o)], [0, 170 - o, 170 - o, 0], 14)
     c.PRZ(it, body(12), 210, 440, 'oakl'); RF.reeded(c, it, body(12)[1:-1], 214, 436, 'oakl', 11, 22.0)

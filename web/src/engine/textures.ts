@@ -37,6 +37,7 @@ const RULES: Rule[] = [
   { re: /Limewash/, file: 'limewash', mm: 2400, mean: MEANS.limewash, normal: 0, rough: 0.95 },
   { re: /Rug|Throw/, file: 'rug', mm: 420, mean: MEANS.rug, normal: 0.8, rough: 1 },
   { re: /Boucle/, file: 'boucle', mm: 300, mean: MEANS.boucle, normal: 0.8, rough: 1 },
+  { re: /Boxup_Access_Grille/, file: 'grille', mm: 130, mean: 0.82, normal: 0, rough: 0.6 },                       // white egg-crate grilles under the pipe boxes, as in HDB's tour
   { re: /Chair_Mesh/, file: 'mesh', mm: 90, mean: MEANS.mesh, normal: 0.7, rough: 0.85 },
   { re: /Leather/, file: 'leather', mm: 400, mean: MEANS.leather, normal: 0.4, rough: 0.55 },
   { re: /Sofa|Cushion|Headboard|Duvet|Linen|Pillow|Velvet|Curtain|Felt|Fabric|Bedding|Towel|Chair_Lumbar/, file: 'fabric', mm: 260, mean: MEANS.fabric, normal: 0.6, rough: 1 },
