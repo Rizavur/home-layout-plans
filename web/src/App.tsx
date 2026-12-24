@@ -1,7 +1,7 @@
 // The whole app: home page + 3D viewer. State lives here; the 3D engine (engine/Viewer.js) does the drawing.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Viewer } from './engine/Viewer';
-import { PLANS, THEMES, CEILINGS, HEATERS, KITCHEN_DOORS, CORRIDORS, isNarrow } from './config/data';
+import { PLANS, THEMES, CEILINGS, HEATERS, KITCHEN_DOORS, CORRIDORS, SHOWERS, isNarrow } from './config/data';
 import { roomOf, shortName } from './config/rooms';
 import { buildPrompt } from './config/prompts';
 import { optionsForView, startView, withOption } from './lib/viewOptions';
@@ -46,6 +46,7 @@ export default function App() {
   const [ceiling, setCeiling] = useStoredState<string>('ceil', 'wave', (v) => typeof v === 'string' && !!CEILINGS[v]);
   const [heater, setHeater] = useStoredState<string>('heater', 'gas', (v) => typeof v === 'string' && !!HEATERS[v]);
   const [corridor, setCorridor] = useStoredState<string>('corridor', 'plain', (v) => typeof v === 'string' && !!CORRIDORS[v]);
+  const [shower, setShower] = useStoredState<string>('shower', 'reeded', (v) => typeof v === 'string' && !!SHOWERS[v]);
   const [kdoor, setKdoor] = useStoredState<string>('kitchen-door', '', (v) => typeof v === 'string' && (v === '' || !!KITCHEN_DOORS[v]));
   const [hq, setHq] = useStoredState<boolean>('hq', true, (v) => typeof v === 'boolean');
   // ---- layout
@@ -63,7 +64,7 @@ export default function App() {
   // ---------------------------------------------------------------- engine lifecycle
   useEffect(() => {
     const v = new Viewer(stageRef.current!, labelsRef.current!, { onTool: setTool, onLoading: setLoading, onPhoto: (s, t) => setPhoto(s === null ? null : { samples: s, target: t }), onLeaf: (i, single) => { const d = live.current.plan?.doors; if (d) setOpts((o) => ({ ...o, open: toggleLeaf(d, o.open, i, single) })); }, onWalk: () => setWalkVersion((n) => n + 1), onError: (m) => alert(m) });
-    v.hq = hq; v.theme = theme; v.ceiling = ceiling; v.heater = heater; v.setKitchenDoor(kdoor); v.corridor = corridor;
+    v.hq = hq; v.theme = theme; v.ceiling = ceiling; v.heater = heater; v.setKitchenDoor(kdoor); v.corridor = corridor; v.shower = shower;
     viewerRef.current = v;
     (window as unknown as { __viewer?: Viewer }).__viewer = v;   // handy for debugging in the browser console
     const ro = new ResizeObserver(() => v.resize()); ro.observe(stageRef.current!);
@@ -75,6 +76,7 @@ export default function App() {
   useEffect(() => { viewerRef.current?.setHeater(heater); }, [heater]);
   useEffect(() => { viewerRef.current?.setKitchenDoor(kdoor); }, [kdoor]);
   useEffect(() => { viewerRef.current?.setCorridor(corridor); }, [corridor]);
+  useEffect(() => { viewerRef.current?.setShower(shower); }, [shower]);
   /** Pick a finish for the kitchen's folding front: goes to the open kitchen and draws the panels shut, so that it can be seen. */
   const pickKitchenDoor = (k: string): void => {
     setKdoor(k); const p = live.current.plan; if (!p) return;
@@ -227,7 +229,7 @@ export default function App() {
           <WalkBar viewer={viewerRef.current} version={walkVersion} planShort={PLANS.find((p) => p.key === planKey)?.short || 'Plan'} onOpenPlan={(k) => openPlan(k)} />
           <PhotoBar progress={photo} onSave={savePhoto} onClose={() => viewerRef.current?.stopPhoto()} />
         </div>
-        <SidePanel open={panelOpen} title={planTitle} plan={plan} theme={theme} onTheme={setTheme} ceiling={ceiling} onCeiling={setCeiling} heater={heater} onHeater={setHeater} kitchenDoor={plan?.kdoors?.includes(kdoor) ? kdoor : plan?.kdoors?.[0] || ''} onKitchenDoor={pickKitchenDoor} corridor={corridor} onCorridor={setCorridor}
+        <SidePanel open={panelOpen} title={planTitle} plan={plan} theme={theme} onTheme={setTheme} ceiling={ceiling} onCeiling={setCeiling} heater={heater} onHeater={setHeater} kitchenDoor={plan?.kdoors?.includes(kdoor) ? kdoor : plan?.kdoors?.[0] || ''} onKitchenDoor={pickKitchenDoor} corridor={corridor} onCorridor={setCorridor} shower={shower} onShower={setShower}
           opts={opts} onOption={(o) => setOpts((cur) => ({ ...cur, ...o, ...(o.open ? { open: settleLeaves(plan?.doors, cur.open, o.open) } : {}) }))} hq={hq} onHq={setHq}
           viewIndex={viewIndex} onView={goView} onClose={() => setPanelOpen(false)} />
       </div>

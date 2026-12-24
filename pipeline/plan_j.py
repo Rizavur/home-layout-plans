@@ -14,7 +14,7 @@ def greige_mats(c):
     M['wwniche'] = ('Wall_Paint_Greige_Niche', 226, 218, 205, 255)
     M['stonec'] = ('Travertine_Pale_Honed_Top', 226, 214, 194, 255)
     M['chairc'] = ('Dining_Chair_White_Shell', 238, 235, 228, 255)
-    M['framegr'] = ('Door_Frame_Champagne_Aluminium', 196, 186, 168, 255)
+    M['framegr'] = ('Door_Frame_Greige_Aluminium', 216, 208, 196, 255); M['railslot'] = ('Rail_Slot_Greige', 188, 179, 165, 255)      # door frames and rails in the joinery's own colour
     M['tabletop'] = ('Dining_Table_Greige_Satin', 212, 204, 191, 255)
     M['pampas'] = ('Pampas_Plume_Straw', 206, 186, 152, 255)
     M['machine'] = ('Espresso_Machine_Brushed_Steel', 142, 141, 138, 255)
@@ -85,6 +85,7 @@ def warm_chair(c, it, cx, cy, back):
 
 
 POCKET_RAILS = [6725 + 40 * k for k in range(6)]
+POCKET_X = 7263                    # where the leaves' edges rest with the kitchen open: 3 mm behind the larder's fronts
 
 
 def pocket_leaves(x0=4002, x1=7258, n=6, lap=22):
@@ -140,42 +141,48 @@ def kitchen_open_j(c):
     B(it, XL - 6, XW, Y2, 6700, 0, ZC, WM)
     # ---- on the counter: espresso machine, water dispenser; on the shelf: jars on a tray, a ring vase
     it = c.item('Coffee_Station_Espresso_Machine_and_Water_Dispenser', 'Decor')
-    ex, ey = 7780, 5850                                                                # front of the machine, centre
-    B(it, ex, ex + 330, ey - 165, ey + 165, 888, 930, 'machine'); B(it, ex + 8, ex + 130, ey - 145, ey + 145, 930, 936, 'metal')   # base and drip tray
-    B(it, ex + 150, ex + 330, ey - 165, ey + 165, 930, 1180, 'machine'); B(it, ex + 30, ex + 330, ey - 165, ey + 165, 1180, 1290, 'machine')   # column and head
-    B(it, ex + 26, ex + 30, ey - 150, ey + 150, 1200, 1275, 'metal')                    # control fascia
-    for d in (-110, 110): P.tube(it, [(ex + 28, ey + d, 1238), (ex + 12, ey + d, 1238)], 18, 'machine', 14)
-    CYL(it, ex + 90, ey - 30, 32, 1120, 1180, 'machine', 20); CYL(it, ex + 90, ey - 30, 36, 1100, 1122, 'metal', 20)                 # group head and basket
-    P.tube(it, [(ex + 60, ey - 30, 1110), (ex - 55, ey - 30, 1100)], 11, 'metal', 12)     # portafilter handle
-    P.tube(it, [(ex + 80, ey + 115, 1180), (ex + 60, ey + 122, 1080), (ex + 45, ey + 126, 975)], 5, 'machine', 8)      # steam wand
-    CYL(it, ex + 200, ey - 70, 62, 1290, 1390, 'glassblk', 24); CYL(it, ex + 200, ey - 70, 66, 1390, 1402, 'metal', 24)               # bean hopper
-    dy = 6290
-    P.soft_slab(c, it, c.RRECT(7800, 8110, dy - 115, dy + 115, 45, 6), 880, 1270, 'white', 12, 3)
-    B(it, 7740, 7810, dy - 95, dy + 95, 880, 896, 'white')
-    P.tube(it, [(7805, dy, 1185), (7765, dy, 1185), (7765, dy, 1140)], 13, 'machine', 12)
+    A.espresso(c, it, 7780, 5850, 880); A.water_dispenser(c, it, 7740, 6290, 880)
     B(it, 7940, 8090, 5640, 5930, 1505, 1520, 'artbg')                                 # tray
     for d in (5720, 5840): CYL(it, 8010, d, 42, 1520, 1610, 'walnut', 24); CYL(it, 8010, d, 44, 1610, 1622, 'brass' if 'brass' in c.MATS else 'gold', 24)
     ring = [[(8020 + 24 * math.sin(2 * math.pi * j / 14.0), 6400 + (54 + 24 * math.cos(2 * math.pi * j / 14.0)) * math.cos(2 * math.pi * k / 32.0),
               1583 + (54 + 24 * math.cos(2 * math.pi * j / 14.0)) * math.sin(2 * math.pi * k / 32.0)) for j in range(14)] for k in range(33)]
     P.sweep(it, ring, 'artbg')                                                         # ring vase
-    # ---- 4 tall larder on the kitchen's east wall, from the pocket to the yard door: a wide column in three with finger grooves
-    it = c.item('Kitchen_Tall_Larder_with_Microwave_by_Yard_Door', 'Kitchen_Open')
+    # ---- 4 tall larder on the kitchen's east wall, from the pocket to the yard door: a wide column in three with finger grooves.
+    # Its two lower doors open (hinged at the pocket): the microwave at chest height, the air fryer, rice cooker and kettle on pull-out
+    # trays below. The oven stays under the hob. Dry food sits behind the top door.
+    c.MATS['apblack'] = ('Appliance_Black_Matt', 46, 46, 48, 255)
+    it = c.item('Kitchen_Tall_Larder_with_Microwave_by_Yard_Door', 'Kitchen_Open'); D0, DB = XL + 18, 7822
     B(it, XL + 60, 7840, YL0, YL1, 0, 100, WM)
-    B(it, XL + 18, 7840, YL0, YL1, 100, 2650, WM)                                      # carcass to the ceiling
-    _fronts(c, it, XL, [YL0, YL1], [104, 1000, 1500, 2247], WM)
-    _fronts(c, it, XL, [YL0, YL1], [2253, 2646], WM)
-    # ---- 5 telescopic sliding door of the kitchen: six rails side by side, flush in the soffit of the kitchen beam (y 6700-6950),
-    # six leaves that slide east and stack in the pocket in front of the pier. The pocket is closed by a full-height
-    # panel in line with the larder's fronts, so with the kitchen open only the rails overhead give the door away.
-    it = c.item('Kitchen_Pocket_Door_Lining', 'Kitchen_Open')
-    B(it, XL, XL + 18, 6701, 6950, 6, 2236, WM)                                        # flush cover panel
-    B(it, XL + 18, 7840, 6700, 6706, 0, 2236, WM); B(it, XL + 18, 7840, 6944, 6952, 0, 2236, WM)
+    for y in (YL0, YL1 - 18): B(it, D0, 7840, y, y + 18, 100, 2650, WM)                 # sides, back and shelves
+    B(it, DB, 7840, YL0, YL1, 100, 2650, WM); B(it, D0, DB, YL0, YL1, 1506, 2650, WM)
+    for z in (100, 996): B(it, D0, DB, YL0 + 18, YL1 - 18, z, z + 18, WM)
+    _fronts(c, it, XL, [YL0, YL1], [1500, 2247], WM); _fronts(c, it, XL, [YL0, YL1], [2253, 2646], WM)
+    for z in (1002, 1503): B(it, XL + 14, D0, YL0, YL1, z - 3, z + 9, 'reveal')
+    ym = (YL0 + YL1) / 2.0; z0m = 1014
+    for (ya, yb) in ((YL0 + 18, ym - 300), (ym + 300, YL1 - 18)): B(it, D0 + 22, D0 + 38, ya, yb, z0m, 1506, WM)       # trim to either side of the microwave, and above it
+    B(it, D0 + 22, D0 + 38, ym - 300, ym + 300, z0m + 392, 1506, WM)
+    A.turned(c, it, D0 + 40, ym, lambda t: A.microwave(c, t, -298, 298, z0m + 4, z0m + 388, 0)); B(it, D0 + 74, DB - 60, ym - 280, ym + 280, z0m + 6, z0m + 384, 'apblack')
+    A.mats(c)
+    for (z, d) in ((118, 40), (560, 0)):                                               # pull-out trays, the lower one drawn a little forward
+        B(it, D0 + 30, DB - 40, YL0 + 34, YL1 - 34, z + 8, z + 26, 'oak' if 'oak' in c.MATS else WM); B(it, D0 + 24, D0 + 34, YL0 + 34, YL1 - 34, z + 4, z + 66, WM)
+        for y in (YL0 + 19, YL1 - 32): B(it, D0 + 40, DB - 60, y, y + 13, z + 6, z + 24, 'steel')
+    A.air_fryer(c, it, 7530, ym - 160, 586); A.rice_cooker(it, 7520, ym + 160, 586)
+    A.kettle(it, 7440, ym + 190, 144); B(it, 7400, 7620, ym - 250, ym - 60, 144, 330, 'white'); B(it, 7400, 7620, ym - 252, ym - 58, 330, 338, 'steel')      # kettle, toaster box
+    for k in (0, 1): B(it, 7430, 7590, ym - 196 + 60 * k, ym - 170 + 60 * k, 338, 339, 'apblack')
+    dr = c.item('Kitchen_Larder_Doors', 'Larder_Doors'); B(dr, XL, XL + 18, YL0, YL1, 104, 1000, WM); B(dr, XL, XL + 18, YL0, YL1, 1012, 1500, WM)
+    # ---- 5 telescopic sliding door of the kitchen: six rails side by side, flush in the soffit of the kitchen beam (y 6700-6950), in the
+    # colour of the joinery. Six leaves slide east into the pocket in front of the pier. Its mouth is in line with the larder's fronts:
+    # slim greige fillets between six slots, with the leaves' edges sitting almost flush in them when the kitchen is open.
+    it = c.item('Kitchen_Pocket_Door_Lining', 'Kitchen_Open'); R6 = POCKET_RAILS
+    B(it, XL, XL + 18, 6701, R6[0] - 16, 6, 2236, WM); B(it, XL, XL + 18, R6[-1] + 16, 6950, 6, 2236, WM)
+    for (ya, yb) in zip(R6, R6[1:]): B(it, XL, XL + 18, ya + 16, yb - 16, 6, 2236, WM)
+    B(it, XL + 18, 7840, 6700, 6706, 0, 2236, WM); B(it, XL + 18, 7840, 6944, 6952, 0, 2236, WM); B(it, 7834, 7840, 6706, 6944, 0, 2236, 'reveal')
     it = c.item('Kitchen_Glass_Track_and_Head', 'Kitchen_Open')
-    B(it, 3990, 7840, 6700, 6950, 2241, 2250, 'diffw')                                 # rail bed under the beam
-    for yr in POCKET_RAILS:
-        B(it, 3990, XL + 40, yr - 7, yr + 7, 2239, 2241, 'diffs')                      # slot
-        for e in (-12, 9): B(it, 3990, XL + 40, yr + e, yr + e + 3, 2236, 2241, 'framegr')   # its two aluminium lips
-    B(it, 3990, 4002, 6700, 6950, 0, 2236, 'framegr')                                  # closing jamb on the corridor pier
+    # rail bed under the beam in the cabinets' laminate, with six slots a tone deeper laid flush (steps of a few mm only flicker from across the room)
+    B(it, XL, 7840, 6700, 6950, 2238, 2250, WM)
+    for (ya, yb) in zip([6700] + [y + 7 for y in R6], [y - 7 for y in R6] + [6950]): B(it, 3990, XL, ya, yb, 2238, 2250, WM)
+    for yr in R6: B(it, 3990, XL, yr - 7, yr + 7, 2238, 2250, 'railslot')
+    B(it, 3990, 4002, 6700, 6950, 0, 2236, WM)                                         # closing jamb on the corridor pier
     c.MATS['gl_white'] = ('Kitchen_Glass_White_Opaque', 240, 240, 237, 255)
     it = c.item('Kitchen_Sliding_Glass_CLOSED_White', 'Kitchen_Glass_Closed_White')
     for (x0, x1, yr) in pocket_leaves():
@@ -334,7 +341,8 @@ VIEWS = VC.HEAD + [
  ('Dining and kitchen – coffee station and larder', (4300, 4500, 1550), (7900, 6700, 1000), 70, ''),
  ('Dining – coffee station', (5200, 5650, 1500), (7900, 5900, 1100), 75, ''),
  ('Dining – pantry wall from the corridor end', (5600, 4150, 1550), (8000, 5900, 1200), 68, ''),
- ('Kitchen – pocket door rails under the beam', (4700, 5500, 1350), (6900, 7000, 1700), 72, ''),
+ ('Kitchen – where the pocket door slides in', (5650, 6050, 1500), (7300, 6860, 1350), 62, '', 'open', {'d:Kitchen glass': True}),
+ ('Kitchen – oven, microwave and small appliances', (5250, 7750, 1500), (7300, 7500, 850), 78, '', 'open', {'d:Appliance cupboard': True, 'd:Kitchen glass': True}),
  ('Kitchen – pocket door drawn across', (5300, 4300, 1600), (6100, 6800, 1200), 78, '', 'open', {'d:Kitchen glass': False}),
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
  ('Bedroom 3 study – from window side', (8300, 650, 1700), (6500, 2700, 800), 85, '', 'open'),   # window corner, across the desks to the door
@@ -354,7 +362,7 @@ INFO = ("Plan J – soft greige curves, on Plan D's layout. One pale greige lami
         "a plain TV wall lit by LED slots on both sides above a long floating console, a flat ceiling with a lit curtain pocket and sheer curtains, "
         "a straight cloud 3-seater and an organic stone-and-walnut coffee table. The dining set is a pale greige sintered table on folded walnut bases with six "
         "white shell chairs under a slim bronze linear pendant; the dry pantry is a coffee station between a tall cabinet with a rounded corridor end and a tall larder by the yard door. "
-        "The kitchen's telescopic sliding door stacks in a pocket behind a panel flush with the pantry joinery; its six rails sit flush under the kitchen beam. Bedroom 3 is the study, the kitchen is open (or closed as built), "
+        "The kitchen's telescopic sliding door stacks in a pocket in line with the pantry joinery; its six rails sit flush under the kitchen beam. The oven is under the hob; the microwave, air fryer, rice cooker and kettle are behind the larder's doors. Bedroom 3 is the study, the kitchen is open (or closed as built), "
         "and the helper's foldable mattress is in the yard, as in Plan D. "
         "HDB hands the flat over with an open kitchen, so nothing is hacked. Power points and trunking are indicative.")
 
@@ -372,9 +380,9 @@ def _post(c):
             it['prisms'] = []
         if it['name'].startswith('LED_Strips_Under_Carpentry'):                          # no glow under the pantry wall in the reference
             for m in it['boxes']: it['boxes'][m] = [b for b in it['boxes'][m] if not (7900 < b[0] < 8000 and b[2] > 5000 and b[3] < 6800)]
-        # the kitchen's folding door in a soft champagne frame rather than black, to sit with the greige
+        # the kitchen's folding door in a greige frame rather than black
         if it['name'] in ('Kitchen_Bifold_Glass_CLOSED_White', 'Kitchen_Glass_Track_and_Head') and 'metal' in it['boxes']:
-            c.MATS['framegr'] = ('Door_Frame_Champagne_Aluminium', 196, 186, 168, 255)
+            c.MATS['framegr'] = ('Door_Frame_Greige_Aluminium', 216, 208, 196, 255)
             it['boxes'].setdefault('framegr', []).extend(it['boxes'].pop('metal'))
         # handleless joinery throughout: bar handles off (push-to-open), kitchen plinths in the cabinet colour
         if it['name'].startswith(('Foyer_Cabinet', 'Shelter_Freestanding', 'Kitchen_Wall_Cabinets', 'Joinery_')):

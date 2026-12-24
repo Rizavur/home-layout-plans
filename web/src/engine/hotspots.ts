@@ -65,7 +65,7 @@ export class Hotspots {
     const d = this.h.doors()[i], root = d.parent != null ? d.parent : i, open = this.h.goal(root) > 0.5;
     if (d.kind === 'curtain') { const blind = d.sqax === 'z'; return (open ? 'Open ' : 'Close ') + (blind ? 'blind' : 'curtains'); }     // for a curtain "open" is the squeezed state
     const name = this.h.doors()[root].name;
-    return (open ? 'Close ' : 'Open ') + (d.kind === 'window' ? (group ? 'windows' : 'window') : /doorway/i.test(name) ? 'kitchen door' : /counter|folding/i.test(name) ? 'counter panels' : /glass|panels/i.test(name) ? 'panels' : 'door');
+    return (open ? 'Close ' : 'Open ') + (d.kind === 'window' ? (group ? 'windows' : 'window') : /doorway/i.test(name) ? 'kitchen door' : /counter|folding/i.test(name) ? 'counter panels' : /glass|panels/i.test(name) ? 'panels' : /cupboard/i.test(name) ? 'cupboard' : 'door');
   }
 
   private tip(t: { i: number; x: number; y: number } | null): void {

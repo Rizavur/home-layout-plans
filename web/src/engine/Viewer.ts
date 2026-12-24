@@ -12,11 +12,11 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { PhotoRenderer } from './photo';
 import { Navigator } from './navigation';
-import { textureFor, addBoxUVs, setTextureLoadCallback } from './textures';
+import { textureFor, addBoxUVs, addPictureUVs, artTexture, setTextureLoadCallback } from './textures';
 import { TapeMeasure } from './tape';
 import { Outdoors } from './context';
 import { Walk, EYE_HEIGHT } from './walk';
-import { HEATERS, KITCHEN_DOORS, THEMES, planUrl } from '../config/data';
+import { HEATERS, KITCHEN_DOORS, SHOWERS, THEMES, planUrl } from '../config/data';
 import type { Chunk, PlanData, Tool, VariantData, View, ViewOptions, ViewTag } from '../types';
 import { leafOpen } from '../types';
 import { Hotspots } from './hotspots';
@@ -169,11 +169,11 @@ vec3 roomLamp( vec3 p, vec3 n, vec3 lp, vec4 box, float k ) {
 }
 vec3 roomLamps( vec3 p, vec3 n ) {
 	vec3 e = vec3( 0.0 );
-	e += roomLamp( p, n, vec3( 9300.0, 2615.0, 5800.0 ), vec4( 8780.0, 10840.0, 5069.0, 6900.0 ), 1.25 );
-	e += roomLamp( p, n, vec3( 12000.0, 2615.0, 5800.0 ), vec4( 10900.0, 13180.0, 5069.0, 6900.0 ), 1.25 );
-	e += roomLamp( p, n, vec3( 5600.0, 2615.0, 8050.0 ), vec4( 3980.0, 7860.0, 6830.0, 9310.0 ), 0.9 );
-	e += roomLamp( p, n, vec3( 7000.0, 2615.0, 8050.0 ), vec4( 3980.0, 7860.0, 6830.0, 9310.0 ), 0.9 );
-	e += roomLamp( p, n, vec3( 9300.0, 2615.0, 4450.0 ), vec4( 8410.0, 10170.0, 3871.0, 5029.0 ), 0.8 );
+	e += roomLamp( p, n, vec3( 9300.0, 2615.0, 5800.0 ), vec4( 8780.0, 10840.0, 5058.0, 6890.0 ), 1.25 );
+	e += roomLamp( p, n, vec3( 12000.0, 2615.0, 5800.0 ), vec4( 10900.0, 13180.0, 5058.0, 6890.0 ), 1.25 );
+	e += roomLamp( p, n, vec3( 5600.0, 2615.0, 8050.0 ), vec4( 3980.0, 7860.0, 6786.0, 9310.0 ), 0.9 );
+	e += roomLamp( p, n, vec3( 7000.0, 2615.0, 8050.0 ), vec4( 3980.0, 7860.0, 6786.0, 9310.0 ), 0.9 );
+	e += roomLamp( p, n, vec3( 9300.0, 2615.0, 4450.0 ), vec4( 8410.0, 10170.0, 3860.0, 5040.0 ), 0.8 );
 	e += roomLamp( p, n, vec3( 925.0, 2615.0, 7600.0 ), vec4( 140.0, 1700.0, 6440.0, 8760.0 ), 0.8 );
 	e += roomLamp( p, n, uStudyL.xyz, uStudyB, uStudyL.w );                 // the plan's enclosed study, if it has one
 	return e;
@@ -182,8 +182,8 @@ vec3 roomLamps( vec3 p, vec3 n ) {
 
 /** Enclosed studies with no window of their own: floor area [x0, x1, y0, y1] and the ceiling light [x, height, y, strength]. */
 const STUDY_LAMPS: Record<string, [number[], number[]]> = {
-  c: [[250, 2095, 4225, 6310], [1130, 2540, 5300, 1.05]], g: [[250, 2095, 4350, 6310], [1130, 2540, 5350, 1.15]],
-  a: [[5560, 7860, 5050, 6720], [6975, 2615, 5900, 0.55]], h: [[5560, 7860, 5050, 6720], [6975, 2615, 5900, 0.55]],
+  c: [[230, 2095, 4225, 6310], [1130, 2540, 5300, 1.05]], g: [[230, 2095, 4350, 6310], [1130, 2540, 5350, 1.15]],
+  a: [[5560, 7860, 5040, 6716], [6975, 2615, 5900, 0.55]], h: [[5560, 7860, 5040, 6716], [6975, 2615, 5900, 0.55]],
 };
 
 /** Last line of defence before the glow blur: any NaN or infinite pixel becomes black and very bright pixels are capped,
@@ -250,6 +250,7 @@ export class Viewer {
   private _glassStandIn: THREE.MeshStandardMaterial | null = null;
   private mirrorFaces: { mesh: THREE.Mesh; rt: THREE.WebGLCubeRenderTarget; cam: THREE.CubeCamera; centre: THREE.Vector3; normal: THREE.Vector3; sig: string; U: Record<string, THREE.IUniform>; radius: number; cubeMat?: THREE.Material; plMat?: THREE.MeshBasicMaterial; plRt?: THREE.WebGLRenderTarget; plU?: { uMir: THREE.IUniform; uMirMat: THREE.IUniform } }[] = [];
   private mirrorCam = new THREE.PerspectiveCamera();
+  private texEpoch = 0;                                     // goes up each time a batch of images has finished loading
   loadedVariants = new Set<string>();
   activeFamily = 'lux';
   activeCeiling = 'wave';
@@ -325,6 +326,8 @@ export class Viewer {
 
   private _setupScene(): void {
     const scene = this.scene = new THREE.Scene();
+    // mirrors keep the picture they captured: take it again when the walls', stones' and fabrics' images have arrived (without them they are black)
+    THREE.DefaultLoadingManager.onLoad = () => { this.texEpoch++; this.invalidate(); };
     try { const pm = new THREE.PMREMGenerator(this.renderer); const eq = interiorEnvironment(); this.envTex = pm.fromEquirectangular(eq).texture; eq.dispose(); pm.dispose(); }
     catch { this.envTex = null; }
     this.camera = new THREE.PerspectiveCamera(60, 1, 30, 400000);
@@ -646,7 +649,7 @@ export class Viewer {
           const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: false });
           const cam = new THREE.CubeCamera(20, 60000, rt);
           const U = { bpMin: { value: new THREE.Vector3() }, bpMax: { value: new THREE.Vector3() }, bpPos: { value: new THREE.Vector3() } };
-          const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.93, 0.95, 0.94), metalness: 1, roughness: 0.03, envMapIntensity: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+          const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.93, 0.95, 0.94), metalness: 1, roughness: 0.03, envMapIntensity: 1, polygonOffset: true, polygonOffsetFactor: -0.04, polygonOffsetUnits: -30 });
           mat.name = 'Mirror_Face'; this._boxProjected(mat, U);
           const face = new THREE.Mesh(g, mat); face.name = 'Mirror face'; face.visible = false; face.castShadow = false; face.receiveShadow = false;
           mesh.add(face);
@@ -680,7 +683,7 @@ export class Viewer {
     if (!this.hq || this.isAboveCeiling() || this.photo) return false;
     if (this.mirrorMeshes.length) this._splitMirrors();
     if (!this.mirrorFaces.length) return false;
-    const sig = [this.theme, this.activeFamily, this.activeCeiling, this.bakeU.uBake.value, JSON.stringify(this.opts)].join('|');
+    const sig = [this.texEpoch, this.theme, this.activeFamily, this.activeCeiling, this.bakeU.uBake.value, JSON.stringify(this.opts)].join('|');
     const camPos = this.camera.position;
     let best: (typeof this.mirrorFaces)[number] | null = null, bestD = 9000;
     const w = new THREE.Vector3();
@@ -765,7 +768,7 @@ export class Viewer {
         f.cubeMat = f.mesh.material as THREE.Material;
         f.plRt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: 2 });
         const U = f.plU = { uMir: { value: f.plRt.texture }, uMirMat: { value: new THREE.Matrix4() } };
-        const m = f.plMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+        const m = f.plMat = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -0.04, polygonOffsetUnits: -30 });
         m.name = 'Mirror_Planar';
         m.onBeforeCompile = (sh) => {
           Object.assign(sh.uniforms, U);
@@ -803,7 +806,7 @@ export class Viewer {
     this.loadedVariants = new Set(); this.activeFamily = 'lux'; this.activeCeiling = 'wave';
   }
 
-  private _themeColour(name: string): [number, number, number] { return THEMES[this.theme]?.m[name] || this.plan!.mats[name].c; }
+  private _themeColour(name: string): [number, number, number] { if (/^Art_Print_/.test(name)) return [255, 255, 255]; return THEMES[this.theme]?.m[name] || this.plan!.mats[name].c; }
 
   /** Set a material's colour from the theme, brightened by its texture's gain so patterns don't darken the colour. */
   private _applyColour(mat: THREE.MeshStandardMaterial, name: string): void {
@@ -865,9 +868,9 @@ export class Viewer {
       sh.vertexShader = 'varying vec3 vPrbW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvPrbW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       const maps = THREE.ShaderChunk.lights_fragment_maps.replace('#if defined( RE_IndirectDiffuse )', `#if defined( RE_IndirectDiffuse )
 		{
-			vec3 g = (vPrbW - uPrbO) / uPrbStep;
-			vec3 tc = vec3((g.x + 0.5) / uPrbN.x, (g.z + 0.5) / uPrbN.y, (g.y + 0.5) / uPrbN.z);
 			vec3 wn = inverseTransformDirection(geometryNormal, viewMatrix);
+			vec3 g = (vPrbW + vec3( wn.x, 0.0, wn.z ) * 260.0 - uPrbO) / uPrbStep;          // read a little way into the room: what lies behind the wall doesn't count
+			vec3 tc = vec3((g.x + 0.5) / uPrbN.x, (g.z + 0.5) / uPrbN.y, (g.y + 0.5) / uPrbN.z);
 			vec3 a = wn.x > 0.0 ? texture(uPrb0, tc).rgb : texture(uPrb1, tc).rgb;
 			vec3 b = wn.z > 0.0 ? texture(uPrb2, tc).rgb : texture(uPrb3, tc).rgb;
 			vec3 c = wn.y > 0.0 ? texture(uPrb4, tc).rgb : texture(uPrb5, tc).rgb;
@@ -929,7 +932,9 @@ export class Viewer {
       const key = name + '@' + rank;
       if (this.materials[key]) return this.materials[key];
       const mat = this._material(name, 2).clone(); mat.name = name;
-      mat.polygonOffset = true; mat.polygonOffsetFactor = (2 - rank) * 0.5; mat.polygonOffsetUnits = (2 - rank) * 2;   // small: a few mm of real gap must still win
+      // Depth steps only, hardly any slope: with a slope term a face seen edge-on is pushed forward by centimetres, and light strips showed
+      // through the cabinet fronts in front of them as bright dashes.
+      mat.polygonOffset = true; mat.polygonOffsetFactor = (2 - rank) * 0.02; mat.polygonOffsetUnits = (2 - rank) * 14;
       if (this.plan!.mats[name]?.e) this.emissive.push(mat); else this._probeLit(mat);
       this.materials[key] = mat; return mat;
     }
@@ -944,7 +949,7 @@ export class Viewer {
     let roughness = shiny ? 0.06 : metal ? 0.3 : polished ? 0.25 : lacquer ? 0.55 : /Walnut|Oak|Travertine/.test(name) ? 0.6 : 0.9;
     const frosted = /Fluted|Frosted|Opal/.test(name);
     // realistic mode: frosted and fluted glass lets a soft blur of what is behind it through, like the real thing
-    const blurGlass = this.hq && !MOBILE && glassy && frosted && /Glass/.test(name) && !/Opal/.test(name);
+    const blurGlass = this.hq && !MOBILE && glassy && frosted && /Glass/.test(name) && !/Opal|Fluted_Shower/.test(name);
     const params = {
       color: colour, roughness, metalness: metal ? 0.8 : 0, side: THREE.DoubleSide, envMapIntensity: 0.9,
       transparent: glassy, opacity: glassy ? (frosted ? 0.82 : /Tinted/.test(name) ? 0.72 : Math.max(0.12, m.a * 0.55)) : 1, depthWrite: !glassy,
@@ -955,6 +960,7 @@ export class Viewer {
       : new THREE.MeshStandardMaterial(params);
     mat.name = name;
     if (frosted && !blurGlass) { mat.roughness = 0.4; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.22; }   // frosted glass glows with the light passing through it
+    if (/Fluted_Shower/.test(name)) { mat.opacity = 0.36; mat.emissive.set(0); mat.metalness = 0.6; mat.roughness = 0.12; mat.side = THREE.FrontSide; }          // reeded shower glass: its flutes are modelled, each catches the light and lets the shower show through
     if (blurGlass) { mat.emissive = colour.clone(); mat.emissiveIntensity = 0.05; }
     // sheer curtains and screen blinds: a milky veil that glows with the daylight behind it, not near-invisible glass
     if (/Curtain_Sheer|Blind_Light/.test(name)) { mat.opacity = 0.62; mat.emissive = colour.clone(); mat.emissiveIntensity = 0.16; }
@@ -975,7 +981,7 @@ export class Viewer {
   /** @param variant  tag of a swappable group ('lux', 'japandi', 'c:wave', ...) or null */
   /** The light of hidden strips on ceilings and walls. The model has it as narrow bands, each a little fainter than the last;
    *  a corner that two bands share gets the mean of both, so that together they shade smoothly. Pure added light. */
-  private glow = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  private glow = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -0.05, polygonOffsetUnits: -48 });
   private _addGlow(chunks: Chunk[], tagOf: (ch: Chunk) => string | null): void {
     const sets = new Map<string, Chunk[]>();
     for (const ch of chunks) if (/^Cove_Glow/.test(ch.mat)) { const k = ch.layer + '|' + (tagOf(ch) || ''); (sets.get(k) || sets.set(k, []).get(k)!).push(ch); }
@@ -1015,7 +1021,8 @@ export class Viewer {
     const info = this.plan!.mats[chunk.mat];
     const rank = depthRank(chunk.layer, chunk.mat);
     const floor = lmUV != null && chunk.layer === 'Floor' && /^Floor_/.test(chunk.mat);
-    const mesh = new THREE.Mesh(g, lmUV ? this._bakedMaterial(chunk.mat, rank, floor) : this._material(chunk.mat, rank));
+    if (/^Art_Print_/.test(chunk.mat)) { const aspect = addPictureUVs(g), m = this._material(chunk.mat, rank); if (!m.map) { m.map = artTexture(chunk.mat, aspect); m.roughness = 0.85; m.needsUpdate = true; } }
+    const mesh = new THREE.Mesh(g, lmUV && !/^Art_Print_/.test(chunk.mat) ? this._bakedMaterial(chunk.mat, rank, floor) : this._material(chunk.mat, rank));
     if (floor) this.refl.floors.push(mesh);
     if (this.hq && /Mirror/.test(chunk.mat)) this.mirrorMeshes.push(mesh);
     if (info.a < 0.99) { mesh.renderOrder = (mesh.material as THREE.MeshPhysicalMaterial).transmission ? 0 : 2; mesh.castShadow = false; } else mesh.castShadow = this.hq;
@@ -1080,6 +1087,9 @@ export class Viewer {
   /** ceiling of the bedroom corridor (CORRIDORS) */
   corridor = 'plain';
   setCorridor(key: string): void { this.corridor = key; if (this.plan) this.applyVisibility(); }
+  /** screen of the master shower (SHOWERS) */
+  shower = 'reeded';
+  setShower(key: string): void { this.shower = key; if (this.plan) this.applyVisibility(); }
   /** finish of the kitchen's folding front; '' or one the plan lacks: the plan's own */
   private kdoor = '';
   kitchenDoor(): string { const l = this.plan?.kdoors || []; return l.includes(this.kdoor) ? this.kdoor : l[0] || ''; }
@@ -1135,6 +1145,7 @@ export class Viewer {
     if (!o.cur || tag === 'plan') hide.add('Curtains');
     for (const [k, h] of Object.entries(HEATERS)) if (k !== this.heater) h.layers.forEach((l) => hide.add(l));
     if (this.corridor !== 'star') hide.add('Corridor_Star_Panel');
+    for (const [k, h] of Object.entries(SHOWERS)) if (k !== this.shower) hide.add(h.layer);
     if (this.plan.kdoors) { const mine = this.kitchenDoor(); for (const [k, f] of Object.entries(KITCHEN_DOORS)) if (k !== mine) { hide.add('Kitchen_Glass_Closed_' + f.layer); hide.add('Kitchen_Glass_Head_' + f.layer); } }
     const doors = this.plan?.doors || [], open = new Set(o.open || []);
     const goal = doors.map((_, i) => (leafOpen(doors, open, i) ? 1 : 0));

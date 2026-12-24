@@ -15,18 +15,29 @@ const DECK = FLOOR_HEIGHT - 6 * STOREY;                    // ground-floor void 
 const GROUND = -FLOOR_HEIGHT;
 
 /** A block wing: an oriented rectangle. a = angle (degrees), L along it, D deep; front: which long side has the living rooms. */
-interface Wing { x: number; y: number; L: number; D: number; a: number; storeys: number; front: 1 | -1; units: number; near?: boolean; old?: boolean }
+interface Wing { x: number; y: number; L: number; D: number; a: number; storeys: number; front: 1 | -1; units: number; old?: boolean }
 
-// 1 — own precinct, read off the enlarged site plan (103.5 mm a pixel, the flat's south-east corner at 680, 497)
-const A = 103.5, ax = (px: number) => (680 - px) * A, ay = (py: number) => (497 - py) * A;
-const near = (px: number, py: number, L: number, D: number, a: number, storeys: number, front: 1 | -1, units: number): Wing => ({ x: ax(px), y: ay(py), L: L * A, D: D * A, a, storeys, front, units, near: true });
-const NEAR: Wing[] = [
-  // across the courtyard to the south
-  near(674, 752, 236, 72, 17.7, 17, 1, 2), near(604, 922, 272, 80, 20.5, 17, -1, 2), near(452, 740, 78, 74, 18, 17, 1, 1), near(402, 802, 60, 74, 18, 17, 1, 1),
-  near(275, 697, 142, 72, 1, 17, 1, 2), near(261, 790, 142, 70, 1, 17, -1, 2),
-  near(950, 792, 236, 72, -12.9, 17, 1, 2), near(1022, 938, 212, 72, -14, 17, -1, 2),
-  near(1135, 725, 74, 74, 45, 17, 1, 1), near(1192, 650, 84, 78, 45, 17, 1, 1), near(1258, 733, 70, 66, 45, 17, 1, 1), near(1192, 778, 78, 66, 45, 17, 1, 1),
-  near(1272, 560, 72, 62, 35, 11, 1, 1), near(1366, 630, 72, 72, 35, 11, 1, 1), near(1437, 678, 84, 74, 35, 11, 1, 1),
+type V2 = [number, number];
+const A = 103.5, ax = (px: number) => (680 - px) * A, ay = (py: number) => (497 - py) * A;       // courtyard details, off the enlarged site plan
+// 1 — the blocks of our own precinct: their outlines traced corner by corner off the site plan at its printed scale (67.3 mm a pixel), in plan
+// millimetres and turned to our flat's own axes. The nearest corner of the block opposite stands 17 m from the bedroom windows, 22-23 m from the living room.
+// p: outline, s: storeys, f: the way its living rooms face (null: lift and stair cores)
+interface Block { p: V2[]; s: number; f: V2 | null }
+const NORTH: V2 = [0, 1], SOUTH: V2 = [0, -1];
+const BLOCKS: Block[] = [
+  { s: 17, f: NORTH, p: [[11970, -17180], [6000, -19570], [6240, -20370], [-4780, -24560], [-5080, -23770], [-10850, -26010], [-9410, -30400], [-7540, -29990], [-6650, -32040], [-3710, -33210], [3400, -30580], [11150, -27180], [11000, -25240], [13470, -24470]] },
+  { s: 17, f: NORTH, p: [[-14180, -28690], [-20090, -27440], [-20270, -28120], [-32350, -25550], [-32380, -24880], [-38210, -23890], [-38970, -28500], [-37780, -31490], [-35890, -31750], [-35680, -33560], [-28210, -35160], [-20070, -36730], [-19780, -35510], [-17420, -35620], [-16830, -33380], [-15220, -33310]] },
+  { s: 17, f: SOUTH, p: [[24310, -40210], [22450, -35570], [19880, -33650], [16170, -33460], [3720, -38980], [-1060, -40720], [-500, -43190], [-3470, -44650], [-3900, -47360], [-2120, -51670], [5960, -48120], [16220, -43550]] },
+  { s: 17, f: SOUTH, p: [[-22340, -44360], [-25300, -44480], [-24900, -42440], [-39150, -39760], [-42130, -41080], [-42710, -43460], [-44390, -43530], [-45110, -47660], [-33060, -49350], [-29710, -48690], [-29640, -50700], [-23530, -51950]] },
+  { s: 17, f: NORTH, p: [[49880, -13510], [44040, -13860], [44100, -15550], [40740, -15680], [40680, -14200], [35100, -14410], [35660, -22070], [50170, -21100]] },
+  { s: 17, f: SOUTH, p: [[51590, -23000], [36820, -24040], [37310, -31630], [42820, -31220], [42960, -29600], [46320, -29470], [46510, -30940], [52090, -30590]] },
+  { s: 17, f: NORTH, p: [[27430, -19890], [24690, -18650], [19850, -20650], [22340, -27490], [29100, -24740]] },
+  { s: 18, f: null, p: [[35330, -32580], [32150, -25230], [26570, -27330], [30360, -34800]] },
+  { s: 17, f: [0.7, 0.7], p: [[-40460, -23240], [-44500, -19620], [-45530, -20810], [-46540, -19100], [-48930, -16630], [-47960, -15450], [-52500, -11180], [-57130, -16880], [-54670, -17860], [-56270, -19940], [-45950, -29310]] },
+  { s: 11, f: [-0.6, 0.8], p: [[-56140, -9360], [-60690, -3140], [-65530, -6960], [-65100, -7690], [-66850, -9240], [-62620, -14330], [-57720, -12180]] },
+  { s: 11, f: [-0.6, 0.8], p: [[-65310, -16250], [-70110, -10300], [-74430, -13770], [-73640, -14880], [-75310, -15280], [-78050, -17610], [-79110, -16310], [-84010, -20200], [-79980, -25230], [-76200, -25350], [-73290, -24160]] },
+  { s: 17, f: [-0.7, -0.7], p: [[-57720, -20870], [-63100, -26260], [-58500, -30330], [-54050, -25240]] },
+  { s: 18, f: null, p: [[-49340, -25060], [-52860, -21160], [-54050, -25240], [-58500, -30330], [-51980, -35270], [-45730, -31520]] },
 ];
 // 2 — the rest of the site and the older estates, off the full site plan (258.8 mm a pixel, same corner at 500, 276.8)
 const B = 258.8, bx = (px: number) => (500 - px) * B, by = (py: number) => (276.8 - py) * B;
@@ -41,9 +52,10 @@ const FAR: Wing[] = [
   far(120, 785, 240, 120, -33, 4, 6, true), far(120, 160, 190, 50, 12, 4, 6, true), far(40, 90, 60, 150, 12, 4, 1, true), far(330, 70, 150, 40, -9, 4, 5, true),
 ];
 
-type V2 = [number, number];
-/** The typical 5-room flat of the storey plan (this one), as an outline in plan millimetres. */
-export const FLAT: V2[] = [[0, 1050], [5600, 1050], [5600, 0], [14600, 0], [14600, 5150], [13400, 5150], [13400, 6900], [9450, 6900], [9450, 9550], [3740, 9550], [3740, 8600], [1850, 8600], [1850, 8900], [0, 8900]];
+/** The typical 5-room flat of the storey plan (this one): the outer faces of its walls, 15 mm of cladding included, in plan millimetres. */
+export const FLAT: V2[] = [[0, 1005], [5535, 1005], [5535, -15], [14615, -15], [14615, 5265], [13425, 5265], [13425, 6965], [9425, 6965], [9425, 9550], [3740, 9550], [3740, 8600], [1850, 8600], [1850, 8900], [0, 8900]];
+/** our own windows on the courtyard side: x0, x1, sill, head */
+const WINDOWS: [number, number, number, number][] = [[550, 2250, 500, 2250], [2820, 4980, 500, 2250], [6150, 7950, 1000, 2250], [9350, 11150, 1000, 2250], [12000, 13800, 1000, 2250]];
 const mirrorX = (p: V2[], m: number): V2[] => p.map(([x, y]): V2 => [m - x, y]).reverse();
 const flipY = (p: V2[], m: number): V2[] => p.map(([x, y]): V2 => [x, m - y]).reverse();
 /** its neighbours on the same floor: across the lifts, the pair to the north, and the wings at either end of the corridor */
@@ -91,12 +103,13 @@ function facadeCanvas(kind: Kind, night: boolean): HTMLCanvasElement {
   for (let s = 0; s < F_STOREYS; s++) {
     const z = s * 2.8;
     if (kind === 'front') {
-      // master, bedroom, bedroom, living (two windows), as on the storey plan; charcoal bays between white piers with a waving edge
-      const bays: [number, number, number, number, number][] = [[0.45, 2.55, 1.05, 1.2, 3], [3.35, 2.1, 1.05, 1.2, 3], [6.05, 2.1, 1.05, 1.2, 3], [9.0, 2.35, 0.5, 1.75, 4], [12.0, 1.9, 0.5, 1.75, 3]];
-      for (const [x, w, zb, h, n] of bays) {
-        rect(x - 0.2, z + 0.02, w + 0.4, 2.76, C.dark);
-        for (let q = 0; q < 7; q++) { g.fillStyle = night ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.05)'; g.fillRect((x - 0.2) * X, FH - (z + 0.1 + q * 0.13) * Z, (w + 0.4) * X, 1); }
-        glass(x, z + zb, w, h, n, 0.36);
+      // this flat type's own windows, metres from the lift side: living (two, down to 0.5 m), then bedroom, bedroom, master; charcoal
+      // bays between white piers with a waving edge
+      const bays: [number, number, number, number, number, number, number][] = [[0.3, 2.385, 0.55, 1.7, 0.5, 1.75, 3], [2.685, 5.25, 2.82, 2.16, 0.5, 1.75, 4], [5.7, 8.5, 6.15, 1.8, 1.0, 1.25, 3], [8.8, 11.42, 9.35, 1.8, 1.0, 1.25, 3], [11.73, 14.3, 12.0, 1.8, 1.0, 1.25, 3]];
+      for (const [b0, b1, x, w, zb, h, n] of bays) {
+        rect(b0, z + 0.02, b1 - b0, 2.76, C.dark);
+        for (let q = 0; q < 20; q++) { g.fillStyle = night ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.05)'; g.fillRect(b0 * X, FH - (z + 0.1 + q * 0.13) * Z, (b1 - b0) * X, 1); }
+        glass(x, z + zb, w, h, n, 0.41); if (zb < 0.9) rect(x, z + 1.04, w, 0.05, C.frame);
         rect(x - 0.1, z + zb - 0.09, w + 0.2, 0.07, C.slab);
       }
     } else if (kind === 'rear') {
@@ -118,7 +131,7 @@ function facadeCanvas(kind: Kind, night: boolean): HTMLCanvasElement {
   }
   if (kind === 'front') {                                                                          // the piers' waving white edge runs over all four storeys
     g.fillStyle = C.wall;
-    for (const [x, w0] of [[-0.05, 0.3], [3.0, 0.2], [5.7, 0.2], [8.45, 0.4], [11.6, 0.2], [14.25, 0.4]]) {
+    for (const [x, w0] of [[-0.05, 0.35], [2.385, 0.3], [5.25, 0.45], [8.5, 0.3], [11.42, 0.31], [14.3, 0.35]]) {
       g.beginPath();
       for (let k = 0; k <= 48; k++) { const v = k / 48, e = 0.13 * Math.sin(v * Math.PI * 2 + x); g.lineTo((x - 0.02 - e) * X, FH * (1 - v)); }
       for (let k = 48; k >= 0; k--) { const v = k / 48, e = 0.13 * Math.sin(v * Math.PI * 2 + x + 1.1); g.lineTo((x + w0 + 0.05 + e) * X, FH * (1 - v)); }
@@ -171,19 +184,67 @@ class Mesher {
 }
 export type { Mesher, V2 };
 
-/** An outline with a facade on every side, from storey s0 up to s1 (storey 1 stands on the void deck). */
-function tower(M: Mesher, poly: V2[], z0: number, z1: number, faceOf: (a: V2, b: V2, L: number) => Kind) {
-  const H = F_STOREYS * STOREY, base = GROUND + DECK, area = poly.reduce((s, p, i) => { const n = poly[(i + 1) % poly.length]; return s + p[0] * n[1] - n[0] * p[1]; }, 0), q = area > 0 ? poly : [...poly].reverse();
+/** pieces of the pictures, metres [from, to], that hold one whole window (front) or one group of openings (rear), so none is cut at a corner */
+const FRONT: [number, number][] = [[2.535, 5.45], [5.45, 8.65], [8.65, 11.575], [0, 2.535], [11.575, 14.6]], REAR: [number, number][] = [[1.0, 4.9], [8.2, 11.3], [4.9, 7.1]];
+const V0 = GROUND + DECK, VH = F_STOREYS * STOREY;
+/** a front or rear wall of any length, filled with whole pieces */
+function fill(M: Mesher, k: Kind, a: V2, b: V2, z0: number, z1: number, start = 0) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) / 1000, set = k === 'front' ? FRONT : REAR, v = [(z0 - V0) / VH, (z1 - V0) / VH], pick: [number, number][] = [];
+  if (L < 1.9) { M.wall('white', a, b, z0, z1, [0, L], [z0 / 1000, z1 / 1000]); return; }
+  let sum = 0; for (let i = start; sum < L - 1.3 || !pick.length; i++) { const s = set[i % set.length]; pick.push(s); sum += s[1] - s[0]; }
+  let at = 0; for (const [m0, m1] of pick) {
+    const t0 = at / sum, t1 = (at + m1 - m0) / sum; at += m1 - m0;
+    M.wall(k, [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0], [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1], z0, z1, [m0 / 14.6, m1 / 14.6], v);
+  }
+}
+/** counter-clockwise, so that the outside is on the right of every edge */
+const ccw = (p: V2[]): V2[] => p.reduce((s, q, i) => { const n = p[(i + 1) % p.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0) > 0 ? p : [...p].reverse();
+
+/** An outline with a facade on every side, from storey s0 up to s1 (storey 1 stands on the void deck). at: where along the flat a front wall starts and ends, metres */
+function tower(M: Mesher, poly: V2[], z0: number, z1: number, faceOf: (a: V2, b: V2, L: number) => Kind, at?: (p: V2) => number) {
+  const H = F_STOREYS * STOREY, base = GROUND + DECK, q = ccw(poly);
   q.forEach((p, i) => {
     const b = q[(i + 1) % q.length], L = Math.hypot(b[0] - p[0], b[1] - p[1]), k = faceOf(p, b, L), v: number[] = [(z0 - base) / H, (z1 - base) / H];
-    if (L < 2500) { M.wall('white', p, b, z0, z1, [0, L / 1000], [z0 / 1000, z1 / 1000]); return; }
-    const n = k === 'gable' ? L / UNIT : Math.max(1, Math.round(L / UNIT)), mid = 0.445 - n / 2;
-    M.wall(k, p, b, z0, z1, k === 'gable' ? [mid, mid + n] : [0, n], v);
+    if (L < 1700) { M.wall('white', p, b, z0, z1, [0, L / 1000], [z0 / 1000, z1 / 1000]); return; }
+    if (k === 'front' && at) { M.wall(k, p, b, z0, z1, [at(p) / 14.6, at(b) / 14.6], v); return; }
+    if (k === 'front' || k === 'rear') { fill(M, k, p, b, z0, z1); return; }
+    const n = L / UNIT, mid = 0.445 - n / 2;
+    M.wall(k, p, b, z0, z1, [mid, mid + n], v);
   });
   M.flat('roof', q, z1, true);
 }
 
-/** One wing of a block: void deck on columns, facades, sun ledges and piers as real relief on the near ones, a parapet and a tank house. */
+/** One of the precinct's blocks: void deck on columns, facades on its traced outline, sun ledges, a parapet and a tank house. */
+function block(M: Mesher, w: Block) {
+  const q = ccw(w.p), z0 = GROUND + DECK, z1 = z0 + (w.s - 1) * STOREY, c: V2 = [q.reduce((s, p) => s + p[0], 0) / q.length, q.reduce((s, p) => s + p[1], 0) / q.length], f = w.f;
+  const inset = (k: number): V2[] => q.map(([x, y]): V2 => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]);
+  const face = (a: V2, b: V2): Kind => { if (!f) return 'gable'; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = ((b[1] - a[1]) * f[0] - (b[0] - a[0]) * f[1]) / L; return d > 0.6 ? 'front' : d < -0.6 ? 'rear' : 'gable'; };
+  tower(M, q, z0, z1, face); M.flat('soffit', q, z0, false); M.prism('deck', inset(0.72), GROUND, z0, false);
+  q.forEach((a, i) => {
+    const b = q[(i + 1) % q.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = dy / L, ny = -dx / L, on = (t: number, d: number): V2 => [a[0] + dx * t + nx * d, a[1] + dy * t + ny * d];
+    M.prism('white', [on(0, 0), on(1, 0), on(1, -230), on(0, -230)], z1, z1 + 1100);
+    for (let k = 0; k < Math.round(L / 4800); k++) { const t = (k + 0.5) / Math.round(L / 4800), e = 230 / L; M.prism('white', [on(t - e, -150), on(t + e, -150), on(t + e, -600), on(t - e, -600)], GROUND, z0, false); }
+    if (face(a, b) !== 'front' || L < 4000) return;
+    for (let st = 0; st < w.s - 1; st++) M.prism(L > 5500 ? 'ledge' : 'blue', [on(0.03, 0), on(0.97, 0), on(0.97, 300), on(0.03, 300)], z0 + st * STOREY + 2340, z0 + st * STOREY + 2400);
+  });
+  if (q.length > 5) M.prism('blue', inset(0.4), z1, z1 + 3600);
+}
+
+/** Our own storey from outside: the same cladding as the flats above and below, with openings where our windows are. */
+function ownStorey(M: Mesher, z0: number, z1: number) {
+  const v = (z: number) => (z - V0) / VH, piece = (x0: number, x1: number, y: number, a: number, b: number) => { if (x1 > x0 && b > a) M.wall('front', [x0, y], [x1, y], a, b, [x0 / 14600, x1 / 14600], [v(a), v(b)]); };
+  for (const [xa, xb, y] of [[0, 5535, 1005], [5535, 14615, -15]] as const) {
+    let x: number = xa; for (const [w0, w1, s, h] of WINDOWS) { if (w0 < xa || w1 > xb) continue; piece(x, w0, y, z0, z1); piece(w0, w1, y, z0, s); piece(w0, w1, y, h, z1); x = w1; }
+    piece(x, xb, y, z0, z1);
+  }
+  const n = 5280 / UNIT, mid = 0.445 - n / 2, side = (a: V2, b: V2) => M.wall('white', a, b, z0, z1);
+  side([5535, 1005], [5535, -15]); M.wall('gable', [14615, -15], [14615, 5265], z0, z1, [mid, mid + n], [v(z0), v(z1)]); side([14615, 5265], [13425, 5265]); side([13425, 5265], [13425, 6965]);
+  // the bathrooms' outer wall, open at its two small windows, and the end of the yard
+  let x = 13425; for (const [w1, w0] of [[12340, 11740], [10720, 10120]]) { side([x, 6965], [w1, 6965]); M.wall('white', [w1, 6965], [w0, 6965], z0, 1600); M.wall('white', [w1, 6965], [w0, 6965], 2150, z1); x = w0; }
+  side([x, 6965], [9425, 6965]);
+}
+
+/** One wing of a block: void deck on columns, facades, a parapet and a tank house. */
 function wing(M: Mesher, w: Wing) {
   const c = Math.cos(w.a * Math.PI / 180), s = Math.sin(w.a * Math.PI / 180), at = (u: number, v: number): V2 => [w.x + u * c - v * s, w.y + u * s + v * c];
   const L = w.L / 2, D = w.D / 2, z0 = GROUND + DECK, z1 = z0 + (w.storeys - 1) * STOREY, quad = (u0: number, u1: number, v0: number, v1: number): V2[] => [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
@@ -197,20 +258,6 @@ function wing(M: Mesher, w: Wing) {
   M.flat('roof', body, z1, true); M.prism('white', quad(-L, L, -D, -D + 250), z1, z1 + 1100); M.prism('white', quad(-L, L, D - 250, D), z1, z1 + 1100); M.prism('white', quad(-L, -L + 250, -D, D), z1, z1 + 1100); M.prism('white', quad(L - 250, L, -D, D), z1, z1 + 1100);
   if (w.L > 9000) M.prism(old ? 'white' : 'blue', quad(-L * 0.35, L * 0.1, -D * 0.5, D * 0.5), z1, z1 + 4200);
   M.prism('deck', quad(-L + 1500, L - 1500, -D + 1800, D - 1800), GROUND, z0, false); M.flat('soffit', body, z0, false);
-  if (!w.near) return;
-  for (let k = 0; k <= Math.round(w.L / 4800); k++) { const u = -L + 350 + (k * (w.L - 700)) / Math.round(w.L / 4800); for (const e of [-1, 1]) M.prism('white', quad(u - 250, u + 250, e * (D - 500) - 200, e * (D - 500) + 200), GROUND, z0, false); }
-  // the front in relief: white piers standing 450 mm proud, pale blue sun ledges over the living-room windows, slim ledges over the bedrooms
-  const f = w.front, U = w.L / n;
-  for (let t = 0; t < n; t++) {
-    const u = (m: number) => (f > 0 ? L - (t + m / 14.6) * U : -L + (t + m / 14.6) * U), span = (m0: number, m1: number): [number, number] => { const a = u(m0), b = u(m1); return a < b ? [a, b] : [b, a]; };
-    const out = (d: number): [number, number] => (f > 0 ? [D, D + d] : [-D - d, -D]);
-    for (const [m0, m1] of [[0, 0.22], [8.45, 8.85], [14.36, 14.6]]) { const [a, b] = span(m0, m1); M.prism('white', quad(a, b, ...out(420)), z0, z1 + 900); }
-    for (let st = 0; st < w.storeys - 1; st++) {
-      const z = z0 + st * STOREY;
-      { const [a, b] = span(8.9, 14.3); M.prism('blue', quad(a, b, ...out(520)), z + 2360, z + 2430); }
-      { const [a, b] = span(0.3, 8.35); M.prism('ledge', quad(a, b, ...out(260)), z + 2330, z + 2390); }
-    }
-  }
 }
 
 // ---------------------------------------------------------------- the ground
@@ -261,11 +308,9 @@ function ground(M: Mesher) {
 interface Plants { crowns: THREE.BufferGeometry; trunks: THREE.BufferGeometry }
 function plants(): Plants {
   const rnd = rng(11), crowns: THREE.BufferGeometry[] = [], trunks: THREE.BufferGeometry[] = [];
-  const walls = [...NEAR.map((w) => ({ x: w.x, y: w.y, r: Math.max(w.D, w.L) * 0.5, w })), { x: 0, y: 0, r: 0, w: null as Wing | null }];
-  const own: V2[][] = [FLAT, NEIGHBOUR, NORTH_A, NORTH_B, EAST_WING, ...WEST_WINGS];
+  const own: V2[][] = [FLAT, NEIGHBOUR, NORTH_A, NORTH_B, EAST_WING, ...WEST_WINGS, ...BLOCKS.map((w) => w.p)];
   const inPoly = (x: number, y: number, p: V2[]) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const clearOf = (x: number, y: number, m: number) => {
-    for (const { w } of walls) if (w) { const c = Math.cos(w.a * Math.PI / 180), s = Math.sin(w.a * Math.PI / 180), dx = x - w.x, dy = y - w.y; if (Math.abs(dx * c + dy * s) < w.L / 2 + m && Math.abs(-dx * s + dy * c) < w.D / 2 + m) return false; }
     if (own.some((p) => inPoly(x, y, p) || inPoly(x + m, y, p) || inPoly(x - m, y, p) || inPoly(x, y + m, p) || inPoly(x, y - m, p))) return false;
     return !(x > ax(530) && x < ax(230) && y > ay(660) && y < ay(495));                              // pavilion and porch
   };
@@ -290,7 +335,10 @@ function plants(): Plants {
   for (const [px, py, n, sp] of [[600, 545, 5, 38], [760, 545, 5, 34], [770, 690, 5, 34], [590, 640, 4, 30], [980, 680, 5, 34], [1090, 640, 5, 40], [820, 540, 4, 30], [1010, 660, 3, 24], [560, 560, 3, 22], [700, 660, 4, 28], [930, 520, 3, 24], [1120, 540, 3, 24]] as const)
     for (let k = 0, t = 0; k < n && t < 60; t++) { const x = ax(px + (rnd() - 0.5) * 2 * sp), y = ay(py + (rnd() - 0.5) * 2 * sp * 0.7); if (!clearOf(x, y, 3000)) continue; tree(x, y, 0.75 + rnd() * 0.5, rnd() < 0.25 ? 1 : 0); k++; }
   for (let k = 0; k < 150; k++) { const t = rnd() * Math.PI * 2, q = [[685, 590, 74, 50], [890, 640, 108, 76], [1045, 568, 82, 56]][k % 3], x = ax(q[0] + q[2] * Math.cos(t) + (rnd() - 0.5) * 14), y = ay(q[1] + q[3] * Math.sin(t) + (rnd() - 0.5) * 14); if (clearOf(x, y, 900)) shrub(x, y, 500 + rnd() * 650); }
-  for (let k = 0; k < 90; k++) { const w = NEAR[k % 8], c = Math.cos(w.a * Math.PI / 180), s = Math.sin(w.a * Math.PI / 180), u = (rnd() - 0.5) * w.L, v = w.front * (w.D / 2 + 1700 + rnd() * 1300); shrub(w.x + u * c - v * s, w.y + u * s + v * c, 450 + rnd() * 500); }
+  for (let k = 0; k < 90; k++) {                                       // beds along the fronts of the blocks
+    const w = BLOCKS[k % 7], q = ccw(w.p), i = Math.floor(rnd() * q.length), a = q[i], b = q[(i + 1) % q.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = rnd(), d = 1500 + rnd() * 1300;
+    const x = a[0] + (b[0] - a[0]) * t + ((b[1] - a[1]) / L) * d, y = a[1] + (b[1] - a[1]) * t - ((b[0] - a[0]) / L) * d; if (clearOf(x, y, 500)) shrub(x, y, 450 + rnd() * 500);
+  }
   // along the boundary, the road and the lake gardens beyond it
   for (let i = 0; i < LAWN.length; i++) { const a = LAWN[i], b = LAWN[(i + 1) % LAWN.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 4000; d < L; d += 9500 + rnd() * 3500) { const x = a[0] + (b[0] - a[0]) * d / L + (rnd() - 0.5) * 2500, y = a[1] + (b[1] - a[1]) * d / L + (rnd() - 0.5) * 2500; if (clearOf(x, y, 2500)) tree(x, y, 0.85 + rnd() * 0.5, 0); } }
   for (let k = 0; k < 90; k++) tree(bx(1080 + rnd() * 560), by(330 + rnd() * 160 + (rnd() - 0.5) * 40), 1 + rnd() * 0.5, 0);
@@ -409,11 +457,11 @@ export class Outdoors {
   constructor() {
     this.group.name = 'Outdoors';
     const M = new Mesher(), std = (name: string, p: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.92, ...p, name: 'Outdoor_' + name });
-    ground(M); [...NEAR, ...FAR].forEach((w) => wing(M, w));
+    ground(M); BLOCKS.forEach((w) => block(M, w)); FAR.forEach((w) => wing(M, w));
     // our own block: the flat above and below ours, the neighbour across the lifts and the rest at full height
     const top = GROUND + DECK + 16 * STOREY, low = GROUND + DECK, south = (a: V2, b: V2, L: number): Kind => (Math.abs(a[1] - b[1]) < 300 && b[0] > a[0] && L > 5000 ? 'front' : 'gable'), north = (a: V2, b: V2, L: number): Kind => (Math.abs(a[1] - b[1]) < 300 && b[0] > a[0] && L > 5000 ? 'rear' : 'gable');
-    tower(M, FLAT, low, -160, south); tower(M, FLAT, 2860, top, south); M.flat('soffit', FLAT, 2860, false);
-    tower(M, NEIGHBOUR, low, top, south); tower(M, NORTH_A, low, top, north); tower(M, NORTH_B, low, top, north);
+    tower(M, FLAT, low, -150, south, (p) => p[0] / 1000); tower(M, FLAT, 2650, top, south, (p) => p[0] / 1000); M.flat('soffit', FLAT, 2800, false); ownStorey(M, -150, 2650);          // the slab over us stays clear of our own ceiling
+    tower(M, NEIGHBOUR, low, top, south, (p) => (WEST - p[0]) / 1000); tower(M, NORTH_A, low, top, north); tower(M, NORTH_B, low, top, north);
     tower(M, EAST_WING, low, low + 11 * STOREY, () => 'rear'); WEST_WINGS.forEach((w) => tower(M, w, low, top, (_a, _b, L) => (L > 7000 ? 'rear' : 'gable')));
     commonArea(M);
     const faces: Record<string, THREE.MeshStandardMaterial> = {};

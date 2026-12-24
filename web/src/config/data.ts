@@ -23,6 +23,13 @@ export const HEATERS: Record<string, { name: string; note: string; layers: strin
   instant: { name: 'Two instant heaters', note: 'One in each shower, nothing in the yard', layers: ['Heater_Instant'] },
 };
 
+/** Screen of the master shower: the layer each choice shows. */
+export const SHOWERS: Record<string, { name: string; note: string; layer: string }> = {
+  reeded: { name: 'Reeded glass', note: 'Hides water spots', layer: 'Shower_Screen_Reeded' },
+  low: { name: 'Low tiled wall, reeded glass above', note: 'Half the glass to wipe', layer: 'Shower_Screen_Low_Wall' },
+  clear: { name: 'Clear glass', note: 'Shows every drop', layer: 'Shower_Screen_Clear' },
+};
+
 /** Ceiling of the corridor to the bedrooms. */
 export const CORRIDORS: Record<string, { name: string; note: string }> = {
   plain: { name: 'Plain ceiling', note: 'One round light' },

@@ -402,7 +402,7 @@ def kitchen_closed(c, lay='Kitchen_Closed'):
     B(it, 4955, 5890, 6915, 6930, 900, 1500, 'sintered'); B(it, 5890, 6890, 6800, 6815, 900, 1500, 'sintered')
     it = c.item('Kitchen_Appliance_Garage', lay)
     B(it, 6272, 6290, 6815, 7150, 900, 1494, WM); B(it, 6872, 6890, 6815, 7150, 900, 1494, WM); B(it, 6290, 6872, 6815, 6830, 900, 1494, 'walnut')
-    B(it, 6290, 6872, 6830, 7150, 1474, 1494, WM); CYL(it, 6390, 6960, 82, 900, 1130, 'steel', 20); CYL(it, 6600, 6975, 135, 900, 1120, 'appl', 24)
+    B(it, 6290, 6872, 6830, 7150, 1474, 1494, WM); A.turned(c, it, 6410, 6990, lambda t: A.kettle(t, 0, 0, 900)); A.rice_cooker(it, 6680, 6990, 900)
     it = c.item('Kitchen_LED_Dining_Wall', 'LED_Strips' if lay == 'Kitchen' else lay); B(it, 4975, 6250, 7200, 7220, 1494, 1500, 'led')
     it = c.item('Kitchen_Door_Frame_and_Track', lay)
     B(it, 3990, 4010, 6700, 6850, 0, 2130, 'metal'); B(it, 3990, 4940, 6700, 6850, 2130, 2250, WM); B(it, 3990, 5890, 6852, 6898, 2105, 2130, 'metal')
@@ -507,18 +507,14 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     krun(it, '-y', 8950, 350, 1500, 2650, 0, [(6010, 6610, 'door2'), (6610, 6850, 'door')], 'bottom')
     krun(it, '-y', 8950, 350, 1500, 2650, 0, [(7450, 7840, 'door')], 'bottom')
     krun(it, '-y', 8950, 350, 1563, 2650, 0, [(5410, 6010, 'door2')], 'bottom')                     # above the cooker hood
-    # dish-drying cabinet over the sink: doors above, open underneath with a steel rack so plates drip into the sink
-    krun(it, '-y', 8950, 350, 1850, 2650, 0, [(6850, 7450, 'door2')], 'bottom')
-    B(it, 6850, 6868, 8950, 9300, 1500, 1850, WM); B(it, 7432, 7450, 8950, 9300, 1500, 1850, WM); B(it, 6868, 7432, 9285, 9300, 1500, 1850, WM)
-    for z in (1560, 1720):
-        B(it, 6870, 7430, 8975, 8985, z, z + 8, 'steel'); B(it, 6870, 7430, 9255, 9265, z, z + 8, 'steel')
-        xx = 6890
-        while xx < 7420: B(it, xx, xx + 5, 8985, 9255, z, z + 6, 'steel'); xx += 35
-    for k in range(6): P.tube(it, [(6905 + k * 28, 9120, 1676), (6909 + k * 28, 9120, 1676), (6915 + k * 28, 9120, 1676)], 66, 'ceramic', 36, 108)   # a few plates standing in the rack
+    # over the sink: doors above, an open bay below for the dish rack (its own item), so everything drips straight into the sink
+    krun(it, '-y', 8950, 350, 1960, 2650, 0, [(6850, 7450, 'door2')], 'bottom')
+    B(it, 6850, 6868, 8950, 9300, 1500, 1960, WM); B(it, 7432, 7450, 8950, 9300, 1500, 1960, WM); B(it, 6868, 7432, 9285, 9300, 1500, 1960, WM)
     krun(it, '-y', 8600, 700, 1900, 2650, 0, [(3990, 4400, 'door'), (4400, 4810, 'door')], 'bottom')
     it = c.item('Kitchen_Sink_and_Tap', 'Kitchen')
     A.sink(c, it, 6894, 7406, 8774, 9206, 871)
     P.kitchen_tap(it, 7150, 9240, 900, 0, -1)
+    A.dish_rack(c, c.item('Kitchen_Dish_Rack_Two_Tier_Stainless', 'Kitchen'), 6868, 7432, 8962, 9282, 1506, 1960)
     it = c.item('Kitchen_Induction_Hob', 'Kitchen'); A.hob(c, it, 5420, 6000, 8760, 9240, 900)
     it = c.item('Kitchen_Ducted_Hood_in_Upper_Cabinets', 'Kitchen')
     B(it, 5410, 6010, 8900, 9300, 1500, 1560, 'steel'); B(it, 5410, 6010, 8890, 8900, 1503, 1556, 'steel')

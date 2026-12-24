@@ -84,6 +84,28 @@ export function textureFor(name: string): TextureInfo | null {
   return cache[name];
 }
 
+/** The picture for a material 'Art_Print_<name>' (pipeline/art_gen.py), fitted to a canvas of the given width : height, cropped rather than stretched. */
+export function artTexture(name: string, aspect: number): THREE.Texture | null {
+  const m = /^Art_Print_(\w+)$/.exec(name); if (!m) return null;
+  const key = name + ':' + aspect.toFixed(2); if (files[key]) return files[key];
+  const t = loader.load(`assets/art/${m[1]}.jpg?v=${__BUILD__}`, (q) => {
+    const img = q.image as HTMLImageElement, a = img.width / img.height; if (aspect > a) { q.repeat.y = a / aspect; q.offset.y = (1 - q.repeat.y) / 2; } else { q.repeat.x = aspect / a; q.offset.x = (1 - q.repeat.x) / 2; }
+    onLoad();
+  });
+  t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; files[key] = t; return t;
+}
+
+/** Lay a picture over a canvas: across it from left to right as one faces it, and up. Returns width : height. */
+export function addPictureUVs(geometry: THREE.BufferGeometry): number {
+  const p = geometry.attributes.position, uv = new Float32Array(p.count * 2); geometry.computeBoundingBox(); const b = geometry.boundingBox!, H = b.max.y - b.min.y, dx = b.max.x - b.min.x, dz = b.max.z - b.min.z, along = dz > dx;
+  const n = geometry.attributes.normal;
+  for (let i = 0; i < p.count; i++) {
+    const u = along ? (p.getZ(i) - b.min.z) / dz : (p.getX(i) - b.min.x) / dx, leftToRight = along ? n.getX(i) < 0 : n.getZ(i) > 0;       // seen from the side it faces
+    uv[i * 2] = leftToRight ? u : 1 - u; uv[i * 2 + 1] = (p.getY(i) - b.min.y) / H;
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return Math.max(dx, dz) / H;
+}
+
 /** Box-project UVs onto a triangle soup: each triangle uses the plane its normal faces most. */
 export function addBoxUVs(geometry: THREE.BufferGeometry, mm: number): void {
   const p = geometry.attributes.position.array as Float32Array;

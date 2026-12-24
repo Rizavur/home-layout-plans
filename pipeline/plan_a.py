@@ -82,7 +82,7 @@ def living(c):
     it = c.item('Living_Coffee_Table_Styling', 'Decor')
     z = RF.book_stack(c, it, 3320, 3150, 372, 2, 260, 190, ('sand', 'white')); P.bowl(c, it, 3320, 3150, z, 66, 44, 'ceramic')
     P.vase(it, 3300, 2720, 372, 62, 180, 'ceramic'); PK.sprigs(c, it, 3300, 2720, 545, 360, 9)
-    it = c.item('Living_Dune_Relief_over_Sofa', 'Decor'); RF.relief(c, it, 5550, -1, 2050, 3350, 1130, 1960, ['lime', 'lime2', 'sand', 'clay2', 'clay'], 'oakl')
+    it = c.item('Living_Dune_Relief_over_Sofa', 'Decor'); RF.relief(c, it, 5550, -1, 2050, 3350, 1130, 1960, 'dunes_clay', 'oakl')
     K.curtain_set(c, 'Curtains_Living', 'Curtains_Living', 290, 5550, ((1395, 1430), (1445, 1490)), 2640, 20); c.MATS['blackout'] = (c.MATS['blackout'][0], 196, 182, 160, 255)
     it = c.item('Living_Floor_Lamp_Paper_Column', 'Lighting'); lx, ly = 5200, 1700
     c.CYL(it, lx, ly, 130, 0, 22, 'oakl', 32); P.sweep(it, [[(lx + r * math.cos(2 * math.pi * k / 32), ly + r * math.sin(2 * math.pi * k / 32), z) for k in range(32)] for (r, z) in ((60, 260), (112, 330), (124, 620), (124, 1080), (112, 1370), (60, 1440))], 'petal'); c.CYL(it, lx, ly, 9, 22, 262, 'gold', 12)

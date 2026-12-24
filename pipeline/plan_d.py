@@ -82,7 +82,7 @@ def living(c):
     it = c.item('Living_Sofa_Wall_Reeded_Walnut_Dado_and_Ledge', 'Furniture'); X = 5550
     B(it, X - 16, X, 1500, 3896, 0, 930, 'walnut'); RF.reeded(c, it, [(X - 16, 1506), (X - 16, 3892)], 60, 926, 'walnut2', 11, 23.0); P.soft_slab(c, it, [(X - 96, 1500), (X, 1500), (X, 3896), (X - 96, 3896)], 930, 956, 'traver', 7, 2); B(it, X - 22, X - 10, 1540, 3860, 956, 962, 'led')
     B(it, X - 8, X, 1500, 3896, 962, 2556, 'lime')
-    it = c.item('Living_Dune_Relief_over_Sofa', 'Decor'); RF.relief(c, it, X - 8, -1, 2060, 3380, 1240, 2030, ['lime', 'lime2', 'olive', 'clay2', 'clay'], 'walnut', 1.1)
+    it = c.item('Living_Dune_Relief_over_Sofa', 'Decor'); RF.relief(c, it, X - 8, -1, 2060, 3380, 1240, 2030, 'dunes_olive', 'walnut')
     it = c.item('Living_Alabaster_Wall_Lights', 'Lighting')
     for y in (1790, 3650):
         RF.on_x(c, it, X - 8, RF.stadium(y, 1420, 1790, 46), -18, 0, 'bronze'); P.soft_slab(c, it, RF.ellipse(X - 78, y, 48, 48, 32), 1440, 1770, 'petal' if 'petal' in c.MATS else 'lightw', 30, 4); B(it, X - 40, X - 22, y - 12, y + 12, 1590, 1620, 'bronze')
@@ -149,7 +149,7 @@ def build(c):
     dining(c, 1000, K.DIN_L, True); dining(c, 800, K.DIN_S, False); coffee_bar(c)
     it = c.item('Dining_Aircon_on_Walkway_Beam', 'Aircon'); P.wall_aircon(c, it, '-x', 8400, 4000, 4900, 2250)
     K.foyer(c, 'flush'); RF.entrance(c, 'walnut2', 'walnut', 'traver', 'bronze'); K.curtains_bed(c); K.bedrooms(c, br3='study')
-    RF.lighter_wardrobes(c); RF.headboard_wall(c, 'lime', 'walnut', 'walnut2', ['lime', 'lime2', 'olive', 'clay2', 'clay'], 'bronze'); RF.vanity(c, 'walnut', 'bronze')
+    RF.lighter_wardrobes(c); RF.headboard_wall(c, 'lime', 'walnut', 'walnut2', 'stems', 'bronze'); RF.vanity(c, 'walnut', 'bronze')
     # ---- Bedroom 3 as the study: 2 x 1000 standing desks facing the window ----
     it = c.item('Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Furniture')
     for cx in (6450, 7550): P.sdesk(c, it, '-y', 1000, cx, 1000, 585); c.station(it, '-y', cx, 1000, 585)

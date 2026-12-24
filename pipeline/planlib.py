@@ -234,72 +234,30 @@ def setup(L, LQ):
 def aircon2(c, it, axis, wall, s, a0, a1, z0=2300):
     import appliances as A; A.aircon(c, it, axis, wall, s, a0, a1, z0)
 
-ART_FAMILIES = ('arch', 'forms', 'horizon', 'stones', 'curve')
+# pictures painted by art_gen.py, with their average colour (for viewers that don't load the picture itself)
+ART = {'blocks': (195, 178, 157), 'dunes_clay': (192, 160, 136), 'dunes_olive': (180, 162, 137), 'flow_a': (207, 186, 164), 'flow_b': (212, 196, 177), 'hills': (174, 168, 153), 'sails': (189, 188, 174), 'stems': (229, 217, 200), 'wash': (203, 195, 182)}
+ART_BY_SIZE = {'artm': 'hills', 'artw': 'sails'}
 
 
-def painting(c, it, axis, plane, side, a0, a1, z0, z1, mat='artm'):
-    """Framed modern abstract on a wall: thin natural-oak frame, ivory canvas, a composition of layered shapes in sand,
-    terracotta, sage and charcoal. axis='x' -> wall plane x=plane, canvas spans y a0..a1; side = direction into the room.
-    Canvases on one wall share a family (a pair reads as a diptych); the one further along is mirrored."""
-    B = c.B; M = c.MATS
-    M.setdefault('art_sand', ('Art_Paint_Warm_Sand', 206, 184, 150, 255))
-    M.setdefault('art_terra', ('Art_Paint_Terracotta', 176, 112, 84, 255))
-    M.setdefault('art_sage', ('Art_Paint_Sage', 146, 156, 132, 255))
-    M.setdefault('art_char', ('Art_Paint_Charcoal', 72, 68, 64, 255))
-    M.setdefault('frameoak', ('Frame_Oak_Natural', 194, 158, 116, 255))
-    t, f = 32, 18
-    canvas = 'artbg' if mat in ('artm', 'artw') else mat
-    p0, p1 = sorted([plane, plane + side * t]); q0, q1 = sorted([plane, plane + side * (t - 6)])
-    if axis == 'x':
-        bx = lambda u0, u1, zz0, zz1, m, pa=p0, pb=p1: B(it, pa, pb, u0, u1, zz0, zz1, m)
-    else:
-        bx = lambda u0, u1, zz0, zz1, m, pa=p0, pb=p1: B(it, u0, u1, pa, pb, zz0, zz1, m)
-    bx(a0, a1, z0, z0 + f, 'frameoak'); bx(a0, a1, z1 - f, z1, 'frameoak')
-    bx(a0, a0 + f, z0 + f, z1 - f, 'frameoak'); bx(a1 - f, a1, z0 + f, z1 - f, 'frameoak')
-    bx(a0 + f, a1 - f, z0 + f, z1 - f, canvas, q0, q1)
-    # composition, in canvas mm: u along the wall from the canvas edge, z up
-    U0, U1, Z0, Z1 = a0 + f + 6, a1 - f - 6, z0 + f + 6, z1 - f - 6
-    W, H = U1 - U0, Z1 - Z0
-    fam = ART_FAMILIES[(int(round(plane / 50.0)) * 7 + (3 if axis == 'x' else 0) + (1 if side > 0 else 0)) % len(ART_FAMILIES)]
-    mid = (a0 + a1) / 2.0
-    flip = (mid % 2400) > 1200                                     # alternate panels mirror, so a pair reads as one piece
-    face = plane + side * (t - 6)
-    def shape(pts, m, layer):
-        q = [((U1 - (x - U0)) if flip else x, z) for (x, z) in pts]
-        if axis == 'x':
-            c.PR3(it, q, (face, 0, 0), (0, 1, 0), (0, 0, 1), (side, 0, 0), layer * 1.5, layer * 1.5 + 1.5, m)
-        else:
-            c.PR3(it, q, (0, face, 0), (1, 0, 0), (0, 0, 1), (0, side, 0), layer * 1.5, layer * 1.5 + 1.5, m)
-    def circle(cu, cz, r, m, layer, n=40, a_0=0.0, a_1=2 * math.pi):
-        pts = [(cu + r * math.cos(a_0 + (a_1 - a_0) * k / n), cz + r * math.sin(a_0 + (a_1 - a_0) * k / n)) for k in range(n + (0 if a_1 - a_0 >= 2 * math.pi - 1e-6 else 1))]
-        shape(pts, m, layer)
-    def ellipse(cu, cz, rx, rz, m, layer, n=40):
-        shape([(cu + rx * math.cos(2 * math.pi * k / n), cz + rz * math.sin(2 * math.pi * k / n)) for k in range(n)], m, layer)
-    S = min(W, H)
-    if fam == 'arch':
-        aw = W * 0.42; ac = U0 + W * 0.40; ab = Z0 + H * 0.10; at = Z0 + H * 0.62
-        shape([(ac - aw / 2, ab), (ac + aw / 2, ab), (ac + aw / 2, at)] + [(ac + aw / 2 * math.cos(math.pi * k / 24), at + aw / 2 * math.sin(math.pi * k / 24)) for k in range(1, 24)] + [(ac - aw / 2, at)], 'art_sand', 1)
-        circle(U0 + W * 0.74, Z0 + H * 0.76, S * 0.09, 'art_terra', 2)
-        shape([(U0 + W * 0.12, Z0 + H * 0.10), (U0 + W * 0.88, Z0 + H * 0.10), (U0 + W * 0.88, Z0 + H * 0.10 + 5), (U0 + W * 0.12, Z0 + H * 0.10 + 5)], 'art_char', 2)
-    elif fam == 'forms':
-        b1 = blob(U0 + W * 0.38, Z0 + H * 0.40, W * 0.26, H * 0.28, 0.4, 0.14, 48); shape(b1, 'art_sage', 1)
-        b2 = blob(U0 + W * 0.62, Z0 + H * 0.62, W * 0.22, H * 0.24, 1.7, 0.12, 48); shape(b2, 'art_sand', 2)
-        ellipse(U0 + W * 0.30, Z0 + H * 0.78, S * 0.06, S * 0.05, 'art_terra', 3)
-    elif fam == 'horizon':
-        shape([(U0, Z0), (U1, Z0), (U1, Z0 + H * 0.38), (U0, Z0 + H * 0.38)], 'art_sand', 1)
-        shape([(U0, Z0 + H * 0.38), (U1, Z0 + H * 0.38), (U1, Z0 + H * 0.38 + 8), (U0, Z0 + H * 0.38 + 8)], 'art_terra', 2)
-        circle(U0 + W * 0.64, Z0 + H * 0.38 + 8, S * 0.20, 'art_sage', 1, 30, 0.0, math.pi)
-    elif fam == 'stones':
-        cu = U0 + W * 0.5
-        ellipse(cu, Z0 + H * 0.24, S * 0.30, S * 0.11, 'art_char', 1)
-        ellipse(cu + S * 0.03, Z0 + H * 0.24 + S * 0.19, S * 0.22, S * 0.09, 'art_sand', 1)
-        ellipse(cu - S * 0.02, Z0 + H * 0.24 + S * 0.34, S * 0.13, S * 0.07, 'art_terra', 1)
-    else:   # 'curve': one broad brushed sweep and a dot
-        cu, cz, r0, r1 = U0 + W * 0.30, Z0 + H * 0.18, S * 0.42, S * 0.50
-        outer = [(cu + r1 * math.cos(math.radians(a)), cz + r1 * math.sin(math.radians(a))) for a in range(-5, 96, 5)]
-        inner = [(cu + r0 * math.cos(math.radians(a)), cz + r0 * math.sin(math.radians(a))) for a in range(95, -6, -5)]
-        shape(outer + inner, 'art_char', 1)
-        circle(U0 + W * 0.72, Z0 + H * 0.70, S * 0.07, 'art_terra', 2)
+def painting(c, it, axis, plane, side, a0, a1, z0, z1, mat='artm', art=None, frame='frameoak'):
+    """A framed picture on a wall. axis='x' -> wall plane x=plane, the frame spans y a0..a1; side = direction into the room.
+    Paintings on canvas float in a slim timber frame with a shadow gap; works on paper sit behind a cream mount.
+    art: a name from ART; without one it goes by the place: a pair gets the diptych, a wide one the hills or the ink wash."""
+    M = c.MATS; M.setdefault('frameoak', ('Frame_Oak_Natural', 194, 158, 116, 255)); M.setdefault('artgap', ('Art_Shadow_Gap', 52, 48, 44, 255)); M.setdefault('artmount', ('Art_Mount_Cream', 244, 240, 231, 255))
+    W = a1 - a0
+    if art is None:
+        first = ((a0 + a1) / 2.0 % 2400) > 1200                                     # the lower-numbered canvas of a pair
+        art = ('flow_a' if first == (side < 0) else 'flow_b') if mat == 'artm' and W < 1000 else 'hills' if mat == 'artm' else 'wash' if W > 1000 else 'blocks' if W < 800 else 'sails'
+    M['art_' + art] = ('Art_Print_' + art,) + ART[art] + (255,)
+    paper = art in ('wash', 'sails', 'blocks', 'stems'); t, f = (30, 16) if paper else (44, 14); g = 0 if paper else 7
+    def bx(u0, u1, zz0, zz1, m, d0, d1):
+        q0, q1 = sorted((plane + side * d0, plane + side * d1))
+        if axis == 'x': c.B(it, q0, q1, u0, u1, zz0, zz1, m)
+        else: c.B(it, u0, u1, q0, q1, zz0, zz1, m)
+    for (u0, u1, v0, v1) in ((a0, a1, z0, z0 + f), (a0, a1, z1 - f, z1), (a0, a0 + f, z0 + f, z1 - f), (a1 - f, a1, z0 + f, z1 - f)): bx(u0, u1, v0, v1, frame, 0, t)
+    bx(a0 + f, a1 - f, z0 + f, z1 - f, 'artmount' if paper else 'artgap', 0, t - 12 if paper else 8)
+    e = f + (min(62.0, 0.085 * min(W, z1 - z0) + 14) if paper else g); d = t - 11.4 if paper else t - 5
+    bx(a0 + e, a1 - e, z0 + e, z1 - e, 'art_' + art, 8, d)
 
 
 def pillow(c, it, cx, cy, w, d, z0, h, m, along='y'):

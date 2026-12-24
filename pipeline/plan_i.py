@@ -134,8 +134,7 @@ def build(c):
     B(it, 8150, 8380, 5030, 6670, 1300, 1325, K.WM)                                   # floating shelf
     B(it, 8160, 8370, 5040, 6660, 1294, 1300, 'led'); B(it, 8070, 8380, 5040, 6660, 1514, 1520, 'led')
     c.cabinet(it, '-x', 5010, 6690, 8050, 350, 1520, 2650, 3, K.WM, 0, None, None)
-    B(it, 8100, 8340, 5250, 5580, 880, 1250, 'steel'); B(it, 8060, 8120, 5300, 5530, 1000, 1060, 'metal'); CYL(it, 8160, 5420, 40, 880, 900, 'steel', 16)   # espresso machine
-    B(it, 8130, 8360, 5700, 5930, 880, 1220, 'white')                                 # hot-water dispenser
+    A.espresso(c, it, 8040, 5415, 880, hopper=False); A.water_dispenser(c, it, 8000, 5820, 880)   # both clear the shelf above
     P.vase(it, 8260, 6300, 1325, 50, 150); B(it, 8200, 8320, 5900, 6100, 1325, 1420, 'artbg')   # objects on the shelf
     K.foyer(c, 'flush'); K.curtains_bed(c); K.bedrooms(c, br3='study')
     # ---- Bedroom 3 as the study: 2 x 1000 standing desks facing the window ----

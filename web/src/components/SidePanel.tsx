@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import Icon from './Icon';
 import ViewList from './ViewList';
-import { THEMES, CEILINGS, HEATERS, KITCHEN_DOORS, CORRIDORS } from '../config/data';
+import { THEMES, CEILINGS, HEATERS, KITCHEN_DOORS, CORRIDORS, SHOWERS } from '../config/data';
 import type { PlanData, ViewOptions } from '../types';
 import { openingsOf } from '../types';
 import { withOption } from '../lib/viewOptions';
@@ -30,6 +30,9 @@ interface SidePanelProps {
   /** ceiling of the bedroom corridor */
   corridor: string;
   onCorridor: (key: string) => void;
+  /** screen of the master shower */
+  shower: string;
+  onShower: (key: string) => void;
   onHeater: (k: string) => void;
   onCeiling: (key: string) => void;
   opts: ViewOptions;
@@ -42,7 +45,7 @@ interface SidePanelProps {
 }
 
 /** Right-hand panel: theme, false-ceiling design, layout option, what to show, scenes by room, notes. */
-export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, onCeiling, heater, onHeater, kitchenDoor, onKitchenDoor, corridor, onCorridor, opts, onOption, hq, onHq, viewIndex, onView, onClose }: SidePanelProps) {
+export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, onCeiling, heater, onHeater, kitchenDoor, onKitchenDoor, corridor, onCorridor, shower, onShower, opts, onOption, hq, onHq, viewIndex, onView, onClose }: SidePanelProps) {
   const openings = openingsOf(plan?.doors, plan?.modes[opts.mode]?.hide);
   const ceilings = Object.entries(CEILINGS).filter(([k]) => k === 'wave' || plan?.ceils?.includes(k));
   const [tab, setTab] = useState<Tab>(() => { try { return (sessionStorage.getItem('lvp.tab') as Tab) || 'views'; } catch { return 'views'; } });
@@ -143,6 +146,19 @@ export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, 
                   {Object.entries(HEATERS).map(([k, h]) => (
                     <button key={k} role="radio" aria-checked={k === heater} className={k === heater ? 'on' : ''} onClick={() => onHeater(k)}>
                       <span>{h.name}<small>{h.note}</small></span>{k === heater && <Icon name="check" size={18} />}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {plan?.chunks.some((c) => c.layer === 'Shower_Screen_Reeded') && (
+              <>
+                <div className="sec">Master shower screen</div>
+                <div className="rows two" role="radiogroup" aria-label="Master shower screen">
+                  {Object.entries(SHOWERS).map(([k, h]) => (
+                    <button key={k} role="radio" aria-checked={k === shower} className={k === shower ? 'on' : ''} onClick={() => onShower(k)}>
+                      <span>{h.name}<small>{h.note}</small></span>{k === shower && <Icon name="check" size={18} />}
                     </button>
                   ))}
                 </div>

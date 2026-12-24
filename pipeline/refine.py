@@ -74,16 +74,9 @@ def book_stack(c, it, x, y, z, n=3, w=230, d=160, mats=('artbg', 'white', 'sand'
     return z
 
 
-def relief(c, it, x, side, y0, y1, z0, z1, mats, frame='oakl', seed=0.0):
-    """Framed plaster relief: five overlapping dune lines, each layer 7 mm in front of the last."""
-    T = lambda a, b: (side * a, side * b); W, H = y1 - y0, z1 - z0
-    on_x(c, it, x, [(y0, z0), (y1, z0), (y1, z1), (y0, z1)], *T(0, 14), mats[0]); n = 26
-    for k in range(1, len(mats)):
-        base = z0 + H * (0.86 - 0.165 * k); f = lambda u: base + H * (0.085 * math.sin(2.1 * u * math.pi + 1.7 * k + seed) + 0.045 * math.sin(4.3 * u * math.pi + 0.8 * k))
-        curve = [(y1 - W * j / n, max(z0 + 6, min(z1 - 6, f(1 - j / float(n))))) for j in range(n + 1)]
-        on_x(c, it, x, [(y0, z0), (y1, z0)] + curve, *T(14 + 7 * (k - 1), 14 + 7 * k), mats[k])
-    for (a, b, p, q) in ((y0 - 22, y1 + 22, z0 - 22, z0), (y0 - 22, y1 + 22, z1, z1 + 22), (y0 - 22, y0, z0, z1), (y1, y1 + 22, z0, z1)):
-        xa, xb = sorted((x, x + side * 62)); c.B(it, xa, xb, a, b, p, q, frame)
+def relief(c, it, x, side, y0, y1, z0, z1, art, frame='oakl'):
+    """A picture in this plan's own timber."""
+    P.painting(c, it, 'x', x, side, y0 - 22, y1 + 22, z0 - 22, z1 + 22, art=art, frame=frame)
 
 
 def barrel_chair(c, it, cx, cy, back, seat='chairb', leg='walnut'):
@@ -199,7 +192,7 @@ def headboard_wall(c, wall, panel='oakl', reed='oakl', art=None, metal='gold'):
     it = c.item('Master_Headboard_Wall_Reeded_with_Ledge', 'Furniture')
     B(it, X - 10, X, YA, YB, 1150, 2560, wall); B(it, X - 18, X, YA, YB, 0, 1120, panel); reeded(c, it, [(X - 18, YA + 4), (X - 18, YB - 4)], 60, 1112, reed, 10, 22.0); B(it, X - 30, X, YA, YB, 0, 60, panel)
     P.soft_slab(c, it, [(X - 92, YA), (X, YA), (X, YB), (X - 92, YB)], 1120, 1148, panel, 8, 2); B(it, X - 24, X - 12, YA + 30, YB - 30, 1148, 1154, 'led')
-    it = c.item('Master_Relief_above_Bed', 'Decor'); relief(c, it, X - 10, -1, 2330, 3200, 1430, 2030, art or ['artbg', 'sand', 'clay2', 'clay', 'oaktab'], panel, 0.6)
+    it = c.item('Master_Relief_above_Bed', 'Decor'); relief(c, it, X - 10, -1, 2330, 3200, 1430, 2030, art or 'stems', panel)
     it = c.item('Master_Ledge_Styling', 'Decor'); P.vase(it, X - 56, 3560, 1148, 32, 150); book_stack(c, it, X - 52, 2060, 1148, 2, 190, 70)
     it = c.item('Master_Bedside_Wall_Sconces', 'Lighting')
     for cy in (1635, 3895): P.bedside_sconce(c, it, X - 10, cy, -1, 1420)

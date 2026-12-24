@@ -9,7 +9,8 @@ def mats(c):
     M.setdefault('acslot', ('Aircon_Outlet_Dark', 34, 36, 38, 255)); M.setdefault('fridgef', ('Fridge_Steel_Graphite', 150, 152, 154, 255))
     M.setdefault('fridgeb', ('Fridge_Body_Dark_Grey', 92, 94, 97, 255)); M.setdefault('printw', ('Printed_Marking_Light_Grey', 176, 178, 180, 255))
     M.setdefault('tvbezel', ('TV_Bezel_Dark_Metal', 58, 59, 62, 255)); M.setdefault('sinkst', ('Sink_Brushed_Steel', 178, 180, 182, 255))
-    M.setdefault('sinkdk', ('Sink_Waste_Dark_Steel', 92, 94, 96, 255))
+    M.setdefault('sinkdk', ('Sink_Waste_Dark_Steel', 92, 94, 96, 255)); M.setdefault('machine', ('Espresso_Machine_Brushed_Steel', 142, 141, 138, 255))
+    M.setdefault('apblack', ('Appliance_Black_Matt', 46, 46, 48, 255))
 
 
 def frame(axis, wall, s):
@@ -242,3 +243,100 @@ def nightstand(c, it, x0, x1, y0, y1, body='greige', top=None):
     P.soft_slab(c, it, c.RRECT(x0 - 4, x1 + 4, y0 - 4, y1 + 4, 8, 3), 512, 532, top or body, 5, 2)
     for z in (369, 505):
         c.B(it, x0 - .6, x1 + .6, y0 - .6, y1 + .6, z, z + (3 if z < 500 else 7), 'acslot')
+
+
+def _plate(it, x, y, z, R, tilt, m='ceramic'):
+    """A dinner plate standing on its rim in a rack: turned about the x axis through its centre, leaning back by tilt (radians)."""
+    prof = [(0.0, 0.0), (0.60 * R, 0.0), (0.70 * R, 2.5), (0.97 * R, 14.0), (R, 15.5), (0.985 * R, 17.5), (0.70 * R, 6.5), (0.58 * R, 4.0), (0.0, 4.0)]
+    ca, sa = math.cos(tilt), math.sin(tilt)
+    P.sweep(it, [[(x + h * ca - r * math.sin(q) * sa, y + r * math.cos(q), z + h * sa + r * math.sin(q) * ca) for q in [2 * math.pi * k / 40 for k in range(40)]] for (r, h) in prof], m)
+
+
+def dish_rack(c, it, x0, x1, y0, y1, z0, z1):
+    """Two-tier dish rack of stainless wire, hung between the sides of an open cabinet bay over the sink: plates on edge between
+    their wires, bowls and a chopping board below; glasses and mugs upside down on the shelf above; a lip along both fronts.
+    Open underneath: the water falls into the sink."""
+    mats(c); M = c.MATS; M['rackw'] = ('Steel_Dish_Rack_Wire', 196, 198, 200, 255); M['tumbler'] = ('Glass_Tumbler', 214, 226, 226, 70); M['mugs'] = ('Ceramic_Mug_Sage', 158, 166, 148, 255); M['mugc'] = ('Ceramic_Mug_Clay', 186, 134, 108, 255); M['bowl'] = ('Ceramic_Bowl_Cream', 236, 229, 216, 255)
+    W = lambda pts, r=2.2, n=6: P.tube(it, pts, r, 'rackw', n)
+    ya, yb = y0 + 22, y1 - 12; mid = z0 + 286                                               # the plate tier's front and back, and the height of the glass shelf
+    def tier(z, front, step):
+        for y in (ya, yb): W([(x0, y, z), (x1, y, z)], 4.2, 10)
+        W([(x0 + 3, ya, z + front), (x1 - 3, ya, z + front)], 4.2, 10)                      # lip
+        n = int((x1 - x0 - 20) / step)
+        for k in range(n + 1): x = x0 + 10 + k * (x1 - x0 - 20) / n; W([(x, ya, z + front), (x, ya - 1, z + 4), (x, ya + 6, z), (x, yb, z)])
+        for x in (x0, x1 - 3): c.B(it, x, x + 3, ya - 8, yb + 4, z - 14, z + front + 6, 'rackw')     # side plates, screwed to the cabinet
+    tier(z0 + 16, 42, 26.0); tier(mid, 34, 22.0)
+    # wires that hold the plates: a row of hoops at the back and one in front
+    px0, px1 = x0 + 62, x0 + 330; n = 9
+    for k in range(n + 1):
+        x = px0 + k * (px1 - px0) / n
+        for y in (ya + 92, yb - 62): W([(x, y - 26, z0 + 16), (x, y - 26, z0 + 66), (x, y - 14, z0 + 78), (x, y + 14, z0 + 78), (x, y + 26, z0 + 66), (x, y + 26, z0 + 16)])
+    for k in range(n): R = 118.0 if k < 5 else 90.0; _plate(it, px0 + (k + 0.32) * (px1 - px0) / n, (ya + yb) / 2.0 + 4, z0 + 20 + R, R, 0.10)
+    # a chopping board on edge at the left, bowls upside down at the right, cutlery in a steel cup
+    P.soft_slab(c, it, c.RRECT(x0 + 22, x0 + 40, ya + 14, yb - 14, 4, 2), z0 + 20, z0 + 236, 'oaktab' if 'oaktab' in M else 'oak', 3, 2)
+    for (bx, by, r, m, cnt) in ((x0 + 404, ya + 92, 66, 'bowl', 3), (x0 + 404, yb - 74, 58, 'mugs', 2), (x0 + 508, yb - 78, 60, 'ceramic', 2)):
+        for j in range(cnt): P.lathe(it, bx, by, z0 + 20 + 15 * j, [(r, 0), (r + 1, 2), (r * 0.93, 24), (r * 0.72, 46), (r * 0.42, 56), (r * 0.40, 62), (r * 0.34, 62), (r * 0.33, 57), (0, 57)], m, 36, False, True)
+    cx, cy = x0 + 512, ya + 62; P.lathe(it, cx, cy, z0 + 18, [(0, 0), (38, 0), (40, 3), (40, 118), (37.5, 118), (37.5, 5), (0, 5)], 'rackw', 30, False, False)
+    for (dx, dy, h, t) in ((-14, -8, 196, 0), (8, 12, 204, 1), (16, -12, 188, 0), (-6, 16, 200, 2)):
+        a, b = (cx + dx * 0.5, cy + dy * 0.5, z0 + 26), (cx + dx * 1.5, cy + dy * 1.5, z0 + h); P.tube(it, [a, b], 3.0, 'steel', 8)
+        if t == 0: P.sweep(it, [[(b[0] + 13 * s * math.cos(q), b[1] + 3.2 * math.sin(q), b[2] + e) for q in [2 * math.pi * k / 16 for k in range(16)]] for (e, s) in ((-4, 0.25), (6, 0.8), (20, 1.0), (34, 0.75), (42, 0.2))], 'steel')
+        else: c.B(it, b[0] - 7, b[0] + 7, b[1] - 1.2, b[1] + 1.2, b[2] - 4, b[2] + (40 if t == 1 else 34), 'steel')
+    # the shelf above: tumblers and mugs upside down
+    z = mid + 5
+    for k in range(4):
+        for (j, y) in enumerate((ya + 62, yb - 74)): x = x0 + 58 + 78 * k + 14 * j; P.lathe(it, x, y, z, [(35, 0), (35.6, 1.5), (30.5, 98), (28, 100), (0, 100)], 'tumbler', 30, False, True)
+    for (k, m) in ((0, 'mugs'), (1, 'mugc'), (2, 'bowl')):
+        x, y = x0 + 382 + 76 * (k % 3), ya + 70 + 26 * (k % 2); P.lathe(it, x, y, z, [(37, 0), (38.5, 2), (39, 60), (37, 84), (33, 88), (0, 88)], m, 32, False, True)
+        P.tube(it, [(x + 36, y + 6, z + 20), (x + 56, y + 14, z + 26), (x + 60, y + 15, z + 46), (x + 52, y + 12, z + 64), (x + 36, y + 6, z + 68)], 4.6, m, 10)
+    for (k, m) in ((0, 'ceramic'), (1, 'ceramic')): x = x0 + 420 + 84 * k; P.lathe(it, x, yb - 56, z, [(37, 0), (38.5, 2), (39, 60), (37, 84), (33, 88), (0, 88)], m, 32, False, True)
+
+
+def turned(c, it, cx, cy, build):
+    """Draw something made to face +y so that it faces -x instead: build(tmp) draws it about (0, 0); its +x runs to +y in the room."""
+    tmp = {'name': 'tmp', 'layer': '', 'boxes': {}, 'prisms': []}; build(tmp); T2 = lambda x, y: (cx - y, cy + x); T3 = lambda q: T2(q[0], q[1]) + (q[2],)
+    for m, bs in tmp['boxes'].items():
+        for b in bs: (xa, ya), (xb, yb) = T2(b[0], b[2]), T2(b[1], b[3]); it['boxes'].setdefault(m, []).append(tuple([min(xa, xb), max(xa, xb), min(ya, yb), max(ya, yb)] + list(b[4:])))
+    for (ax, pts, a0, a1, m) in tmp['prisms']:
+        if ax == 2: q = [T2(u, v) for (u, v) in pts]
+        elif ax == 3: q = tuple([T3(v) for v in r] for r in pts)
+        elif ax == 4: q = ([[T3(v) for v in r] for r in pts[0]], pts[1], pts[2])
+        else: raise ValueError(ax)
+        it['prisms'].append((ax, q, a0, a1, m))
+
+
+def rice_cooker(it, x, y, z):
+    P.lathe(it, x, y, z, [(88, 0), (112, 6), (126, 40), (130, 110), (128, 168), (120, 178), (118, 182), (112, 206), (70, 224), (0, 228)], 'appl', 48)
+    P.lathe(it, x, y, z + 172, [(130.5, 0), (131, 4), (130.5, 8)], 'steel', 48, False, False); P.tube(it, [(x, y - 30, z + 226), (x, y - 26, z + 240), (x, y + 26, z + 240), (x, y + 30, z + 226)], 7, 'apblack', 10)
+
+
+def air_fryer(c, it, x, y, z):
+    """Faces -x."""
+    P.soft_slab(c, it, c.RRECT(x - 140, x + 140, y - 130, y + 130, 60, 8), z + 6, z + 320, 'apblack', 36, 5)
+    P.soft_slab(c, it, c.RRECT(x - 146, x - 120, y - 104, y + 104, 10, 4), z + 26, z + 170, 'appl', 8, 3); P.tube(it, [(x - 150, y, z + 60), (x - 186, y, z + 64), (x - 188, y, z + 128), (x - 150, y, z + 132)], 9, 'apblack', 12)
+    P.lathe(it, x - 40, y, z + 319, [(46, 0), (46, 2), (0, 2)], 'screen', 36)
+
+
+def kettle(it, x, y, z):
+    P.lathe(it, x, y, z, [(74, 0), (78, 4), (78, 16), (74, 20), (72, 24), (70, 90), (58, 178), (50, 188), (46, 196), (20, 204), (10, 214), (0, 215)], 'steel', 40)
+    P.tube(it, [(x, y + 62, z + 150), (x, y + 112, z + 158), (x, y + 116, z + 90), (x, y + 74, z + 58)], 9, 'apblack', 12); P.tube(it, [(x, y - 54, z + 128), (x, y - 78, z + 160), (x, y - 92, z + 176)], 13, 'steel', 12, 7)
+
+
+def espresso(c, it, ex, ey, z, hopper=True):
+    """Home espresso machine facing -x: front edge at ex, centred on ey, standing on z. Drip tray, control panel with two dials, group
+    head with its handle, steam wand; the bean hopper on top needs 520 mm of height, without it 410 mm."""
+    B, CYL = c.B, c.CYL
+    B(it, ex, ex + 330, ey - 165, ey + 165, z + 8, z + 50, 'machine'); B(it, ex + 8, ex + 130, ey - 145, ey + 145, z + 50, z + 56, 'metal')     # base and drip tray
+    B(it, ex + 150, ex + 330, ey - 165, ey + 165, z + 50, z + 300, 'machine'); B(it, ex + 30, ex + 330, ey - 165, ey + 165, z + 300, z + 410, 'machine')   # column and head
+    B(it, ex + 26, ex + 30, ey - 150, ey + 150, z + 320, z + 395, 'metal')             # control fascia
+    for d in (-110, 110): P.tube(it, [(ex + 28, ey + d, z + 358), (ex + 12, ey + d, z + 358)], 18, 'machine', 14)
+    CYL(it, ex + 90, ey - 30, 32, z + 240, z + 300, 'machine', 20); CYL(it, ex + 90, ey - 30, 36, z + 220, z + 242, 'metal', 20)                 # group head and basket
+    P.tube(it, [(ex + 60, ey - 30, z + 230), (ex - 55, ey - 30, z + 220)], 11, 'metal', 12)                                                    # portafilter handle
+    P.tube(it, [(ex + 80, ey + 115, z + 300), (ex + 60, ey + 122, z + 200), (ex + 45, ey + 126, z + 95)], 5, 'machine', 8)                      # steam wand
+    if hopper: CYL(it, ex + 200, ey - 70, 62, z + 410, z + 510, 'glassblk', 24); CYL(it, ex + 200, ey - 70, 66, z + 510, z + 522, 'metal', 24)
+
+
+def water_dispenser(c, it, ex, ey, z):
+    """Counter-top hot and cold water dispenser facing -x: drip tray from ex, body behind it, a short spout."""
+    P.soft_slab(c, it, c.RRECT(ex + 60, ex + 370, ey - 115, ey + 115, 45, 6), z, z + 390, 'white', 12, 3)
+    c.B(it, ex, ex + 70, ey - 95, ey + 95, z, z + 16, 'white')
+    P.tube(it, [(ex + 65, ey, z + 305), (ex + 25, ey, z + 305), (ex + 25, ey, z + 260)], 13, 'machine', 12)

@@ -178,11 +178,29 @@ def vanity(c, it, face, wall, a0, a1, depth, ma0, ma1, mz0, mz1, doors, wood='wa
     if am + bw + 110 < a1 - 20 or True: P.lathe(it, q[0], q[1], 850, [(28, 0), (31, 3), (31, 106), (27, 120), (14, 132), (13, 138)], 'bottle', 28); P.lathe(it, q[0], q[1], 850, [(31.6, 30), (31.6, 86)], 'bottlew', 28, False, False); P.lathe(it, q[0], q[1], 986, [(15, 0), (15, 14), (5, 15), (5, 34), (10, 35), (10, 41), (0, 42)], 'pump', 18)
 
 
-def glass_panel(c, it, x, y0, y1, z0, z1):
-    """Fixed 8 mm glass at the master shower, in a slim channel at the wall and floor, with a bar back to the wall."""
-    c.B(it, x - 4, x + 4, y0, y1 - 8, z0 + 10, z1, 'showerglass'); c.B(it, x - 4.4, x + 4.4, y0 - 1.5, y0, z0 + 10, z1, 'glassedge'); c.B(it, x - 4.4, x + 4.4, y0, y1 - 8, z1, z1 + 1.5, 'glassedge')
+def glass_panel(c, it, x, y0, y1, z0, z1, kind='clear'):
+    """Fixed glass at the master shower, in a slim channel at the wall and floor, with a bar back to the wall. kind 'reeded': fine vertical
+    flutes on the shower side, 15 mm apart, which break up drips and spots."""
+    if kind == 'clear': c.B(it, x - 4, x + 4, y0, y1 - 8, z0 + 10, z1, 'showerglass')
+    else:                                                                                 # one sheet, flat towards the room, a row of half rounds towards the shower
+        n = int((y1 - 8 - y0) / 15.0); p = (y1 - 8 - y0) / float(n); ring = [(x - 4, y1 - 8), (x - 4, y0)]
+        for k in range(n): ring += [(x + 0.5 + 4.5 * math.sin(math.pi * j / 6.0), y0 + (k + 0.5 - 0.5 * math.cos(math.pi * j / 6.0)) * p) for j in range(0 if k == 0 else 1, 7)]
+        P.sweep(it, [[(u, v, z) for (u, v) in ring] for z in (z0 + 10, z1)], 'showerreed', False, False)
+    c.B(it, x - 4.4, x + 4.4, y0 - 1.5, y0, z0 + 10, z1, 'glassedge'); c.B(it, x - 4.4, x + 4.4, y0, y1 - 8, z1, z1 + 1.5, 'glassedge')
     c.B(it, x - 11, x + 11, y1 - 16, y1, z0, z1 + 2, 'nickel'); c.B(it, x - 11, x + 11, y0, y1 - 16, z0, z0 + 14, 'nickel')
     P.tube(it, [(x, y0 + 60, z1 - 14), (EN['x1'], y0 + 60, z1 - 14)], 9, 'nickel', 14); P.tube(it, [(EN['x1'] - 5, y0 + 60, z1 - 14), (EN['x1'], y0 + 60, z1 - 14)], 20, 'nickel', 18); c.B(it, x - 13, x + 13, y0 + 42, y0 + 78, z1 - 30, z1 + 3, 'nickel')
+
+
+def shower_screens(c):
+    """Three ways to screen the master shower, each on its own layer (the app shows one): reeded glass, a low tiled wall with a short pane
+    of reeded glass on it, and plain clear glass."""
+    M = c.MATS; X, Y0, Y1 = 12392, 5960, EN['y1']
+    M['showerreed'] = ('Glass_Fluted_Shower', 222, 232, 230, 110); M['screenwall'] = ('Wall_Toilet_Tile_300x600', 205, 206, 207, 255)
+    glass_panel(c, c.item('Ensuite_Shower_Glass_Reeded', 'Shower_Screen_Reeded'), X, Y0, Y1, 0, 2050, 'reeded')
+    glass_panel(c, c.item('Ensuite_Shower_Glass_Clear', 'Shower_Screen_Clear'), X, Y0, Y1, 0, 2050)
+    it = c.item('Ensuite_Shower_Low_Wall_and_Glass', 'Shower_Screen_Low_Wall'); H = 1000
+    c.B(it, X - 52, X + 48, Y0, Y1, -40, H, 'screenwall'); P.soft_slab(c, it, [(X - 58, Y0 - 6), (X + 54, Y0 - 6), (X + 54, Y1), (X - 58, Y1)], H, H + 20, 'btop', 4, 2)
+    glass_panel(c, it, X, Y0, Y1, H + 20, 2050, 'reeded')
 
 
 def fittings(c, bare=False):
@@ -195,12 +213,13 @@ def fittings(c, bare=False):
     it = c.item('Ensuite_Vanity_5_Mirror_Cabinets_with_Display_Ledge', 'Sanitary'); vanity(c, it, '+x', EN['x0'], 5104, 6060, 440, 5104, 6846, 1150, 2230, 5)
     it = c.item('Common_Bath_Shower_Set', 'Sanitary'); shower(it, '-x', CB['x1'], 6500)
     it = c.item('Ensuite_Shower_Set', 'Sanitary'); shower(it, '-y', EN['y1'], 12800)
-    it = c.item('Ensuite_Shower_Glass_Panel', 'Sanitary'); glass_panel(c, it, 12392, 5960, EN['y1'], 0, 2050)
+    shower_screens(c)
     it = c.item('Bath_Fittings', 'Sanitary')
     hand_bidet(it, '-x', CB['x1'], 5820); hand_bidet(it, '+x', EN['x0'], 6700)
     roll_holder(it, '+y', CB['y0'], 10260); roll_holder(it, '-y', EN['y1'], 11560)
     floor_trap(c, it, 10420, 6240); floor_trap(c, it, 12900, 6250, -39); floor_trap(c, it, 9340, 5700)
     it = c.item('Bath_Towels', 'Decor')
-    towel_rail(it, '+x', CB['x0'], 6080, 520); towel_rail(it, '-x', EN['x1'], 5500, 560)
+    towel_rail(it, '+x', CB['x0'], 6080, 520, 1650)                                                                  # behind the solid partition, out of reach of the shower
+    towel_rail(it, '+y', EN['y0'], 12790, 560, 1650)                                                                 # on the end wall facing the shower, 1.4 m from the shower head
     bottles(it, 9945, 6400, 1262, 3)                                                                                 # in the niche by the shower
     it = c.item('Ensuite_Shower_Shelf', 'Sanitary'); P.soft_slab(c, it, [(13030, 6846), (13030, 6420), (13160, 6420), (13160, 6846)], 1090, 1112, 'btop', 6, 2); bottles(it, 13096, 6560, 1112, 3)

@@ -220,7 +220,7 @@ def _pocket_glass(d, out):
     leaves = plan_j.pocket_leaves(); w = leaves[0][1] - leaves[0][0]
     root = len(d['doors']); keep = []
     for k, (x0, x1, yr) in enumerate(leaves):
-        e = {'name': 'Kitchen glass' if k == 0 else 'Kitchen glass panel', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [round(7839 - w - x0, 1), 0]}
+        e = {'name': 'Kitchen glass' if k == 0 else 'Kitchen glass panel', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [round(plan_j.POCKET_X - x0, 1), 0]}
         if k == 0: e['layer'] = 'Kitchen_Open'
         else: e['parent'] = root
         d['doors'].append(e)
@@ -506,6 +506,11 @@ def apply(key, verbose=True):
         for ch in out:
             if ch['layer'] == 'Yard_Bay_Door_B': ch['door'] = i
             elif ch['layer'] == 'Yard_Bay_Door_A': ch['door'] = i + 1
+    if any(ch['layer'] == 'Larder_Doors' for ch in out):                      # Plan J: the larder's two lower doors, one behind the other on the same hinge line
+        import plan_j
+        i = len(d['doors']); d['doors'].append({'name': 'Appliance cupboard', 'kind': 'door', 'p': [7261, 6954], 'a': round(-math.radians(98), 4), 'layer': 'Larder_Doors'})
+        for ch in out:
+            if ch['layer'] == 'Larder_Doors': ch['door'] = i
     for lay in ('Kitchen_Arch_Door', 'Kitchen_Plain_Door'):                   # Plan K: the kitchen door in either finish, swings into the kitchen against its end wall
         ad = [ch for ch in out if ch['layer'] == lay]
         if ad:
