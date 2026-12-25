@@ -147,7 +147,8 @@ def study(c):
     P.vase(it, 5390, 5270, 892, 58, 220, 'ceramic'); PK.sprigs(c, it, 5390, 5270, 1100, 330, 7)
     for (y, r, m) in ((5480, 40, 'cane'), (5580, 34, 'clay')): P.lathe(it, 5420, y, 892, [(r, 0), (r + 5, 10), (r + 5, 116), (r, 126), (0, 126)], m, 28)
     it = c.item('Study_Sliding_Doors_Fluted_Glass', 'Partitions'); B(it, 6280, 7600, 5025, 5075, 2085, 2100, 'gold')
-    for (a0, a1, y0) in ((6285, 6960, 5030), (6920, 7595, 5050)):
+    for (a0, a1, y0, lay) in ((6285, 6960, 5030, 'Partitions_Study_Door'), (6920, 7595, 5050, 'Partitions_Study_Door_B')):
+        it = c.item('Study_Sliding_Door_Leaf' + lay[21:], lay)
         B(it, a0 + 34, a1 - 34, y0 + 4, y0 + 14, 44, 2046, 'gl_study')
         for (p, q) in ((a0, a0 + 34), (a1 - 34, a1)): B(it, p, q, y0, y0 + 18, 10, 2080, 'oakl')
         for (p, q) in ((10, 44), (1000, 1026), (2046, 2080)): B(it, a0 + 34, a1 - 34, y0, y0 + 18, p, q, 'oakl')
@@ -179,7 +180,6 @@ def build(c):
     K.ceil_rooms(c, 30); K.led(c, [(7825, 7845, 5140, 6670)])
     K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.yard_baths(c)
     import network; network.draw(c, 'a')
-    K.power_common(c, [('x', 293, 1, 2350, 300, True), ('x', 293, 1, 3050, 300), ('y', 6700, -1, 5900, 1050, True), ('y', 6700, -1, 7500, 1050), ('x', 8535, -1, 1750, 1050, True), ('y', 6700, -1, 5380, 1080)])
     K.trunking_common(c, [[(6850, 5320), (6850, 4400)], [(360, 2750), (360, 4400), (5340, 4400)]])
     RF.recolour(c, ('Kitchen_Sliding_Door', 'Kitchen_Door_Frame'), {'charcoal': 'frameb', 'metal': 'frameb'}); RF.finish(c, (198, 184, 162))
 GROUPS = [

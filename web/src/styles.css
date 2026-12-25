@@ -11,7 +11,7 @@
   /* surfaces: drawing-paper neutrals, warm like the plans themselves */
   --bg:#f5f3ef; --surface:#ffffff; --fill:#ebe8e2; --fill2:#e1ddd6;
   /* labels (contrast on --bg: ink 15.4:1, muted 6.4:1, dim 5.3:1) */
-  --ink:#1d1c1a; --muted:#5c5850; --dim:#67625a;
+  --have:#1a5fb8; --add:#a34708; --ink:#1d1c1a; --muted:#5c5850; --dim:#67625a;
   --line:rgba(29,28,26,.10); --line2:rgba(29,28,26,.18);
   /* one accent, lake teal: interactive things and the current selection only (6.0:1 on --bg) */
   --acc:#0b6670; --on-acc:#ffffff; --acc-soft:rgba(11,102,112,.10);
@@ -32,7 +32,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg:#151412; --surface:#201f1c; --fill:#2c2a27; --fill2:#36342f;
-    --ink:#f3f0ea; --muted:#b9b3a9; --dim:#a39d93;
+    --have:#7db4ff; --add:#ffab66; --ink:#f3f0ea; --muted:#b9b3a9; --dim:#a39d93;
     --line:rgba(243,240,234,.10); --line2:rgba(243,240,234,.18);
     --acc:#72cdd4; --on-acc:#0d1f21; --acc-soft:rgba(114,205,212,.14);
     --sel:#f3f0ea; --on-sel:#151412;
@@ -179,6 +179,35 @@ canvas#gl { display:block; width:100%; height:100%; touch-action:none; outline:n
 #hint { position:absolute; left:14px; bottom:16px; z-index:5; color:var(--ink); font-size:13px; padding:10px 14px; border-radius:14px; max-width:min(380px, calc(100% - 640px)); transition:opacity .4s; }
 #openHint { position:absolute; left:50%; bottom:78px; transform:translateX(-50%); z-index:6; padding:10px 16px; border-radius:999px; font-size:15px; white-space:nowrap; pointer-events:none; animation:fadeIn .4s .8s both; }
 body.sheet #openHint { bottom:30px; }
+/* power plan: labels on the sockets, and the card of the one you tapped */
+.pins { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
+.pin { all:unset; box-sizing:border-box; position:absolute; left:0; top:0; width:0; height:0; cursor:pointer; display:none; --c:#1f6fd6; -webkit-tap-highlight-color:transparent; }
+.pin.add { --c:#b9510a; }
+.pin.on { display:block; pointer-events:auto; }
+.pin::before { content:''; position:absolute; inset:-22px; border-radius:50%; }
+.pin i { position:absolute; left:-12px; top:-12px; width:24px; height:24px; box-sizing:border-box; border-radius:50%; display:grid; place-items:center; color:#fff; background:var(--c); border:2px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.35); }
+.pin i svg { width:13px; height:13px; }
+.pin span { position:absolute; left:15px; top:-11px; height:22px; padding:0 8px; border-radius:7px; font:600 12px/22px var(--sans); white-space:nowrap; color:#1c1b19; background:rgba(255,255,255,.94); box-shadow:0 1px 5px rgba(0,0,0,.24); }
+.pin[data-side=left] span { left:auto; right:15px; } .pin[data-side=up] span { left:0; top:-37px; translate:-50% 0; } .pin[data-side=down] span { left:0; top:15px; translate:-50% 0; }
+.pin[data-side=bare] span { opacity:0; pointer-events:none; }
+.pin[data-side=bare]:hover span, .pin[data-side=bare]:focus-visible span { opacity:1; }
+.pin:hover, .pin:focus-visible, .pin.sel { z-index:2; }
+.pin:focus-visible i, .pin.sel i { box-shadow:0 0 0 4px rgba(255,255,255,.75), 0 1px 8px rgba(0,0,0,.45); scale:1.15; }
+body.power .hot, body.power .hot-pair { display:none; }
+#powerCard { position:absolute; left:50%; bottom:78px; transform:translateX(-50%); z-index:7; box-sizing:border-box; width:min(380px, calc(100% - 28px)); max-height:min(46%, 380px); overflow:auto; padding:14px 16px; border-radius:18px; }
+body.sheet #powerCard { bottom:14px; }
+#powerCard .iconbtn { float:right; margin:-4px -6px 0 8px; }
+.pw + .pw { margin-top:12px; padding-top:12px; border-top:.5px solid var(--line2); }
+.pw b { display:block; font-size:16px; line-height:1.3; }
+.pw > span { display:flex; align-items:center; gap:5px; margin-top:3px; font-weight:600; font-size:14px; }
+.pw small { display:block; margin-top:2px; font-size:13px; color:var(--muted); }
+.pw p { margin:7px 0 0; font-size:14px; line-height:1.4; }
+.pw .go { all:unset; cursor:pointer; display:inline-flex; align-items:center; min-height:44px; margin-bottom:-10px; font-weight:600; font-size:15px; color:var(--acc); }
+.pw .have, .key .have { color:var(--have); } .pw .add, .key .add { color:var(--add); }
+.key { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0 6px 10px; font-size:13px; font-weight:600; } .key span { display:inline-flex; align-items:center; gap:5px; }
+.prow i { flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; color:#fff; background:#1f6fd6; } .prow i.add { background:#b9510a; }
+.prow small { display:block; font-weight:400; color:var(--muted); font-size:13px; }
+#powerList .info p { margin:0 0 8px; }
 #labels { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
 .lbl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-size:12px; font-weight:600; color:#fff; background:rgba(28,27,25,.84); border-radius:999px; padding:3px 10px; box-shadow:0 2px 8px rgba(0,0,0,.2); }
 .lbl.dim { color:#d6f2f4; font-variant-numeric:tabular-nums; font-size:11px; }

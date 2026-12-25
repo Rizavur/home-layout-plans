@@ -17,7 +17,7 @@ def build(c):
     B(it, 290, 730, SW0 + 67, SW0 + 83, 1050, 2510, 'glass'); B(it, 770, 1210, SW0 + 67, SW0 + 83, 1050, 2510, 'glass')
     it = c.item('Study_Sliding_Door_Fluted_Glass', 'Partitions')                       # door now at the TV end of the wall
     d0 = SW1 + 5
-    B(it, 250, 2250, d0, d0 + 30, 2080, 2100, 'metal'); B(it, 1225, 2230, d0 + 5, d0 + 23, 10, 2075, 'fglass')
+    B(it, 250, 2250, d0, d0 + 30, 2080, 2100, 'metal'); it = c.item('Study_Sliding_Door_Leaf', 'Partitions_Study_Door'); B(it, 1225, 2230, d0 + 5, d0 + 23, 10, 2075, 'fglass')
     B(it, 1225, 1255, d0 + 4, d0 + 24, 10, 2075, 'charcoal'); B(it, 2200, 2230, d0 + 4, d0 + 24, 10, 2075, 'charcoal'); B(it, 1255, 2200, d0 + 4, d0 + 24, 10, 40, 'charcoal'); B(it, 1255, 2200, d0 + 4, d0 + 24, 2045, 2075, 'charcoal')
     B(it, 1265, 1280, d0 + 24, d0 + 44, 900, 1250, 'gold'); B(it, 1265, 1280, d0 - 15, d0 + 4, 900, 1250, 'gold')
     it = c.item('Study_Two_Standing_Desks_on_West_Wall', 'Furniture')
@@ -90,10 +90,6 @@ def build(c):
     K.yard_baths(c)
     # ---------- improvements ----------
     import network; network.draw(c, 'b')
-    K.power_common(c, [('x', 252, 1, 1600, 1050), ('x', 252, 1, 2420, 1050, True), ('x', 252, 1, 3250, 1050),         # study desks
-                       ('x', 2443, 1, 2350, 300, True), ('x', 2443, 1, 3050, 300),                                     # TV wall
-                       ('x', 310, 1, 4100, 300), ('x', 310, 1, 4700, 300),                                              # lounge
-                       ])
     K.trunking_common(c, [[(2140, 2550), (2140, 3950), (2400, 3950), (2400, 4400), (5340, 4400)]])
 
 HIDE_DEF = ['Ceiling', 'Beams_Highlight', 'Structural_Highlight', 'Kitchen_Door_Closed', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed', 'Power_Points', 'Aircon_Trunking']

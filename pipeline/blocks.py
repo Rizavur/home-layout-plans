@@ -689,15 +689,6 @@ def yard_baths(c):
     B, CYL = c.B, c.CYL
     import baths; baths.fittings(c); instant_heaters(c); bath_tank(c); bath_tank_hidden(c)
 
-def power_common(c, extra=()):
-    it = c.item('Power_Points_Indicative', 'Power_Points')
-    pts = [('x', 5850, 1, 560, 600), ('x', 5650, 1, 2380, 600),            # bedroom 3 bedsides (the wall steps back towards the door)
-           ('x', 14350, -1, 1300, 650), ('x', 14350, -1, 3820, 650),       # master bedsides
-           ('y', 150, 1, 10900, 350), ('x', 11350, -1, 700, 350),          # bedroom 2
-           ('y', 9285, -1, 5100, 1150), ('y', 9285, -1, 5700, 1150), ('y', 9285, -1, 7600, 1150),  # kitchen backsplash
-           ('x', 8378, -1, 5300, 1100)]                                    # pantry
-    for p in list(pts) + list(extra): P.power_point(c, it, p[0], p[1], p[2], p[3], p[4], *(p[5:] if len(p) > 5 else ()))
-
 def trunking_common(c, extra=()):
     it = c.item('Aircon_Trunking_Indicative_to_Yard', 'Aircon_Trunking')
     P.trunking(c, it, [(5340, 4450), (5340, 6600), (7890, 6600), (7890, 7000)])

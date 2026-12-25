@@ -7,7 +7,7 @@ EMISSIVE = {'Light_Panel_Bright', 'Paper_Shade_Washi', 'Cove_Wash_Warm', 'Cove_W
 
 import re as _re
 _MAP = [
-    (r'^CMP (\d) · ', r'Compare \1 – '), (r'^NIGHT · ', 'Night – '), (r'^SERVICES · Network', 'Services – network'), (r'^SERVICES · Power points \+ aircon trunking', 'Services – power points and aircon trunking'),
+    (r'^CMP (\d) · ', r'Compare \1 – '), (r'^NIGHT · ', 'Night – '), (r'^SERVICES · Network', 'Services – network'), (r'^SERVICES · Power', 'Services – power'), (r'^SERVICES · Aircon', 'Services – aircon'),
     (r'^OPEN kitchen', 'Open kitchen'), (r'^Kitchen \(closed\)', 'Closed kitchen'),
     (r'^D1 Bedroom 3 study – ', 'Bedroom 3 D1 – '), (r'^D2 Bedroom 3 – ', 'Bedroom 3 D2 – '),
     (r'Option ([AB]) ', r'option \1, '), (r'\bDOWN\b', 'down'), (r'\bFOLDED\b', 'folded'),

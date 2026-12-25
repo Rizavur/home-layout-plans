@@ -5,7 +5,7 @@ import planlib as P
 HUB = (3515, 7850)                  # the cupboard with the distribution board and the fibre point
 # name: (wall axis, plane, side the plate faces, along the wall, height)
 GIVEN = {'Living room, west wall by the window': ('x', 250, 1, 1400, 300), 'Living room, east wall by the window': ('x', 5550, -1, 1500, 300),
-         'Kitchen, hob wall near the fridge': ('y', 9285, -1, 4860, 1150), 'Master bedroom, by the window': ('x', 11450, 1, 560, 300),
+         'Kitchen, hob wall near the fridge': ('y', 9285, -1, 5110, 1150), 'Master bedroom, by the window': ('x', 11450, 1, 560, 300),
          'Bedroom 2, by the window': ('x', 8650, 1, 600, 300), 'Bedroom 3, by the window': ('x', 8550, -1, 800, 300), 'By the main-door cupboard (D7)': ('x', 3740, -1, 7050, 300)}
 Z = 2590                            # new cables run above the false ceiling
 STUDY = [(3515, 5850), (6710, 5850), (6710, 6690)]; DESKS_W = [(3515, 6060), (270, 6060), (270, 5385)]

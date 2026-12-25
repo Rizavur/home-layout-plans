@@ -65,7 +65,6 @@ def build(c):
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     import network; network.draw(c, 'e')
-    K.power_common(c, [('f', 1900, 0, 4700, 0), ('f', 2880, 0, 3350, 0), ('x', 290, 1, 2700, 300), ('x', 5550, -1, 2000, 300), ('x', 8535, -1, 1750, 1050, True)])
     K.trunking_common(c, [])
 KITCHEN_DOORS = VC.KITCHEN_DOORS
 GROUPS = [VC.KITCHEN, 

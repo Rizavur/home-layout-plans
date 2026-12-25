@@ -39,6 +39,7 @@ export class Hotspots {
   private root: HTMLDivElement;
   private spots: Spot[] = [];
   private grid = new Uint8Array(GX * GY);
+  private boxes = new WeakMap<THREE.Group, { n: number; box: THREE.Box3 }>();
   private hover: { el: HTMLDivElement; label: HTMLSpanElement };
   private ray = new THREE.Raycaster();
   private hoverAt = 0;
@@ -151,7 +152,8 @@ export class Hotspots {
 
   /** Bounds of a leaf as drawn shut, in plan millimetres. */
   private leafBox(p: THREE.Group): THREE.Box3 {
-    const out = new THREE.Box3();
+    const had = this.boxes.get(p); if (had && had.n === p.children.length) return had.box;
+    const out = new THREE.Box3(); this.boxes.set(p, { n: p.children.length, box: out });
     p.children.forEach((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; m.geometry.computeBoundingBox(); out.union(m.geometry.boundingBox!); });
     return out;
   }
@@ -179,6 +181,17 @@ export class Hotspots {
     }
   }
 
+  /** Nothing tall stands between two points; the last `slack` mm do not count. */
+  sees(from: THREE.Vector3, to: THREE.Vector3, slack: number): boolean {
+    const dx = to.x - from.x, dz = to.z - from.z, L = Math.hypot(dx, dz), n = Math.ceil(L / (CELL * 0.8));
+    for (let j = 1; j < n; j++) {
+      const t = j / n; if (L * (1 - t) < slack) break;
+      const cx = Math.floor((from.x + dx * t - OX) / CELL), cy = Math.floor((from.z + dz * t - OY) / CELL);
+      if (cx >= 0 && cy >= 0 && cx < GX && cy < GY && this.grid[cy * GX + cx]) return false;
+    }
+    return !this.shutBetween(from, to, -1);
+  }
+
   private inSight(from: THREE.Vector3, to: THREE.Vector3, skip: number): boolean {
     const dx = to.x - from.x, dz = to.z - from.z, L = Math.hypot(dx, dz), n = Math.ceil(L / (CELL * 0.8));
     for (let j = 1; j < n; j++) {
@@ -186,19 +199,23 @@ export class Hotspots {
       const cx = Math.floor((from.x + dx * t - OX) / CELL), cy = Math.floor((from.z + dz * t - OY) / CELL);
       if (cx >= 0 && cy >= 0 && cx < GX && cy < GY && this.grid[cy * GX + cx]) return false;
     }
-    // shut doors and drawn curtains hide what is behind them
-    const doors = this.h.doors(), own = openingKey(doors, skip);
+    return !this.shutBetween(from, to, skip);
+  }
+
+  /** Shut doors and drawn curtains hide what is behind them. skip = the leaf looked at, or -1 (then only doors count). */
+  private shutBetween(from: THREE.Vector3, to: THREE.Vector3, skip: number): boolean {
+    const dx = to.x - from.x, dz = to.z - from.z, doors = this.h.doors(), own = skip < 0 ? '' : openingKey(doors, skip);
     for (let i = 0; i < doors.length; i++) {
-      const d = doors[i]; if (d.kind === 'window' || openingKey(doors, i) === own) continue;
+      const d = doors[i]; if (d.kind === 'window' || openingKey(doors, i) === own || (skip < 0 && d.kind === 'curtain')) continue;
       const p = this.h.pivot(i); if (!p || !p.parent?.visible) continue;
-      if (d.kind === 'curtain' && doors[skip].kind === 'curtain' && p.parent === this.h.pivot(skip)?.parent) continue;
-      const root = d.parent ?? i, open = this.h.goal(root) > 0.5; if (d.kind === 'curtain' ? !open || (doors[skip].kind !== 'window' && /light/.test(doors[root].name)) : open) continue;
+      if (d.kind === 'curtain' && doors[skip]?.kind === 'curtain' && p.parent === this.h.pivot(skip)?.parent) continue;
+      const root = d.parent ?? i, open = this.h.goal(root) > 0.5; if (d.kind === 'curtain' ? !open || (doors[skip]?.kind !== 'window' && /light/.test(doors[root].name)) : open) continue;
       const b = this.leafBox(p); if (b.isEmpty() || b.max.y < 1300) continue;
       const alongX = b.max.x - b.min.x > b.max.z - b.min.z, f = d.kind === 'door' ? 80 : 0;          // a door's frame hides things too
-      if (alongX) { const z = (b.min.z + b.max.z) / 2, t = (z - from.z) / (dz || 1e-9), x = from.x + dx * t; if (t > 0.01 && t < 0.995 && x > b.min.x - f && x < b.max.x + f) return false; }
-      else { const x = (b.min.x + b.max.x) / 2, t = (x - from.x) / (dx || 1e-9), z = from.z + dz * t; if (t > 0.01 && t < 0.995 && z > b.min.z - f && z < b.max.z + f) return false; }
+      if (alongX) { const z = (b.min.z + b.max.z) / 2, t = (z - from.z) / (dz || 1e-9), x = from.x + dx * t; if (t > 0.01 && t < 0.995 && x > b.min.x - f && x < b.max.x + f) return true; }
+      else { const x = (b.min.x + b.max.x) / 2, t = (x - from.x) / (dx || 1e-9), z = from.z + dz * t; if (t > 0.01 && t < 0.995 && z > b.min.z - f && z < b.max.z + f) return true; }
     }
-    return true;
+    return false;
   }
 
   /** The layout changed what stands in the rooms. */

@@ -1,6 +1,6 @@
 // What a scene switches on or off when you open it.
 //   night scenes   -> night mood on (other scenes keep what was asked for in the panel)
-//   services views -> power points and aircon trunking on; the network view -> network points on
+//   services view -> aircon trunking on; the power view -> sockets on; the network view -> network points on
 //   some scenes    -> a particular layout option (e.g. open kitchen, wall bed down)
 import { fitsLayout } from '../config/choices';
 import { roomOf } from '../config/rooms';
@@ -29,7 +29,8 @@ export function optionsForView(view: View, current: ViewOptions, modes: Record<s
     if (modes[k]) next.mode = k;
   } else if (view.mode && modes[view.mode]) next.mode = view.mode;
   if (view.tag === 'network') next.net = true;
-  if (view.tag === 'services') { next.pwr = true; next.ac = true; }
+  if (view.tag === 'power') next.pwr = true;
+  if (view.tag === 'services') next.ac = true;
   if (view.openings) {
     const open = new Set(next.open || []);
     for (const [k, on] of Object.entries(view.openings)) { if (on) open.add(k); else open.delete(k); }

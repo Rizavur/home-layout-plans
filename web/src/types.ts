@@ -5,7 +5,7 @@ export type Vec3 = [number, number, number];
 /** [x, y] in millimetres, plan coordinates. */
 export type Vec2 = [number, number];
 
-export type ViewTag = '' | 'top' | 'plan' | 'services' | 'network' | 'night';
+export type ViewTag = '' | 'top' | 'plan' | 'services' | 'network' | 'power' | 'night';
 
 /** A saved camera position ("scene"). */
 export interface View {
@@ -65,6 +65,18 @@ export interface Front {
   /** the doors it sits behind */ w?: number[];
   /** drawers above each other: [stack, place from the top] */ st?: [number, number];
   /** where this front's file starts in the viewer's list (furniture styles loaded later) */ at?: number;
+}
+
+/** A socket (or switch) of the power plan (pipeline/power.py). */
+export interface PowerPoint {
+  id: string; room: string;
+  /** what plugs in here */ what: string;
+  /** wall axis, plane, side the plate faces, along the wall, height */ p: ['x' | 'y', number, number, number, number];
+  /** outlets */ n: number;
+  /** already in the flat, to add, to add on its own circuit, to move */ kind: 'have' | 'new' | 'own' | 'move';
+  cost?: number; note?: string; /** watts of the hungriest thing on it */ w?: number;
+  /** only with this model layer */ on?: string;
+  /** where to stand to see it, when straight in front is no place to stand */ from?: Vec2;
 }
 
 /** An openable door leaf: hinge point (plan mm) and the angle it turns to when open (radians about the vertical). */
@@ -132,6 +144,7 @@ export function toggleFront(fronts: Front[], open: string[], i: number): string[
 }
 
 export interface PlanData {
+  power?: { points: PowerPoint[]; allowance: number };
   chunks: Chunk[];
   mats: Record<string, Material>;
   views: View[];

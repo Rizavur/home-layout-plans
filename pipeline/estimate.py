@@ -10,6 +10,7 @@ import blocks as K
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import quantities
+import power
 
 FT = 304.8
 
@@ -148,6 +149,10 @@ def L(it):
     """Length of an item along its longer side, ft."""
     return max(it['x1'] - it['x0'], it['y1'] - it['y0']) / FT
 
+
+def _sockets(key, layers, hide):
+    pts = [p for p in power.points(key) if not p.get('on') or (p['on'] in layers.values() and p['on'] not in hide)]
+    return 'Includes the sockets to add: %d points, about S$%s' % (sum(p['kind'] != 'have' for p in pts), format(sum(p.get('cost', 0) for p in pts), ','))
 
 def estimate(key):
     its, mod = quantities.items('plan_' + key)
@@ -346,7 +351,7 @@ def estimate(key):
     add('Ceilings & lighting', 'LED strips: coves and carpentry (%.0f m + %.0f m)' % (cm, lm), 'led', cm + lm)
     add('Ceilings & lighting', 'LED drivers', 'driver', cm + lm)
     add('Ceilings & lighting', 'Aluminium profiles for carpentry LED strips', 'profile', lm)
-    add('Electrical & plumbing', 'Electrical additions & alterations incl. fitting installation', 'electrical')
+    add('Electrical & plumbing', 'Electrical additions & alterations incl. fitting installation', 'electrical', note=_sockets(key, layers, hide))
     import network
     for (what, kind, _) in network.points(key): add('Electrical & plumbing', 'Network point: ' + what[0].lower() + what[1:], 'data_new' if kind == 'new' else 'data_move')
     nc = sum(i.get('_curves', 0) for i in quantities._L['L']['ITEMS'] if i['layer'] not in hide)

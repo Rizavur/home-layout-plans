@@ -32,7 +32,7 @@ def build(c):
     it = c.item('Study_East_Wall_Flush_with_Shelter', 'Partitions')
     B(it, 1980, 2080, 4300, 5300, 0, 2650, 'wallp'); B(it, 1980, 2080, 5300, 6200, 2100, 2650, 'wallp'); B(it, 1980, 2080, 6200, 6300, 0, 2650, 'wallp')
     it = c.item('Study_Sliding_Door_Fluted_Glass', 'Partitions')
-    B(it, 2085, 2115, 4400, 6260, 2080, 2100, 'metal'); B(it, 2090, 2108, 5290, 6230, 10, 2075, 'fglass')
+    B(it, 2085, 2115, 4400, 6260, 2080, 2100, 'metal'); it = c.item('Study_Sliding_Door_Leaf', 'Partitions_Study_Door'); B(it, 2090, 2108, 5290, 6230, 10, 2075, 'fglass')
     B(it, 2089, 2109, 5290, 5320, 10, 2075, 'charcoal'); B(it, 2089, 2109, 6200, 6230, 10, 2075, 'charcoal'); B(it, 2089, 2109, 5320, 6200, 10, 40, 'charcoal'); B(it, 2089, 2109, 5320, 6200, 2045, 2075, 'charcoal')
     it = c.item('Study_Two_Standing_Desks_on_West_Wall', 'Furniture')
     for cy in (4875, 5825): P.sdesk(c, it, '-x', 890, cy, 850, 585); c.station(it, '-x', 890, cy, 585)
@@ -45,8 +45,6 @@ def build(c):
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
     import network; network.draw(c, 'c')
-    K.power_common(c, [('x', 5452, -1, 2350, 300, True), ('x', 5452, -1, 3050, 300), ('x', 290, 1, 1600, 300), ('x', 290, 1, 4100, 300),
-                       ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050)])
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)]])
 KITCHEN_DOORS = VC.KITCHEN_DOORS
 GROUPS = [VC.KITCHEN, VC.BR2]

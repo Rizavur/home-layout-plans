@@ -506,6 +506,18 @@ def apply(key, verbose=True):
         for ch in out:
             if ch['layer'] == 'Yard_Bay_Door_B': ch['door'] = i
             elif ch['layer'] == 'Yard_Bay_Door_A': ch['door'] = i + 1
+    run = {'a': [635, 0], 'h': [635, 0], 'b': [-975, 0], 'c': [0, -890], 'g': [0, -890]}.get(key)
+    if run and any(ch['layer'] == 'Partitions_Study_Door' for ch in out):     # study: sliding door; where two panels pass each other a tap on either moves the first one behind the second
+        i = len(d['doors']); d['doors'].append({'name': 'Study', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': run, 'layer': 'Partitions_Study_Door'})
+        two = any(ch['layer'] == 'Partitions_Study_Door_B' for ch in out)
+        if two: d['doors'].append({'name': 'Study panel', 'kind': 'door', 'p': [0, 0], 'a': 0, 'slide': [0, 0], 'parent': i})
+        for ch in out:
+            if ch['layer'] == 'Partitions_Study_Door': ch['door'] = i
+            elif ch['layer'] == 'Partitions_Study_Door_B': ch['door'] = i + 1
+    if any(ch['layer'] == 'Partitions_Maid_Door' for ch in out):              # Plan G: the hidden door in the fluted wall, hinged at the television end
+        i = len(d['doors']); d['doors'].append({'name': 'Maid room', 'kind': 'door', 'p': [2108, 3456], 'a': round(math.radians(92), 4), 'layer': 'Partitions_Maid_Door'})
+        for ch in out:
+            if ch['layer'] == 'Partitions_Maid_Door': ch['door'] = i
     if any(ch['layer'] == 'Larder_Doors' for ch in out):                      # Plan J: the larder's two lower doors, one behind the other on the same hinge line
         import plan_j
         i = len(d['doors']); d['doors'].append({'name': 'Appliance cupboard', 'kind': 'door', 'p': [7261, 6954], 'a': round(-math.radians(98), 4), 'layer': 'Larder_Doors'})

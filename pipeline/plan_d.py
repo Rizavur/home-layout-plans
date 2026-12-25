@@ -202,7 +202,6 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
     import network; network.draw(c, 'd')
-    K.power_common(c, [('x', 296, 1, 2300, 560, True), ('x', 296, 1, 3000, 560), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650), ('x', 8368, -1, 6100, 1000)])
     K.trunking_common(c, [[(360, 2750), (360, 4400), (5340, 4400)]])
     RF.recolour(c, ('Kitchen_Sliding_Door', 'Kitchen_Door_Frame', 'Kitchen_Glass_Track'), {'charcoal': 'frameb', 'metal': 'frameb'}); RF.finish(c, (164, 146, 124))
 KITCHEN_DOORS = VC.KITCHEN_DOORS

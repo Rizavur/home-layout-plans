@@ -42,8 +42,9 @@ def build(c):
     it = c.item('Study_Partition_Walls', 'Partitions')
     B(it, 5550, 5650, 5000, 6700, 0, 2650, 'wallp'); B(it, 5650, 5850, 5000, 5100, 0, 2250, 'wallp')
     B(it, 5850, 6280, 5000, 5100, 0, 2650, 'wallp'); B(it, 7600, 8400, 5000, 5100, 0, 2650, 'wallp'); B(it, 6280, 7600, 5000, 5100, 2100, 2112, 'charcoal'); B(it, 6280, 7600, 5044, 5056, 2112, 2638, 'fglass'); B(it, 6280, 7600, 5000, 5100, 2638, 2650, 'charcoal')   # frosted transom: hall daylight into the study
-    it = c.item('Study_Sliding_Doors_Black_Glass', 'Partitions'); c.MATS['gl_study'] = ('Fluted_Glass_Frosted', 214, 222, 224, 165)   # frosted fluted: light in, privacy kept; B(it, 6280, 7600, 5025, 5075, 2085, 2100, 'metal')
-    for (a0, a1, y0) in ((6285, 6960, 5030), (6920, 7595, 5050)):
+    it = c.item('Study_Sliding_Doors_Black_Glass', 'Partitions'); c.MATS['gl_study'] = ('Fluted_Glass_Frosted', 214, 222, 224, 165); B(it, 6280, 7600, 5025, 5075, 2085, 2100, 'metal')   # frosted fluted: light in, privacy kept
+    for (a0, a1, y0, lay) in ((6285, 6960, 5030, 'Partitions_Study_Door'), (6920, 7595, 5050, 'Partitions_Study_Door_B')):
+        it = c.item('Study_Sliding_Door_Leaf' + lay[21:], lay)
         B(it, a0, a1, y0, y0 + 18, 10, 2080, 'gl_study'); B(it, a0, a0 + 30, y0 - 1, y0 + 19, 10, 2080, 'charcoal'); B(it, a1 - 30, a1, y0 - 1, y0 + 19, 10, 2080, 'charcoal')
         B(it, a0 + 30, a1 - 30, y0 - 1, y0 + 19, 10, 40, 'charcoal'); B(it, a0 + 30, a1 - 30, y0 - 1, y0 + 19, 2050, 2080, 'charcoal')
     it = c.item('Study_Full_Height_Cabinet_Sliding_Doors', 'Furniture')
@@ -74,7 +75,6 @@ def build(c):
     K.ceil_rooms(c); K.led(c, [(7825, 7845, 5140, 6670), (5125, 5145, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.yard_baths(c)
     import network; network.draw(c, 'h')
-    K.power_common(c, [('x', 293, 1, 2350, 300, True), ('x', 293, 1, 3050, 300), ('y', 6700, -1, 5900, 1050, True), ('y', 6700, -1, 7500, 1050), ('x', 8535, -1, 1750, 1050, True)])
     K.trunking_common(c, [[(6850, 5320), (6850, 4400)], [(360, 2750), (360, 4400), (5340, 4400)]])
 MODE_LABEL = 'Layout option'
 GROUPS = [

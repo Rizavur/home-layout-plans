@@ -183,7 +183,6 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
     import network; network.draw(c, 'i')
-    K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 NO_CEIL_VARIANTS = True      # the ceiling is already flat
 KITCHEN_DOORS = ['white'] + [k for k in VC.KITCHEN_DOORS if k != 'white']                 # white glass first: it keeps the open kitchen cream

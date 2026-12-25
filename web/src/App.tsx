@@ -17,6 +17,7 @@ import Toolbar, { ToolHint } from './components/Toolbar';
 import PhotoBar from './components/PhotoBar';
 import WalkBar from './components/WalkBar';
 import { saveFile } from './lib/save';
+import PowerCard from './components/PowerCard';
 import SidePanel from './components/SidePanel';
 import AiRenderDialog from './components/AiRenderDialog';
 import Icon from './components/Icon';
@@ -65,6 +66,10 @@ export default function App() {
   const [aiImage, setAiImage] = useState<Screenshot | null>(null);
   const [lighting, setLighting] = useState<Lighting>('day');
 
+  /** sockets of the power plan whose card is open, and whether you were taken to one */
+  const [sockets, setSockets] = useState<string[]>([]);
+  const [atSocket, setAtSocket] = useState(false);
+
   // refs give event handlers the latest values without re-binding them
   const live = useRef({ plan, planKey, viewIndex, opts, theme, lighting, street });
   live.current = { plan, planKey, viewIndex, opts, theme, lighting, street };
@@ -73,7 +78,7 @@ export default function App() {
 
   // ---------------------------------------------------------------- engine lifecycle
   useEffect(() => {
-    const v = new Viewer(stageRef.current!, labelsRef.current!, { onTool: setTool, onLoading: setLoading, onPhoto: (s, t) => setPhoto(s === null ? null : { samples: s, target: t }), onLeaf: (i, single) => { const d = live.current.plan?.doors; if (d) setOpts((o) => ({ ...o, open: toggleLeaf(d, o.open, i, single) })); }, onFront: (i) => { setHinted(true); setOpts((o) => ({ ...o, open: toggleFront(viewerRef.current!.fronts.list, o.open, i) })); }, onWalk: () => setWalkVersion((n) => n + 1), onError: (m) => alert(m) });
+    const v = new Viewer(stageRef.current!, labelsRef.current!, { onTool: setTool, onLoading: setLoading, onPhoto: (s, t) => setPhoto(s === null ? null : { samples: s, target: t }), onPower: (ids) => setSockets(ids), onLeaf: (i, single) => { const d = live.current.plan?.doors; if (d) setOpts((o) => ({ ...o, open: toggleLeaf(d, o.open, i, single) })); }, onFront: (i) => { setHinted(true); setOpts((o) => ({ ...o, open: toggleFront(viewerRef.current!.fronts.list, o.open, i) })); }, onWalk: () => setWalkVersion((n) => n + 1), onError: (m) => alert(m) });
     v.hq = hq; v.theme = theme; v.ceiling = ceiling; v.heater = heater; v.setKitchenDoor(kdoor); v.corridor = corridor; v.shower = shower;
     viewerRef.current = v;
     (window as unknown as { __viewer?: Viewer }).__viewer = v;   // handy for debugging in the browser console
@@ -101,7 +106,7 @@ export default function App() {
 
   // ---------------------------------------------------------------- scenes
   const goView = useCallback((i: number, { instant = false }: { instant?: boolean } = {}) => {
-    setStreet(false);
+    setStreet(false); setAtSocket(false); setSockets([]);
     const { plan: p, opts: o, planKey: key } = live.current; const v = viewerRef.current; if (!p || !v) return;
     const view = p.views[i];
     const next = optionsForView(view, { ...o, ...asked.current }, p.modes, p.groups);
@@ -111,6 +116,14 @@ export default function App() {
     try { history.replaceState(null, '', `#${key}-${i}`); } catch { /* ignore */ }
     setPanelTall(false);                                   // phones: down to half, so that the scene shows
   }, []);
+
+  /** Stand in front of a socket and say what it is for. */
+  const goSocket = useCallback((id: string) => {
+    const v = viewerRef.current; if (!v) return;
+    if (!live.current.opts.pwr) { const next = { ...live.current.opts, pwr: true }; live.current.opts = next; setOpts(next); v.setOptions(next); }
+    asked.current.pwr = true; v.goToPower(id); setSockets([id]); setAtSocket(true); setStreet(false); setPanelTall(false);
+  }, []);
+  useEffect(() => { viewerRef.current?.power.select(opts.pwr ? sockets : []); }, [sockets, opts.pwr]);
 
   const stepView = useCallback((d: number) => {
     // in the order of the Rooms list, past the scenes that belong to another layout
@@ -252,6 +265,8 @@ export default function App() {
 
   // ---------------------------------------------------------------- render
   const view = plan?.views[viewIndex];
+  const power = plan?.power?.points || [], hidden = plan?.modes[opts.mode]?.hide || [], layers = viewerRef.current?.layers || {};
+  const powerNow = power.filter((p) => !p.on || (!!layers[p.on] && !hidden.includes(p.on))), card = opts.pwr ? powerNow.filter((p) => sockets.includes(p.id)) : [];
   const shown = useMemo(() => (plan ? groupViews(plan.views).flatMap(([, idx]) => idx).filter((i) => fits(plan.views[i]) || i === viewIndex) : []), [plan, fits, viewIndex]);   // what Prev and Next go through
   const planTitle = PLANS.find((p) => p.key === planKey)?.title || 'Plan';
   // once, at the first view with cabinets in it: say that they open
@@ -266,7 +281,7 @@ export default function App() {
       <div id="app">
         <div id="stage" ref={stageRef} onPointerDown={() => setPanelTall(false)}>
           <div id="loading" style={{ display: loading ? 'flex' : 'none' }}>{loading}</div>
-          <TopBar planKey={planKey} room={street ? 'Street view' : view ? roomOf(view.name) : ''} title={street ? 'Standing where you dropped the person' : view ? shortName(view.name) : ''}
+          <TopBar planKey={planKey} room={street ? 'Street view' : atSocket && card[0] ? card[0].room : view ? roomOf(view.name) : ''} title={street ? 'Standing where you dropped the person' : atSocket && card[0] ? 'Power' : view ? shortName(view.name) : ''}
             onHome={goHome} onPlan={switchPlan} onFullView={() => setFullView(true)} onTogglePanel={togglePanel}
             panelShown={isNarrow() ? panelOpen : !panelHidden} />
           <div id="labels" ref={labelsRef} />
@@ -277,13 +292,14 @@ export default function App() {
             onPersonDrop={(x, y) => { const ok = !!viewerRef.current?.standAt(x, y); if (ok) setStreet(true); return ok; }} />
           <ToolHint tool={tool} />
           {hint && <div id="openHint" className="glass" role="status">Tap a cupboard or a drawer to open it</div>}
+          <PowerCard points={card} onGo={atSocket ? null : goSocket} onClose={() => setSockets([])} />
           <WalkBar viewer={viewerRef.current} version={walkVersion} planShort={PLANS.find((p) => p.key === planKey)?.short || 'Plan'} onOpenPlan={(k) => openPlan(k)} />
           <PhotoBar progress={photo} onSave={savePhoto} onClose={() => viewerRef.current?.stopPhoto()} />
         </div>
         <SidePanel open={panelOpen} tall={panelTall} onTall={setPanelTall} title={planTitle} plan={plan}
           choices={choices} onChoice={pickChoice} onReset={resetDesign} onUndo={undo && (() => { setDesign(undo.mode, undo.finishes); setUndo(null); })}
           opts={opts} onOption={changeOption} fronts={viewerRef.current?.fronts.list || []} hq={hq} onHq={setHq}
-          viewIndex={street ? -1 : viewIndex} fits={fits} onView={pickView} onClose={() => { setPanelOpen(false); setPanelTall(false); }} />
+          powerPoints={powerNow} onSocket={goSocket} viewIndex={street || atSocket ? -1 : viewIndex} fits={fits} onView={pickView} onClose={() => { setPanelOpen(false); setPanelTall(false); }} />
       </div>
     </>
   );

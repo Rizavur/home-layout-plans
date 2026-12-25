@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 import Disclosure from './Disclosure';
+import PowerList from './PowerList';
 import ViewList from './ViewList';
 import { AREAS, type Choice } from '../config/choices';
-import type { Front, Opening, PlanData, View, ViewOptions } from '../types';
+import type { Front, Opening, PlanData, PowerPoint, View, ViewOptions } from '../types';
 import { openingsOf } from '../types';
 
 type Tab = 'rooms' | 'design' | 'display';
@@ -28,6 +29,9 @@ interface SidePanelProps {
   onOption: (change: Partial<ViewOptions>) => void;
   hq: boolean;
   onHq: (on: boolean) => void;
+  /** sockets of the layout shown now, and going to one */
+  powerPoints: PowerPoint[];
+  onSocket: (id: string) => void;
   viewIndex: number;
   fits: (view: View) => boolean;
   onView: (index: number) => void;
@@ -38,7 +42,7 @@ interface SidePanelProps {
 const isSheet = () => matchMedia('(max-width: 860px) and (min-height: 481px)').matches;
 
 /** Side panel (a sheet on phones): rooms to go to, what can be chosen, and what to show. */
-export default function SidePanel({ open, tall, onTall, title, plan, choices, onChoice, onReset, onUndo, fronts, opts, onOption, hq, onHq, viewIndex, fits, onView, onClose }: SidePanelProps) {
+export default function SidePanel({ open, tall, onTall, title, plan, choices, onChoice, onReset, onUndo, fronts, opts, onOption, hq, onHq, powerPoints, onSocket, viewIndex, fits, onView, onClose }: SidePanelProps) {
   const [tab, setTab] = useState<Tab>(() => { try { const t = sessionStorage.getItem('panel.tab') as Tab; return TABS.some((x) => x.key === t) ? t : 'rooms'; } catch { return 'rooms'; } });
   const [row, setRow] = useState<string | null>(null);            // the row that is open in Design or Display
   const scroll = useRef<HTMLDivElement>(null);
@@ -212,10 +216,11 @@ export default function SidePanel({ open, tall, onTall, title, plan, choices, on
             </div></section>
             <section><h2 className="sec">Planning</h2><div className="grp">
               {toggle('lab', 'Room names and sizes')}
-              {toggle('pwr', 'Power points')}
+              {!!plan?.power && toggle('pwr', 'Power and appliances', 'Every socket, and what plugs in there')}
               {toggle('net', 'Network and Wi-Fi', 'Blue: already there. Orange: to add')}
               {toggle('ac', 'Aircon trunking')}
             </div></section>
+            {opts.pwr && !!plan?.power && <PowerList points={powerPoints} allowance={plan.power.allowance} onGo={onSocket} />}
             <section><h2 className="sec">Graphics</h2><div className="grp">
               <Switch label="Realistic rendering" note="Turn off if this device is slow" on={hq} onChange={onHq} />
             </div></section>

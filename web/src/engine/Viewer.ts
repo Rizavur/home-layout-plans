@@ -21,6 +21,7 @@ import type { Chunk, PlanData, Tool, VariantData, View, ViewOptions, ViewTag } f
 import { leafOpen } from '../types';
 import { Fronts } from './fronts';
 import { Hotspots } from './hotspots';
+import { Power } from './power';
 
 const DAY_BG = 0xeae6df, NIGHT_BG = 0x14120f;
 const CEILING_HEIGHT = 2600;     // camera above this = looking from above (plan views)
@@ -132,6 +133,8 @@ export interface ViewerEvents {
   onLeaf: (i: number, single: boolean) => void;
   /** a cabinet door or a drawer was clicked */
   onFront: (i: number) => void;
+  /** sockets of the power plan were tapped */
+  onPower: (ids: string[]) => void;
   /** something failed that the user should know about */
   onError?: (msg: string) => void;
 }
@@ -279,6 +282,8 @@ export class Viewer {
   tape: TapeMeasure;
   /** clickable doors, windows and curtains */
   hot!: Hotspots;
+  /** sockets and what plugs into them */
+  power!: Power;
   private hotFor: PlanData | null = null;
   tapeLayer: HTMLElement;
   private _onVisible = (): void => this.invalidate();
@@ -289,7 +294,7 @@ export class Viewer {
    */
   constructor(container: HTMLElement, labelsEl: HTMLElement, events: Partial<ViewerEvents> = {}) {
     this.container = container; this.labelsEl = labelsEl;
-    this.events = { onTool: () => {}, onLoading: () => {}, onPhoto: () => {}, onWalk: () => {}, onLeaf: () => {}, onFront: () => {}, ...events };
+    this.events = { onTool: () => {}, onLoading: () => {}, onPhoto: () => {}, onWalk: () => {}, onLeaf: () => {}, onFront: () => {}, onPower: () => {}, ...events };
     setTextureLoadCallback(() => { this.aoDone = false; this.invalidate(); });
     this._setupRenderer(); this._setupScene();
     this.nav = new Navigator(this.camera, this.renderer.domElement, () => this.invalidate(), (t) => { this.tape?.setActive(t === 'tape'); this.events.onTool(t); });
@@ -301,6 +306,10 @@ export class Viewer {
       enabled: () => !!this.plan && !this.photo && !this.baking && this.nav.tool !== 'tape' && this.viewTag !== 'plan' && !this.isAboveCeiling() && !(this.walk?.active && !!this.walk.panoTex && this.walk.atPoint()),
       toggle: (i, single) => this.events.onLeaf(i, single), fronts: this.fronts, toggleFront: (i) => this.events.onFront(i),
     }, this.renderer.domElement);
+    this.power = new Power({
+      camera: this.camera, container: this.container, scene: this.scene, points: () => this.plan?.power?.points || [], shown: (l) => !!this.layers[l]?.visible,
+      sees: (a, b, slack) => this.hot.sees(a, b, slack), above: () => this.isAboveCeiling(), enabled: () => !!this.plan && !this.photo && !this.baking && this.nav.tool !== 'tape', pick: (ids) => this.events.onPower(ids),
+    });
     this.walk = new Walk(this, { onChange: () => this.events.onWalk() });
     // phones drop the graphics context when photo mode needs more memory than they have: say so and reload cleanly
     this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
@@ -418,7 +427,7 @@ export class Viewer {
       else if (wantAO) { if (this._captureMirror()) { if (resized) this._renderMoving(); this.dirty = true; return; } this._renderFinal(); this.aoDone = true; }
       else this._renderMoving();
       if (this.opts.lab) this._placeLabels();
-      this.hot.place();
+      this.hot.place(); this.power.place();
       this.tape.place(this.container.clientWidth, this.container.clientHeight);
     });
     document.addEventListener('visibilitychange', this._onVisible);
@@ -1177,12 +1186,11 @@ export class Viewer {
   applyVisibility(): void {
     if (!this.plan) return;
     const o = this.opts, tag = this.viewTag;
-    const planLike = tag === 'top' || tag === 'plan' || tag === 'services' || tag === 'network';
+    const planLike = tag === 'top' || tag === 'plan' || tag === 'services' || tag === 'network' || tag === 'power';
     const hide = new Set(['Beams_Highlight', 'Structural_Highlight', ...(this.plan.modes[o.mode]?.hide || [])]);
     if (planLike || this.isAboveCeiling()) ['Ceiling', 'Corridor_Star_Panel', 'Bath_Tank_Ceiling'].forEach((l) => hide.add(l));
     if (!o.fc || planLike) { hide.add('False_Ceiling'); hide.add('Lighting'); }
     if (!o.wood || !o.fc || planLike) hide.add('Ceiling_Wood');
-    if (!o.pwr) hide.add('Power_Points');
     if (!o.net) hide.add('Network');
     if (!o.ac) hide.add('Aircon_Trunking');
     if (!o.cur || tag === 'plan') hide.add('Curtains');
@@ -1197,6 +1205,7 @@ export class Viewer {
     this.fronts.setOpen(open, (l) => !hide.has(l), this.nav.tween?.p1 || this.camera.position);      // doors stop before they reach the viewer
     this.dimGroup.visible = o.lab;
     if (this.hotFor !== this.plan) { this.hotFor = this.plan; this.hot.rebuild(); } else this.hot.refresh();
+    this.power.refresh(o.pwr); document.body.classList.toggle('power', o.pwr);
 
     const n = o.night, hq = this.hq;
     // the world outside the windows, only when standing in the flat
@@ -1255,6 +1264,12 @@ export class Viewer {
       vf = Math.min(100, 2 * Math.atan(Math.tan(hf / 2) / aspect) * 180 / Math.PI);
     }
     return vf;
+  }
+
+  /** Stand in front of a socket of the power plan. */
+  goToPower(id: string): void {
+    const p = this.plan?.power?.points.find((x) => x.id === id); if (!p) return;
+    const v = this.power.viewOf(p); this.showView({ name: p.what, eye: v.eye, target: v.target, fov: 78, tag: '', mode: null });
   }
 
   /** Move the camera to a scene. Plan views look straight down from high above. */
