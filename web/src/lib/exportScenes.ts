@@ -6,7 +6,7 @@ import { makeZip, downloadBlob, slug, type ZipEntry } from './zip';
 import type { Viewer } from '../engine/Viewer';
 import type { Lighting, ViewOptions } from '../types';
 
-const SKIP_TAGS: string[] = ['plan', 'services', 'top'];
+const SKIP_TAGS: string[] = ['plan', 'services', 'network', 'top'];
 const twoFrames = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
 export interface ExportInput {

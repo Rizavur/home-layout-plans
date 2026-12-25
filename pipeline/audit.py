@@ -14,7 +14,7 @@ import export
 CELL = 25                    # grid cell in mm
 X0, Y0, W, H = -200, -200, 15200, 10000
 NX, NY = W // CELL, H // CELL
-SKIP_LAYERS = {'Ceiling', 'False_Ceiling', 'Lighting', 'Curtains', 'Aircon_Trunking', 'Power_Points', 'Ceiling_Wood', 'Windows', 'Decor', 'LED_Strips', 'Aircon'}
+SKIP_LAYERS = {'Ceiling', 'False_Ceiling', 'Lighting', 'Curtains', 'Aircon_Trunking', 'Power_Points', 'Network', 'Ceiling_Wood', 'Windows', 'Decor', 'LED_Strips', 'Aircon'}
 
 
 def bbox(it):
@@ -147,7 +147,7 @@ def occupancy(key, all_modes=False):
     d = json.load(open('../data/plan_%s.json' % key))
     modes = d.get('modes', {}); first = list(modes.values())[0] if modes else {'hide': []}
     hide = set() if all_modes else set(first.get('hide', []))
-    skip = {'Floor', 'Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Curtains', 'Decor', 'Power_Points', 'Aircon_Trunking', 'LED_Strips', 'Windows', 'Aircon', 'Doors'}
+    skip = {'Floor', 'Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Curtains', 'Decor', 'Power_Points', 'Network', 'Aircon_Trunking', 'LED_Strips', 'Windows', 'Aircon', 'Doors'}
     g = np.zeros((NY, NX), bool)
     for ch in d['chunks']:
         lay = ch.get('layer', '')

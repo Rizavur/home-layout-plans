@@ -29,7 +29,7 @@ GROUND_R = 0.09       # below the horizon: ground and the blocks around
 EMIT = {'Light_Diffuser_Opal': 1.2}
 PROBE_STEP = 0.4      # light-probe grid spacing (m) for the parts that are not baked (furniture, doors, curtains ...)
 PROBE_Z = (0.35, 1.1, 1.85)
-SMALL_LAYERS = {'Power_Points', 'Decor', 'LED_Strips', 'Lighting'}     # tiny parts: not worth lightmap space
+SMALL_LAYERS = {'Power_Points', 'Network', 'Decor', 'LED_Strips', 'Lighting'}     # tiny parts: not worth lightmap space
 
 
 def decode(b64):

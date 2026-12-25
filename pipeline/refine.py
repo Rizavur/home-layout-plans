@@ -184,7 +184,7 @@ def lighter_wardrobes(c, keep_br3_arm=False):
     """Fewer tall units: the master's cabinet beside the window goes, and so does the short arm of bedroom 3's L-shaped wardrobe with
     its nook. Patches the false ceilings that stopped at them and drops their plinth lights."""
     B = c.B; drop(c, 'Master_Tall_Cabinet', 'Bedroom3_Bedside_Nook_Open_to_Room', 'Bedroom3_L_Wardrobe')
-    it = c.item('Bedroom3_Wardrobe', 'Furniture'); c.cabinet(it, '-y', 5860, 7440, 3200, 600, 0, 2650, 3, K.WM, 100, [2250], None)
+    it = c.item('Bedroom3_Wardrobe', 'Furniture'); c.cabinet(it, '-y', 5860, 7440, 3200, 600, 0, 2650, 3, K.WM, 100, [2250], None, round1=K.CR)
     it = c.item('False_Ceiling_Patches', 'False_Ceiling'); B(it, 5850, 6240, 2300, 3200, 2560, 2650, 'fceil'); B(it, 13750, 14350, 350, 1247, 2560, 2650, 'fceil')
 
 
@@ -219,7 +219,7 @@ def headboard_wall(c, wall, panel='oakl', reed='oakl', art=None, metal='gold'):
 def master_corner(c, wood='oakl', metal='gold'):
     """Between the master window and the bed: a tall cabinet or a dressing table (views_common.master_corner says which is the plan's own)."""
     it = c.item('Master_Tall_Cabinet_by_Window', 'Master_Corner_Cabinet')
-    c.cabinet(it, '-x', 350, 1247, 13750, 600, 0, 2560, 2, K.WM, 100, [2250], None); c.B(it, 13775, 13795, 380, 1217, 94, 100, 'led')      # up to the false ceiling
+    c.cabinet(it, '-x', 350, 1247, 13750, 600, 0, 2560, 2, K.WM, 100, [2250], None, round1=K.CR); c.B(it, 13775, 13795, 380, 1120, 94, 100, 'led')      # up to the false ceiling
     vanity(c, wood, metal)
 
 

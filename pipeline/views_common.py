@@ -39,6 +39,7 @@ def tail(br3_view=True):
      ('NIGHT · Living', (5000, 4300, 1650), (1500, 2500, 1000), 85, 'night'),
      ('NIGHT · Master bedroom', (11950, 2560, 1550), (14350, 2560, 1450), 85, 'night'),
      ('SERVICES · Power points + aircon trunking', (-2500, 13500, 13000), (7300, 4800, 0), 40, 'services'),
+     ('SERVICES · Network points and Wi-Fi', (7300, 5900, 23500), (7300, 4850, 0), 38, 'network'),
     ]
     return v
 KITCHEN_OPEN_VIEWS = [

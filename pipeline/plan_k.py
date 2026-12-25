@@ -210,10 +210,10 @@ def kitchen_front_k(c):
     for (ya, yb) in ((Y0 - 1, Y0 + 1), (Y1 - 1, Y1 + 1)): B(it, 4860, 4876, ya, yb, 1050, 1330, 'reveal')
     # counter along the partition, worktop just under the window sills
     it = c.item('Kitchen_Counter_along_Arched_Windows', 'Kitchen')
-    c.krun(it, '+y', 7400, 600, 0, 870, 150, [(4960, 5540, 'drawers', ('plates', 'bowls', 'cutlery')), (5540, 6120, 'drawers', ('tubs', 'tubs', 'linen')), (6120, 6700, 'drawers', ('pots', 'pans', 'cutlery')), (6700, 7280, 'drawers', ('dry', 'jars', 'mugs')), (7280, 7840, 'skip')], 'top')      # four equal units
+    c.krun(it, '+y', 7400, 600, 0, 870, 150, [(4960, 5540, 'drawers', ('plates', 'bowls', 'cutlery')), (5540, 6120, 'drawers', ('tubs', 'tubs', 'linen')), (6120, 6700, 'drawers', ('pots', 'pans', 'cutlery')), (6700, 7280, 'drawers', ('dry', 'jars', 'mugs')), (7280, 7840, 'skip')], 'top', round0=100)      # four equal units
     fm = JN.Fr(c, '+y', 7400); JN.carcass(c, it, fm, 7280, 7840, 600, 150, 870, WM, df=22.0); B(it, 7280, 7840, 6800, 7340, 0, 150, WM); fm.box(it, 7293, 7827, 22, 590, 330, 334, WM)
     JN.drawer(c, it, fm, 7281, 7838, 150, 328, WM, 540, 'pans', side='runner', top=322, gaps=(3, 0, 0, 0)); A.microwave(c, it, 7283, 7837, 334, 866, 7400)   # built-in microwave
-    it = c.item('Sintered_Stone_Top_Partition_Counter', 'Kitchen'); B(it, 4948, 7840, 6808, 7420, 870, 900, 'sintered')
+    it = c.item('Sintered_Stone_Top_Partition_Counter', 'Kitchen'); c.PRZ(it, K.top_round(4948, 7840, 6808, 7420, 120, 0), 870, 900, 'sintered')
     it = c.item('Kitchen_Cup_and_Saucer', 'Decor')
     P.lathe(it, 6300, 7325, 900, [(30, 0), (72, 8), (76, 12), (28, 10)], 'ceramic', 28); P.lathe(it, 6300, 7325, 910, [(24, 0), (38, 20), (43, 58), (39, 58), (32, 14)], 'ceramic', 24)
     it = c.item('Kitchen_Linear_Ceiling_Light', 'Lighting'); B(it, 5100, 7300, 7990, 8080, 2596, 2650, 'lightw')
@@ -304,11 +304,12 @@ def dining_k(c):
         d = max(abs(y - CY), abs(y + 24 - CY)); zt = ZS + math.sqrt(max(0.0, (R - 10) ** 2 - d * d))
         B(it, XW - 44, XW - 16, y, y + 24, ZB, zt, 'smoked'); y += 40.4
     it = c.item('Dining_Sideboard_Smoked_Oak_Dry_Pantry', 'Furniture')
-    B(it, 8110, XW, 5000, 6700, 0, 80, 'smokedd'); fr = JN.Fr(c, '-x', 8050); JN.carcass(c, it, fr, 5000, 6700, XW - 8050, 80, 800, 'smoked', df=20.0)
-    ds = [JN.door(c, it, fr, 5002 + k * 424.5, 5002 + k * 424.5 + 421, 84, 796, 'smoked', 'a1' if k % 2 else 'a0', d0=0.0, gaps=(1.75 if k else 0, 1.75 if k < 3 else 0, 0, 0)) for k in range(4)]
-    for k in (0, 1): JN.inside(c, it, fr, 5016 + k * 842, 5842 + k * 842, XW - 8050, 96, 784, 'dry', ds[2 * k:2 * k + 2], 'smoked')
-    fr.box(JN.inner(it), 5842, 5858, 22, XW - 8050 - 9, 96, 784, 'cabin')
-    B(it, 8042, XW, 4996, 6700, 800, ZB, 'oaktab')
+    B(it, 8110, XW, 5100, 6700, 0, 80, 'smokedd'); fr = JN.Fr(c, '-x', 8050); JN.carcass(c, it, fr, 5100, 6700, XW - 8050, 80, 800, 'smoked', df=20.0)
+    JN.curved_end(c, it, fr, 5000, 100, 1, XW - 8050, [(80, 800)], 'smoked', (0, 80, 60.0, 'smokedd'), 0.0)      # round corner towards the corridor
+    ds = [JN.door(c, it, fr, 5103 + k * 399, 5103 + k * 399 + 396, 84, 796, 'smoked', 'a1' if k % 2 else 'a0', d0=0.0, gaps=(3, 3 if k < 3 else 0, 0, 0)) for k in range(4)]
+    for k in (0, 1): JN.inside(c, it, fr, 5116 + k * 792, 5892 + k * 792, XW - 8050, 96, 784, 'dry', ds[2 * k:2 * k + 2], 'smoked')
+    fr.box(JN.inner(it), 5892, 5908, 22, XW - 8050 - 9, 96, 784, 'cabin')
+    c.PRZ(it, K.top_round(8042, XW, 4994, 6700, 0, 106), 800, ZB, 'oaktab')
     # table: cream boat-shaped top on one tapered oval oak drum
     cx, cy = 6450, 5590
     it = c.item('Dining_Table_Oval_Cream_Stone_Oak_Drum', 'Furniture')
@@ -414,6 +415,7 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 0, 50, 'matf', 15, 2)        # last section, two layers
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
+    import network; network.draw(c, 'k')
     K.power_common(c, [('x', 5503, -1, 3000, 1300, True), ('x', 5503, -1, 2200, 1300), ('x', 288, 1, 1620, 300), ('x', 288, 1, 4300, 300), ('x', 8356, -1, 6620, 1000), ('x', 8550, -1, 3100, 650), ('x', 7836, -1, 7325, 1005)])
     K.trunking_common(c, [])
     J._post(c)

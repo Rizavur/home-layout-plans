@@ -369,11 +369,11 @@ def power_point(c, it, axis, plane, side, a, z, data=False):
     if axis == 'x':
         x0, x1 = sorted([plane, plane + side * 10]); x2, x3 = sorted([plane + side * 10, plane + side * 14])
         B(it, x0, x1, a - 43, a + 43, z - 43, z + 43, 'power'); B(it, x2, x3, a - 18, a + 18, z - 18, z + 18, 'pwrmark')
-        if data: B(it, x0, x1, a + 50, a + 136, z - 43, z + 43, 'power'); B(it, x2, x3, a + 80, a + 106, z - 13, z + 13, 'trunk')
+        if False: B(it, x0, x1, a + 50, a + 136, z - 43, z + 43, 'power'); B(it, x2, x3, a + 80, a + 106, z - 13, z + 13, 'trunk')
     elif axis == 'y':
         y0, y1 = sorted([plane, plane + side * 10]); y2, y3 = sorted([plane + side * 10, plane + side * 14])
         B(it, a - 43, a + 43, y0, y1, z - 43, z + 43, 'power'); B(it, a - 18, a + 18, y2, y3, z - 18, z + 18, 'pwrmark')
-        if data: B(it, a + 50, a + 136, y0, y1, z - 43, z + 43, 'power'); B(it, a + 80, a + 106, y2, y3, z - 13, z + 13, 'trunk')
+        if False: B(it, a + 50, a + 136, y0, y1, z - 43, z + 43, 'power'); B(it, a + 80, a + 106, y2, y3, z - 13, z + 13, 'trunk')
     else:  # floor box at (plane, a)
         B(it, plane - 60, plane + 60, a - 60, a + 60, 0, 6, 'steel'); B(it, plane - 20, plane + 20, a - 20, a + 20, 6, 9, 'pwrmark')
 

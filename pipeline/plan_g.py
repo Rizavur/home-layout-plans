@@ -44,7 +44,7 @@ def build(c):
 
     # ---- Maid room (north half, has the window) ----
     it = c.item('Maid_Room_Single_Bed', 'Furniture'); P.bed2(c, it, 300, 1300, 2290, 4290, '+y', 1)
-    it = c.item('Maid_Room_Wardrobe', 'Furniture'); c.cabinet(it, '-x', 1450, 2270, 1380, 600, 0, 2550, 2, K.WM, 100, None, None)          # ends at the foot of the bed, so that both doors open
+    it = c.item('Maid_Room_Wardrobe', 'Furniture'); c.cabinet(it, '-x', 1450, 2270, 1380, 600, 0, 2550, 2, K.WM, 100, None, None, round1=100)          # ends at the foot of the bed, so that both doors open
     it = c.item('Maid_Room_Wall_Shelf_and_Hooks', 'Furniture'); B(it, 290, 520, 1600, 2150, 1100, 1125, 'walnut')
     for y in (1660, 2075): B(it, 290, 470, y, y + 15, 1040, 1100, 'gold'); B(it, 290, 300, y, y + 15, 960, 1100, 'gold')   # brackets fixed to the wall
     B(it, 310, 500, 1630, 1655, 1125, 1345, 'artbg'); B(it, 310, 495, 1658, 1683, 1125, 1320, 'walnut'); B(it, 310, 505, 1686, 1708, 1125, 1355, 'artbg')   # a few books
@@ -67,6 +67,7 @@ def build(c):
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
+    import network; network.draw(c, 'g')
     K.power_common(c, [('x', 2153, 1, 2100, 300, True), ('x', 2153, 1, 2800, 300), ('x', 5520, -1, 1600, 300), ('x', 296, 1, 2000, 450, True),
                        ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050)])
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)], [(1870, 2950), (1870, 4400)]])

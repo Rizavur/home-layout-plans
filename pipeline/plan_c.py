@@ -44,6 +44,7 @@ def build(c):
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
+    import network; network.draw(c, 'c')
     K.power_common(c, [('x', 5452, -1, 2350, 300, True), ('x', 5452, -1, 3050, 300), ('x', 290, 1, 1600, 300), ('x', 290, 1, 4100, 300),
                        ('x', 296, 1, 4600, 1050, True), ('x', 296, 1, 5500, 1050)])
     K.trunking_common(c, [[(1870, 4850), (1870, 4400), (5340, 4400)]])

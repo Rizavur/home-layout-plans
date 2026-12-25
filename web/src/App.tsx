@@ -25,7 +25,7 @@ import type { Lighting, PlanData, Tool, View, ViewOptions } from './types';
 import { settleLeaves, toggleFront, toggleLeaf } from './types';
 import type { StartAt } from './lib/viewOptions';
 
-const DEFAULT_OPTIONS: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'd:Kitchen glass – doorway', 'd:Kitchen glass – counter', 'c:Living room – light curtain'] };   // sheers drawn: soft daylight, window frames softened
+const DEFAULT_OPTIONS: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, net: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'd:Kitchen glass – doorway', 'd:Kitchen glass – counter', 'c:Living room – light curtain'] };   // sheers drawn: soft daylight, window frames softened
 /** The layout a plan comes with: its key, and the option in each group. */
 const ownMode = (p: PlanData): string => (p.modes.open ? 'open' : Object.keys(p.modes)[0]);
 const ownSel = (p: PlanData): number[] => p.modes[ownMode(p)]?.sel || (p.groups || []).map(() => 0);
@@ -69,7 +69,7 @@ export default function App() {
   const live = useRef({ plan, planKey, viewIndex, opts, theme, lighting, street });
   live.current = { plan, planKey, viewIndex, opts, theme, lighting, street };
   /** what was asked for in the panel: a night or services scene switches more on, and gives it back when you leave */
-  const asked = useRef({ night: false, pwr: false, ac: false });
+  const asked = useRef({ night: false, pwr: false, net: false, ac: false });
 
   // ---------------------------------------------------------------- engine lifecycle
   useEffect(() => {
@@ -177,7 +177,7 @@ export default function App() {
     if (p && key && sel) { saveLayout(key, p, sel, ownSel(p)); if (!fits(p.views[i])) setUndo(null); }
   };
   const changeOption = (o: Partial<ViewOptions>) => {
-    for (const k of ['night', 'pwr', 'ac'] as const) if (o[k] !== undefined) asked.current[k] = !!o[k];
+    for (const k of ['night', 'pwr', 'net', 'ac'] as const) if (o[k] !== undefined) asked.current[k] = !!o[k];
     setOpts((cur) => ({ ...cur, ...o, ...(o.open ? { open: settleLeaves(plan?.doors, cur.open, o.open) } : {}) }));
   };
 

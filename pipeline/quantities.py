@@ -56,6 +56,10 @@ def items(modname):
         x0, x1, y0, y1, z0, z1 = b[:6]
         a = agg.setdefault((name, layer), [1e9, -1e9, 1e9, -1e9, 1e9, -1e9])
         a[0] = min(a[0], x0, x1); a[1] = max(a[1], x0, x1); a[2] = min(a[2], y0, y1); a[3] = max(a[3], y0, y1); a[4] = min(a[4], z0, z1); a[5] = max(a[5], z0, z1)
+    for it in _L['L']['ITEMS']:                                                       # curved ends are not boxes
+        for (x0, x1, y0, y1, z0, z1) in it.get('_ext', ()):
+            a = agg.setdefault((it['name'], it['layer']), [1e9, -1e9, 1e9, -1e9, 1e9, -1e9])
+            a[0] = min(a[0], x0, x1); a[1] = max(a[1], x0, x1); a[2] = min(a[2], y0, y1); a[3] = max(a[3], y0, y1); a[4] = min(a[4], z0); a[5] = max(a[5], z1)
     hide = set()
     modes = getattr(mod, 'MODES', {})
     if modes: hide = set(list(modes.values())[0]['hide'])

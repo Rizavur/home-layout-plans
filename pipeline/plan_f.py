@@ -7,7 +7,7 @@ def build(c):
     # ---- TV wall and one tall storage cabinet south of it ----
     it = c.item('TV_Feature_Wall_Seamless_Marble', 'Furniture'); B(it, 250, 296, 1665, 3535, 0, 2650, 'marble')
     it = c.item('Living_Tall_Storage_Cabinet', 'Furniture')
-    c.cabinet(it, '+x', 3538, 4400, 650, 400, 0, 2650, 2, K.WM, 100, [2250], 'bar', hm='gold')
+    c.cabinet(it, '+x', 3538, 4400, 650, 400, 0, 2650, 2, K.WM, 100, [2250], 'bar', hm='gold', round0=100)
     # ---- Open study nook by the west wall (no walls: shares light with the living room) ----
     it = c.item('Study_Nook_Two_Standing_Desks_on_West_Wall', 'Furniture')
     for cy in (4875, 5825): P.sdesk(c, it, '-x', 890, cy, 850, 585); c.station(it, '-x', 890, cy, 585)
@@ -38,6 +38,7 @@ def build(c):
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
+    import network; network.draw(c, 'f')
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('x', 250, 1, 4600, 1050, True), ('x', 250, 1, 5500, 1050), ('x', 8550, -1, 3100, 650)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 

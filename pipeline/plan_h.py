@@ -58,9 +58,9 @@ def build(c):
     # ---- Dry pantry on study partition (8 Nov) ----
     it = c.item('Dry_Pantry_Full_Width_Cabinet_and_Mirror', 'Furniture')
     K.pantry_drawers(c, it, 5100, 450, (5000, 5527), (5530, 6700), K.WM)
-    B(it, 5100, 5550, 5000, 5020, 0, 480, K.WM); B(it, 5100, 5550, 5507, 5527, 0, 480, K.WM); B(it, 5110, 5540, 5020, 5507, 470, 480, 'charcoal')
-    B(it, 5400, 5540, 5130, 5390, 0, 420, 'metal'); CYL(it, 5265, 5260, 160, 0, 92, 'metal', 32)
-    B(it, 5090, 5550, 5000, 6700, 850, 880, 'sintered'); B(it, 5528, 5550, 5030, 6670, 900, 2615, 'mirror')
+    B(it, 5100, 5550, 5507, 5527, 0, 480, K.WM); B(it, 5110, 5540, 5090, 5507, 470, 480, 'charcoal')
+    B(it, 5400, 5540, 5168, 5428, 0, 420, 'metal'); CYL(it, 5265, 5298, 160, 0, 92, 'metal', 32)
+    c.PRZ(it, K.top_round(5090, 5550, 4996, 6700, 0, 100), 850, 880, 'sintered'); B(it, 5528, 5550, 5030, 6670, 900, 2615, 'mirror')
     B(it, 5520, 5550, 5010, 5030, 880, 2635, 'gold'); B(it, 5520, 5550, 6670, 6690, 880, 2635, 'gold'); B(it, 5520, 5550, 5030, 6670, 2615, 2635, 'gold')
     # ---- Bedroom 3 options ----
     it = c.item('OptA_Bedroom3_Queen_Bed', 'Option_A_Bedroom3_Bed'); P.bed2(c, it, 5850, 7850, 700, 2230, '-x', 2)
@@ -73,6 +73,7 @@ def build(c):
     CL.plan(c, 'h')
     K.ceil_rooms(c); K.led(c, [(7825, 7845, 5140, 6670), (5125, 5145, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.yard_baths(c)
+    import network; network.draw(c, 'h')
     K.power_common(c, [('x', 293, 1, 2350, 300, True), ('x', 293, 1, 3050, 300), ('y', 6700, -1, 5900, 1050, True), ('y', 6700, -1, 7500, 1050), ('x', 8535, -1, 1750, 1050, True)])
     K.trunking_common(c, [[(6850, 5320), (6850, 4400)], [(360, 2750), (360, 4400), (5340, 4400)]])
 MODE_LABEL = 'Layout option'

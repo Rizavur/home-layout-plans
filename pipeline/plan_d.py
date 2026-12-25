@@ -105,9 +105,9 @@ def dining(c, half, lay, seats8):
     top = RF.ellipse(cx, cy, half, 450, 88, 0.42); P.soft_slab(c, it, top, 712, 752, 'traver', 16, 4)
     for s in (-1, 1):
         dr = RF.ellipse(cx + s * half * 0.48, cy, 205, 205, 56); c.PRZ(it, dr, 0, 712, 'walnut'); RF.reeded(c, it, dr, 0, 712, 'walnut2', 13, 27.0, True)
-    it = c.item('Dining_Chairs_Cognac_Leather' + sfx, lay); st = 610 if seats8 else 500
-    for k in (-1, 0, 1): RF.barrel_chair(c, it, cx + k * st, cy - 600, '-y'); RF.barrel_chair(c, it, cx + k * st, cy + 640, '+y')
-    if seats8: RF.barrel_chair(c, it, cx - half - 130, cy, '-x'); RF.barrel_chair(c, it, cx + half + 130, cy, '+x')
+    it = c.item('Dining_Chairs_Cognac_Leather' + sfx, lay); st = 610
+    for k in ((-1, 0, 1) if seats8 else (-0.62, 0.62)): RF.barrel_chair(c, it, cx + k * st, cy - 600, '-y'); RF.barrel_chair(c, it, cx + k * st, cy + 640, '+y')
+    RF.barrel_chair(c, it, cx - half - 130, cy, '-x'); RF.barrel_chair(c, it, cx + half + 130, cy, '+x')
     it = c.item('Dining_Centrepiece' + sfx, lay); P.bowl(c, it, cx + 230, cy, 752, 160, 80, 'clay', 3); P.vase(it, cx - 250, cy + 10, 752, 66, 230, 'ceramic'); PK.sprigs(c, it, cx - 250, cy + 10, 970, 360, 9)
     it = c.item('Dining_Pendant_Alabaster_Globes' + sfx, lay); w = half * 0.62
     c.B(it, cx - w - 60, cx + w + 60, cy - 26, cy + 26, 2528, 2550, 'bronze')
@@ -201,6 +201,7 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 0, 50, 'matf', 15, 2)        # last section, two layers
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
+    import network; network.draw(c, 'd')
     K.power_common(c, [('x', 296, 1, 2300, 560, True), ('x', 296, 1, 3000, 560), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650), ('x', 8368, -1, 6100, 1000)])
     K.trunking_common(c, [[(360, 2750), (360, 4400), (5340, 4400)]])
     RF.recolour(c, ('Kitchen_Sliding_Door', 'Kitchen_Door_Frame', 'Kitchen_Glass_Track'), {'charcoal': 'frameb', 'metal': 'frameb'}); RF.finish(c, (164, 146, 124))

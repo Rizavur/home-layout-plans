@@ -71,6 +71,9 @@ R = {
     'grille_living':  (1000, 'lump', 'Q2 #50 invisible grille, living'),
     'grille_beds':    (1600, 'lump', 'Q2 #56 invisible grilles, 3 bedrooms'),
     'wifi':           (2100, 'lump', 'Q2 #66 5 access points, PoE switch, controller, set-up'),
+    'curve':          (150, 'each', 'estimate: curved laminate end for a cabinet, not in either quote'),
+    'data_new':       (120, 'point', 'estimate: new Cat 6 point, published prices S$80-150'),
+    'data_move':      (80, 'point', 'estimate: Cat 6 point moved about 4 m, S$50 first metre + S$10 a metre'),
     'fridge_kerb':    (200, 'lump', 'Q2 #28b kerb with tiles for fridge'),
 }
 
@@ -344,6 +347,10 @@ def estimate(key):
     add('Ceilings & lighting', 'LED drivers', 'driver', cm + lm)
     add('Ceilings & lighting', 'Aluminium profiles for carpentry LED strips', 'profile', lm)
     add('Electrical & plumbing', 'Electrical additions & alterations incl. fitting installation', 'electrical')
+    import network
+    for (what, kind, _) in network.points(key): add('Electrical & plumbing', 'Network point: ' + what[0].lower() + what[1:], 'data_new' if kind == 'new' else 'data_move')
+    nc = sum(i.get('_curves', 0) for i in quantities._L['L']['ITEMS'] if i['layer'] not in hide)
+    if nc: add('Carpentry – curved corners', 'Rounded free ends of wardrobes, counter and sideboard', 'curve', nc)
     add('Electrical & plumbing', 'Install sanitary fittings, taps, sink, washer', 'plumbing')
     fcu = len([n for n in shown if layers.get(n) in ('Aircon', 'Fixtures') and ('Aircon' in n)])
     add('Air-conditioning', 'Mitsubishi Starmex system, 5 fan coils', 'aircon5')

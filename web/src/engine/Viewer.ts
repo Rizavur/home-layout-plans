@@ -221,7 +221,7 @@ export class Viewer {
   /** time of the last camera movement; ambient occlusion is added once the view has been still for a moment */
   private lastMove = 0;
   private aoDone = false;
-  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'd:Kitchen glass – doorway', 'd:Kitchen glass – counter'] };
+  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, net: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'd:Kitchen glass – doorway', 'd:Kitchen glass – counter'] };
   viewTag: ViewTag = '';
   currentView: View | null = null;
   theme = 'lux';
@@ -1177,12 +1177,13 @@ export class Viewer {
   applyVisibility(): void {
     if (!this.plan) return;
     const o = this.opts, tag = this.viewTag;
-    const planLike = tag === 'top' || tag === 'plan' || tag === 'services';
+    const planLike = tag === 'top' || tag === 'plan' || tag === 'services' || tag === 'network';
     const hide = new Set(['Beams_Highlight', 'Structural_Highlight', ...(this.plan.modes[o.mode]?.hide || [])]);
     if (planLike || this.isAboveCeiling()) ['Ceiling', 'Corridor_Star_Panel', 'Bath_Tank_Ceiling'].forEach((l) => hide.add(l));
     if (!o.fc || planLike) { hide.add('False_Ceiling'); hide.add('Lighting'); }
     if (!o.wood || !o.fc || planLike) hide.add('Ceiling_Wood');
     if (!o.pwr) hide.add('Power_Points');
+    if (!o.net) hide.add('Network');
     if (!o.ac) hide.add('Aircon_Trunking');
     if (!o.cur || tag === 'plan') hide.add('Curtains');
     for (const [k, h] of Object.entries(HEATERS)) if (k !== this.heater) h.layers.forEach((l) => hide.add(l));
@@ -1295,7 +1296,7 @@ export class Viewer {
   }
 
   private _solid(): THREE.Object3D[] {
-    const skip = new Set(['Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Lighting', 'Floor', 'Curtains', 'Decor', 'Power_Points', 'Aircon_Trunking', 'Beams_Highlight', 'Structural_Highlight']);
+    const skip = new Set(['Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Lighting', 'Floor', 'Curtains', 'Decor', 'Power_Points', 'Network', 'Aircon_Trunking', 'Beams_Highlight', 'Structural_Highlight']);
     return Object.entries(this.layers).filter(([n, g]) => g.visible && !skip.has(n)).map(([, g]) => g);
   }
 
@@ -1407,7 +1408,7 @@ function depthRank(layer: string, mat: string): number {
   if (layer === 'Walls_and_Beams' || layer === 'Ceiling' || layer === 'Structural_Highlight' || layer === 'Beams_Highlight') return 0;
   if (layer === 'Floor') return /Homogeneous|Concrete|Vinyl_Greige_Seamless$/.test(mat) ? 0 : 1;
   if (layer === 'Partitions' || layer === 'False_Ceiling' || layer === 'Ceiling_Wood' || layer === 'Toilet_Pipe_Boxups') return 1;
-  if (layer === 'Doors' || layer === 'Windows' || layer === 'Lighting' || layer === 'Power_Points' || layer === 'LED_Strips') return 3;
+  if (layer === 'Doors' || layer === 'Windows' || layer === 'Lighting' || layer === 'Power_Points' || layer === 'Network' || layer === 'LED_Strips') return 3;
   if (/Gold|Steel|Chrome|Brass|LED|Cove|Mirror|Art_|Handle|Shadow_Gap|Cushion|Linen|Diffuser|Grille|Trim|Reveal/.test(mat)) return 3;
   return 2;
 }

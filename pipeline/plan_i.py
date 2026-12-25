@@ -115,7 +115,7 @@ def build(c):
     for x in (5700, 6600): PRZ(it, RRECT(x - 70, x + 70, 5420, 5880, 50, 4), 0, 720, 'walnut')
     PRZ(it, RRECT(5700, 6600, 5600, 5700, 20, 3), 600, 640, 'walnut')
     it = c.item('Dining_Chairs_Cream_Walnut', 'Furniture')
-    for x in (5650, 6150, 6650): warm_chair(c, it, x, 4980, '-y'); warm_chair(c, it, x, 6320, '+y')
+    for x in (5580, 6150, 6720): warm_chair(c, it, x, 4980, '-y'); warm_chair(c, it, x, 6320, '+y')
     it = c.item('Dining_Centrepiece_Pampas', 'Decor'); P.vase(it, 6150, 5650, 755, 60, 200)
     for k in range(11):
         a = 2 * math.pi * k / 11.0; P.tube(it, [(6150, 5650, 930), (6150 + 120 * math.cos(a), 5650 + 120 * math.sin(a), 1180 + 60 * (k % 3))], 5, 'pampas', 5, 2)
@@ -127,13 +127,13 @@ def build(c):
     CL.dining(c)
     # ---- Coffee station on the toilet wall: base drawers, lit open niche with a shelf, tall doors above ----
     it = c.item('Coffee_Station_Tall_Cabinets_Lit_Niche', 'Furniture')
-    c.cabinet(it, '-x', 5010, 6690, 7920, 480, 0, 850, 3, K.WM, 100, [350, 600], None, kinds=['drawer'] * 3, use='dry')      # three columns of three drawers
-    B(it, 7910, 8400, 5010, 6690, 850, 880, 'sintered')
+    c.cabinet(it, '-x', 5010, 6690, 7920, 480, 0, 850, 3, K.WM, 100, [350, 600], None, kinds=['drawer'] * 3, use='dry', round0=100)      # three columns of three drawers
+    c.PRZ(it, K.top_round(7910, 8400, 5006, 6690, 0, 110), 850, 880, 'sintered')
     B(it, 8380, 8400, 5010, 6690, 880, 1520, 'wwniche')                                # warm back panel in the niche
-    B(it, 8060, 8400, 5010, 5030, 880, 1520, K.WM); B(it, 8060, 8400, 6670, 6690, 880, 1520, K.WM)
-    B(it, 8150, 8380, 5030, 6670, 1300, 1325, K.WM)                                   # floating shelf
-    B(it, 8160, 8370, 5040, 6660, 1294, 1300, 'led'); B(it, 8070, 8380, 5040, 6660, 1514, 1520, 'led')
-    c.cabinet(it, '-x', 5010, 6690, 8050, 350, 1520, 2650, 3, K.WM, 0, None, None)
+    c.PRZ(it, K.top_round(8052, 8400, 5010, 5110, 0, 99), 880, 1520, K.WM); B(it, 8060, 8400, 6670, 6690, 880, 1520, K.WM)
+    B(it, 8150, 8380, 5110, 6670, 1300, 1325, K.WM)                                   # floating shelf
+    B(it, 8160, 8370, 5120, 6660, 1294, 1300, 'led'); B(it, 8070, 8380, 5120, 6660, 1514, 1520, 'led')
+    c.cabinet(it, '-x', 5010, 6690, 8050, 350, 1520, 2650, 3, K.WM, 0, None, None, round0=100)
     A.espresso(c, it, 8040, 5415, 880, hopper=False); A.water_dispenser(c, it, 8000, 5820, 880)   # both clear the shelf above
     P.vase(it, 8260, 6300, 1325, 50, 150); B(it, 8200, 8320, 5900, 6100, 1325, 1420, 'artbg')   # objects on the shelf
     K.foyer(c, 'flush'); K.curtains_bed(c, True); K.bedrooms(c, br3='study')
@@ -182,6 +182,7 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 0, 50, 'matf', 15, 2)        # last section, two layers
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
+    import network; network.draw(c, 'i')
     K.power_common(c, [('x', 296, 1, 2300, 300, True), ('x', 296, 1, 3000, 300), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650)])
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 NO_CEIL_VARIANTS = True      # the ceiling is already flat

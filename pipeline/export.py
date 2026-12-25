@@ -7,7 +7,7 @@ EMISSIVE = {'Light_Panel_Bright', 'Paper_Shade_Washi', 'Cove_Wash_Warm', 'Cove_W
 
 import re as _re
 _MAP = [
-    (r'^CMP (\d) · ', r'Compare \1 – '), (r'^NIGHT · ', 'Night – '), (r'^SERVICES · Power points \+ aircon trunking', 'Services – power points and aircon trunking'),
+    (r'^CMP (\d) · ', r'Compare \1 – '), (r'^NIGHT · ', 'Night – '), (r'^SERVICES · Network', 'Services – network'), (r'^SERVICES · Power points \+ aircon trunking', 'Services – power points and aircon trunking'),
     (r'^OPEN kitchen', 'Open kitchen'), (r'^Kitchen \(closed\)', 'Closed kitchen'),
     (r'^D1 Bedroom 3 study – ', 'Bedroom 3 D1 – '), (r'^D2 Bedroom 3 – ', 'Bedroom 3 D2 – '),
     (r'Option ([AB]) ', r'option \1, '), (r'\bDOWN\b', 'down'), (r'\bFOLDED\b', 'folded'),
@@ -103,7 +103,7 @@ def build_plan(modname, style='lux', only=None, ceil='wave'):
 def pano_points(mod, items):
     """Walk-through points: each room label, nudged to a spot with clear floor around it (default layout option)."""
     modes = getattr(mod, 'MODES', {}); hide = set(list(modes.values())[0]['hide']) if modes else set()
-    skip = {'Ceiling', 'False_Ceiling', 'Lighting', 'Curtains', 'Aircon_Trunking', 'Power_Points', 'Ceiling_Wood', 'Windows', 'Walls_and_Beams', 'Decor', 'Doors'}
+    skip = {'Ceiling', 'False_Ceiling', 'Lighting', 'Curtains', 'Aircon_Trunking', 'Power_Points', 'Network', 'Ceiling_Wood', 'Windows', 'Walls_and_Beams', 'Decor', 'Doors'}
     obs = []
     for it in items:
         if it['layer'] in hide or it['layer'] in skip or it['layer'].startswith(('Curtains_', 'Win_')): continue

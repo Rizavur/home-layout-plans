@@ -5,7 +5,7 @@ export type Vec3 = [number, number, number];
 /** [x, y] in millimetres, plan coordinates. */
 export type Vec2 = [number, number];
 
-export type ViewTag = '' | 'top' | 'plan' | 'services' | 'night';
+export type ViewTag = '' | 'top' | 'plan' | 'services' | 'network' | 'night';
 
 /** A saved camera position ("scene"). */
 export interface View {
@@ -183,6 +183,7 @@ export interface ViewOptions {
   lab: boolean;
   /** power points */
   pwr: boolean;
+  /** network points, cables and Wi-Fi units */ net: boolean;
   /** aircon trunking */
   ac: boolean;
   /** curtains */

@@ -213,6 +213,7 @@ export default function SidePanel({ open, tall, onTall, title, plan, choices, on
             <section><h2 className="sec">Planning</h2><div className="grp">
               {toggle('lab', 'Room names and sizes')}
               {toggle('pwr', 'Power points')}
+              {toggle('net', 'Network and Wi-Fi', 'Blue: already there. Orange: to add')}
               {toggle('ac', 'Aircon trunking')}
             </div></section>
             <section><h2 className="sec">Graphics</h2><div className="grp">

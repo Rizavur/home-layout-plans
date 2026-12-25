@@ -320,18 +320,36 @@ def inside(c, it, fr, a0, a1, D, zb, zt, use, doors, m, df=26.0):
 
 
 # ---------------------------------------------------------------- the cabinets of the plans
-def cabinet(c, it, face, a0, a1, front, depth, z0, z1, ndoors, m='white', kick=100, tiers=None, handle=None, hm='steel', gap=3, base=None, use=None, kinds=None, swing='pairs'):
+def curved_end(c, it, fr, out, R, inw, D, levels, m, kick=None, d0=2.0):
+    """The free end of a cabinet, turned in a quarter circle: a fixed piece from out (its outer edge) over R towards inw (+1 or -1 along the front).
+    levels: (from, to) heights, so that its joints meet those of the fronts; kick: (z0, z1, recess, material) of the plinth."""
+    def outline(o):
+        pts = [(out + inw * (R - (R - o) * math.sin(q)), d0 + R - (R - o) * math.cos(q)) for q in [math.pi / 2 * k / 12 for k in range(13)]]
+        return pts + [(out + inw * o, D), (out + inw * R, D)]
+    for k, (a, b) in enumerate(levels):
+        fr.poly(it, outline(0.0), a, b, m)
+        if k: fr.poly(it, outline(3.0), levels[k - 1][1], a, 'cabrim')
+    x = [fr.pt(out, d0 + R), fr.pt(out + inw * R, D)]; it.setdefault('_ext', []).append((x[0][0], x[1][0], x[0][1], x[1][1], levels[0][0], levels[-1][1]))      # counts towards the cabinet's length
+    if min(z for z, _ in levels) < 200: it['_curves'] = it.get('_curves', 0) + 1             # counted for the estimate, once a corner
+    if kick: fr.poly(it, outline(kick[2]), kick[0], kick[1], kick[3])
+
+
+def cabinet(c, it, face, a0, a1, front, depth, z0, z1, ndoors, m='white', kick=100, tiers=None, handle=None, hm='steel', gap=3, base=None, use=None, kinds=None, swing='pairs', round0=0, round1=0):
     """A run of handleless push-to-open cabinets. tiers: heights at which the fronts part. A low row of fronts wider than high is drawers.
     use: what is kept in it (USES, 'wardrobe', or a drawer's contents); kinds: 'door' or 'drawer' for each tier, if not plain from its shape;
     swing=None: every door is hinged on whichever side opens further, instead of in pairs."""
     mats(c); fr = Fr(c, face, front); zc = z0 + kick
+    lv = [zc] + (tiers or []) + [z1]; lv = [(lv[t] + (gap if t else 0), lv[t + 1]) for t in range(len(lv) - 1)]; pl = (z0, zc, 60.0 if base is None else 40.0, m if base is None else base) if kick > 0 else None
+    if round0: curved_end(c, it, fr, a0, round0, 1, depth, lv, m, pl); a0 += round0
+    if round1: curved_end(c, it, fr, a1, round1, -1, depth, lv, m, pl); a1 -= round1
     if kick > 0: fr.box(it, a0, a1, 60 if base is None else 40, depth, z0, zc, m if base is None else base)
     zs = [zc] + (tiers or []) + [z1]; L = (a1 - a0 - gap * (ndoors - 1)) / float(ndoors)
     for t in range(len(zs) - 1):
         zb, zt = zs[t] + (gap if t else 0), zs[t + 1]; h = zt - zb; kind = kinds[t] if kinds else 'drawer' if h <= 330 and L > h * 1.15 and zb < 900 else 'door'
         u = use_of(it['name'], zb, h, depth) if use is None or (use == 'wardrobe' and h <= 560) else use
-        carcass(c, it, fr, a0, a1, depth, zs[t], zt, m); i0, i1, j0, j1 = a0 + 16, a1 - 16, zs[t] + 16, zt - 16; edges = [round(a0 + i * (L + gap)) for i in range(ndoors)]; ends = [e - gap for e in edges[1:]] + [a1]
-        g2 = 2.0; gp = lambda i: (g2 if i else 0, g2 if i < ndoors - 1 else 0, gap if t else 0, 0)
+        carcass(c, it, fr, a0, a1, depth, zs[t], zt, m); i0, i1, j0, j1 = a0 + 16, a1 - 16, zs[t] + 16, zt - 16; edges = [round(a0 + i * (L + gap)) for i in range(ndoors)]; ends = [e - gap for e in edges[1:]] + [a1 - (2 if round1 else 0)]
+        if round0: edges[0] += 2                                                          # a joint to the curved end
+        g2 = 2.0; gp = lambda i: (g2 if i or round0 else 0, g2 if i < ndoors - 1 or round1 else 0, gap if t else 0, 0)
         if kind == 'drawer':
             for i, u0 in enumerate(edges):
                 if i: fr.box(inner(it), u0 - gap / 2.0 - 8, u0 - gap / 2.0 + 8, 23, depth - 9, j0, j1, 'cabin')
@@ -355,11 +373,14 @@ def rows3(zc, z1):
     H = z1 - zc; t = round(H * .215); d = (H - t) / 2.0; return [(zc, zc + d), (zc + d, zc + 2 * d), (zc + 2 * d, z1)]
 
 
-def krun(c, it, face, front, depth, z0, z1, kick, segs, hpos, base='mortar_k', m='greige', carcass_=True, **kw):
+def krun(c, it, face, front, depth, z0, z1, kick, segs, hpos, base='mortar_k', m='greige', carcass_=True, round0=0, **kw):
     """A kitchen run. Each segment: (from, to, kind[, contents]); kind: drawers, door, door2, sink, pull (one tall front pulling a frame out),
     dish (integrated dishwasher), skip (an appliance goes there)."""
     if 'carcass' in kw: carcass_ = kw['carcass']
     mats(c); fr = Fr(c, face, front); a0, a1 = segs[0][0], segs[-1][1]; zc = z0 + kick; D = depth
+    if round0:                                                                           # curved free end; the first unit gives up its width
+        lo = zc if hpos == 'top' else zc - 20; curved_end(c, it, fr, a0, round0, 1, D, [(lo, z1)], m, (z0, zc, 40.0, base) if kick > 0 else None)
+        a0 += round0; segs = [(a0,) + tuple(segs[0][1:])] + list(segs[1:])
     if kick > 0: fr.box(it, a0, a1, 40, D, z0, zc, base)
     for k, seg in enumerate(segs):
         s0, s1, kind = seg[:3]; use = seg[3] if len(seg) > 3 else None
@@ -369,7 +390,7 @@ def krun(c, it, face, front, depth, z0, z1, kick, segs, hpos, base='mortar_k', m
         if k == 0 or segs[k - 1][2] == 'skip': fr.box(it, s0, s0 + 13, 20, 23, zc, z1, m); g0 += 13
         if k == len(segs) - 1 or segs[k + 1][2] == 'skip': fr.box(it, s1 - 13, s1, 20, 23, zc, z1, m); g1 -= 13
         if hpos == 'top': fr.box(it, g0, g1, 21.5, 23, z1 - GOLA - 5, z1, 'gola')          # finger channel under the worktop, in one piece across the units
-        u0, u1 = s0 + 1, s1 - 2; gl, gr = 2 if k and segs[k - 1][2] != 'skip' else 0, 2 if k < len(segs) - 1 and segs[k + 1][2] != 'skip' else 0          # joints of 3 mm: whole millimetres, or the stored model makes some 2 and some 4; low = GOLA if hpos == 'top' else 0
+        u0, u1 = s0 + 1, s1 - 2; gl, gr = 2 if (k and segs[k - 1][2] != 'skip') or (not k and round0) else 0, 2 if k < len(segs) - 1 and segs[k + 1][2] != 'skip' else 0          # joints of 3 mm: whole millimetres, or the stored model makes some 2 and some 4; low = GOLA if hpos == 'top' else 0
         if kind in ('drawers', 'drawers4'):
             for r, (zb, zt) in enumerate(rows3(zc, z1)):
                 if r < 2: fr.box(it, g0, g1, 21.5, 23, zt - GOLA - 5, zt + 6, 'gola')

@@ -15,7 +15,7 @@ export interface WalkEvents {
   onChange: () => void;
 }
 
-const LOS_SKIP = new Set(['Decor', 'Lighting', 'Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Curtains', 'Power_Points', 'Aircon_Trunking', 'Sanitary']);
+const LOS_SKIP = new Set(['Decor', 'Lighting', 'Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Curtains', 'Power_Points', 'Network', 'Aircon_Trunking', 'Sanitary']);
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** small stable hash of a string (FNV-1a), as 7 base-36 digits */

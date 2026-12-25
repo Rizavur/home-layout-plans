@@ -2,7 +2,7 @@ import appliances as A
 import math
 import joinery as JN, planlib as P, blocks as K, views_common as VC
 def greige_mats(c):
-    """Plan J's palette: one pale greige linen-look laminate on every cabinet, white walls, a seamless greige floor,
+    """Plan J's palette: one pale greige linen-look laminate on every cabinet, white walls, 60 x 60 greige tiles,
     ivory fabrics, a pale travertine coffee table and walnut accents. Own material names, so the app's themes leave it as designed."""
     M = c.MATS
     M['greige'] = ('Joinery_Greige_Linen_Laminate', 222, 215, 203, 255)
@@ -92,6 +92,23 @@ def pocket_leaves(x0=4002, x1=7258, n=6, lap=22):
     """(x0, x1, rail y) of the six leaves drawn across; neighbours overlap by lap. The last one ends at the pocket cover."""
     w = (x1 - x0 + lap * (n - 1)) / float(n)
     return [(x0 + k * (w - lap), x0 + k * (w - lap) + w, POCKET_RAILS[k]) for k in range(n)]
+
+
+def kitchen_island(c):
+    """Option: a freestanding island behind the pocket door. 900 mm stays free at both ends (the way in from the hall, the larder's doors) and
+    1100 mm in front of the hob wall; the door's leaves run past its back with 35 mm to spare. Drawers face the hob; all four corners are round."""
+    B, PRZ, ARC, WM = c.B, c.PRZ, c.ARC, K.WM
+    x0, x1, y0, y1, R = 4900, 6360, 6990, 7590, 120
+    it = c.item('Kitchen_Island_Freestanding_Drawers', 'Kitchen_Island'); xm = (x0 + x1) / 2.0
+    c.krun(it, '+y', y1, 560, 0, 870, 150, [(x0 + R, xm, 'drawers', ('plates', 'bowls', 'cutlery')), (xm, x1 - R, 'drawers', ('pans', 'plates', 'cutlery'))], 'top')
+    B(it, x0 + R, x1 - R, y0, y1 - 560, 150, 870, WM)                                   # flat back panel towards the dining table
+    for (o, za, zb, m) in ((0, 150, 870, WM), (40, 0, 150, 'mortar_k')):               # round ends on a set-back plinth
+        r = R - o
+        PRZ(it, ARC(x0 + R, y1 - R, r, 90, 180, 12) + ARC(x0 + R, y0 + R, r, 180, 270, 12), za, zb, m)
+        PRZ(it, ARC(x1 - R, y0 + R, r, 270, 360, 12) + ARC(x1 - R, y1 - R, r, 0, 90, 12), za, zb, m)
+    PRZ(it, c.RRECT(x0 - 10, x1 + 10, y0 - 10, y1 + 15, R + 10, 12), 870, 890, 'sintered')
+    it = c.item('Kitchen_Island_Bowl_and_Board', 'Kitchen_Island')
+    P.bowl(c, it, 5950, 7280, 890, 150, 80, 'ceramic', 3); PRZ(it, c.RRECT(5180, 5500, 7180, 7390, 30, 3), 890, 906, 'walnut')
 
 
 def kitchen_open_j(c):
@@ -254,24 +271,24 @@ def build(c):
     c.downlights(it, [(900, 4600), (900, 5600), (1700, 5650), (4000, 4600), (4500, 5600), (3700, 6150), (4400, 6500), (2500, 6100)], 2550)
     # ---- Dining: greige satin table on folded walnut bases, six white shell chairs, slim bronze linear pendant ----
     it = c.item('Dining_Table_Greige_Sintered_Walnut_Folded_Base', 'Furniture')
-    PRZ(it, RRECT(5170, 6730, 5220, 6080, 120, 6), 716, 734, 'walnut')                 # thin walnut sub-top, bevelled back
-    P.soft_slab(c, it, RRECT(5150, 6750, 5200, 6100, 140, 8), 734, 752, 'tabletop', 6, 2)
-    for (cx, s_) in ((5520, 1), (6380, -1)):                                          # two folded walnut bases, each a pair of slabs meeting at an angle
+    PRZ(it, RRECT(4920, 6680, 5220, 6080, 120, 6), 716, 734, 'walnut')                 # thin walnut sub-top, bevelled back
+    P.soft_slab(c, it, RRECT(4900, 6700, 5200, 6100, 140, 8), 734, 752, 'tabletop', 6, 2)
+    for (cx, s_) in ((5300, 1), (6300, -1)):                                          # two folded walnut bases, each a pair of slabs meeting at an angle
         for (dx, dy) in ((-s_ * 170, 260), (-s_ * 170, -260)):
             L_ = math.hypot(dx, dy); nx, ny = -dy / L_ * 22, dx / L_ * 22
             PRZ(it, [(cx + nx, 5650 + ny), (cx - nx, 5650 - ny), (cx + dx - nx, 5650 + dy - ny), (cx + dx + nx, 5650 + dy + ny)], 0, 716, 'walnut')
     it = c.item('Dining_Chairs_White_Shell_Walnut', 'Furniture')
-    for x in (5550, 5950, 6350): warm_chair(c, it, x, 4980, '-y'); warm_chair(c, it, x, 6320, '+y')
-    it = c.item('Dining_Centrepiece_Pampas', 'Decor'); P.vase(it, 5950, 5650, 755, 60, 200)
+    for x in (5220, 5800, 6380): warm_chair(c, it, x, 4980, '-y'); warm_chair(c, it, x, 6320, '+y')
+    it = c.item('Dining_Centrepiece_Pampas', 'Decor'); P.vase(it, 5800, 5650, 755, 60, 200)
     for k in range(26):                                                                 # a loose bunch of feathery plumes
         a = 2.399963 * k; rr = 30 + 118 * math.sqrt((k + 0.5) / 26.0); zt = 1245 - 0.55 * rr + 22 * (k % 4)
-        f = lambda t: (5950 + rr * math.cos(a) * t ** 1.5, 5650 + rr * math.sin(a) * t ** 1.5, 930 + (zt - 930) * t)
+        f = lambda t: (5800 + rr * math.cos(a) * t ** 1.5, 5650 + rr * math.sin(a) * t ** 1.5, 930 + (zt - 930) * t)
         P.tube(it, [f(j / 5.0) for j in range(4)], 1.8, 'pampas', 5)
         P.tube(it, [f(0.42 + 0.07 * j) for j in range(5)], 4, 'pampas', 9, 13); P.tube(it, [f(0.70 + 0.075 * j) for j in range(5)], 13, 'pampas', 9, 2)
     it = c.item('Dining_Linear_Pendant_Bronze', 'Lighting')
-    P.tube(it, [(5350, 5650, 1720), (6550, 5650, 1720)], 22, 'bronze', 14)
-    B(it, 5360, 6540, 5640, 5660, 1690, 1699, 'led')
-    for x in (5450, 6450): P.tube(it, [(x, 5650, 1740), (x, 5650, 2550)], 2, 'metal', 4)
+    P.tube(it, [(5200, 5650, 1720), (6400, 5650, 1720)], 22, 'bronze', 14)
+    B(it, 5210, 6390, 5640, 5660, 1690, 1699, 'led')
+    for x in (5300, 6300): P.tube(it, [(x, 5650, 1740), (x, 5650, 2550)], 2, 'metal', 4)
     it = c.item('Dining_Aircon_on_Walkway_Beam', 'Aircon'); P.wall_aircon(c, it, '-x', 8400, 4000, 4900, 2250)
     it = c.item('False_Ceiling_Dining_Coffer', 'False_Ceiling')
     SLABH(it, [(5850, 3900), (7920, 3900), (7920, 5000), (8400, 5000), (8400, 6700), (5850, 6700)], [], 2550, 2650, 'fceil', 'fceil')
@@ -288,7 +305,7 @@ def build(c):
         if 'Fan' in it['name']: it['prisms'] = [(a, p_, z0, z1, 'fanw' if m == 'walnut' else m) for (a, p_, z0, z1, m) in it['prisms']]
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
-    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c, stack=True, stack_lay='Yard_Laundry_Stack'); K.yard_laundry_split(c); K.yard_laundry_north(c); kitchen_open_j(c); K.yard_baths(c)
+    K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c, stack=True, stack_lay='Yard_Laundry_Stack'); K.yard_laundry_split(c); K.yard_laundry_north(c); kitchen_open_j(c); kitchen_island(c); K.yard_baths(c)
     # ---- Helper's mattress in the service yard: JIJI.SG OKEMIA foldable mattress, 700 x 1800 x 50 mm in four 450 mm
     # sections, with its pillow. By day it folds to 700 x 450 x 200 and stands under the counter beside the dryer.
     it = c.item('Yard_Foldable_Mattress_Folded_under_Counter', 'Yard_Mattress_Day')
@@ -322,11 +339,13 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 0, 50, 'matf', 15, 2)        # last section, two layers
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
+    import network; network.draw(c, 'j')
     K.power_common(c, [('x', 8180, -1, 5560, 1060), ('x', 296, 1, 3300, 300, True), ('x', 296, 1, 4100, 300), ('y', 150, 1, 6450, 650, True), ('y', 150, 1, 7550, 650), ('x', 8550, -1, 3100, 650)])
     K.trunking_common(c, [[(360, 2750), (360, 4400), (5340, 4400)]])
     _post(c)
 NO_CEIL_VARIANTS = True      # the ceiling is already flat
-KITCHEN_OPEN_FIRST = ('Kitchen', [('open', VC.KMODES['open']['label'], VC.KMODES['open']['hide']), ('closed', VC.KMODES['closed']['label'], VC.KMODES['closed']['hide'] + ['Kitchen_Glass_Closed_White'])])
+KITCHEN_OPEN_FIRST = ('Kitchen', [('open', VC.KMODES['open']['label'], VC.KMODES['open']['hide'] + ['Kitchen_Island']), ('open_island', 'Open kitchen with an island', VC.KMODES['open']['hide']),
+                                  ('closed', VC.KMODES['closed']['label'], VC.KMODES['closed']['hide'] + ['Kitchen_Glass_Closed_White', 'Kitchen_Island'])])
 GROUPS = [KITCHEN_OPEN_FIRST,
           *VC.YARD,
           VC.BR2]
@@ -346,12 +365,14 @@ VIEWS = VC.HEAD + [
  ('Kitchen – where the pocket door slides in', (5650, 6050, 1500), (7300, 6860, 1350), 62, '', 'open', {'d:Kitchen glass': True}),
  ('Kitchen – oven, microwave and small appliances', (5250, 7750, 1500), (7300, 7500, 850), 78, '', 'open', {'d:Appliance cupboard': True, 'd:Kitchen glass': True}),
  ('Kitchen – pocket door drawn across', (5300, 4300, 1600), (6100, 6800, 1200), 78, '', 'open', {'d:Kitchen glass': False}),
+ ('Kitchen – island, from the dining table', (4250, 5700, 1600), (6200, 7900, 800), 78, '', 'open_island', {'d:Kitchen glass': True}),
+ ('Kitchen – island, from the yard end', (7600, 8350, 1650), (4700, 6900, 800), 82, '', 'open_island', {'d:Kitchen glass': True}),
  ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, ''),
  ('Bedroom 3 study – from window side', (8300, 650, 1700), (6500, 2700, 800), 85, ''),   # window corner, across the desks to the door
 ] + VC.YARD_VIEWS + [v for v in VC.KITCHEN_OPEN_VIEWS if 'glass' not in v[0]] + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Dining', 5950, 5600), ('Coffee station', 7500, 5900), ('Bedroom 3 = study', 7000, 2000)]
-DIMS = [((9285, 6980), (9285, 8780), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5150, 5050), (6750, 5050), 'Table 1600 × 900'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
-INFO = ("Plan J – soft greige curves, on Plan D's layout. One pale greige laminate on every cabinet and a seamless greige floor throughout; "
+DIMS = [((9285, 6980), (9285, 8780), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((4900, 5050), (6700, 5050), 'Table 1800 × 900'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]
+INFO = ("Plan J – soft greige curves, on Plan D's layout. One pale greige laminate on every cabinet and 60 x 60 cm greige floor tiles throughout; "
         "handleless full-height storage with a deep rounded end, "
         "a plain TV wall lit by LED slots on both sides above a long floating console, a flat ceiling with a lit curtain pocket and sheer curtains, "
         "a straight cloud 3-seater and an organic stone-and-walnut coffee table. The dining set is a pale greige sintered table on folded walnut bases with six "
@@ -360,10 +381,10 @@ INFO = ("Plan J – soft greige curves, on Plan D's layout. One pale greige lami
         "and the helper's foldable mattress is in the yard, as in Plan D. "
         "HDB hands the flat over with an open kitchen, so nothing is hacked. Power points and trunking are indicative.")
 
-# seamless greige floor throughout (the shell's tiled floors, recoloured and renamed so they read as one vinyl plank floor)
-FLOOR_MATS = {'Floor_Homogeneous_Cream_600x600': ('Floor_Vinyl_Greige_Seamless', 214, 207, 196, 255),
-              'Floor_Kitchen_Tile_600x600': ('Floor_Vinyl_Greige_Seamless_Kitchen', 214, 207, 196, 255),
-              'Mortar_Base_Kitchen_Tile': ('Mortar_Base_Vinyl_Kitchen', 214, 207, 196, 255)}
+# 60 x 60 greige tiles throughout: one tone for the rooms and the kitchen, so the floor runs through when the pocket door is open
+FLOOR_MATS = {'Floor_Homogeneous_Cream_600x600': ('Floor_Homogeneous_Greige_600x600', 214, 207, 196, 255),
+              'Floor_Kitchen_Tile_600x600': ('Floor_Kitchen_Tile_Greige_600x600', 214, 207, 196, 255),
+              'Mortar_Base_Kitchen_Tile': ('Mortar_Base_Kitchen_Tile_Greige', 214, 207, 196, 255)}
 
 
 def _post(c):

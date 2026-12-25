@@ -26,6 +26,8 @@ Everything is in millimetres; plan coordinates are x = east, y = south, z = up.
 | `pipeline/planlib.py` | Furniture builders (sofas, beds, tables, lights…) and the false-ceiling cove |
 | `pipeline/joinery.py` | All cabinets: bodies, doors, drawers and what is kept inside. Every front opens |
 | `pipeline/leaves.py` | How far each cabinet door and drawer opens before it meets something |
+| `pipeline/network.py` | Network points, added cables and Wi-Fi units (Options > Display > Network and Wi-Fi) |
+| `pipeline/wifi.py` | Rough Wi-Fi coverage estimate for a choice of unit positions |
 | `pipeline/flicker.py` | Finds faces that lie in one plane and would flicker |
 | `pipeline/style_*.py` | Furniture designs per style (Japandi, Scandinavian, Mid-century, Industrial, Classic) – see `docs/STYLE_API.md` |
 | `pipeline/ceil_*.py` | False-ceiling designs (crescent, arc, pill, island) – see `docs/CEIL_API.md` |
@@ -79,6 +81,7 @@ Commit the rebuilt files and push – GitHub Pages serves the repo root.
 - **Photo** (toolbar): path traces the current view in the browser – real bounce light, sky through the windows, glass and
   reflections. The image sharpens over a few hundred passes; moving the camera cancels it. Needs WebGL 2.
 - **Cupboards and drawers**: tap one to open or close it; Options > Display opens a whole room.
+- **Network and Wi-Fi**: Options > Display shows the points that are already there (blue), the ones to add (orange) and where the Wi-Fi units go.
 - **360° walk** (toolbar): stand at a point in each room, drag to look all around, click the circles on the floor to move.
   Where a 360° photo of that point has been saved, it is shown instead of the live 3D view (nothing heavy to render).
 - **Rendering 360° photos once**: in the 360° walk, pick a quality and *Render this point* or *Render missing*. On a machine

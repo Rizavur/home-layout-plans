@@ -11,7 +11,7 @@ import base64, json, math, sys
 import numpy as np
 
 CELL = 25.0; X0, Y0 = -300.0, -300.0; NX, NY, NZ = 620, 420, 112
-SKIP = ('Ceiling', 'False_Ceiling', 'Lighting', 'LED_Strips', 'Ceiling_Wood', 'Curtains', 'Win_', 'Aircon_Trunking', 'Power_Points', 'Floor', 'Bath_Tank_Ceiling', 'Corridor_Star', 'Kitchen_Glass_Head')
+SKIP = ('Ceiling', 'False_Ceiling', 'Lighting', 'LED_Strips', 'Ceiling_Wood', 'Curtains', 'Win_', 'Aircon_Trunking', 'Power_Points', 'Network', 'Floor', 'Bath_Tank_Ceiling', 'Corridor_Star', 'Kitchen_Glass_Head')
 
 
 def _tris(ch): return np.frombuffer(base64.b64decode(ch['b64']), dtype=np.int16).reshape(-1, 3, 3).astype(np.float32)[:, :, [0, 2, 1]]          # -> x, y, z

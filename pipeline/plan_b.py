@@ -89,6 +89,7 @@ def build(c):
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c)
     K.yard_baths(c)
     # ---------- improvements ----------
+    import network; network.draw(c, 'b')
     K.power_common(c, [('x', 252, 1, 1600, 1050), ('x', 252, 1, 2420, 1050, True), ('x', 252, 1, 3250, 1050),         # study desks
                        ('x', 2443, 1, 2350, 300, True), ('x', 2443, 1, 3050, 300),                                     # TV wall
                        ('x', 310, 1, 4100, 300), ('x', 310, 1, 4700, 300),                                              # lounge
