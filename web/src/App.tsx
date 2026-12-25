@@ -22,7 +22,7 @@ import AiRenderDialog from './components/AiRenderDialog';
 import Icon from './components/Icon';
 import type { Screenshot } from './components/AiRenderDialog';
 import type { Lighting, PlanData, Tool, View, ViewOptions } from './types';
-import { settleLeaves, toggleLeaf } from './types';
+import { settleLeaves, toggleFront, toggleLeaf } from './types';
 import type { StartAt } from './lib/viewOptions';
 
 const DEFAULT_OPTIONS: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'd:Kitchen glass – doorway', 'd:Kitchen glass – counter', 'c:Living room – light curtain'] };   // sheers drawn: soft daylight, window frames softened
@@ -54,6 +54,8 @@ export default function App() {
   const [shower, setShower] = useStoredState<string>('shower', 'reeded', (v) => typeof v === 'string' && !!SHOWERS[v]);
   const [kdoor, setKdoor] = useStoredState<string>('kitchen-door', '', (v) => typeof v === 'string' && (v === '' || !!KITCHEN_DOORS[v]));
   const [hq, setHq] = useStoredState<boolean>('hq', true, (v) => typeof v === 'boolean');
+  /** has been told (or has found out) that cabinets open */
+  const [hinted, setHinted] = useStoredState<boolean>('hint.cabinets', false, (v) => typeof v === 'boolean');
   // ---- layout
   const [panelOpen, setPanelOpen] = useState(false);       // narrow screens: the sheet (a side panel in landscape)
   const [panelTall, setPanelTall] = useState(false);       // phones: sheet pulled up to nearly the full screen
@@ -71,7 +73,7 @@ export default function App() {
 
   // ---------------------------------------------------------------- engine lifecycle
   useEffect(() => {
-    const v = new Viewer(stageRef.current!, labelsRef.current!, { onTool: setTool, onLoading: setLoading, onPhoto: (s, t) => setPhoto(s === null ? null : { samples: s, target: t }), onLeaf: (i, single) => { const d = live.current.plan?.doors; if (d) setOpts((o) => ({ ...o, open: toggleLeaf(d, o.open, i, single) })); }, onWalk: () => setWalkVersion((n) => n + 1), onError: (m) => alert(m) });
+    const v = new Viewer(stageRef.current!, labelsRef.current!, { onTool: setTool, onLoading: setLoading, onPhoto: (s, t) => setPhoto(s === null ? null : { samples: s, target: t }), onLeaf: (i, single) => { const d = live.current.plan?.doors; if (d) setOpts((o) => ({ ...o, open: toggleLeaf(d, o.open, i, single) })); }, onFront: (i) => { setHinted(true); setOpts((o) => ({ ...o, open: toggleFront(viewerRef.current!.fronts.list, o.open, i) })); }, onWalk: () => setWalkVersion((n) => n + 1), onError: (m) => alert(m) });
     v.hq = hq; v.theme = theme; v.ceiling = ceiling; v.heater = heater; v.setKitchenDoor(kdoor); v.corridor = corridor; v.shower = shower;
     viewerRef.current = v;
     (window as unknown as { __viewer?: Viewer }).__viewer = v;   // handy for debugging in the browser console
@@ -122,7 +124,7 @@ export default function App() {
     setLanding(false);
     let data: PlanData;
     try { data = await viewerRef.current!.loadPlan(key); } catch { return; }
-    const opts0: ViewOptions = { ...live.current.opts, open: live.current.opts.open.filter((k) => !k.startsWith('p:')), mode: ownMode(data) };
+    const opts0: ViewOptions = { ...live.current.opts, open: live.current.opts.open.filter((k) => !/^[pk]:/.test(k)), mode: ownMode(data) };
     const sel = savedLayout(key, data, ownSel(data));
     if (data.groups) { const k = modeKey(data.groups, sel); if (data.modes[k]) opts0.mode = k; }
     live.current = { ...live.current, plan: data, planKey: key, opts: opts0 };
@@ -252,6 +254,9 @@ export default function App() {
   const view = plan?.views[viewIndex];
   const shown = useMemo(() => (plan ? groupViews(plan.views).flatMap(([, idx]) => idx).filter((i) => fits(plan.views[i]) || i === viewIndex) : []), [plan, fits, viewIndex]);   // what Prev and Next go through
   const planTitle = PLANS.find((p) => p.key === planKey)?.title || 'Plan';
+  // once, at the first view with cabinets in it: say that they open
+  const hint = !hinted && !landing && !loading && !!plan?.leaves?.length && !!view && !street && view.eye[2] < 3000 && plan.leaves.some((f) => f.b[4] < 1200 && Math.hypot((f.b[0] + f.b[1]) / 2 - view.target[0], (f.b[2] + f.b[3]) / 2 - view.target[1]) < 1800);
+  useEffect(() => { if (!hint) return; const t = setTimeout(() => setHinted(true), 7000); return () => clearTimeout(t); }, [hint, setHinted]);
   return (
     <>
       <Landing visible={landing} onOpenPlan={(k) => void openPlan(k)} onCompare={() => void openPlan('a', { viewName: 'Compare 1 – living from dining' })} />
@@ -271,12 +276,13 @@ export default function App() {
             onPersonMove={(x, y) => viewerRef.current?.previewStand(x, y)} onPersonCancel={() => viewerRef.current?.previewStand(null, null)}
             onPersonDrop={(x, y) => { const ok = !!viewerRef.current?.standAt(x, y); if (ok) setStreet(true); return ok; }} />
           <ToolHint tool={tool} />
+          {hint && <div id="openHint" className="glass" role="status">Tap a cupboard or a drawer to open it</div>}
           <WalkBar viewer={viewerRef.current} version={walkVersion} planShort={PLANS.find((p) => p.key === planKey)?.short || 'Plan'} onOpenPlan={(k) => openPlan(k)} />
           <PhotoBar progress={photo} onSave={savePhoto} onClose={() => viewerRef.current?.stopPhoto()} />
         </div>
         <SidePanel open={panelOpen} tall={panelTall} onTall={setPanelTall} title={planTitle} plan={plan}
           choices={choices} onChoice={pickChoice} onReset={resetDesign} onUndo={undo && (() => { setDesign(undo.mode, undo.finishes); setUndo(null); })}
-          opts={opts} onOption={changeOption} hq={hq} onHq={setHq}
+          opts={opts} onOption={changeOption} fronts={viewerRef.current?.fronts.list || []} hq={hq} onHq={setHq}
           viewIndex={street ? -1 : viewIndex} fits={fits} onView={pickView} onClose={() => { setPanelOpen(false); setPanelTall(false); }} />
       </div>
     </>

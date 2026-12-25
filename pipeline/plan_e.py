@@ -1,6 +1,6 @@
 import math
 import appliances as A
-import ceilings as CL, planlib as P, blocks as K, views_common as VC
+import ceilings as CL, joinery as JN, planlib as P, blocks as K, views_common as VC
 def build(c):
     B, CYL, PRZ, RRECT, SLABH = c.B, c.CYL, c.PRZ, c.RRECT, c.SLABH
     K.fixtures(c)
@@ -20,19 +20,24 @@ def build(c):
     tx, ty = (290 + X2) / 2.0, (Y1 + YS) / 2.0
     tri = [(290, Y1), (X2, YS), (290, YS)]
     it = c.item('Living_Corner_TV_Wall_with_Storage_Behind', 'Furniture')
-    PRZ(it, c.inset(tri, 60), 0, 100, K.WM); PRZ(it, tri, 100, 2550, K.WM)
-    for s in (-1, 1):
-        for k in range(2):
-            du = s * (L / 2.0 - 225 - k * 0) if k == 0 else None
-        du = s * (L / 2.0 - 230)
-        P.rbox(c, it, tx, ty, 446, 20, ang, 100, 2550, K.WM, du, -10)                       # end-bay full-height doors
-        P.rbox(c, it, tx, ty, 14, 25, ang, 950, 1550, 'gold', du - s * 190, -32)              # bar handles
+    PRZ(it, c.inset(tri, 60), 0, 100, K.WM)
+    a_ = math.radians(ang); UX, NX = (math.cos(a_), math.sin(a_)), (math.sin(a_), -math.cos(a_)); fr = JN.Fr(c, None, origin=(tx, ty), U=UX, N=NX); q = JN.inner(it)
+    dep = lambda a: min((a + L / 2.0) * (YS - Y1) / (X2 - 290.0), (L / 2.0 - a) * (X2 - 290.0) / (YS - Y1))             # how deep the corner is behind the front at a
+    am = max(range(int(-L / 2), int(L / 2), 5), key=dep); E = L / 2.0 - 455
+    fr.poly(it, [(-E, 0), (E, 0), (E, dep(E))] + ([(am, dep(am))] if -E < am < E else []) + [(-E, dep(-E))], 100, 2003, K.WM)     # closed behind the television
+    top = [(-E, 2), (E, 2), (E, dep(E) - 4), (am, dep(am) - 4), (-E, dep(-E) - 4)]
+    fr.poly(it, top, 2003, 2018, K.WM); fr.poly(it, [(-L / 2 + 12, 0), (L / 2 - 12, 0), (am, dep(am) - 4)], 2536, 2550, K.WM); fr.box(q, -8, 8, 4, dep(0) - 8, 2018, 2536, 'cabin')
+    for s in (-1, 1): JN.fill(c, q, fr, 'boxes', *sorted((s * 30, s * (E - 30))), 30, 420, 2018, 420)
+    for s in (-1, 1):                                                                        # the two end bays: full-height doors, shelves cut to the corner
+        lo, hi = sorted((s * E, s * (L / 2.0 - 7))); near, far = s * (E + 4), s * (L / 2.0 - 40)
+        for z in (100, 460, 820, 1180, 1540, 1900, 2240): (fr.poly(it if z == 100 else q, [(near, 4), (far, 4), (far, max(6.0, dep(far) - 6)), (near, dep(near) - 6)], z, z + 16, K.WM if z == 100 else 'cabin'), JN.fill(c, q, fr, ('games', 'files', 'boxes')[int(z / 360) % 3], *sorted((near + s * 14, near + s * 210)), 24, dep(near + s * 210) - 10, z + 16, 300))
+        far = s * (L / 2.0 - 20); fr.poly(it, [(near, dep(near) - 6), (far, max(3.0, dep(far) - 6)), (far, dep(far)), (near, dep(near))], 100, 2540, K.WM)      # back panel along the wall
+        JN.door(c, it, fr, lo + 1.5, hi - 1.5, 100, 2548, K.WM, None, 'cupboard', d0=-20.0, th=18.0, gaps=(1.5, 1.5, 0, 0))
     P.rbox(c, it, tx, ty, L - 920, 22, ang, 100, 2000, 'marble', 0, -11)                     # marble backdrop to the TV
     P.rbox(c, it, tx, ty, L - 920, 6, ang, 1994, 2000, 'led', 0, -25)
-    for s in (-1, 1): P.rbox(c, it, tx, ty, (L - 920) / 2.0 - 3, 20, ang, 2003, 2550, K.WM, s * (L - 920) / 4.0, -10)   # top flap doors
-    P.rbox(c, it, tx, ty, 1600, 380, ang, 300, 520, 'walnut', 0, -210); P.rbox(c, it, tx, ty, 1620, 390, ang, 520, 540, 'marble', 0, -212)   # floating console drawers
+    for (p, q_, h) in ((-E - 3.5, -1.5, 'a0'), (1.5, E + 3.5, 'a1')): JN.door(c, it, fr, p, q_, 2003, 2548, K.WM, h, d0=-20.0, th=18.0, gaps=(1.5, 1.5, 3, 0))      # doors over the television
+    fc = JN.Fr(c, None, origin=(tx + NX[0] * 400, ty + NX[1] * 400), U=UX, N=NX); JN.console(c, it, fc, -800, 800, 3, 378, 300, 520, 'walnut', lambda p, a, b: None); P.rbox(c, it, tx, ty, 1620, 390, ang, 520, 540, 'marble', 0, -212)   # floating console drawers
     P.rbox(c, it, tx, ty, 1560, 6, ang, 294, 300, 'led', 0, -210)
-    for s in (-1, 1): P.rbox(c, it, tx, ty, 8, 300, ang, 410, 418, 'gold', s * 400, -210)
     P.rbox(c, it, tx, ty, 80, 80, ang, 540, 760, 'ceramic', 600, -230)
     it = c.item('TV_75_inch', 'Furniture'); a = math.radians(ang); ux, uy = math.cos(a), math.sin(a); n = (uy, -ux)          # faces the living room
     A.tv(c, it, (tx + n[0] * 55, ty + n[1] * 55), (ux, uy), n, 1660, 900, 1835, 30)

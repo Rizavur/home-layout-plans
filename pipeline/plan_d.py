@@ -1,6 +1,6 @@
 import appliances as A
 import math
-import ceilings as CL, planlib as P, blocks as K, views_common as VC, refine as RF, plan_j as J, plan_k as PK
+import ceilings as CL, planlib as P, blocks as K, views_common as VC, refine as RF, plan_j as J, plan_k as PK, joinery as JN
 # Plan D - walnut and travertine. The study stays in bedroom 3 and the kitchen stays open. The tall cabinets that filled the west wall of
 # the hall are gone: a travertine wall runs the length of the room, with a long low console, open shelves and a reading corner.
 # One storage wall is kept, in front of the shelter (not fixed to it), and the pantry mirror and cabinet become a slim coffee bar.
@@ -39,7 +39,7 @@ def west_wall(c):
     # one long console, stone top, reeded walnut drawers; it carries on under the shelves as a low bench
     it = c.item('TV_Console_Long_Reeded_Walnut_Travertine_Top', 'Furniture'); D = 440; ya, yb = 1548, 5790
     body = lambda o: RF.round_poly([(XF, ya + o), (X + D - o, ya + o), (X + D - o, yb), (XF, yb)], [0, 190 - o, 0, 0], 14)
-    c.PRZ(it, body(12), 190, 402, 'walnut'); RF.reeded(c, it, body(12)[1:-1], 194, 398, 'walnut2', 11, 22.0)
+    RF.reeded_console(c, it, XF, X + D - 12, ya + 12, yb, 178, 0, 7, 192, 402, 'walnut', 'walnut2')              # seven equal drawers after the rounded end
     P.soft_slab(c, it, body(0), 402, 432, 'traver', 8, 3); P.soft_slab(c, it, body(4), 174, 192, 'walnut', 6, 2); B(it, XF + 40, XF + 54, ya + 120, yb - 60, 168, 174, 'led')
     B(it, X, XF, YC1 + 40, 5842, 0, 402, 'walnutd')
     # open shelves on bronze uprights over a reeded walnut back
@@ -57,7 +57,8 @@ def west_wall(c):
 def storage_wall(c):
     """Kept: one tall unit facing the living room, in front of the shelter. Flush doors, an open walnut bay in line with the console, a reeded round end."""
     B, WM = c.B, K.WM; it = c.item('Joinery_Living_Tall_Cabinets_with_Rounded_Corner', 'Furniture'); Y = 5842
-    B(it, 250, 720, Y + 40, 6296, 0, 100, WM); B(it, 250, 720, Y, 6296, 100, 860, WM); B(it, 250, 720, Y, 6296, 2250, 2650, WM); B(it, 250, 720, 6272, 6296, 860, 2250, 'walnut'); B(it, 250, 268, Y, 6272, 860, 2250, 'walnut'); B(it, 702, 720, Y, 6272, 860, 2250, WM)
+    B(it, 250, 720, Y + 40, 6296, 0, 100, WM); B(it, 250, 720, Y, 6296, 100, 860, WM); B(it, 250, 720, Y, 6296, 2250, 2650, WM);      # fixed panels: the open shelves stand in front of them
+    B(it, 250, 720, 6272, 6296, 860, 2250, 'walnut'); B(it, 250, 268, Y, 6272, 860, 2250, 'walnut'); B(it, 702, 720, Y, 6272, 860, 2250, WM)
     P.soft_slab(c, it, [(268, Y), (702, Y), (702, 6272), (268, 6272)], 860, 886, 'traver', 6, 2)
     for z in (1330, 1790): P.soft_slab(c, it, [(268, Y + 16), (702, Y + 16), (702, 6272), (268, 6272)], z, z + 26, 'walnut', 6, 2); B(it, 290, 690, 6246, 6258, z - 6, z, 'led')
     B(it, 290, 690, 6246, 6258, 2244, 2250, 'led')
@@ -118,9 +119,10 @@ def coffee_bar(c):
     B = c.B; X = 8400; it = c.item('Coffee_Bar_Floating_Walnut_Travertine', 'Furniture')
     B(it, X - 18, X, 5004, 6696, 0, 2556, 'walnut'); RF.reeded(c, it, [(X - 18, 5012), (X - 18, 6692)], 60, 2550, 'walnut2', 11, 23.0)
     body = lambda o: RF.round_poly([(X, 6696), (X - 430 + o, 6696), (X - 430 + o, 5010 + o), (X, 5010 + o)], [0, 0, 170 - o, 0], 14)
-    c.PRZ(it, body(12), 280, 836, 'walnut')
-    for k in range(3): a = 5190 + k * 502; B(it, X - 432, X - 418, a + 2, a + 499, 284, 832, K.WM)
-    for z in (560,): B(it, X - 433, X - 430, 5192, 6694, z - 2, z + 2, 'reveal')
+    c.PRZ(it, [(X, 5188), (X - 418, 5188)] + [(X - 418 + 158 - 158 * math.cos(t), 5022 + 158 - 158 * math.sin(t)) for t in [math.pi / 2 * k / 14 for k in range(15)]] + [(X, 5022)], 280, 836, 'walnut')
+    fr = JN.Fr(c, '-x', X - 432); JN.carcass(c, it, fr, 5188, 6696, 432, 280, 836, 'walnut', df=19.0)
+    JN.fronts(c, it, fr, [5191, 5692, 6193, 6694], [284, 556, 832], K.WM, 400, ('plates', 'mugs'), gap=4.0, th=16.0)                  # three columns of two deep drawers
+    for y in (5692, 6193): fr.box(JN.inner(it), y - 8, y + 8, 20, 420, 296, 820, 'cabin')
     P.soft_slab(c, it, body(0), 836, 868, 'traver', 9, 3); B(it, X - 380, X - 366, 5160, 6660, 274, 280, 'led')
     for z in (1420, 1800): P.soft_slab(c, it, RF.round_poly([(X - 18, 6690), (X - 250, 6690), (X - 250, 6010), (X - 18, 6010)], [0, 0, 60, 0], 8), z, z + 26, 'walnut', 7, 2); B(it, X - 60, X - 48, 6040, 6670, z - 6, z, 'led')
     it = c.item('Coffee_Bar_Eclipse_Wall_Light', 'Lighting')
@@ -148,7 +150,7 @@ def build(c):
     CL.plan(c, 'd'); CL.dining(c, wall_light=True)
     dining(c, 1000, K.DIN_L, True); dining(c, 800, K.DIN_S, False); coffee_bar(c)
     it = c.item('Dining_Aircon_on_Walkway_Beam', 'Aircon'); P.wall_aircon(c, it, '-x', 8400, 4000, 4900, 2250)
-    K.foyer(c, 'flush'); RF.entrance(c, 'walnut2', 'walnut', 'traver', 'bronze'); K.curtains_bed(c); K.bedrooms(c, br3='study')
+    K.foyer(c, 'flush'); RF.entrance(c, 'walnut2', 'walnut', 'traver', 'bronze'); K.curtains_bed(c, True); K.bedrooms(c, br3='study')
     RF.lighter_wardrobes(c); RF.headboard_wall(c, 'lime', 'walnut', 'walnut2', 'stems', 'bronze'); RF.master_corner(c, 'walnut', 'bronze')
     # ---- Bedroom 3 as the study: 2 x 1000 standing desks facing the window ----
     it = c.item('Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Furniture')
@@ -157,10 +159,11 @@ def build(c):
     it = c.item('Bedroom3_Study_Rug', 'Decor'); PRZ(it, RRECT(6100, 7900, 1150, 2250, 100, 6), 0, 8, 'rug1'); PRZ(it, RRECT(6200, 7800, 1250, 2150, 80, 6), 8, 10, 'rug2')
     # open shelves on the wall where the wardrobe's short arm stood
     it = c.item('Bedroom3_Study_Open_Shelves', 'Furniture')
-    for (z, a, b) in ((980, 1500, 3080), (1370, 1500, 2560), (1760, 2000, 3080)): P.soft_slab(c, it, RF.round_poly([(5850, b), (5850, a), (6090, a), (6090, b)], [0, 0, 70, 70], 8), z, z + 28, 'walnut', 8, 2); B(it, 5870, 5882, a + 40, b - 40, z - 6, z, 'led')
+    for (z, a, b) in ((980, 1500, 2640), (1370, 1500, 2300), (1760, 1760, 2640)): P.soft_slab(c, it, RF.round_poly([(5850, b), (5850, a), (6090, a), (6090, b)], [0, 0, 70, 70], 8), z, z + 28, 'walnut', 8, 2); B(it, 5870, 5882, a + 40, b - 40, z - 6, z, 'led')
     it = c.item('Bedroom3_Study_Shelf_Books', 'Decor')
-    RF.books_y(c, it, 5870, 6060, 1560, 2160, 1008, seed=5); RF.books_y(c, it, 5870, 6060, 2560, 3000, 1008, seed=17); P.vase(it, 5960, 2350, 1008, 56, 200, 'clay2'); RF.books_y(c, it, 5870, 6060, 1860, 2480, 1398, seed=29); P.bowl(c, it, 5960, 1680, 1398, 80, 54, 'ceramic')
-    RF.books_y(c, it, 5870, 6060, 2360, 2760, 1788, seed=37); P.ellipsoid(it, 5960, 2160, 1788 + 58, 58, 66, 58, 'olive', 28, 14); RF.book_stack(c, it, 5960, 2920, 1788, 3, 180, 150)
+    RF.books_y(c, it, 5870, 6060, 1560, 1960, 1008, seed=5); RF.books_y(c, it, 5870, 6060, 2240, 2560, 1008, seed=17); P.vase(it, 5960, 2100, 1008, 56, 200, 'clay2'); RF.books_y(c, it, 5870, 6060, 1820, 2220, 1398, seed=29);      # the shelves stop clear of the wardrobe doors
+    P.bowl(c, it, 5960, 1680, 1398, 80, 54, 'ceramic')
+    RF.books_y(c, it, 5870, 6060, 2060, 2360, 1788, seed=37); P.ellipsoid(it, 5960, 1930, 1788 + 58, 58, 66, 58, 'olive', 28, 14); RF.book_stack(c, it, 5960, 2500, 1788, 3, 180, 150)
     K.fans_ac(c, (2900, 2880), 2634)
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c, 30); K.led(c, [])

@@ -408,24 +408,14 @@ def nightstand(c, it, x0, x1, y0, y1):
         lathe(c, it, xx, yy, [(10, 18), (30, 26), (50, 27), (68, 20), (80, 22), (90, 22)], 'walnut', 10)
     cb = (x0 + 18, x1 - 18, y0 + 14, y1 - 14)
     PRZ(it, RR(cb[0] - 6, cb[1] + 6, cb[2] - 6, cb[3] + 6, 6, 2), 90, 112, 'greige')          # plinth moulding
-    PRZ(it, RR(cb[0], cb[1], cb[2], cb[3], 4, 2), 112, 488, 'greige')
     PRZ(it, RR(cb[0] - 6, cb[1] + 6, cb[2] - 6, cb[3] + 6, 6, 2), 488, 500, 'greige')         # top moulding
     P.soft_slab(c, it, RR(x0, x1, y0, y1, 12, 3), 500, 528, 'marble', 6, 2)
-    # drawers on both x faces (the wall hides one)
-    for (xf, sg) in ((cb[0], -1), (cb[1], 1)):
-        for (z0, z1) in ((130, 300), (312, 474)):
-            a0, a1 = sorted((xf, xf + sg * 8)); b0, b1 = sorted((xf + sg * 8, xf + sg * 14))
-            c.B(it, a0, a1, cb[2] + 22, cb[3] - 22, z0, z1, 'greige')
-            c.B(it, b0, b1, cb[2] + 50, cb[3] - 50, z0 + 26, z1 - 26, 'greige')
-            # brass ring pull
-            yc = (y0 + y1) / 2.0; zc = (z0 + z1) / 2.0 + 18
-            xo = xf + sg * 14
-            hcyl(c, it, (xo, yc, zc), (xo + sg * 6, yc, zc), 13, 'brass', 8)
-            n = 8; rr = 22; zr = zc - rr + 4
-            for k in range(n):
-                q0 = 2 * math.pi * k / n; q1 = 2 * math.pi * (k + 1) / n
-                hcyl(c, it, (xo + sg * 8, yc + rr * math.cos(q0), zr + rr * math.sin(q0)),
-                     (xo + sg * 8, yc + rr * math.cos(q1), zr + rr * math.sin(q1)), 3.5, 'brass', 5)
+    def ring(p, fr, am, a, b):                                                      # raised panel and a brass ring pull
+        fr.box(p, am - (y1 - y0) / 2.0 + 64, am + (y1 - y0) / 2.0 - 64, -6, 0, a + 26, b - 26, 'greige'); zc = (a + b) / 2.0 + 18; q = lambda u, d, z: fr.pt(am + u, d) + (z,)
+        hcyl(c, p, q(0, -6, zc), q(0, -12, zc), 13, 'brass', 8); n = 8; r = 22; zr = zc - r + 4
+        for k in range(n): t0, t1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n; hcyl(c, p, q(r * math.cos(t0), -14, zr + r * math.sin(t0)), q(r * math.cos(t1), -14, zr + r * math.sin(t1)), 3.5, 'brass', 5)
+    import joinery as J
+    J.bedside(c, it, cb[0], cb[1], cb[2], cb[3], [(306, 480), (124, 298)], 'greige', None, ring, (112, 488), margin=14.0)
 
 
 # ----------------------------------------------------------------- lighting

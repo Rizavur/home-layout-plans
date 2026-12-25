@@ -1,6 +1,6 @@
 import appliances as A
 import math
-import planlib as P, blocks as K, views_common as VC
+import joinery as JN, planlib as P, blocks as K, views_common as VC
 def greige_mats(c):
     """Plan J's palette: one pale greige linen-look laminate on every cabinet, white walls, a seamless greige floor,
     ivory fabrics, a pale travertine coffee table and walnut accents. Own material names, so the app's themes leave it as designed."""
@@ -94,17 +94,6 @@ def pocket_leaves(x0=4002, x1=7258, n=6, lap=22):
     return [(x0 + k * (w - lap), x0 + k * (w - lap) + w, POCKET_RAILS[k]) for k in range(n)]
 
 
-def _fronts(c, it, xf, ys, zs, m, gap=12, th=18):
-    """Handleless fronts facing -x with their face at x = xf: columns between ys, rows between zs. The rows part on a real
-    12 mm finger-pull gap with a dark recess behind it, the columns on a 3 mm joint."""
-    B = c.B
-    for j in range(len(zs) - 1):
-        za = zs[j] + (gap if j else 0); zb = zs[j + 1]
-        for i in range(len(ys) - 1):
-            B(it, xf, xf + th, ys[i] + (1.5 if i else 0), ys[i + 1] - (1.5 if i < len(ys) - 2 else 0), za, zb, m)
-        if j: B(it, xf + th - 4, xf + th, ys[0], ys[-1], zs[j], zs[j] + gap, 'reveal')
-
-
 def kitchen_open_j(c):
     """The pantry wall and the open kitchen as in the reference, set out from the shell's own lines:
       corridor wall y 5000 | pantry back wall x 8400 | pier and beam y 6700-6950 (soffit 2250) | kitchen east wall x 7840 | yard door from y 7679
@@ -122,21 +111,32 @@ def kitchen_open_j(c):
     def outline(o):                                                                    # plan outline, offset inwards by o on the two open sides
         return [(XW, Y0 + o), (XW, Y1), (XT + o, Y1)] + ARC(XT + R, Y0 + R, R - o, 180, 270, 16)
     PRZ(it, outline(50), 0, 100, WM)
-    P.soft_slab(c, it, outline(0), 100, 2240, WM, 3, 2, False)
-    PRZ(it, outline(8), 2240, 2252, 'reveal')
-    P.soft_slab(c, it, outline(0), 2252, ZC, WM, 3, 2, False)
+    # the rounded front is the door: one curved leaf, hinged at the counter's side panel, shelves cut to the same curve behind it
+    PRZ(it, outline(6), 2240, 2252, 'reveal'); B(it, XT + R, XW, Y0, Y0 + 18, 100, ZC, WM); B(it, XT + 24, XW, Y1 - 14, Y1, 100, ZC, WM); q = JN.inner(it); fr = JN.Fr(c, '-x', XT)
+    for (z0, z1) in ((100, 2240), (2252, ZC)):
+        PRZ(it, outline(22), z0, z0 + 14, WM); PRZ(it, outline(22), z1 - 14, z1, WM); lf = JN.leaf(it, 'door', 'cupboard')
+        shell = lambda a, b: [(XT + a, Y1 - 1)] + ARC(XT + R, Y0 + R, R - a, 180, 270, 16) + list(reversed([(XT + b, Y1 - 1)] + ARC(XT + R, Y0 + R, R - b, 180, 270, 16)))
+        PRZ(lf, shell(0, 16), z0 + (1.5 if z0 > 200 else 0), z1 - 1.5, WM); PRZ(lf['inner'], shell(16, 18), z0 + 3, z1 - 3, 'cabin')
+        lf['pose'].update(ang=95, hinges=[((XT, Y1), -1)]); lf['front'] = ((XT, Y0 + 60), (XT, Y1), z0, z1, (-1, 0)); n = max(1, int((z1 - z0) / 350))
+        for k in range(n):
+            z = z0 + 14 + (z1 - z0 - 28) * k / float(n)
+            if k: PRZ(q, outline(30), z - 9, z + 9, 'cabin')
+            JN.fill(c, q, fr, ('dry', 'linen', 'tubs', 'boxes')[k % 4], Y0 + 130, Y1 - 24, 60, 330, z + (9 if k else 0), 300)
     B(it, XT - 12, XW, Y1, YP, 0, ZC, WM)                                              # side panel, a touch proud, as the thin edge in the reference
     # ---- 2 coffee counter
     ys = [YP + (Y2 - YP) * k / 3.0 for k in range(4)]
     B(it, XB + 60, XW, YP, Y2, 0, 100, WM)                                             # recessed plinth
-    B(it, XB + 18, XW, YP, Y2, 100, 860, WM)                                           # carcass, back to the wall
-    _fronts(c, it, XB, ys, [104, 350, 605, 852], WM)
+    fr = JN.Fr(c, '-x', XB); JN.carcass(c, it, fr, YP, Y2, XW - XB, 100, 860, WM, df=20.0)                 # carcass, back to the wall
+    JN.fronts(c, it, fr, ys, [104, 350, 605, 852], WM, 560, ('dry', 'tubs', 'cutlery'))
+    for y in ys[1:3]: fr.box(JN.inner(it), y - 8, y + 8, 22, 880, 116, 846, 'cabin')
     B(it, XB - 8, XN, YP, Y2, 860, 880, 'sintered')                                    # thin stone top
     B(it, XN, XW, YP, Y2, 860, 1700, 'wwniche')                                        # niche back, boxed out over the services
     B(it, XU + 50, XN, YP, Y2, 1480, 1505, WM)                                            # one shelf, side to side
-    B(it, XU + 18, XW, YP, Y2, 1700, ZC, WM)                                           # upper carcass
-    _fronts(c, it, XU, ys, [1696, ZC - 4], WM)
-    B(it, XN - 30, XN - 18, YP + 10, Y2 - 10, 1694, 1700, 'led'); B(it, XN - 30, XN - 18, YP + 10, Y2 - 10, 1477, 1480, 'led')   # light washes down the niche back
+    fr = JN.Fr(c, '-x', XU); JN.carcass(c, it, fr, YP, Y2, XW - XU, 1700, ZC, WM, df=20.0)                  # upper cabinets
+    for k, h in enumerate(('a0', 'a1', 'a1')):
+        lf = JN.door(c, it, fr, ys[k] + (1.5 if k else 0), ys[k + 1] - (1.5 if k < 2 else 0), 1696, ZC - 4, WM, h, d0=0.0, gaps=(1.5 if k else 0, 1.5 if k < 2 else 0, 0, 0)); JN.inside(c, it, fr, ys[k] + (8 if k else 16), ys[k + 1] - (8 if k < 2 else 16), 400, 1716, ZC - 16, 'coffee', [lf], WM)
+        if k: fr.box(JN.inner(it), ys[k] - 8, ys[k] + 8, 22, 560, 1716, ZC - 16, 'cabin')
+    B(it, XN - 30, XN - 18, YP + 10, Y2 - 10, 1694, 1700, 'led'); B(it, XN - 30, XN - 18, YP + 10, Y2 - 10, 1478, 1480, 'led')   # light washes down the niche back
     # ---- 3 side panel, corridor face to pier: closes the niche and the larder's flank in one sheet
     B(it, XL - 6, XW, Y2, 6700, 0, ZC, WM)
     # ---- on the counter: espresso machine, water dispenser; on the shelf: jars on a tray, a ring vase
@@ -154,14 +154,16 @@ def kitchen_open_j(c):
     it = c.item('Kitchen_Tall_Larder_with_Microwave_by_Yard_Door', 'Kitchen_Open'); D0, DB = XL + 18, 7822
     B(it, XL + 60, 7840, YL0, YL1, 0, 100, WM)
     for y in (YL0, YL1 - 18): B(it, D0, 7840, y, y + 18, 100, 2650, WM)                 # sides, back and shelves
-    B(it, DB, 7840, YL0, YL1, 100, 2650, WM); B(it, D0, DB, YL0, YL1, 1506, 2650, WM)
+    B(it, DB, 7840, YL0, YL1, 100, 2650, WM)
+    for z in (1506, 2236, 2632): B(it, D0, DB, YL0 + 18, YL1 - 18, z, z + 18, WM)
     for z in (100, 996): B(it, D0, DB, YL0 + 18, YL1 - 18, z, z + 18, WM)
-    _fronts(c, it, XL, [YL0, YL1], [1500, 2247], WM); _fronts(c, it, XL, [YL0, YL1], [2253, 2646], WM)
+    fl = JN.Fr(c, '-x', XL)
+    for (z0, z1, zb, zt, u) in ((1512, 2247, 1524, 2236, 'dry'), (2253, 2646, 2254, 2632, 'loft')): JN.inside(c, it, fl, YL0 + 18, YL1 - 18, DB - XL, zb, zt, u, [JN.door(c, it, fl, YL0, YL1, z0, z1, WM, 'a0', d0=0.0, th=17.0)], WM)
     for z in (1002, 1503): B(it, XL + 14, D0, YL0, YL1, z - 3, z + 9, 'reveal')
     ym = (YL0 + YL1) / 2.0; z0m = 1014
     for (ya, yb) in ((YL0 + 18, ym - 300), (ym + 300, YL1 - 18)): B(it, D0 + 22, D0 + 38, ya, yb, z0m, 1506, WM)       # trim to either side of the microwave, and above it
     B(it, D0 + 22, D0 + 38, ym - 300, ym + 300, z0m + 392, 1506, WM)
-    A.turned(c, it, D0 + 40, ym, lambda t: A.microwave(c, t, -298, 298, z0m + 4, z0m + 388, 0)); B(it, D0 + 74, DB - 60, ym - 280, ym + 280, z0m + 6, z0m + 384, 'apblack')
+    A.turned(c, it, D0 + 40, ym, lambda t: A.microwave(c, t, -298, 298, z0m + 4, z0m + 388, 0, 420))
     A.mats(c)
     for (z, d) in ((118, 40), (560, 0)):                                               # pull-out trays, the lower one drawn a little forward
         B(it, D0 + 30, DB - 40, YL0 + 34, YL1 - 34, z + 8, z + 26, 'oak' if 'oak' in c.MATS else WM); B(it, D0 + 24, D0 + 34, YL0 + 34, YL1 - 34, z + 4, z + 66, WM)
@@ -212,8 +214,8 @@ def build(c):
     # tall handleless doors, and the deep rounded end where the entrance corridor comes in
     it = c.item('Joinery_Living_Tall_Cabinets_with_Rounded_Corner', 'Furniture')
     NX0, NX1 = 250, 800
-    B(it, NX0, NX1, 5842, 6300, 0, 900, K.WM)                                         # closed base (the console runs up to it)
-    B(it, NX0, NX1, 5842, 6300, 2250, 2650, K.WM)
+    B(it, NX0, NX1, 5842, 6300, 0, 464, K.WM); c.cabinet(it, '-y', NX0, NX1, 5842, 458, 467, 900, 1, K.WM, 0, None, None, use='games')          # closed at the foot (the console runs up to it), a cupboard above that
+    c.cabinet(it, '-y', NX0, NX1, 5842, 458, 2250, 2650, 1, K.WM, 0, None, None)
     B(it, NX0, NX0 + 20, 5842, 6300, 900, 2250, K.WM); B(it, NX1 - 20, NX1, 5842, 6300, 900, 2250, K.WM)
     B(it, NX0 + 20, NX1 - 20, 6280, 6300, 900, 2250, 'wwniche')
     B(it, NX0 + 20, NX1 - 20, 5862, 6280, 1375, 1400, K.WM)                            # floating shelf
@@ -274,7 +276,7 @@ def build(c):
     it = c.item('False_Ceiling_Dining_Coffer', 'False_Ceiling')
     SLABH(it, [(5850, 3900), (7920, 3900), (7920, 5000), (8400, 5000), (8400, 6700), (5850, 6700)], [], 2550, 2650, 'fceil', 'fceil')
     c.downlights(it, [(6950, 4080), (7850, 5300), (7850, 6000), (6000, 6600), (7000, 6600)], 2550)
-    K.foyer(c, 'flush'); K.curtains_bed(c); K.bedrooms(c, br3='study')
+    K.foyer(c, 'flush'); K.curtains_bed(c, True); K.bedrooms(c, br3='study')
     # ---- Bedroom 3 as the study: 2 x 1000 standing desks facing the window ----
     it = c.item('Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Furniture')
     for cx in (6450, 7550): P.sdesk(c, it, '-y', 1000, cx, 1000, 585); c.station(it, '-y', cx, 1000, 585)

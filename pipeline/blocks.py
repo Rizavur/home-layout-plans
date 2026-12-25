@@ -1,6 +1,7 @@
 # Room blocks shared across plans (rebuild of the 11 Nov v2 blocks).
 import math
 import planlib as P
+import joinery as J
 WM = 'greige'; WHM = 'gold'
 
 def fixtures(c):
@@ -139,7 +140,7 @@ def foyer(c, corner='round'):
         B(it, 1860, 2080, 6300, 6320, 100, 2560, WM); B(it, 1860, 1880, 6320, 6530, 100, 2560, WM)
         for zz in (700, 1450):
             B(it, 1880, 2080, 6320, 6530, zz, zz + 25, 'marble'); B(it, 1885, 2075, 6325, 6345, zz + 25 + 330 - 6, zz + 25 + 330, 'led')
-        B(it, 2075, 2080, 6320, 6530, 100, 2560, 'glass')
+        B(it, 2083, 2088, 6322, 6528, 104, 2556, 'glass')
         CYL(it, 1980, 6430, 55, 725, 900, 'ceramic', 16); CYL(it, 1975, 6425, 45, 1475, 1560, 'sculpt', 14)
     B(it, 1850, 2080, 6530, 6647, 0, 2650, WM); B(it, 1850, 2080, 6647, 7453, 2100, 2650, WM)
     for (a0, a1) in ((7453, 7850), (7853, 8250)): cabinet(it, '+x', a0, a1, 2080, 230, 0, 2650, 1, WM, 100, [2100], 'bar', hm=WHM)
@@ -162,9 +163,9 @@ def foyer(c, corner='round'):
     B(it, 3720, 3740, 6718, 7140, 500, 1950, 'walnut'); B(it, 3700, 3720, 6760, 7110, 650, 1050, 'fabric') # timber back + padded back rest
     # short upper cabinet (1950-2650) whose open end is curved like the seat – no flat side panel facing the hall
     top = P._dedupe([(3740, 7150), (3300, 7150)] + c.ARC(3300 + R, 6700 + R, R, 180, 270, 18) + [(3740, 6700)])
-    c.PRZ(it, top, 1950, 2650, WM)
+    c.PRZ(it, P._dedupe([(3740, 6845), (3300, 6845)] + c.ARC(3300 + R, 6700 + R, R, 180, 270, 18) + [(3740, 6700)]), 1950, 2650, WM)      # rounded end, fixed
+    cabinet(it, '-x', 6845, 7150, 3300, 440, 1950, 2650, 1, WM, 0, [2290], None)                               # behind the two doors: a compartment each
     c.PRZ(it, P._offset(top, -25), 1944, 1950, 'led')                                                        # soft light onto the bench
-    B(it, 3296, 3300, 6930, 6936, 1960, 2640, 'reveal'); B(it, 3296, 3300, 6700 + R, 7150, 2290, 2296, 'reveal')   # door lines
     shoe_pair(c, it, 3585, 6985, 138, 1, 'sneaker', 0.03)          # trainers on the tray, heels out
     shoe_pair(c, it, 3150, 6935, 0, -1, 'slipper', -0.06)          # house slippers in front of the bench, ready to step into
     it = c.item('Foyer_Shoe_Cabinet_with_Grab_and_Go_Niche', 'Furniture')
@@ -177,10 +178,13 @@ def foyer(c, corner='round'):
     PRZ(it, RRECT(3420, 3620, 7200, 7380, 20, 3), 1018, 1030, 'gold'); CYL(it, 3560, 7460, 36, 1018, 1180, 'sculpt', 12)
     it = c.item('Foyer_DB_Box_Access_Door', 'Furniture')
     B(it, 3310, 3490, 7550, 7568, 0, 2650, WM); B(it, 3310, 3490, 8232, 8250, 0, 2650, WM)       # side panels clear of the DB box
-    B(it, 3290, 3310, 7553, 8247, 6, 2644, WM)                                                       # flush push-to-open door
-    B(it, 3286, 3290, 7553, 7556, 6, 2644, 'reveal'); B(it, 3286, 3290, 8244, 8247, 6, 2644, 'reveal')
+    fr = J.Fr(c, '-x', 3290)                                                                          # a pair of flush push-to-open doors in front of the DB box
+    for (a, b, h) in ((7553, 7898.5, 'a0'), (7901.5, 8247, 'a1')): J.door(c, it, fr, a, b, 6, 2644, WM, h, 'cupboard', d0=0.0, gaps=(3, 1.5, 0, 0) if h == 'a0' else (1.5, 3, 0, 0))
     it = c.item('Foyer_Entry_Runner_Rug', 'Decor'); PRZ(it, RRECT(2250, 3150, 6450, 8150, 40, 4), 0, 10, 'rug2')
-    it = c.item('Shelter_Freestanding_Cabinets_not_fixed_to_walls', 'Furniture'); cabinet(it, '+x', 6570, 8630, 610, 350, 0, 2300, 4, WM, 80, [1900], 'bar')
+    it = c.item('Shelter_Freestanding_Cabinets_not_fixed_to_walls', 'Furniture'); cabinet(it, '+x', 6570, 8630, 610, 350, 250, 2300, 4, WM, 0, [1900], None)
+    fs = J.Fr(c, '+x', 610); fs.box(it, 6570, 8630, 60, 350, 0, 60, WM); fs.box(it, 6570, 8630, 4, 350, 60, 78, WM); fs.box(it, 6570, 8630, 340, 350, 78, 250, WM)          # doors clear the mattress and pillow; an open shelf for shoes under them
+    for y in (6570, 7085, 7591, 8097, 8612): fs.box(it, y, y + 18, 4, 340, 78, 250, WM)
+    J.fill(c, it, fs, 'shoes', 6600, 7070, 20, 320, 78, 160); J.fill(c, it, fs, 'boxes', 7620, 8080, 20, 320, 78, 160)
     # Helper's tri-fold mattress, 800 x 1850 x 100 mm (a little smaller than a standard single), laid out for the night.
     # Room left: ~110 mm to the (now 350 deep) cabinet fronts and ~80 mm to the east wall; it folds to 800 x 617 x 300 mm and stands by the cabinets by day.
     it = c.item('Shelter_Helper_Trifold_Mattress_800x1850_laid_out', 'Furniture')
@@ -193,6 +197,38 @@ def foyer(c, corner='round'):
     it = c.item('Shelter_Helper_Pillow_and_Folded_Blanket', 'Decor')
     P.soft_slab(c, it, c.RRECT(MX0 + 90, MX1 - 90, MY0 + 50, MY0 + 400, 70, 5), 100, 230, 'linen2', 55, 3)
     P.soft_slab(c, it, c.RRECT(MX0 + 30, MX1 - 30, MY1 - 560, MY1 - 60, 40, 4), 100, 160, 'duvet', 25, 2)
+
+def pantry_drawers(c, it, front, depth, bay, run, m):
+    """Dry pantry facing -x: two columns of two deep drawers, and one drawer over the robot vacuum's bay in line with the upper row."""
+    c.cabinet(it, '-x', run[0], run[1], front, depth, 0, 850, 2, m, 100, [480], None, kinds=['drawer', 'drawer'], use='dry')
+    c.cabinet(it, '-x', bay[0], bay[1], front, depth, 480, 850, 1, m, 0, None, None, kinds=['drawer'], use='cutlery')
+
+
+def fluted_console(c, it, face, back, front, y0, y1, n=3, z0=240, z1=480, m='walnut', reed='walnut2'):
+    """Television console with fluted walnut drawers, one rounded end (at y0), under a stone top. front: the plane the flutes sit on."""
+    s = 1 if face == '+x' else -1; x0, x1 = min(back, front), max(back, front); E = 132.0
+    c.PRZ(it, c.RR(x0, x1, y0, y0 + E, 110, (1, 0, 0, 0) if s > 0 else (0, 0, 0, 1)), z0, z1, m)
+    def flutes(p, a, b):
+        k = max(1, int((b - a) / 30.0)); w = (b - a) / float(k)
+        for i in range(k): c.CYL(p, front, a + w * (i + .5), 13, z0 + 22, z1 - 24, reed, 8)
+    flutes(it, y0 + 104, y0 + E)
+    J.console(c, it, J.Fr(c, face, front), y0, y1, n, abs(front - back), z0, z1, m, flutes, round0=True, corner=E)
+
+
+def appliance_bay(c, it, face, a0, a1, front, D, z0, z1, m, hole):
+    """An open bay for a built-in appliance: hollow, with trims to the appliance's frame. hole = (a0, a1, z0, z1) of the appliance."""
+    fr = J.Fr(c, face, front); J.carcass(c, it, fr, a0, a1, D, z0, z1, m, df=20.0, lining=False)
+    for (p, q, e, f) in ((a0, hole[0], z0, z1), (hole[1], a1, z0, z1), (hole[0], hole[1], z0, hole[2]), (hole[0], hole[1], hole[3], z1)): fr.box(it, p, q, 2, 20, e, f, m)
+
+
+def sliding_cabinet(c, it, grip):
+    """Plans A and H, study: a full-height cabinet facing -x with two sliding doors, shelves for files and boxes behind them."""
+    B = c.B; fr = J.Fr(c, '-x', 7778); B(it, 7880, 8400, 5110, 6700, 0, 100, WM); J.carcass(c, it, fr, 5110, 6700, 622, 100, 2650, WM, df=44.0)
+    fr.box(it, 5123, 6687, 0, 60, 2622, 2637, WM); q = J.inner(it); fr.box(q, 5897, 5913, 44, 612, 116, 2634, 'cabin')
+    for (a0, a1, d, by, g) in ((5112, 5935, 22, 752, (5880, 5900)), (5885, 6698, 0, -764, (5905, 5925))):
+        lf = J.slider(c, it, fr, a0, a1, 100, 2620, by); fr.box(lf, a0, a1, d, d + 20, 100, 2620, WM); fr.box(lf, g[0], g[1], d - 2, d + 1, 850, 1650, grip)
+        b0, b1 = (5126, 5897) if d else (5913, 6684); J.inside(c, it, fr, b0, b1, 622, 116, 2634, 'files', [lf], WM, df=46.0)
+
 
 DIN_L, DIN_S = 'Dining_Large', 'Dining_Small'      # option layers: the plan's own table, or the 1.6 m table for 6
 
@@ -223,10 +259,9 @@ def dining9(c):
     # Cooling: an aircon on the walkway beam just north of the pantry mirror, blowing across the table,
     # and a bladeless tower fan in the corner by the kitchen (no ceiling fan: beam + pendant over the table).
     it = c.item('Dining_Aircon_on_Walkway_Beam', 'Aircon'); P.wall_aircon(c, it, '-x', 8400, 4000, 4900, 2250)
-    it = c.item('Dining_Bladeless_Tower_Fan', 'Furniture'); P.bladeless_fan(c, it, 7720, 6480, 6150, 5600)
+    it = c.item('Dining_Bladeless_Tower_Fan', 'Furniture'); P.bladeless_fan(c, it, 7340, 6550, 6150, 5600)          # clear of the pantry drawers
     it = c.item('Dry_Pantry_on_Toilet_Wall_Cabinet_Mirror_Robot_Bay', 'Furniture')
-    c.cabinet(it, '-x', 5540, 6690, 7920, 480, 0, 850, 2, WM, 100, None, 'bar', hm=WHM)
-    c.cabinet(it, '-x', 5010, 5537, 7920, 480, 480, 850, 1, WM, 0, None, 'bar', hm=WHM)
+    pantry_drawers(c, it, 7920, 480, (5010, 5537), (5540, 6690), WM)
     B(it, 7920, 8400, 5010, 5030, 0, 480, WM); B(it, 7920, 8400, 5517, 5537, 0, 480, WM)
     B(it, 7930, 8390, 5030, 5517, 470, 480, 'charcoal'); B(it, 7970, 8370, 5040, 5507, 466, 470, 'led')
     B(it, 8250, 8390, 5140, 5400, 0, 420, 'metal'); CYL(it, 8115, 5270, 160, 0, 92, 'metal', 32); CYL(it, 8115, 5270, 153, 86, 98, 'charcoal2', 32)   # top disc sunk into the body, 6 mm proud
@@ -239,7 +274,7 @@ def bedrooms(c, br3='bed'):
     B, PRZ, RRECT, CYL, cabinet = c.B, c.PRZ, c.RRECT, c.CYL, c.cabinet
     # Bedroom 3 joinery
     it = c.item('Bedroom3_L_Wardrobe', 'Furniture')
-    cabinet(it, '+x', 2300, 2747, 6240, 590, 0, 450, 1, WM, 100, None, 'bar', hm=WHM)
+    cabinet(it, '+x', 2300, 2747, 6240, 590, 0, 450, 1, WM, 100, None, None, kinds=['drawer'], use='linen')
     cabinet(it, '+x', 2300, 2747, 6240, 590, 1100, 2650, 1, WM, 0, [2250], 'bar', hm=WHM)
     cabinet(it, '+x', 2750, 3197, 6240, 590, 0, 2650, 1, WM, 100, [2250], 'bar', hm=WHM)
     B(it, 5650, 6240, 3200, 3800, 0, 2650, WM); cabinet(it, '-y', 6243, 7440, 3200, 600, 0, 2650, 2, WM, 100, [2250], 'bar', hm=WHM)
@@ -280,7 +315,8 @@ def bedrooms(c, br3='bed'):
     it = c.item('Master_Rug', 'Decor'); PRZ(it, RRECT(11850, 13600, 1350, 4150, 60, 4), 0, 10, 'rug1'); PRZ(it, RRECT(11950, 13500, 1450, 4050, 50, 4), 10, 12, 'rug2')
     it = c.item('Master_Bedside_Tables', 'Furniture'); c.nightstand(it, 13950, 14350, 1450, 1820); c.nightstand(it, 13950, 14350, 3710, 4080)
     it = c.item('Master_Tall_Cabinet', 'Furniture'); cabinet(it, '-x', 350, 1247, 13750, 600, 0, 2650, 2, WM, 100, [2250], 'bar', hm=WHM)
-    it = c.item('Master_Wardrobe', 'Furniture'); cabinet(it, '-y', 12400, 14350, 4400, 600, 0, 2650, 4, WM, 100, [2250], 'bar', hm=WHM)
+    it = c.item('Master_Wardrobe', 'Furniture'); cabinet(it, '-y', 12400, 13861.5, 4400, 600, 0, 2650, 3, WM, 100, [2250], None)
+    cabinet(it, '-y', 13861.5, 14350, 4400, 600, 0, 2650, 2, WM, 100, [2250], None, use='fold')          # two narrow doors beside the bed: a full one would hit the bedside table
     it = c.item('Master_Bedside_Wall_Sconces', 'Lighting')
     for cy in (1635, 3895): P.bedside_sconce(c, it, 14350, cy, -1)
     it = c.item('Master_Organic_Wave_Mirror_Backlit', 'Decor')
@@ -338,20 +374,22 @@ def blind_set(c, lay, name, x0, x1, bands, ztop, zbot):
 BED_WINDOWS = (('BR3', 5850, 8150, 8150), ('BR2', 9150, 11350, 11350), ('MBR', 11450, 14350, 13750))   # room, wall to wall, ceiling curtain end
 
 
-def curtains_bed(c):
+def curtains_bed(c, desks3=False):
     """Bedroom windows, four ways (Design > Bedroom windows). The window wall is y 0-150 below the sill (1000), the beam
     y 0-350 with its underside at 2250, so there is a 200 mm recess under the beam.
       Win_*_V1  curtains to the floor on a track under the beam (as before)
       Ledge_*   ledge cabinet in the recess: 1 m high, small doors, a timber ledge level with the sill
       Win_*_V2  with the ledge: curtains from the ceiling just past the beam, to the floor, covering the cabinet
       Win_*_V3  with the ledge: curtains under the beam, down to the ledge
-      Win_*_V4  with the ledge: day + night roller blinds under the beam, down to the ledge"""
+      Win_*_V4  with the ledge: day + night roller blinds under the beam, down to the ledge
+    Where furniture stands right against the ledge (bedroom 3's desks: desks3, the master's tall cabinet) it is a plain panel, not a cabinet nobody could open."""
     for (R, x0, x1, xc) in BED_WINDOWS:
         nm = {'BR3': 'Bedroom3', 'BR2': 'Bedroom2', 'MBR': 'Master'}[R]
         curtain_set(c, 'Win_%s_V1' % R, 'Curtains_%s' % nm, x0, x1, ((195, 230), (245, 295)), 2245, 20)
         it = c.item('Ledge_Cabinet_under_Window_%s' % nm, 'Ledge_%s' % R)
-        n = max(2, int(round((x1 - x0) / 450.0)))
-        c.cabinet(it, '+y', x0, x1, 350, 200, 0, 1000, n, WM, 80, None, 'bar', hm='gold')
+        xd = {'BR3': x0 if desks3 else x1, 'BR2': x1, 'MBR': 13742}[R]                                    # doors up to here
+        if xd > x0: c.cabinet(it, '+y', x0, xd, 350, 200, 0, 1000, max(2, int(round((xd - x0) / (328.0 if R == 'BR3' else 450.0)))), WM, 80, None, None, swing=None)
+        if xd < x1: c.B(it, xd, x1, 150, 270, 0, 80, WM); c.B(it, xd + (3 if xd > x0 else 0), x1, 150, 348, 80, 1000, WM)
         c.B(it, x0, x1, 140, 362, 1000, 1025, 'walnut')                                                   # ledge, level with the sill (walnut, like the other joinery accents)
         curtain_set(c, 'Win_%s_V2' % R, 'Curtains_%s_from_Ceiling' % nm, x0, xc, ((353, 365), (367, 379)), 2555, 20)
         curtain_set(c, 'Win_%s_V3' % R, 'Curtains_%s_under_Beam_to_Ledge' % nm, x0, x1, ((195, 230), (245, 295)), 2245, 1035)
@@ -389,11 +427,11 @@ def kitchen_closed(c, lay='Kitchen_Closed'):
     it = c.item('Kitchen_Tall_Larder_Dry_Goods_with_Microwave_and_Door_Pocket', lay)
     cabinet(it, '+y', 6890, 7363, 7500, 700, 0, 2650, 1, WM, 100, [1350, 2250], 'bar', hm='gold')
     cabinet(it, '+y', 7367, 7840, 7500, 700, 0, 1350, 1, WM, 100, None, 'bar', hm='gold')
-    B(it, 7367, 7840, 6820, 7460, 1350, 1753, WM); A.microwave(c, it, 7387, 7820, 1368, 1735, 7500)
+    appliance_bay(c, it, '+y', 7367, 7840, 7500, 680, 1350, 1753, WM, (7387, 7820, 1368, 1735)); A.microwave(c, it, 7387, 7820, 1368, 1735, 7500)
     cabinet(it, '+y', 7367, 7840, 7500, 700, 1753, 2650, 1, WM, 0, [2250], 'bar', hm='gold')
     it = c.item('Kitchen_Base_Drawers_Dining_Wall', lay)
-    krun(it, '+y', 7500, 585, 0, 870, 150, [(4955, 5890, 'drawers4')], 'top')
-    krun(it, '+y', 7500, 700, 0, 870, 150, [(5890, 6390, 'drawers'), (6390, 6890, 'drawers')], 'top')
+    krun(it, '+y', 7500, 585, 0, 870, 150, [(4955, 5890, 'drawers', ('pots', 'plates', 'cutlery'))], 'top')
+    krun(it, '+y', 7500, 700, 0, 870, 150, [(5890, 6390, 'drawers', ('tubs', 'bowls', 'cutlery')), (6390, 6890, 'drawers', ('dry', 'jars', 'linen'))], 'top')
     it = c.item('Kitchen_Wall_Cabinets_Dining_Wall', lay)
     krun(it, '+y', 7250, 335, 1500, 2650, 0, [(4955, 5422, 'door'), (5422, 5890, 'door')], 'bottom')
     krun(it, '+y', 7250, 450, 1500, 2650, 0, [(5890, 6390, 'door'), (6390, 6890, 'door')], 'bottom')
@@ -463,8 +501,8 @@ def bath_tank_hidden(c):
     B = c.B; W = WM; x0, x1, y0, y1 = 10386, 10820, 5100, 5862; z0, z1 = 1700, 2229
     it = c.item('Cabinet_for_Water_Tank_above_Common_Toilet', 'Bath_Tank_Cabinet'); ym = (y0 + y1) / 2.0
     B(it, x0 + 20, x1, y0, y0 + 18, z0, z1, W); B(it, x0 + 20, x1, y1 - 18, y1, z0, z1, W); B(it, x0 + 20, x1, y0 + 18, y1 - 18, z0, z0 + 18, W)
-    B(it, x0 + 19, x0 + 21, y0 + 2, y1 - 2, z0 + 2, z1 - 2, 'bgap')
-    for (a, b) in ((y0, ym - 1.5), (ym + 1.5, y1)): B(it, x0, x0 + 18, a, b, z0 - 14, z1 - 4, W)                            # doors run 14 mm below the box: the finger pull
+    for (a, b, h) in ((y0, ym - 1.5, 'a0'), (ym + 1.5, y1, 'a1')): J.door(c, it, J.Fr(c, '-x', x0), a, b, z0 - 14, z1 - 4, W, h, d0=0.0, gaps=(0, 1.5, 0, 0) if h == 'a0' else (1.5, 0, 0, 0))                            # doors run 14 mm below the box: the finger pull
+    A.mats(c); A.tank(c, J.inner(it), lambda u, d, z: (x1 - d, ym + u, 1965 + z), 640.0)
     B(it, x1 - 210, x1, y0, y1, 1420, 1442, 'btop'); B(it, x1 - 210, x1, y1 - 18, y1, 1442, z0, W); B(it, x1 - 10, x1, y0, y1 - 18, 1442, z0, W)   # shelf
     B(it, x1 - 190, x1 - 176, y0 + 20, y1 - 38, z0 - 5, z0, 'led')
     P.soft_slab(c, it, c.RRECT(x1 - 190, x1 - 40, y0 + 60, y0 + 290, 14, 3), 1442, 1502, 'towel', 14, 3); P.soft_slab(c, it, c.RRECT(x1 - 186, x1 - 44, y0 + 64, y0 + 286, 14, 3), 1502, 1558, 'towel2', 14, 3)
@@ -497,22 +535,21 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     B, V, cabinet, krun, CYL, CYLY, PRZ, RRECT = c.B, c.V, c.cabinet, c.krun, c.CYL, c.CYLY, c.PRZ, c.RRECT
     it = c.item('Kitchen_Base_Hob_Oven_Sink_Dishwasher', 'Kitchen')
     # work order fridge - hob - prep - sink: the hob sits one module in from the fridge landing, ~880 mm of worktop to the sink
-    krun(it, '-y', 8700, 600, 0, 870, 150, [(4810, 5410, 'drawers4'), (5410, 6010, 'skip'), (6010, 6610, 'drawers'), (6610, 6850, 'door')], 'top')
-    krun(it, '-y', 8700, 600, 0, 870, 150, [(6850, 7450, 'door2')], 'top', carcass=False); krun(it, '-y', 8700, 600, 0, 870, 150, [(7450, 7840, 'door')], 'top')
-    B(it, 6850, 7450, 8720, 9300, 150, 168, 'white'); B(it, 6850, 7450, 9284, 9300, 168, 870, 'white')     # sink cabinet: open at the top for the bowl
-    B(it, 5413, 6007, 8700, 8720, 150, 230, 'white'); A.oven(c, it, 5413, 6007, 8700)
+    # drawers for pans beside the hob, a narrow pull-out for oil and spices on its other side, the dishwasher next to the sink, the bins on the sink's far side
+    krun(it, '-y', 8700, 600, 0, 870, 150, [(4810, 5410, 'drawers', ('pots', 'pans', 'cutlery')), (5410, 6010, 'skip'), (6010, 6250, 'pull', 'spice'), (6250, 6850, 'dish'), (6850, 7450, 'sink'), (7450, 7840, 'pull', 'bins')], 'top')
+    B(it, 5413, 6007, 8700, 8720, 150, 230, 'greige'); A.oven(c, it, 5413, 6007, 8700)
     it = c.item('Sintered_Stone_Top_and_Backsplash_Hob_Wall', 'Kitchen')
     B(it, 4810, 7840, 8680, 9300, 870, 900, 'sintered'); V(it, 6900, 7400, 8780, 9200, 870, 900, 'sintered'); B(it, 4810, 7840, 9285, 9300, 900, 1500, 'sintered')
     it = c.item('Kitchen_Wall_Cabinets_Stove_Side_KEPT', 'Kitchen')
     # wall cabinets on the hob / oven wall: tall doors all the way to the ceiling
-    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(4810, 5410, 'door2')], 'bottom')
-    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(6010, 6610, 'door2'), (6610, 6850, 'door')], 'bottom')
-    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(7450, 7840, 'door')], 'bottom')
-    krun(it, '-y', 8950, 350, 1563, 2650, 0, [(5410, 6010, 'door2')], 'bottom')                     # above the cooker hood
+    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(4810, 5410, 'door2', 'dry')], 'bottom')
+    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(6010, 6250, 'door', 'dry'), (6250, 6850, 'door2', 'plates')], 'bottom')      # in line with the units below
+    krun(it, '-y', 8950, 350, 1500, 2650, 0, [(7450, 7840, 'door', 'coffee')], 'bottom')
+    krun(it, '-y', 8950, 350, 1586, 2650, 0, [(5410, 6010, 'door2', 'store')], 'bottom')                     # above the cooker hood
     # over the sink: doors above, an open bay below for the dish rack (its own item), so everything drips straight into the sink
-    krun(it, '-y', 8950, 350, 1960, 2650, 0, [(6850, 7450, 'door2')], 'bottom')
+    krun(it, '-y', 8950, 350, 1960, 2650, 0, [(6850, 7450, 'door2', 'plates')], 'bottom')
     B(it, 6850, 6868, 8950, 9300, 1500, 1960, WM); B(it, 7432, 7450, 8950, 9300, 1500, 1960, WM); B(it, 6868, 7432, 9285, 9300, 1500, 1960, WM)
-    krun(it, '-y', 8600, 700, 1900, 2650, 0, [(3990, 4400, 'door'), (4400, 4810, 'door')], 'bottom')
+    krun(it, '-y', 8600, 700, 1900, 2650, 0, [(3990, 4400, 'door', 'store'), (4400, 4810, 'door', 'store')], 'bottom')
     it = c.item('Kitchen_Sink_and_Tap', 'Kitchen')
     A.sink(c, it, 6894, 7406, 8774, 9206, 871)
     P.kitchen_tap(it, 7150, 9240, 900, 0, -1)
@@ -545,9 +582,9 @@ def kitchen_common(c, stack=False, stack_lay='Kitchen'):
     if not stack: B(it, 8640, 9290, 8670, 9300, 870, 900, 'quartz')
     # no wall cabinet over the yard counter: the drying rack runs the length of the window and needs the room to come down
     it = c.item('Yard_Wall_Cabinet_over_Washer', stack_lay)
-    cabinet(it, '-y', 8640, 9290, 8950, 350, 1800 if stack else 1500, 2650, 1, 'white', 0, [2250], 'bar')
+    cabinet(it, '-y', 8640, 9290, 8950, 350, 1800 if stack else 1500, 2650, 2, 'white', 0, [2230], None)
     # the rack keeps 150 mm off the north wall and short of the wall cabinet / stacked washer-dryer
-    drying_rack(c, stack_lay, 7100, 8540 if stack else 8800, 'north')
+    drying_rack(c, stack_lay, 7100, 8540 if stack else 8600, 'north')
 
 
 def yard_laundry_split(c, lay='Yard_Laundry_Split'):
@@ -566,8 +603,8 @@ def yard_laundry_split(c, lay='Yard_Laundry_Split'):
     it = c.item('Yard_Table_Top_over_Washer', lay); B(it, 8630, 9290, 8670, 9300, 870, 900, 'quartz')   # worktop for folding, on the box-up and the walls
     # top cabinet over the washer, 300 deep; the rack stops 150 short of it, so it still comes all the way down
     it = c.item('Yard_Top_Cabinet_over_Washer', lay)
-    c.cabinet(it, '-y', 8640, 9290, 9000, 300, 1600, 2650, 1, 'white', 0, [2250], 'bar')
-    drying_rack(c, lay, 7100, 8850, 'north')
+    c.cabinet(it, '-y', 8640, 9290, 9000, 300, 1600, 2650, 2, 'white', 0, [2230], None)
+    drying_rack(c, lay, 7100, 8640, 'north')
     # the mattress bay under the counter closes with two sliding panels (telescopic: one pulls the other along) that
     # stack in front of the dryer when open; a 60 mm nosing on the counter carries their track
     it = c.item('Yard_Counter_Nosing_and_Track', lay)
@@ -588,7 +625,7 @@ def yard_laundry_north(c, lay='Yard_Laundry_North', bed=True):
     for (z0, z1) in ((0, 850), (880, 1730)):
         B(it, 7955, 8555, 6960, 7560, z0, z1, 'appl'); P.front_loader(c, it, 7955, 8555, 7560, 1, z0, z1)
     B(it, 7950, 8560, 6960, 7570, 850, 880, 'steel')
-    it = c.item('Yard_Top_Cabinet_over_Stack', lay); c.cabinet(it, '+y', 7940, 8578, 7300, 350, 1800, 2650, 1, 'white', 0, [2250], 'bar')
+    it = c.item('Yard_Top_Cabinet_over_Stack', lay); c.cabinet(it, '+y', 7940, 8578, 7300, 350, 1800, 2650, 2, 'white', 0, [2230], None)
     it = c.item('Yard_Short_Counter_over_Mattress_Bay' if bed else 'Yard_Short_Counter', lay)
     B(it, 8560, 9290, 6950, 7580, 870, 900, 'quartz'); B(it, 8560, 8578, 6950, 7560, 0, 870, 'white')
     water_heaters(c, 8934, '_North')
@@ -618,7 +655,7 @@ def yard_laundry_north(c, lay='Yard_Laundry_North', bed=True):
 def kitchen_open(c, lay='Kitchen_Open'):
     B, cabinet, krun, CYL, PRZ, RRECT = c.B, c.cabinet, c.krun, c.CYL, c.PRZ, c.RRECT
     it = c.item('KitchenOpen_Counter_facing_Dining_Fluted_Walnut_Back', lay)
-    krun(it, '+y', 7400, 600, 0, 870, 150, [(4940, 5540, 'drawers4'), (5540, 6140, 'drawers'), (6140, 6740, 'door2'), (6740, 7240, 'drawers')], 'top')
+    krun(it, '+y', 7400, 600, 0, 870, 150, [(4940, 5515, 'drawers', ('plates', 'bowls', 'cutlery')), (5515, 6090, 'drawers', ('tubs', 'tubs', 'linen')), (6090, 6665, 'drawers', ('pans', 'plates', 'cutlery')), (6665, 7240, 'drawers', ('dry', 'jars', 'mugs'))], 'top')      # four equal units
     B(it, 4940, 7240, 6705, 6800, 150, 870, WM); B(it, 4940, 7240, 6720, 6800, 0, 150, 'mortar_k')
     B(it, 4940, 7240, 6700, 6712, 100, 870, WM)          # plain greige back to the dining side (no walnut)
     B(it, 4930, 7250, 6690, 7420, 870, 900, 'sintered')
@@ -626,7 +663,7 @@ def kitchen_open(c, lay='Kitchen_Open'):
     it = c.item('KitchenOpen_Tall_Units_at_Yard_End_Larder_Microwave', lay)
     # full depth to the old wall line (flush with the counter's back) and full height to the ceiling
     cabinet(it, '+y', 7244, 7840, 7400, 700, 0, 1300, 1, WM, 100, None, 'bar', hm='gold')
-    B(it, 7244, 7840, 6700, 7380, 1300, 1720, WM); A.microwave(c, it, 7264, 7820, 1320, 1700, 7400)
+    appliance_bay(c, it, '+y', 7244, 7840, 7400, 680, 1300, 1720, WM, (7264, 7820, 1320, 1700)); A.microwave(c, it, 7264, 7820, 1320, 1700, 7400)
     cabinet(it, '+y', 7244, 7840, 7400, 700, 1720, 2250, 1, WM, 0, None, 'bar', hm='gold')
     cabinet(it, '+y', 7244, 7840, 7400, 550, 2253, 2650, 1, WM, 0, None, None)
     # finished back facing the dining / dry pantry side: plain white, like the wall

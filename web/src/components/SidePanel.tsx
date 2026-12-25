@@ -3,7 +3,7 @@ import Icon from './Icon';
 import Disclosure from './Disclosure';
 import ViewList from './ViewList';
 import { AREAS, type Choice } from '../config/choices';
-import type { Opening, PlanData, View, ViewOptions } from '../types';
+import type { Front, Opening, PlanData, View, ViewOptions } from '../types';
 import { openingsOf } from '../types';
 
 type Tab = 'rooms' | 'design' | 'display';
@@ -22,6 +22,8 @@ interface SidePanelProps {
   /** back to the plan's own design, and back again */
   onReset: () => void;
   onUndo: (() => void) | null;
+  /** cabinet doors and drawers of the open plan */
+  fronts: Front[];
   opts: ViewOptions;
   onOption: (change: Partial<ViewOptions>) => void;
   hq: boolean;
@@ -36,7 +38,7 @@ interface SidePanelProps {
 const isSheet = () => matchMedia('(max-width: 860px) and (min-height: 481px)').matches;
 
 /** Side panel (a sheet on phones): rooms to go to, what can be chosen, and what to show. */
-export default function SidePanel({ open, tall, onTall, title, plan, choices, onChoice, onReset, onUndo, opts, onOption, hq, onHq, viewIndex, fits, onView, onClose }: SidePanelProps) {
+export default function SidePanel({ open, tall, onTall, title, plan, choices, onChoice, onReset, onUndo, fronts, opts, onOption, hq, onHq, viewIndex, fits, onView, onClose }: SidePanelProps) {
   const [tab, setTab] = useState<Tab>(() => { try { const t = sessionStorage.getItem('panel.tab') as Tab; return TABS.some((x) => x.key === t) ? t : 'rooms'; } catch { return 'rooms'; } });
   const [row, setRow] = useState<string | null>(null);            // the row that is open in Design or Display
   const scroll = useRef<HTMLDivElement>(null);
@@ -140,6 +142,22 @@ export default function SidePanel({ open, tall, onTall, title, plan, choices, on
       </Disclosure>
     );
   };
+  /** Cabinets by room. The drawers inside a wardrobe open one by one, by tapping them. */
+  const cabinets = () => {
+    const hide = plan?.modes[opts.mode]?.hide || [], list = fronts.map((f, i) => ({ f, key: 'k:' + i })).filter(({ f }) => !f.w && !f.at && !hide.includes(f.l) && !/^Bath_Tank/.test(f.l));
+    if (!list.length) return null;
+    const every = fronts.map((_, i) => 'k:' + i), count = every.filter((k) => opts.open.includes(k)).length, rooms = [...new Set(list.map(({ f }) => f.r))];
+    const row1 = (label: string, keys: string[]) => {
+      const on = keys.some((k) => opts.open.includes(k));
+      return <Switch key={label} label={label} on={on} onChange={(v) => { const shut = new Set(v ? [] : keys); setOpen(v ? keys : [...shut, ...fronts.flatMap((f, i) => (f.w?.some((w) => shut.has('k:' + (w + (f.at || 0)))) ? ['k:' + i] : []))], v); }} />;
+    };
+    return (
+      <Disclosure id="cabinets" label="Cupboards and drawers" open={row === 'cabinets'} onToggle={() => toggleRow('cabinets')} value={!count ? 'All closed' : count === 1 ? '1 open' : `${count} open`}>
+        <p className="dsub">Tap one in the picture to open it, or a whole room here</p>
+        {rooms.map((r) => row1(r, list.filter(({ f }) => f.r === r).map(({ key }) => key)))}
+      </Disclosure>
+    );
+  };
   const leaves = (kind: 'door' | 'window', label: string, all: string) => {
     const list = openings.filter((o) => o.kind === kind); if (!list.length) return null;
     const now = list.filter(isOpen), id = kind + 's';
@@ -188,6 +206,7 @@ export default function SidePanel({ open, tall, onTall, title, plan, choices, on
               {toggle('night', 'Night', 'Dark outside, lamps on')}
               {curtains()}
               {leaves('door', 'Doors', 'All doors')}
+              {cabinets()}
               {leaves('window', 'Windows', 'All windows')}
               {toggle('fc', 'False ceiling and lights')}
             </div></section>

@@ -672,11 +672,11 @@
     },
     {
      "cat": "Carpentry \u2013 bedrooms",
-     "item": "Master headboard wall: reeded lower panel with a ledge, 3.1 m",
-     "qty": 10.3,
+     "item": "Master headboard wall: reeded lower panel with a ledge, 2.9 m",
+     "qty": 9.5,
      "unit": "ft",
      "rate": 170,
-     "amount": 1751,
+     "amount": 1615,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
      "note": ""
     },
@@ -1053,30 +1053,30 @@
     {
      "cat": "Ceilings & lighting",
      "item": "LED strips: coves and carpentry (15 m + 27 m)",
-     "qty": 41.9,
+     "qty": 41.6,
      "unit": "m",
      "rate": 12,
-     "amount": 503,
+     "amount": 499,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 41.9,
+     "qty": 41.6,
      "unit": "m",
      "rate": 9,
-     "amount": 377,
+     "amount": 374,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 27.1,
+     "qty": 26.8,
      "unit": "m",
      "rate": 10,
-     "amount": 271,
+     "amount": 268,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -1619,7 +1619,7 @@
      "note": ""
     }
    ],
-   "reno_total": 80093,
+   "reno_total": 79947,
    "optional_total": 10417,
    "furn_total": 34645
   },
@@ -3929,11 +3929,11 @@
     },
     {
      "cat": "Carpentry \u2013 bedrooms",
-     "item": "Master headboard wall: reeded lower panel with a ledge, 3.1 m",
-     "qty": 10.3,
+     "item": "Master headboard wall: reeded lower panel with a ledge, 2.9 m",
+     "qty": 9.5,
      "unit": "ft",
      "rate": 170,
-     "amount": 1751,
+     "amount": 1615,
      "source": "Q1 #13 $950 / 1.7 m incl. laminate top",
      "note": ""
     },
@@ -3950,10 +3950,10 @@
     {
      "cat": "Carpentry \u2013 bedrooms",
      "item": "Bedroom 3 study: three open shelves",
-     "qty": 5.2,
+     "qty": 3.7,
      "unit": "ft",
      "rate": 168,
-     "amount": 874,
+     "amount": 622,
      "source": "Q2 #30 $420 / 2.5 ft (Q2 #18 $200/ft)",
      "note": ""
     },
@@ -4319,31 +4319,31 @@
     },
     {
      "cat": "Ceilings & lighting",
-     "item": "LED strips: coves and carpentry (25 m + 45 m)",
-     "qty": 69.9,
+     "item": "LED strips: coves and carpentry (25 m + 44 m)",
+     "qty": 68.7,
      "unit": "m",
      "rate": 12,
-     "amount": 839,
+     "amount": 824,
      "source": "Q2 #63 COB strip light",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "LED drivers",
-     "qty": 69.9,
+     "qty": 68.7,
      "unit": "m",
      "rate": 9,
-     "amount": 629,
+     "amount": 618,
      "source": "Q2 #64 drivers $420 / 46 m",
      "note": ""
     },
     {
      "cat": "Ceilings & lighting",
      "item": "Aluminium profiles for carpentry LED strips",
-     "qty": 44.6,
+     "qty": 43.5,
      "unit": "m",
      "rate": 10,
-     "amount": 446,
+     "amount": 435,
      "source": "Q2 #65 strip housing $330 / 33 m",
      "note": ""
     },
@@ -4867,7 +4867,7 @@
      "note": ""
     }
    ],
-   "reno_total": 81416,
+   "reno_total": 80991,
    "optional_total": 10417,
    "furn_total": 34720
   },
@@ -6663,15 +6663,6 @@
     },
     {
      "cat": "Living & dining",
-     "item": "Olive tree in planter",
-     "qty": 1,
-     "price": 250,
-     "amount": 250,
-     "source": "Olive tree about 1.6 m in a ceramic planter (estimate)",
-     "note": ""
-    },
-    {
-     "cat": "Living & dining",
      "item": "Dining table",
      "qty": 1,
      "price": 1599,
@@ -6934,7 +6925,7 @@
    ],
    "reno_total": 72299,
    "optional_total": 10417,
-   "furn_total": 35393
+   "furn_total": 35143
   },
   "g": {
    "reno": [
@@ -7081,10 +7072,10 @@
     {
      "cat": "Carpentry \u2013 bedrooms",
      "item": "Maid room wardrobe, full height",
-     "qty": 3.3,
+     "qty": 2.7,
      "unit": "ft",
      "rate": 270,
-     "amount": 891,
+     "amount": 729,
      "source": "Q2 #11/#12 $3,100 / 11.5 ft, $3,780 / 14 ft (Q1 $290/ft)",
      "note": ""
     },
@@ -8028,7 +8019,7 @@
      "note": ""
     }
    ],
-   "reno_total": 81868,
+   "reno_total": 81706,
    "optional_total": 10417,
    "furn_total": 35574
   },
@@ -11932,11 +11923,11 @@
  },
  "summary": {
   "a": {
-   "reno": 80093,
+   "reno": 79947,
    "items": 34645,
    "appliances": 9051,
    "furniture": 25594,
-   "total": 114738,
+   "total": 114592,
    "optional": 10417
   },
   "b": {
@@ -11956,11 +11947,11 @@
    "optional": 10417
   },
   "d": {
-   "reno": 81416,
+   "reno": 80991,
    "items": 34720,
    "appliances": 9051,
    "furniture": 25669,
-   "total": 116136,
+   "total": 115711,
    "optional": 10417
   },
   "e": {
@@ -11973,18 +11964,18 @@
   },
   "f": {
    "reno": 72299,
-   "items": 35393,
+   "items": 35143,
    "appliances": 9051,
-   "furniture": 26342,
-   "total": 107692,
+   "furniture": 26092,
+   "total": 107442,
    "optional": 10417
   },
   "g": {
-   "reno": 81868,
+   "reno": 81706,
    "items": 35574,
    "appliances": 9051,
    "furniture": 26523,
-   "total": 117442,
+   "total": 117280,
    "optional": 10417
   },
   "h": {

@@ -1,6 +1,6 @@
 import appliances as A
 import math
-import planlib as P, blocks as K, views_common as VC, plan_j as J, ceilings as CL
+import joinery as JN, planlib as P, blocks as K, views_common as VC, plan_j as J, ceilings as CL
 # Plan K – latte arches. A close copy of a published home of the same flat type (five photos: TV wall, dining alcove,
 # kitchen front, kitchen, sofa wall). Sizes were scaled off the photos against the shell: the sofa wall (4.8 m), the alcove wall
 # (1.7 m) and the kitchen front (one 950 door bay + three equal bays) all match this unit.
@@ -210,9 +210,9 @@ def kitchen_front_k(c):
     for (ya, yb) in ((Y0 - 1, Y0 + 1), (Y1 - 1, Y1 + 1)): B(it, 4860, 4876, ya, yb, 1050, 1330, 'reveal')
     # counter along the partition, worktop just under the window sills
     it = c.item('Kitchen_Counter_along_Arched_Windows', 'Kitchen')
-    c.krun(it, '+y', 7400, 600, 0, 870, 150, [(4960, 5560, 'drawers4'), (5560, 6160, 'drawers'), (6160, 6760, 'door2'), (6760, 7280, 'drawers'), (7280, 7840, 'skip')], 'top')
-    B(it, 7280, 7840, 6800, 7382, 150, 870, WM); B(it, 7280, 7840, 6800, 7340, 0, 150, WM)
-    B(it, 7283, 7837, 7382, 7400, 150, 330, WM); A.microwave(c, it, 7283, 7837, 334, 866, 7400)   # built-in microwave
+    c.krun(it, '+y', 7400, 600, 0, 870, 150, [(4960, 5540, 'drawers', ('plates', 'bowls', 'cutlery')), (5540, 6120, 'drawers', ('tubs', 'tubs', 'linen')), (6120, 6700, 'drawers', ('pots', 'pans', 'cutlery')), (6700, 7280, 'drawers', ('dry', 'jars', 'mugs')), (7280, 7840, 'skip')], 'top')      # four equal units
+    fm = JN.Fr(c, '+y', 7400); JN.carcass(c, it, fm, 7280, 7840, 600, 150, 870, WM, df=22.0); B(it, 7280, 7840, 6800, 7340, 0, 150, WM); fm.box(it, 7293, 7827, 22, 590, 330, 334, WM)
+    JN.drawer(c, it, fm, 7281, 7838, 150, 328, WM, 540, 'pans', side='runner', top=322, gaps=(3, 0, 0, 0)); A.microwave(c, it, 7283, 7837, 334, 866, 7400)   # built-in microwave
     it = c.item('Sintered_Stone_Top_Partition_Counter', 'Kitchen'); B(it, 4948, 7840, 6808, 7420, 870, 900, 'sintered')
     it = c.item('Kitchen_Cup_and_Saucer', 'Decor')
     P.lathe(it, 6300, 7325, 900, [(30, 0), (72, 8), (76, 12), (28, 10)], 'ceramic', 28); P.lathe(it, 6300, 7325, 910, [(24, 0), (38, 20), (43, 58), (39, 58), (32, 14)], 'ceramic', 24)
@@ -241,18 +241,19 @@ def living_k(c):
     it = c.item('TV_Console_Latte_Louvred', 'Furniture')
     XF, R = 5140, 130
     body = [(X, 1400), (X, YB)] + ARC(XF + 14 + R, YB - R, R, 90, 180, 14) + [(XF + 14, 1400)]
-    PRZ(it, body, 0, 372, WM)
+    fr = JN.Fr(c, '-x', XF); ys = [1424, 1956, 2560, 3164, 3768]; fr.box(it, 1400, ys[4], 16, 410, 0, 34, WM); JN.carcass(c, it, fr, 1400, ys[4], 410, 34, 372, WM, df=17.0)
+    PRZ(it, [(X, ys[4])] + body[1:-1] + [(XF + 14, ys[4])], 0, 372, WM)                     # rounded end, fixed
     top = [(X, 1392), (X, YB)] + ARC(XF + R, YB - R, R, 90, 180, 14) + [(XF, 1392)]
     P.soft_slab(c, it, top, 372, 398, WM, 5, 2)
-    B(it, XF + 12, XF + 16, 1420, 3772, 30, 368, 'reveal')
-    ys = [1424, 1956, 2560, 3164, 3768]
-    B(it, XF, XF + 14, ys[0], ys[1] - 4, 36, 362, WM); B(it, XF, XF + 14, ys[3] + 4, ys[4], 36, 362, WM)
-    for (a, b) in ((ys[1], ys[2] - 2), (ys[2] + 2, ys[3])):
+    def louvres(it, a, b):
         for (p, q) in ((a, a + 22), (b - 22, b)): B(it, XF, XF + 14, p, q, 36, 362, WM)
         z = 40.0
         while z < 350:                                                                    # tilted louvres
             it['prisms'].append((3, ([(XF + 14, a + 22, z), (XF, a + 22, z + 6), (XF, a + 22, z + 34), (XF + 14, a + 22, z + 40)],
                                      [(XF + 14, b - 22, z), (XF, b - 22, z + 6), (XF, b - 22, z + 34), (XF + 14, b - 22, z + 40)]), 0, 0, WM)); z += 46
+    for k in range(4):                                                                    # four drawers, the two in the middle louvred
+        a, b = ys[k] + (2 if k else 0), ys[k + 1] - 2; JN.drawer(c, it, fr, a, b, 36, 362, WM, 390, ('games', 'media', 'media', 'files')[k], d0=0.0, th=14.0, top=346, inset=22, hb=150, front=(lambda p, a=a, b=b: louvres(p, a, b)) if k in (1, 2) else None)
+        if k: fr.box(JN.inner(it), ys[k] - 8, ys[k] + 8, 18, 400, 50, 356, 'cabin')
     it = c.item('TV_Console_Brass_Pebbles', 'Decor')
     for (dx, y, r) in ((0, 3560, 48), (-20, 3470, 34)): P.ellipsoid(it, 5330 + dx, y, 398 + r * 0.8, r, r * 1.15, r * 0.82, 'gold', 24, 12)
     P.ellipsoid(it, 5330, 3560, 398 + 78 + 26, 34, 40, 27, 'gold', 24, 12)
@@ -303,8 +304,10 @@ def dining_k(c):
         d = max(abs(y - CY), abs(y + 24 - CY)); zt = ZS + math.sqrt(max(0.0, (R - 10) ** 2 - d * d))
         B(it, XW - 44, XW - 16, y, y + 24, ZB, zt, 'smoked'); y += 40.4
     it = c.item('Dining_Sideboard_Smoked_Oak_Dry_Pantry', 'Furniture')
-    B(it, 8110, XW, 5000, 6700, 0, 80, 'smokedd'); B(it, 8068, XW, 5000, 6700, 80, 800, 'smoked')
-    for k in range(4): B(it, 8050, 8068, 5002 + k * 424.5, 5002 + k * 424.5 + 421, 84, 796, 'smoked')
+    B(it, 8110, XW, 5000, 6700, 0, 80, 'smokedd'); fr = JN.Fr(c, '-x', 8050); JN.carcass(c, it, fr, 5000, 6700, XW - 8050, 80, 800, 'smoked', df=20.0)
+    ds = [JN.door(c, it, fr, 5002 + k * 424.5, 5002 + k * 424.5 + 421, 84, 796, 'smoked', 'a1' if k % 2 else 'a0', d0=0.0, gaps=(1.75 if k else 0, 1.75 if k < 3 else 0, 0, 0)) for k in range(4)]
+    for k in (0, 1): JN.inside(c, it, fr, 5016 + k * 842, 5842 + k * 842, XW - 8050, 96, 784, 'dry', ds[2 * k:2 * k + 2], 'smoked')
+    fr.box(JN.inner(it), 5842, 5858, 22, XW - 8050 - 9, 96, 784, 'cabin')
     B(it, 8042, XW, 4996, 6700, 800, ZB, 'oaktab')
     # table: cream boat-shaped top on one tapered oval oak drum
     cx, cy = 6450, 5590
@@ -343,14 +346,19 @@ def foyer_k(c):
     XF, XW, R, YA, YB = 3290, 3740, 110, 6700, 7206
     corner = lambda o: [(XW, YA + o), (XW, YB), (XF + o, YB)] + c.ARC(XF + R, YA + R, R - o, 180, 270, 14)
     it = c.item('Foyer_Tall_Cabinets_Rounded_End_Oak_Corner_Niche', 'Furniture')
-    c.PRZ(it, corner(45), 0, 80, WM); P.soft_slab(c, it, corner(0), 80, 985, WM, 3, 2, False); P.soft_slab(c, it, corner(0), 1350, 2648, WM, 3, 2, False)
+    c.PRZ(it, corner(45), 0, 80, WM); fr = JN.Fr(c, '-x', XF); E = YA + R + 2
+    for (z0, z1, ks) in ((80, 985, [(80, 985)]), (1350, 2648, [(1350, 2134), (2137, 2648)])):                          # rounded end fixed, doors on the flat part
+        P.soft_slab(c, it, [(XW, YA), (XW, E), (XF, E)] + c.ARC(XF + R, YA + R, R, 180, 270, 14), z0, z1, WM, 3, 2, False)
+        for (e0, e1) in ks:
+            JN.carcass(c, it, fr, E, YB, XW - XF, e0, e1, WM, df=20.0); lf = JN.door(c, it, fr, E + 1.5, YB - 1.5, e0, e1, WM, 'a0', d0=0.0, gaps=(1.5, 1.5, 3 if e0 > 2000 else 0, 0))
+            JN.inside(c, it, fr, E + 16, YB - 16, XW - XF, e0 + 16, e1 - 16, 'shoes' if e0 < 1000 else 'hall' if e1 < 2300 else 'loft', [lf], WM)
     c.PRZ(it, corner(6), 985, 1003, 'oakl'); c.PRZ(it, corner(6), 1332, 1350, 'oakl')          # niche floor and ceiling
     B(it, XW - 18, XW, YA + 4, YB, 1003, 1332, 'oakl'); B(it, XF + 6, XW, YB - 18, YB, 1003, 1332, 'oakl')
     B(it, XW - 34, XW - 22, YA + 20, YB - 24, 1326, 1332, 'led'); B(it, XF + 40, XW - 40, YB - 34, YB - 22, 1326, 1332, 'led')
-    B(it, XF + 45, XW, YB, 7530, 0, 80, WM); B(it, XF + 18, XW, YB, 7530, 80, 2648, WM)           # second carcass
+    B(it, XF + 45, XW, YB, 7530, 0, 80, WM); JN.carcass(c, it, fr, YB, 7530, XW - XF, 80, 2648, WM, df=20.0)           # second carcass
     B(it, XF + 18, XF + 200, 7530, 7548, 0, 2648, WM); B(it, XF + 18, XF + 200, 8232, 8250, 0, 2648, WM); B(it, XF + 45, XF + 60, 7548, 8232, 0, 80, WM)   # clear of the DB box
-    for (a, b) in ((YB + 3, 7726), (7729, 8247)): B(it, XF, XF + 18, a, b, 84, 2646, WM)
-    for y in (YB + 1, 7727): B(it, XF + 14, XF + 18, y - 3, y + 4, 84, 2646, 'reveal')
+    dl = [JN.door(c, it, fr, a, b, 84, 2646, WM, h, d0=0.0, gaps=(1.5, 1.5, 0, 0)) for (a, b, h) in ((YB + 3, 7726, 'a0'), (7729, 8247, 'a1'))]
+    JN.inside(c, it, fr, YB + 16, 7514, XW - XF, 96, 2632, 'hall', dl[:1], WM)
     it = c.item('Foyer_Kitchen_Pier_Panel', 'Furniture'); B(it, 3740, 3990, 6692, 6700, 0, 2650, WM)
     it = c.item('Foyer_Niche_Stoneware', 'Decor')
     P.lathe(it, 3560, 6960, 1003, [(46, 0), (66, 20), (62, 90), (34, 160), (30, 196), (38, 206), (30, 200)], 'ceramic', 32); P.lathe(it, 3540, 6815, 1003, [(60, 0), (78, 18), (58, 90), (34, 126), (38, 134), (30, 128)], 'ceramic', 32)
@@ -360,7 +368,7 @@ def build(c):
     B, PRZ, RRECT = c.B, c.PRZ, c.RRECT
     latte_mats(c); K.fixtures(c)
     living_k(c); dining_k(c)
-    K.foyer(c, 'flush'); foyer_k(c); K.curtains_bed(c); K.bedrooms(c, br3='study')
+    K.foyer(c, 'flush'); foyer_k(c); K.curtains_bed(c, True); K.bedrooms(c, br3='study')
     # ---- Bedroom 3 as the study: 2 x 1000 standing desks facing the window ----
     it = c.item('Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Furniture')
     for cx in (6450, 7550): P.sdesk(c, it, '-y', 1000, cx, 1000, 585); c.station(it, '-y', cx, 1000, 585)

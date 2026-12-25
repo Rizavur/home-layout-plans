@@ -1,6 +1,7 @@
 """Appliances drawn like the real things: wall aircon, ceiling fan, fridge, oven, hob, sink, television, electric water tank."""
 import math
 import planlib as P
+import joinery as J
 
 
 def mats(c):
@@ -84,35 +85,57 @@ def fan(c, it, cx, cy, mz, ceil=2650, rb=650):
 
 
 def fridge(c, it, x0, x1, yf, yb, H=1800):
-    """Four-door fridge facing -y: two doors over two drawers, eased steel fronts, shadow gaps, sunk grips, a small touch panel."""
-    mats(c); B = c.B; xm = (x0 + x1) / 2.0
-    B(it, x0 + 3, x1 - 3, yf + 58, yb, 45, H - 6, 'fridgeb'); B(it, x0 + 20, x1 - 20, yf + 50, yb - 40, 0, 45, 'metal')
-    B(it, x0 + 8, x1 - 8, yf + 48, yf + 58, 60, H - 12, 'acslot')                                      # gasket line seen in the gaps
-    def door(a0, a1, z0, z1):
-        P.sweep(it, [[(x, y, z) for (x, y) in P._offset(c.RRECT(a0, a1, yf, yf + 50, 10, 4), -i)] for (z, i) in ((z0, 3), (z0 + 1.5, .8), (z0 + 4, 0), (z1 - 4, 0), (z1 - 1.5, .8), (z1, 3))], 'fridgef')
-    for (a0, a1) in ((x0, xm - 2.5), (xm + 2.5, x1)):
-        door(a0, a1, 902, H - 10); door(a0, a1, 62, 878)
-    for sgn in (-1, 1):                                                                                  # grips: a dark sunk channel along the meeting edge
-        g0, g1 = sorted((xm + sgn * 9, xm + sgn * 27))
-        B(it, g0, g1, yf - .7, yf + 1, 960, H - 70, 'acslot'); B(it, g0, g1, yf - .7, yf + 1, 120, 800, 'acslot')
-        hx = xm + sgn * ((x1 - x0) / 2.0 - 45); B(it, hx - 32, hx + 32, yf + 14, yf + 110, H - 8, H + 8, 'fridgeb')          # hinge covers
-    c.PRZ(it, [(xm - 210, yf - .8), (xm - 130, yf - .8), (xm - 130, yf), (xm - 210, yf)], 1330, 1500, 'glassblk')
-    for z in (1365, 1405, 1445): B(it, xm - 176, xm - 164, yf - 1.2, yf - .8, z, z + 9, 'printw')
+    """Four-door fridge facing -y: eased steel doors with sunk grips and a small touch panel; inside, glass shelves with food above, freezer drawers below."""
+    mats(c); J.mats(c); B = c.B; xm = (x0 + x1) / 2.0; fr = J.Fr(c, '-y', yf); D = yb - yf; q = J.inner(it)
+    B(it, x0 + 20, x1 - 20, yf + 50, yb - 40, 0, 45, 'metal')
+    for (a, b, z0, z1) in ((x0 + 3, x0 + 45, 45, H - 6), (x1 - 45, x1 - 3, 45, H - 6), (x0 + 45, x1 - 45, 45, 92), (x0 + 45, x1 - 45, H - 54, H - 6), (x0 + 45, x1 - 45, 872, 908)): fr.box(it, a, b, 54, D, z0, z1, 'fridgeb')
+    fr.box(it, x0 + 45, x1 - 45, D - 40, D, 92, H - 54, 'fridgeb')
+    for (z0, z1) in ((92, 872), (908, H - 54)):                                                           # white lining
+        for (a, b, d0, d1, e0, e1) in ((x0 + 45, x0 + 48, 55, D - 40, z0, z1), (x1 - 48, x1 - 45, 55, D - 40, z0, z1), (x0 + 48, x1 - 48, 55, D - 40, z0, z0 + 3), (x0 + 48, x1 - 48, 55, D - 40, z1 - 3, z1), (x0 + 48, x1 - 48, D - 43, D - 40, z0 + 3, z1 - 3)): fr.box(q, a, b, d0, d1, e0, e1, 'fridgein')
+    fr.box(q, xm - 40, xm + 40, D - 47, D - 43, 1040, H - 90, 'lightw')
+    for (k, z) in enumerate((908 + 190, 908 + 420, 908 + 640)):
+        fr.box(q, x0 + 50, x1 - 50, 110, D - 50, z, z + 6, 'fglassy'); J.fill(c, q, fr, ('tubs', 'dry', 'tubs')[k], x0 + 60, x1 - 60, 120, D - 70, z + 6, 180)
+    for (a, b) in ((x0 + 52, xm - 4), (xm + 4, x1 - 52)): fr.box(q, a, b, 96, D - 60, 915, 1085, 'fglassy'); fr.soft(q, a + 24, b - 24, 130, D - 110, 920, 1010, 'cl2', 60, 40)              # vegetable drawers
+    for k in range(3): fr.box(q, x0 + 52, x1 - 52, 90, D - 60, 100 + k * 254, 340 + k * 254, 'fridgein'); fr.box(q, xm - 90, xm + 90, 86, 90, 300 + k * 254, 318 + k * 254, 'runner')      # freezer drawers
+    def steel(p, a0, a1, z0, z1): P.sweep(p, [[(x, y, z) for (x, y) in P._offset(c.RRECT(a0, a1, yf, yf + 50, 10, 4), -i)] for (z, i) in ((z0, 3), (z0 + 1.5, .8), (z0 + 4, 0), (z1 - 4, 0), (z1 - 1.5, .8), (z1, 3))], 'fridgef')
+    for (a0, a1, sgn) in ((x0, xm - 2.5, -1), (xm + 2.5, x1, 1)):
+        for (z0, z1, g) in ((902, H - 10, (960, H - 70)), (62, 878, (120, 800))):
+            def front(p, a0=a0, a1=a1, z0=z0, z1=z1, g=g, sgn=sgn):
+                steel(p, a0, a1, z0, z1); e0, e1 = sorted((xm + sgn * 9, xm + sgn * 27)); B(p, e0, e1, yf - 1, yf + 1, g[0], g[1], 'acslot')                          # grip: a dark channel along the meeting edge
+                if sgn < 0 and z0 > 500:
+                    B(p, xm - 210, xm - 130, yf - 1.2, yf + 1, 1330, 1500, 'glassblk')
+                    for z in (1365, 1405, 1445): B(p, xm - 176, xm - 164, yf - 2.4, yf - 1, z, z + 9, 'printw')
+            lf = J.door(c, it, fr, a0, a1, z0, z1, None, 'a0' if sgn < 0 else 'a1', 'fridge' if z0 > 500 else 'freezer', d0=0.0, th=50.0, front=front, ang=95, gaps=(0 if sgn < 0 else 2.5, 2.5 if sgn < 0 else 0, 12 if z0 > 500 else 0, 12 if z0 < 500 else 0)); i = lf['inner']
+            fr.box(i, a0 + 12, a1 - 12, 51, 60, z0 + 14, z1 - 14, 'fridgein')
+            if z0 > 500:
+                for z in (z0 + 60, z0 + 330, z0 + 590):
+                    fr.box(i, a0 + 34, a1 - 34, 60, 128, z, z + 5, 'fridgein'); fr.box(i, a0 + 34, a1 - 34, 124, 128, z + 5, z + 62, 'fglassy'); J.fill(c, i, fr, 'clean' if z < z0 + 100 else 'jars', a0 + 38, a1 - 38, 62, 122, z + 5, 200 if z < z0 + 100 else 150)
+        hx = xm + sgn * ((x1 - x0) / 2.0 - 45); B(it, hx - 32, hx + 32, yf + 14, yf + 110, H - 8, H + 8, 'fridgeb')                                                 # hinge covers
 
 
-def oven(c, it, x0, x1, yf):
-    """Built-in oven facing -y: glass control strip with a display and two dials, glass door with a dark window, bar handle."""
-    B = c.B; xm = (x0 + x1) / 2.0
-    def pane(z0, z1, m='glassblk'): P.sweep(it, [[(x, y, z) for (x, y) in ((x0 + i, yf + 20), (x0 + i, yf + i), (x1 - i, yf + i), (x1 - i, yf + 20))] for (z, i) in ((z0, 2), (z0 + 2, 0), (z1 - 2, 0), (z1, 2))], m)
-    pane(770, 867); pane(233, 765); B(it, x0 + 2, x1 - 2, yf + 8, yf + 20, 764, 771, 'acslot')
-    B(it, x0 + 62, x1 - 62, yf - .5, yf, 300, 672, 'smoke')
-    for z in (400, 520): B(it, x0 + 70, x1 - 70, yf - .9, yf - .5, z, z + 1.5, 'tvbezel')               # racks behind the glass
-    P.tube(it, [(x0 + 55, yf - 42, 722), (x1 - 55, yf - 42, 722)], 8, 'steel', 18)
-    for x in (x0 + 80, x1 - 80): P.tube(it, [(x, yf, 722), (x, yf - 42, 722)], 6, 'steel', 14)
-    B(it, xm - 62, xm + 62, yf - .5, yf, 798, 840, 'screen')
-    for k in range(3): B(it, xm - 34 + k * 26, xm - 20 + k * 26, yf - .9, yf - .5, 812, 826, 'printw')
+def oven(c, it, x0, x1, yf, D=560):
+    """Built-in oven facing -y: glass control strip with a display and two dials; a glass door with a dark window and a bar handle that drops open on
+    a lit enamel oven with two racks. Every layer of the glass stands at least 1.5 mm off the one behind it: the model is stored to the
+    millimetre, and two sheets in the same plane flicker."""
+    mats(c); J.mats(c); B = c.B; xm = (x0 + x1) / 2.0; fr = J.Fr(c, '-y', yf); q = J.inner(it)
+    def pane(p, z0, z1, m='glassblk'): P.sweep(p, [[(x, y, z) for (x, y) in ((x0 + i, yf + 20), (x0 + i, yf + i), (x1 - i, yf + i), (x1 - i, yf + 20))] for (z, i) in ((z0, 2), (z0 + 2, 0), (z1 - 2, 0), (z1, 2))], m)
+    pane(it, 770, 867); fr.box(it, x0 + 2, x1 - 2, 22, D, 768, 866, 'apblack')
+    for (a, b, d0, z0, z1) in ((x0 + 2, x0 + 44, 24, 233, 768), (x1 - 44, x1 - 2, 24, 233, 768), (x0 + 44, x1 - 44, 24, 233, 272), (x0 + 44, x1 - 44, 24, 722, 768), (x0 + 44, x1 - 44, D - 30, 272, 722)): fr.box(it, a, b, d0, D, z0, z1, 'apblack')
+    for (a, b, d0, d1, z0, z1) in ((x0 + 44, x0 + 47, 26, D - 30, 272, 722), (x1 - 47, x1 - 44, 26, D - 30, 272, 722), (x0 + 47, x1 - 47, 26, D - 30, 272, 275), (x0 + 47, x1 - 47, 26, D - 30, 719, 722), (x0 + 47, x1 - 47, D - 33, D - 30, 275, 719)): fr.box(q, a, b, d0, d1, z0, z1, 'cavity')
+    fr.cyl(q, x1 - 110, D - 90, 24, 712, 719, 'lightw', 16)
+    for z in (400, 540):                                                                                  # racks, a tray on the upper one
+        for a in (x0 + 52, x1 - 56): fr.box(q, a, a + 4, 60, D - 50, z, z + 4, 'potst')
+        for k in range(11): d = 70 + k * (D - 140) / 10.0; fr.box(q, x0 + 56, x1 - 56, d, d + 3, z, z + 3, 'potst')
+    fr.box(q, x0 + 70, x1 - 70, 80, D - 70, 544, 549, 'panb')
+    for (a, b, d0, d1) in ((x0 + 70, x1 - 70, 80, 84), (x0 + 70, x1 - 70, D - 74, D - 70), (x0 + 70, x0 + 74, 84, D - 74), (x1 - 74, x1 - 70, 84, D - 74)): fr.box(q, a, b, d0, d1, 549, 566, 'panb')
+    lf = J.flap(c, it, fr, x0, x1, 233, 765, 'oven', 86)
+    pane(lf, 233, 765); B(lf, x0 + 62, x1 - 62, yf - 1.5, yf + 1, 300, 672, 'smoke'); fr.box(lf['inner'], x0 + 14, x1 - 14, 20, 34, 246, 752, 'apblack'); fr.box(lf['inner'], x0 + 64, x1 - 64, 34, 35.5, 300, 672, 'smoke')
+    P.tube(lf, [(x0 + 55, yf - 42, 722), (x1 - 55, yf - 42, 722)], 8, 'steel', 18)
+    for x in (x0 + 80, x1 - 80): P.tube(lf, [(x, yf, 722), (x, yf - 42, 722)], 6, 'steel', 14)
+    B(it, xm - 62, xm + 62, yf - 1.5, yf + 1, 798, 840, 'screen')
+    for k in range(3): B(it, xm - 34 + k * 26, xm - 20 + k * 26, yf - 3, yf - 1, 812, 826, 'printw')
     for x in (x0 + 95, x1 - 95):
-        P.tube(it, [(x, yf, 819), (x, yf - 7, 819)], 25, 'steel', 32); P.tube(it, [(x, yf - 7, 819), (x, yf - 24, 819)], 19, 'steel', 32, 17.5); B(it, x - 1, x + 1, yf - 24.6, yf - 24, 824, 836, 'acslot')
+        P.tube(it, [(x, yf, 819), (x, yf - 7, 819)], 25, 'steel', 32); P.tube(it, [(x, yf - 7, 819), (x, yf - 24, 819)], 19, 'steel', 32, 17.5); B(it, x - 1, x + 1, yf - 25.5, yf - 24, 824, 836, 'acslot')
 
 
 def hob(c, it, x0, x1, y0, y1, z):
@@ -215,34 +238,39 @@ def bedding(it, foot, head, y0, y1, ztop, hem, part=.70, throw=True, turn='linen
     if throw: drape(it, foot + s * 130, foot + s * (130 + min(430, L * .22)), y0, y1, ztop + 8, min(ztop - 50, hem + 50), 'throw', sd, over + 7, puff, False, 14, swap)
 
 
-def microwave(c, it, x0, x1, z0, z1, yf):
-    """Built-in microwave facing +y: slim frame, glass door with a dark window, control strip with display, dial and keys."""
-    mats(c); mx = lambda x: x0 + x1 - x                                                    # drawn mirrored: controls end up on the right as you face it
+def microwave(c, it, x0, x1, z0, z1, yf, D=400):
+    """Built-in microwave facing +y: slim frame, glass door with a dark window that swings open on a pale oven with a glass plate, control strip
+    with display, dial and keys."""
+    mats(c); J.mats(c); mx = lambda x: x0 + x1 - x                                          # drawn mirrored: controls end up on the right as you face it
     B = lambda it, a, b, *r: c.B(it, mx(b), mx(a), *r); TU = lambda it, pts, *r: P.tube(it, [(mx(x), y, z) for (x, y, z) in pts], *r)
-    xp = x0 + max(96.0, (x1 - x0) * .2)
-    def pane(a, b, m, y, i=2):
-        P.sweep(it, [[(x, yy, z) for (x, z) in P._offset(c.RRECT(mx(b), mx(a), z0 + 12, z1 - 12, 5, 3), -k)] for (yy, k) in ((y - 14, 0), (y - 1.5, 0), (y, i))], m)
-    B(it, x0, x1, yf - 30, yf - 12, z0, z1, 'acslot')
+    xp = x0 + max(96.0, (x1 - x0) * .2); fr = J.Fr(c, '+y', yf); q = J.inner(it); u0, u1 = mx(x1 - 12), mx(xp + 2)
+    def pane(p, a, b, m, y, i=2):
+        P.sweep(p, [[(x, yy, z) for (x, z) in P._offset(c.RRECT(mx(b), mx(a), z0 + 12, z1 - 12, 5, 3), -k)] for (yy, k) in ((y - 14, 0), (y - 1.5, 0), (y, i))], m)
     for (a, b, c0, c1) in ((x0, x1, z0, z0 + 9), (x0, x1, z1 - 9, z1), (x0, x0 + 9, z0, z1), (x1 - 9, x1, z0, z1)): B(it, a, b, yf - 14, yf - 3, c0, c1, 'steel')
-    pane(xp + 2, x1 - 12, 'glassblk', yf); pane(x0 + 12, xp - 2, 'glassblk', yf)
-    w = P._offset(c.RRECT(mx(x1 - 46), mx(xp + 40), z0 + 52, z1 - 52, 14, 4), 0)
-    P.sweep(it, [[(x, y, z) for (x, z) in w] for y in (yf - .2, yf + .5)], 'smoke')
-    TU(it, [(xp + 20, yf + 26, z0 + 40), (xp + 20, yf + 26, z1 - 40)], 6, 'steel', 14)
-    for z in (z0 + 58, z1 - 58): TU(it, [(xp + 20, yf - 1, z), (xp + 20, yf + 26, z)], 5, 'steel', 12)
-    xm = (x0 + 12 + xp - 2) / 2.0; H = z1 - z0
-    B(it, xm - 28, xm + 28, yf, yf + .5, z1 - 76, z1 - 50, 'screen')
+    fr.box(it, u1 + 4, mx(x0), 16, D, z0, z1, 'acslot')                                      # behind the controls
+    for (a, b, d0, e0, e1) in ((mx(x1), u0 + 26, 16, z0, z1), (u0 + 26, u1 + 4, 16, z0, z0 + 40), (u0 + 26, u1 + 4, 16, z1 - 40, z1), (u0 + 26, u1 + 4, D - 14, z0 + 40, z1 - 40)): fr.box(it, a, b, d0, D, e0, e1, 'apblack')
+    for (a, b, d0, d1, e0, e1) in ((u0 + 26, u0 + 29, 17, D - 14, z0 + 40, z1 - 40), (u1 + 1, u1 + 4, 17, D - 14, z0 + 40, z1 - 40), (u0 + 29, u1 + 1, 17, D - 14, z0 + 40, z0 + 43), (u0 + 29, u1 + 1, 17, D - 14, z1 - 43, z1 - 40), (u0 + 29, u1 + 1, D - 17, D - 14, z0 + 43, z1 - 43)): fr.box(q, a, b, d0, d1, e0, e1, 'fridgein')
+    fr.cyl(q, (u0 + u1) / 2 + 14, D / 2.0, min(150, D / 2.0 - 30), z0 + 50, z0 + 56, 'fglassy', 32); fr.cyl(q, (u0 + u1) / 2 + 14, D / 2.0, 40, z0 + 56, z0 + 146, 'crock2', 16)
+    def front(p):
+        pane(p, xp + 2, x1 - 12, 'glassblk', yf); w = c.RRECT(mx(x1 - 46), mx(xp + 40), z0 + 52, z1 - 52, 14, 4)
+        P.sweep(p, [[(x, y, z) for (x, z) in w] for y in (yf - 1, yf + 1.5)], 'smoke')         # the window stands 1.5 mm proud: level with the glass it flickered
+        TU(p, [(xp + 20, yf + 26, z0 + 40), (xp + 20, yf + 26, z1 - 40)], 6, 'steel', 14)
+        for z in (z0 + 58, z1 - 58): TU(p, [(xp + 20, yf - 1, z), (xp + 20, yf + 26, z)], 5, 'steel', 12)
+    lf = J.door(c, it, fr, u0, u1, z0 + 12, z1 - 12, None, 'a0', 'microwave', d0=0.0, th=14.0, front=front, ang=95); fr.box(lf['inner'], u0 + 30, u1 - 40, 16, 18, z0 + 50, z1 - 50, 'smoke')
+    pane(it, x0 + 12, xp - 2, 'glassblk', yf); xm = (x0 + 12 + xp - 2) / 2.0; H = z1 - z0
+    B(it, xm - 28, xm + 28, yf - 1, yf + 1.5, z1 - 76, z1 - 50, 'screen')
     TU(it, [(xm, yf, z0 + H * .52), (xm, yf + 16, z0 + H * .52)], 21, 'steel', 28)
     for k in range(2):
-        for d in (-16, 16): B(it, xm + d - 9, xm + d + 9, yf, yf + 1, z0 + 48 + k * 26, z0 + 60 + k * 26, 'tvbezel')
+        for d in (-16, 16): B(it, xm + d - 9, xm + d + 9, yf - 1, yf + 1.5, z0 + 48 + k * 26, z0 + 60 + k * 26, 'tvbezel')
 
 
 def nightstand(c, it, x0, x1, y0, y1, body='greige', top=None):
-    """Floating bedside table: eased top, two drawers with a shadow gap and a finger groove, glow underneath."""
-    mats(c)
-    P.soft_slab(c, it, c.RRECT(x0, x1, y0, y1, 6, 3), 232, 512, body, 3, 2)
+    """Floating bedside table: eased top over two drawers with a shadow gap, glow underneath. The drawers face the room."""
+    mats(c); J.mats(c); face = '-x' if x0 > 10000 else '+x'; fr = J.Fr(c, face, x0 if face == '-x' else x1); D = x1 - x0
+    J.carcass(c, it, fr, y0, y1, D, 232, 512, body, df=20.0)
+    fr.box(it, y0 + 13, y1 - 13, 44, 46, 360, 382, 'acslot'); fr.box(it, y0 + 13, y1 - 13, 44, 46, 494, 500, 'acslot')
+    for (z0, z1, u) in ((232, 368, 'linen'), (374, 500, 'night')): J.drawer(c, it, fr, y0, y1, z0, z1, body, D - 24, u, d0=0.0, th=18.0, top=z1 - 14, inset=20)
     P.soft_slab(c, it, c.RRECT(x0 - 4, x1 + 4, y0 - 4, y1 + 4, 8, 3), 512, 532, top or body, 5, 2)
-    for z in (369, 505):
-        c.B(it, x0 - .6, x1 + .6, y0 - .6, y1 + .6, z, z + (3 if z < 500 else 7), 'acslot')
 
 
 def _plate(it, x, y, z, R, tilt, m='ceramic'):
@@ -293,15 +321,24 @@ def dish_rack(c, it, x0, x1, y0, y1, z0, z1):
 
 def turned(c, it, cx, cy, build):
     """Draw something made to face +y so that it faces -x instead: build(tmp) draws it about (0, 0); its +x runs to +y in the room."""
-    tmp = {'name': 'tmp', 'layer': '', 'boxes': {}, 'prisms': []}; build(tmp); T2 = lambda x, y: (cx - y, cy + x); T3 = lambda q: T2(q[0], q[1]) + (q[2],)
-    for m, bs in tmp['boxes'].items():
-        for b in bs: (xa, ya), (xb, yb) = T2(b[0], b[2]), T2(b[1], b[3]); it['boxes'].setdefault(m, []).append(tuple([min(xa, xb), max(xa, xb), min(ya, yb), max(ya, yb)] + list(b[4:])))
-    for (ax, pts, a0, a1, m) in tmp['prisms']:
-        if ax == 2: q = [T2(u, v) for (u, v) in pts]
-        elif ax == 3: q = tuple([T3(v) for v in r] for r in pts)
-        elif ax == 4: q = ([[T3(v) for v in r] for r in pts[0]], pts[1], pts[2])
-        else: raise ValueError(ax)
-        it['prisms'].append((ax, q, a0, a1, m))
+    T2 = lambda x, y: (cx - y, cy + x); T3 = lambda q: T2(q[0], q[1]) + (q[2],); turn = lambda v: (-v[1], v[0])
+    def move(src, dst):
+        for m, bs in src['boxes'].items():
+            for b in bs: (xa, ya), (xb, yb) = T2(b[0], b[2]), T2(b[1], b[3]); dst['boxes'].setdefault(m, []).append(tuple([min(xa, xb), max(xa, xb), min(ya, yb), max(ya, yb)] + list(b[4:])))
+        for (ax, pts, a0, a1, m) in src['prisms']:
+            if ax == 2: q = [T2(u, v) for (u, v) in pts]
+            elif ax == 3: q = tuple([T3(v) for v in r] for r in pts)
+            elif ax == 4: q = ([[T3(v) for v in r] for r in pts[0]], pts[1], pts[2])
+            else: raise ValueError(ax)
+            dst['prisms'].append((ax, q, a0, a1, m))
+    tmp = J.part('', it['name']); build(tmp); move(tmp, it)
+    if 'inner' in tmp: move(tmp['inner'], J.inner(it))
+    for lf in tmp.get('leaves', []):
+        new = J.leaf(it, lf['pose']['kind'], lf['pose']['label']); po = dict(lf['pose'])
+        if 'hinges' in po: po['hinges'] = [(T2(*p), s) for (p, s) in po['hinges']]
+        if 'p' in po: po['p'] = T3(po['p'])
+        for k in ('s', 'axis'): po.update({k: turn(po[k])} if k in po else {})
+        new['pose'] = po; f = lf['front']; new['front'] = (T2(*f[0]), T2(*f[1]), f[2], f[3], turn(f[4])); move(lf, new); move(lf['inner'], new['inner'])
 
 
 def rice_cooker(it, x, y, z):

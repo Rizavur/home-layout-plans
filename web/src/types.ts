@@ -42,6 +42,29 @@ export interface Chunk {
   v?: 0 | 1 | 2;
   /** door leaf: index into PlanData.doors (the piece turns about that door's hinge) */
   door?: number;
+  /** cabinet fronts in this batch: [index into PlanData.leaves, first vertex, vertices] */
+  leafs?: [number, number, number][];
+  /** 1 = inside a cabinet: only drawn while something is open */
+  in?: 1;
+  /** 1 = the dark joints round the fronts: each is there only while its front is shut */
+  shut?: 1;
+}
+
+/** A cabinet door, a drawer, an oven door: something that opens in the joinery (see pipeline/leaves.py). */
+export interface Front {
+  k: 'door' | 'drawer' | 'flap' | 'slide';
+  /** what it is: 'drawer', 'cupboard', 'wardrobe', 'fridge' ... */ n: string;
+  /** room */ r: string;
+  /** model layer */ l: string;
+  /** front [x0, x1, y0, y1, z0, z1] in plan millimetres */ b: number[];
+  /** hinge [x, y] of a door; a point [x, y, height] on a flap's level hinge */ p?: number[];
+  /** the flap's hinge direction [x, y] */ ax?: Vec2;
+  /** angle when open, radians */ a?: number;
+  /** drawer and sliding door: how far it runs [x, y] */ s?: Vec2;
+  /** how far it opens (0-1) while these layers are shown: what stands in the way */ lim?: Record<string, number>;
+  /** the doors it sits behind */ w?: number[];
+  /** drawers above each other: [stack, place from the top] */ st?: [number, number];
+  /** where this front's file starts in the viewer's list (furniture styles loaded later) */ at?: number;
 }
 
 /** An openable door leaf: hinge point (plan mm) and the angle it turns to when open (radians about the vertical). */
@@ -99,6 +122,15 @@ export function settleLeaves(doors: Door[] | undefined, before: string[], after:
   return after.filter((k) => !k.startsWith('p:') || !doors?.[+k.slice(2)] || a.has(openingKey(doors, +k.slice(2))) === b.has(openingKey(doors, +k.slice(2))));
 }
 
+/** Open or shut a cabinet front; shutting a door shuts the drawers behind it too. */
+export function toggleFront(fronts: Front[], open: string[], i: number): string[] {
+  const now = new Set(open), key = 'k:' + i;
+  if (!now.has(key)) { now.add(key); return [...now]; }
+  now.delete(key);
+  fronts.forEach((f, j) => { if (f.w?.some((w) => w + (f.at || 0) === i)) now.delete('k:' + j); });
+  return [...now];
+}
+
 export interface PlanData {
   chunks: Chunk[];
   mats: Record<string, Material>;
@@ -121,10 +153,12 @@ export interface PlanData {
   pano?: [string, number, number][];
   /** openable doors (leaves are chunks with a door index) */
   doors?: Door[];
+  /** cabinet doors and drawers */
+  leaves?: Front[];
 }
 
 /** Variant file (furniture style or ceiling design): only the swapped pieces. */
-export interface VariantData { chunks: Chunk[]; mats: Record<string, Material> }
+export interface VariantData { chunks: Chunk[]; mats: Record<string, Material>; leaves?: Front[] }
 
 export interface PlanSummary { key: string; short: string; title: string; bullets: string[]; /** optional card background tint on the home page */ tint?: 'red' | 'green';
   /** estimated cost in S$ (renovation, furniture & appliances, total, optional extras) */

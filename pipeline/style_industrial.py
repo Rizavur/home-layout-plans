@@ -361,14 +361,9 @@ def nightstand(c, it, x0, x1, y0, y1):
         B(it, x0 + 5, x0 + 5 + t, y0 + 5, y1 - 5, z0, z1, ST); B(it, x1 - 5 - t, x1 - 5, y0 + 5, y1 - 5, z0, z1, ST)
     B(it, x0, x1, y0, y1, 495, 530, 'oakd')                                 # timber top
     B(it, x0 + 5 + t, x1 - 5 - t, y0 + 5 + t, y1 - 5 - t, 130, 152, 'oakd')  # timber lower shelf
-    # hanging steel drawer box under the top, with a pull bar on both long faces
-    B(it, x0 + 35, x1 - 35, y0 + 35, y1 - 35, 340, 470, ST)
-    B(it, x0 + 33, x1 - 33, y0 + 33, y1 - 33, 398, 402, 'charcoal')
-    xm = (x0 + x1) / 2.0
-    for (ya, yb) in ((y0 + 22, y0 + 33), (y1 - 33, y1 - 22)):
-        B(it, xm - 55, xm + 55, ya, yb, 425, 440, 'steel')
-    for (xa, xb) in ((x0 + 22, x0 + 33), (x1 - 33, x1 - 22)):
-        B(it, xa, xb, (y0 + y1) / 2.0 - 55, (y0 + y1) / 2.0 + 55, 425, 440, 'steel')
+    # hanging steel drawer box under the top: one drawer facing the room, with a pull bar
+    import joinery as J
+    J.bedside(c, it, x0 + 33, x1 - 33, y0 + 35, y1 - 35, [(344, 466)], ST, None, lambda p, fr, am, a, b: (fr.box(p, am - 55, am + 55, -14, -4, 425, 440, 'steel'), [fr.box(p, e, e + 8, -5, 0, 428, 437, 'steel') for e in (am - 48, am + 40)]), (340, 470))
 
 
 # ---------------------------------------------------------------- pendants

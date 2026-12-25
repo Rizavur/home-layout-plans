@@ -15,8 +15,7 @@ def build(c):
     B(it, 5482, 5485, 1800, 3540, 830, 1820, 'cove')
     it = c.item('TV_75_inch', 'Furniture'); A.tv(c, it, (5452, 2670), (0, 1), (-1, 0), 1660, 860, 1795, 30)
     it = c.item('TV_Console_Walnut_Fluted_Marble_Top', 'Furniture')
-    PRZ(it, RR(5050, 5485, 1720, 3600, 110, (0, 0, 0, 1)), 240, 480, 'walnut'); y = 1830
-    while y < 3590: CYL(it, 5050, y, 13, 262, 456, 'walnut2', 8); y += 30
+    K.fluted_console(c, it, '-x', 5485, 5050, 1720, 3600)
     PRZ(it, RR(5035, 5485, 1712, 3620, 115, (0, 0, 0, 1)), 480, 500, 'marble'); B(it, 5035, 5485, 3600, 3620, 0, 480, 'marble'); B(it, 5100, 5130, 1780, 3580, 234, 240, 'led')
     CYL(it, 5250, 1950, 85, 500, 780, 'ceramic', 20); CYL(it, 5240, 3365, 55, 500, 640, 'sculpt', 16)
     it = c.item('Living_L_Sofa_West_Side_Facing_TV', 'Furniture'); c.sofa2(it, '+x', 1330, 2745, 2390, 1000, 3, True, False, (395, 1195, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))

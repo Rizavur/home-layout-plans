@@ -19,6 +19,7 @@ import { Walk, EYE_HEIGHT } from './walk';
 import { HEATERS, KITCHEN_DOORS, SHOWERS, THEMES, planUrl } from '../config/data';
 import type { Chunk, PlanData, Tool, VariantData, View, ViewOptions, ViewTag } from '../types';
 import { leafOpen } from '../types';
+import { Fronts } from './fronts';
 import { Hotspots } from './hotspots';
 
 const DAY_BG = 0xeae6df, NIGHT_BG = 0x14120f;
@@ -129,6 +130,8 @@ export interface ViewerEvents {
   onWalk: () => void;
   /** a door leaf, window pane or curtain was clicked (single: just that window pane) */
   onLeaf: (i: number, single: boolean) => void;
+  /** a cabinet door or a drawer was clicked */
+  onFront: (i: number) => void;
   /** something failed that the user should know about */
   onError?: (msg: string) => void;
 }
@@ -240,6 +243,8 @@ export class Viewer {
   lineMat!: THREE.LineBasicMaterial;
   layers: Record<string, THREE.Group> = {};
   /** door leaves: one pivot group per leaf, at its hinge */
+  /** cabinet doors and drawers */
+  fronts = new Fronts((tag) => this._variantVisible(tag));
   private doorPivots: THREE.Group[] = [];
   /** how far the doors are open now (0..1), and where they are heading */
   private doorOpen: number[] = []; private doorGoal: number[] = [];
@@ -284,7 +289,7 @@ export class Viewer {
    */
   constructor(container: HTMLElement, labelsEl: HTMLElement, events: Partial<ViewerEvents> = {}) {
     this.container = container; this.labelsEl = labelsEl;
-    this.events = { onTool: () => {}, onLoading: () => {}, onPhoto: () => {}, onWalk: () => {}, onLeaf: () => {}, ...events };
+    this.events = { onTool: () => {}, onLoading: () => {}, onPhoto: () => {}, onWalk: () => {}, onLeaf: () => {}, onFront: () => {}, ...events };
     setTextureLoadCallback(() => { this.aoDone = false; this.invalidate(); });
     this._setupRenderer(); this._setupScene();
     this.nav = new Navigator(this.camera, this.renderer.domElement, () => this.invalidate(), (t) => { this.tape?.setActive(t === 'tape'); this.events.onTool(t); });
@@ -294,7 +299,7 @@ export class Viewer {
       camera: this.camera, container: this.container, layers: () => this.layers,
       doors: () => this.plan?.doors || [], pivot: (i) => this.doorPivots[i], goal: (i) => this.doorGoal[i] || 0, solid: () => this._solid(),
       enabled: () => !!this.plan && !this.photo && !this.baking && this.nav.tool !== 'tape' && this.viewTag !== 'plan' && !this.isAboveCeiling() && !(this.walk?.active && !!this.walk.panoTex && this.walk.atPoint()),
-      toggle: (i, single) => this.events.onLeaf(i, single),
+      toggle: (i, single) => this.events.onLeaf(i, single), fronts: this.fronts, toggleFront: (i) => this.events.onFront(i),
     }, this.renderer.domElement);
     this.walk = new Walk(this, { onChange: () => this.events.onWalk() });
     // phones drop the graphics context when photo mode needs more memory than they have: say so and reload cleanly
@@ -391,6 +396,7 @@ export class Viewer {
         this.doorGoal.forEach((g, i) => { const c = this.doorOpen[i] || 0, d = g - c; this.doorOpen[i] = Math.abs(d) <= step ? g : c + Math.sign(d) * step; });
         this._poseDoors(); this.renderer.shadowMap.needsUpdate = true; this.dirty = true; this.aoDone = false;
       }
+      if (this.fronts.tick(dt)) { this.renderer.shadowMap.needsUpdate = true; this.dirty = true; this.aoDone = false; }
       let resized = false;
       if (moved) {
         this.dirty = true; this.lastMove = now; this.aoDone = false;
@@ -593,6 +599,7 @@ export class Viewer {
     this._clearModel();
     // v = 1: default furniture (swapped by other furniture families); v = 2: default false ceiling (swapped by other designs)
     const tagOf = (ch: Chunk): string | null => (ch.v === 1 ? 'lux' : ch.v === 2 ? 'c:wave' : null);
+    this.fronts.clear(); this.fronts.add(plan.leaves);
     plan.chunks.forEach((ch, i) => this._addChunk(ch, tagOf(ch), i)); this._addGlow(plan.chunks, tagOf);
     for (const [a, b] of plan.dims) {
       const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0], 60, a[1]), new THREE.Vector3(b[0], 60, b[1])]);
@@ -696,6 +703,17 @@ export class Viewer {
     }
     if (!best) return false;
     const f = best;
+    // neighbours in the same plane (a row of mirror cabinets) share one picture
+    const at = f.mesh.localToWorld(f.centre.clone()), up = f.normal.clone().transformDirection(f.mesh.matrixWorld);
+    const row = (g: typeof f): boolean => g !== f && up.dot(g.normal.clone().transformDirection(g.mesh.matrixWorld)) > 0.9999 && Math.abs(g.mesh.localToWorld(g.centre.clone()).sub(at).dot(up)) < 4 && g.mesh.localToWorld(g.centre.clone()).distanceTo(at) < 2500;
+    const share = (from: typeof f, to: typeof f): void => {
+      to.U.bpMin.value.copy(from.U.bpMin.value); to.U.bpMax.value.copy(from.U.bpMax.value); to.U.bpPos.value.copy(from.U.bpPos.value);
+      const m = (to.cubeMat || to.mesh.material) as THREE.MeshStandardMaterial, had = !!m.envMap;
+      m.envMap = ((from.cubeMat || from.mesh.material) as THREE.MeshStandardMaterial).envMap; if (!had) m.needsUpdate = true;      // the picture it shows, which may be a neighbour's too
+      to.mesh.visible = true; to.sig = sig;
+    };
+    const twin = this.mirrorFaces.find((g) => g.sig === sig && row(g));
+    if (twin) { share(twin, f); return true; }
     const wc = f.mesh.localToWorld(f.centre.clone());
     const wn = f.normal.clone().transformDirection(f.mesh.matrixWorld);
     // the room's box, found by looking out from just in front of the mirror along the six axes
@@ -724,8 +742,9 @@ export class Viewer {
     this.mirrorFaces.forEach((m, i) => { m.mesh.visible = hidden[i]; }); glass.forEach(([g, m]) => { g.material = m; });
     f.rt.texture.needsPMREMUpdate = true;
     const mat = (f.cubeMat || f.mesh.material) as THREE.MeshStandardMaterial;      // never the planar one: a basic material would multiply its picture by this map
-    if (!mat.envMap) { mat.envMap = f.rt.texture; mat.needsUpdate = true; }
+    if (mat.envMap !== f.rt.texture) { const had = !!mat.envMap; mat.envMap = f.rt.texture; if (!had) mat.needsUpdate = true; }
     f.mesh.visible = true; f.sig = sig;
+    for (const g of this.mirrorFaces) if (g.sig !== sig && row(g)) share(f, g);
     return true;
   }
 
@@ -748,8 +767,12 @@ export class Viewer {
       else if (f.cubeMat && f.mesh.material !== f.cubeMat) f.mesh.material = f.cubeMat;
     }
     cands.sort((a, b) => a[0] - b[0]);
-    cands.slice(2).forEach(([, f]) => { if (f.cubeMat) f.mesh.material = f.cubeMat; });
-    const act = cands.slice(0, 2);
+    // mirrors in one plane (a row of mirror cabinets) share one picture; the two nearest planes get one
+    const act: typeof cands = [], same: [(typeof this.mirrorFaces)[number], (typeof this.mirrorFaces)[number]][] = [];
+    for (const q of cands) {
+      const lead = act.find((a) => a[3].dot(q[3]) > 0.9999 && Math.abs(a[2].clone().sub(q[2]).dot(q[3])) < 4);
+      if (lead) same.push([q[1], lead[1]]); else if (act.length < 2) act.push(q); else if (q[1].cubeMat) q[1].mesh.material = q[1].cubeMat;
+    }
     if (!act.length) return;
     const r = this.renderer;
     const w = Math.max(2, Math.round(this.container.clientWidth * r.getPixelRatio() * 0.75)), h = Math.max(2, Math.round(this.container.clientHeight * r.getPixelRatio() * 0.75));
@@ -789,10 +812,12 @@ export class Viewer {
       r.setRenderTarget(f.plRt!); r.clear(); r.render(this.scene, rc);
       f.mesh.material = f.plMat;
     }
+    for (const [f, lead] of same) { if (!f.cubeMat) f.cubeMat = f.mesh.material as THREE.Material; f.mesh.material = lead.plMat!; }
     r.setRenderTarget(prev); r.clippingPlanes = clip;
     this.mirrorFaces.forEach((m, i) => { m.mesh.visible = shown[i]; }); glass.forEach(([g, m]) => { g.material = m; });
     // a planar face shows straight away, even before its cube capture
     for (const [, f] of act) f.mesh.visible = true;
+    for (const [f] of same) f.mesh.visible = true;
     this.reflU.uReflOn.value = floorOn;
   }
 
@@ -1003,7 +1028,7 @@ export class Viewer {
     }
   }
 
-  private _addChunk(chunk: Chunk, variant: string | null, index?: number): void {
+  private _addChunk(chunk: Chunk, variant: string | null, index?: number, frontsAt = 0): void {
     if (/^Cove_Glow/.test(chunk.mat)) return;                 // see _addGlow
     let g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(decodePositions(chunk.b64), 3));
@@ -1024,11 +1049,13 @@ export class Viewer {
     if (/^Art_Print_/.test(chunk.mat)) { const aspect = addPictureUVs(g), m = this._material(chunk.mat, rank); if (!m.map) { m.map = artTexture(chunk.mat, aspect); m.roughness = 0.85; m.needsUpdate = true; } }
     const mesh = new THREE.Mesh(g, lmUV && !/^Art_Print_/.test(chunk.mat) ? this._bakedMaterial(chunk.mat, rank, floor) : this._material(chunk.mat, rank));
     if (floor) this.refl.floors.push(mesh);
+    if (chunk.leafs && /Mirror/.test(chunk.mat)) { this._mirrorDoors(mesh, chunk, variant, frontsAt); return; }
     if (this.hq && /Mirror/.test(chunk.mat)) this.mirrorMeshes.push(mesh);
     if (info.a < 0.99) { mesh.renderOrder = (mesh.material as THREE.MeshPhysicalMaterial).transmission ? 0 : 2; mesh.castShadow = false; } else mesh.castShadow = this.hq;
     mesh.receiveShadow = this.hq && !info.e;
     if (variant) { mesh.userData.variant = variant; mesh.visible = this._variantVisible(variant); }
     if (!this.layers[chunk.layer]) { const grp = new THREE.Group(); grp.name = chunk.layer; this.layers[chunk.layer] = grp; this.root.add(grp); }
+    if (chunk.leafs || chunk.in) this.fronts.mesh(mesh, chunk, frontsAt, variant);
     const door = chunk.door != null ? this.plan!.doors?.[chunk.door] : undefined;
     if (door) {                                   // door leaf: hang it on a pivot at the hinge so it can swing
       let pivot = this.doorPivots[chunk.door!];
@@ -1036,6 +1063,19 @@ export class Viewer {
       mesh.position.set(door.ax === 'x' ? 0 : -door.p[0], door.ax === 'x' || door.sqax === 'z' ? -(door.h || 0) : 0, -door.p[1]); pivot.add(mesh);
       this._poseDoors();
     } else this.layers[chunk.layer].add(mesh);
+  }
+
+  /** Mirror cabinet doors: a mesh each, since each one shows its own reflection. */
+  private _mirrorDoors(all: THREE.Mesh, chunk: Chunk, variant: string | null, at: number): void {
+    if (!this.layers[chunk.layer]) { const grp = new THREE.Group(); grp.name = chunk.layer; this.layers[chunk.layer] = grp; this.root.add(grp); }
+    for (const [i, start, count] of chunk.leafs!) {
+      const g = new THREE.BufferGeometry();
+      for (const [name, a] of Object.entries(all.geometry.attributes)) { const n = a.itemSize; g.setAttribute(name, new THREE.BufferAttribute((a.array as Float32Array).slice(start * n, (start + count) * n), n)); }
+      const m = new THREE.Mesh(g, all.material); m.castShadow = all.castShadow; m.receiveShadow = all.receiveShadow;
+      if (variant) { m.userData.variant = variant; m.visible = this._variantVisible(variant); }
+      this.fronts.pivot(i + at, this.layers[chunk.layer]).add(m); if (this.hq) this.mirrorMeshes.push(m);
+    }
+    all.geometry.dispose();
   }
 
   /** Put every door leaf where the current opening (0..1) puts it; a bi-fold's second leaf rides on the first one's free end. */
@@ -1061,6 +1101,7 @@ export class Viewer {
 
   /** Finish any door swing at once (before a photo or a 360° render). */
   settleDoors(): void {
+    if (this.fronts.tick(0, true)) { this.renderer.shadowMap.needsUpdate = true; this.invalidate(); }
     if (this.doorGoal.every((g, i) => (this.doorOpen[i] || 0) === g)) return;
     this.doorOpen = [...this.doorGoal]; this._poseDoors(); this.root.updateMatrixWorld(true); this.renderer.shadowMap.needsUpdate = true; this.invalidate();
   }
@@ -1104,7 +1145,7 @@ export class Viewer {
     if (ceil !== 'wave' && !(await this._loadVariant('ceil_' + ceil, 'c:' + ceil))) return;
     if (this.planKey !== key || fam !== this.family() || ceil !== this.ceilingDesign()) return;   // changed meanwhile
     this.activeFamily = fam; this.activeCeiling = ceil;
-    this.root.traverse((o) => { if (o.userData.variant) o.visible = this._variantVisible(o.userData.variant); });
+    this.root.traverse((o) => { if (o.userData.variant && !o.userData.inside) o.visible = this._variantVisible(o.userData.variant); }); this.fronts.showInsides();
     this.renderer.shadowMap.needsUpdate = true; this.invalidate();
   }
 
@@ -1118,7 +1159,8 @@ export class Viewer {
     if (!this.loadedVariants.has(tag)) {
       for (const k in data.mats) if (!this.plan.mats[k]) this.plan.mats[k] = data.mats[k];
       this.loadedVariants.add(tag);
-      for (const ch of data.chunks) this._addChunk(ch, tag);
+      const at = this.fronts.add(data.leaves?.map((f) => ({ ...f, at: this.fronts.list.length })));
+      for (const ch of data.chunks) this._addChunk(ch, tag, undefined, at);
       this._addGlow(data.chunks, () => tag);
     }
     return true;
@@ -1151,6 +1193,7 @@ export class Viewer {
     const goal = doors.map((_, i) => (leafOpen(doors, open, i) ? 1 : 0));
     if (goal.length !== this.doorGoal.length || goal.some((g, i) => g !== this.doorGoal[i])) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }
     for (const [name, grp] of Object.entries(this.layers)) grp.visible = !hide.has(name);
+    this.fronts.setOpen(open, (l) => !hide.has(l), this.nav.tween?.p1 || this.camera.position);      // doors stop before they reach the viewer
     this.dimGroup.visible = o.lab;
     if (this.hotFor !== this.plan) { this.hotFor = this.plan; this.hot.rebuild(); } else this.hot.refresh();
 

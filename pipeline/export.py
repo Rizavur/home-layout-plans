@@ -1,7 +1,7 @@
 import numpy as np
 import math
 import json, base64, struct, sys, importlib, math
-import core, mesh, planlib
+import core, mesh, planlib, joinery
 import views_common as VC
 EMISSIVE = {'Light_Panel_Bright', 'Paper_Shade_Washi', 'Cove_Wash_Warm', 'Cove_Wash_Soft', 'LED_Strip_Warm_3000K', 'Cove_Light_Warm', 'Light_Diffuser_Opal', 'Onyx_Backlit_Honey', 'Halo_Arch_Near', 'Halo_Arch_Far', 'Halo_Panel_Near', 'Halo_Panel_Far'}
 
@@ -56,15 +56,17 @@ def build_plan(modname, style='lux', only=None, ceil='wave'):
     for it in L['ITEMS']:
         it['prisms'] = [p for p in it['prisms'] if not (p[4] in ('rug1', 'rug2') and p[3] <= 15)]
     M = L['MATS']
-    chunks = {}   # (layer, matname) -> list of floats
+    chunks = {}   # (layer, matname, kind) -> list of floats; kind: '' fixed, 'i' inside a cabinet, 'f' a front that moves, 'c' what moves with it inside, 's' the joints round it
     mats = {}
-    def add(layer, rgba, faces):
-        key = (layer, rgba[0])
+    leaves = []; ranges = {}       # the fronts, and which vertices of the 'f' and 'c' chunks belong to which: key -> [[leaf, start, count], ...]
+    def add(layer, rgba, faces, kind='', lf=None):
+        key = (layer, rgba[0], kind)
         mats[rgba[0]] = list(rgba[1:])
-        arr = chunks.setdefault(key, [])
+        arr = chunks.setdefault(key, []); n0 = len(arr) // 3
         for (outer, holes) in faces:
             for (A, Bp, C) in mesh.triangulate(outer, holes):
                 for p in (A, Bp, C): arr.extend((p[0], p[2], -p[1]))
+        if lf is not None and len(arr) // 3 > n0: ranges.setdefault(key, []).append([lf, n0, len(arr) // 3 - n0])
     for cap in (core.CAPTURE if only is None else []):
         lay = cap['layer'] or 'Walls_and_Beams'
         if cap['name'] == 'Beams_Highlight' or cap['name'] == 'Structural_Highlight': continue
@@ -75,17 +77,28 @@ def build_plan(modname, style='lux', only=None, ceil='wave'):
     boxes = []
     for idx, it in enumerate(L['ITEMS']):
         r, p = L['item_faces'](it, st['fns']['vx_mesh'], st['fns']['vx_clusters'])
-        SIG[idx] = hash(repr((sorted((m, repr(fs)) for m, fs in r.items()), sorted((m, repr(fs)) for m, fs in p.items()))))
+        SIG[idx] = hash(repr((sorted((m, repr(fs)) for m, fs in r.items()), sorted((m, repr(fs)) for m, fs in p.items()), [(q['boxes'], q['prisms']) for q in joinery.parts(it)[1:]])))
         var = 'v' if (only is not None or (VARIABLE is not None and idx in VARIABLE)) else ''
         if only is None and CVAR is not None and idx in CVAR: var = 'c'
         if only is not None and idx not in only: continue
         for m, fs in list(r.items()) + list(p.items()):
             if m not in M: raise KeyError(m)
             add(it['layer'] + ('|' + var if var else ''), M[m], [(f[3], f[4]) for f in fs])
+        lay = it['layer'] + ('|' + var if var else '')
+        if 'inner' in it:
+            for m, fs in joinery.faces(L, it['inner']).items(): add(lay, M[m], fs, 'i')
+        local = {}
+        for lf in it.get('leaves', []):
+            k = local[id(lf)] = len(leaves); leaves.append(dict(lf['pose'], item=idx, name=it['name'], layer=it['layer'], front=lf['front'], within=[local[id(w)] for w in lf['within']]))
+            for m, fs in joinery.faces(L, lf).items(): add(lay, M[m], fs, 'f', k)
+            for m, fs in joinery.faces(L, lf['inner']).items(): add(lay, M[m], fs, 'c', k)
+            for m, fs in joinery.faces(L, lf['seal']).items(): add(lay, M[m], fs, 's', k)
+            for m, bs in lf['boxes'].items():
+                for b in bs: boxes.append((it['name'], b, it['layer']))
         for m, bs in it['boxes'].items():
             if m in ('glass', 'fglass', 'led', 'cove', 'lightw', 'rug1', 'rug2'): continue
             for b in bs: boxes.append((it['name'], b, it['layer']))
-    build_plan.sig = SIG; build_plan.items = L['ITEMS']
+    build_plan.sig = SIG; build_plan.items = L['ITEMS']; build_plan.leaves = leaves; build_plan.ranges = ranges
     return chunks, mats, boxes, mod
 def pano_points(mod, items):
     """Walk-through points: each room label, nudged to a spot with clear floor around it (default layout option)."""
@@ -169,15 +182,19 @@ def _one_face(q):
 def pack(chunks, mats, mod):
     out = []
     ntri = 0
-    for (layer, mname), arr in sorted(chunks.items()):
+    for (layer, mname, kind), arr in sorted(chunks.items()):
         q = [int(round(v)) for v in arr]
         if mname.startswith('Cove_Glow'): q = _one_face(q)
         ntri += len(q) // 9
         var = {'|v': 1, '|c': 2}.get(layer[-2:], 0); layer = layer[:-2] if var else layer
-        out.append({'layer': layer, 'v': var, 'mat': mname, 'n': len(q) // 3, 'b64': base64.b64encode(struct.pack('<%dh' % len(q), *q)).decode()})
+        ch = {'layer': layer, 'v': var, 'mat': mname, 'n': len(q) // 3, 'b64': base64.b64encode(struct.pack('<%dh' % len(q), *q)).decode()}
+        if kind in ('i', 'c'): ch['in'] = 1                                               # drawn only while something in this layer is open
+        if kind == 's': ch['shut'] = 1                                                    # only there while its front is shut
+        if kind in ('f', 'c', 's'): ch['leafs'] = build_plan.ranges[(layer + {1: '|v', 2: '|c'}.get(var, ''), mname, kind)]
+        out.append(ch)
     M = {}
     for k, v in mats.items(): M[k] = {'c': v[:3], 'a': v[3] / 255.0, 'e': k in EMISSIVE}
-    return {'chunks': out, 'mats': M}, ntri
+    return {'chunks': out, 'mats': M, 'leaves': [dict(l, room=joinery.room(mod.__name__, (l['front'][0][0] + l['front'][1][0]) / 2.0, (l['front'][0][1] + l['front'][1][1]) / 2.0, l['name'])) for l in build_plan.leaves]}, ntri
 def cam_check(views, boxes, mod):
     bad = []
     for v in views:

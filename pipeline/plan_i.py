@@ -1,6 +1,6 @@
 import appliances as A
 import math
-import ceilings as CL, planlib as P, blocks as K, views_common as VC
+import ceilings as CL, joinery as JN, planlib as P, blocks as K, views_common as VC
 def warm_mats(c):
     """Plan I's palette: warm white flush joinery, plain warm-white solid-surface tops, cream fabrics, walnut accents.
     Own material names, so the app's themes leave this plan's look as designed."""
@@ -71,8 +71,8 @@ def build(c):
     B(it, 646, 652, 3700, 3704, 100, 2650, 'reveal')
     c.cabinet(it, '+x', 3704, 4500, 650, 400, 0, 2650, 2, K.WM, 100, [2250], 'bar', hm='gold')
     c.cabinet(it, '+x', 5000, 5842, 650, 400, 0, 2650, 2, K.WM, 100, [2250], 'bar', hm='gold')   # runs on into the corner box
-    B(it, 250, 590, 4500, 5000, 0, 100, K.WM); B(it, 250, 650, 4500, 5000, 100, 900, K.WM);   # display bay sits on the same plinth
-    B(it, 250, 650, 4500, 5000, 2250, 2650, K.WM); B(it, 250, 270, 4500, 5000, 900, 2250, 'wwniche')
+    B(it, 250, 590, 4500, 5000, 0, 100, K.WM); c.cabinet(it, '+x', 4500, 5000, 650, 400, 100, 900, 1, K.WM, 0, None, None)   # display bay sits on the same plinth
+    c.cabinet(it, '+x', 4500, 5000, 650, 400, 2250, 2650, 1, K.WM, 0, None, None); B(it, 250, 270, 4500, 5000, 900, 2250, 'wwniche')
     for z in (900, 1350): B(it, 270, 650, 4500, 5000, z, z + 25, K.WM); B(it, 280, 640, 4510, 4520, z + 445 - 6, z + 445, 'led')
     P.vase(it, 450, 4750, 925, 70, 220)
     for k in range(9):                                                                  # a small leafy branch in the vase
@@ -96,7 +96,7 @@ def build(c):
     # ---- Living (A layout, TV on the seamless marble wall) ----
     it = c.item('TV_65_inch', 'Furniture'); A.tv(c, it, (330, 2600), (0, -1), (1, 0), 1440, 1000, 1810, 30)
     it = c.item('TV_Console_Floating_Warm_White_Drawers', 'Furniture')
-    c.cabinet(it, '+x', 1560, 3520, 760, 460, 0, 440, 5, K.WM, 140, None, None)      # low drawers on a recessed plinth: it seems to float
+    c.cabinet(it, '+x', 1560, 3520, 760, 460, 0, 440, 4, K.WM, 140, None, None)      # four low drawers on a recessed plinth: it seems to float
     B(it, 300, 770, 1552, 3528, 440, 460, K.WM)
     B(it, 560, 580, 1600, 3480, 134, 140, 'led')                                      # glow under the console
     B(it, 420, 560, 2000, 2030, 460, 660, 'artbg'); B(it, 420, 560, 2034, 2060, 460, 640, 'walnut'); P.vase(it, 520, 2200, 460, 45, 120)   # a couple of books, a small vase
@@ -127,7 +127,7 @@ def build(c):
     CL.dining(c)
     # ---- Coffee station on the toilet wall: base drawers, lit open niche with a shelf, tall doors above ----
     it = c.item('Coffee_Station_Tall_Cabinets_Lit_Niche', 'Furniture')
-    c.cabinet(it, '-x', 5010, 6690, 7920, 480, 0, 850, 3, K.WM, 100, None, None)
+    c.cabinet(it, '-x', 5010, 6690, 7920, 480, 0, 850, 3, K.WM, 100, [350, 600], None, kinds=['drawer'] * 3, use='dry')      # three columns of three drawers
     B(it, 7910, 8400, 5010, 6690, 850, 880, 'sintered')
     B(it, 8380, 8400, 5010, 6690, 880, 1520, 'wwniche')                                # warm back panel in the niche
     B(it, 8060, 8400, 5010, 5030, 880, 1520, K.WM); B(it, 8060, 8400, 6670, 6690, 880, 1520, K.WM)
@@ -136,7 +136,7 @@ def build(c):
     c.cabinet(it, '-x', 5010, 6690, 8050, 350, 1520, 2650, 3, K.WM, 0, None, None)
     A.espresso(c, it, 8040, 5415, 880, hopper=False); A.water_dispenser(c, it, 8000, 5820, 880)   # both clear the shelf above
     P.vase(it, 8260, 6300, 1325, 50, 150); B(it, 8200, 8320, 5900, 6100, 1325, 1420, 'artbg')   # objects on the shelf
-    K.foyer(c, 'flush'); K.curtains_bed(c); K.bedrooms(c, br3='study')
+    K.foyer(c, 'flush'); K.curtains_bed(c, True); K.bedrooms(c, br3='study')
     # ---- Bedroom 3 as the study: 2 x 1000 standing desks facing the window ----
     it = c.item('Bedroom3_Study_Two_Standing_Desks_Facing_Window', 'Furniture')
     for cx in (6450, 7550): P.sdesk(c, it, '-y', 1000, cx, 1000, 585); c.station(it, '-y', cx, 1000, 585)

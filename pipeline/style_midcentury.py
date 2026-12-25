@@ -338,12 +338,9 @@ def nightstand(c, it, x0, x1, y0, y1):
         c.B(it, x0 + 8, x1 - 8, ya, yb, 202, 500, 'walnut')
     c.B(it, xm - 8, xm + 8, y0 + 24, y1 - 24, 202, 345, 'walnut')        # centre back panel for the shelf
     c.B(it, x0 + 20, x1 - 20, y0 + 24, y1 - 24, 345, 360, 'walnut')       # drawer bottom / shelf ceiling
-    # drawer box + fronts on both x faces (symmetric), with a recessed brass finger pull in the top edge
-    c.B(it, x0 + 14, x1 - 14, y0 + 26, y1 - 26, 362, 494, 'walnut')
-    for (xa, xb) in ((x0 + 8, x0 + 14), (x1 - 14, x1 - 8)):
-        c.B(it, xa, xb, y0 + 27, y1 - 27, 364, 492, 'walnut')
-        c.B(it, xa - 1, xb + 1, ym - 55, ym + 55, 470, 492, 'brass')
-        c.B(it, xa - 2, xb + 2, ym - 45, ym + 45, 478, 492, 'charcoal')
+    # one drawer facing the room, a recessed brass finger pull in its top edge
+    import joinery as J
+    J.bedside(c, it, x0 + 8, x1 - 8, y0 + 25, y1 - 25, [(364, 494)], 'walnut', None, lambda p, fr, am, a, b: (fr.box(p, am - 55, am + 55, -2, 3, b - 24, b, 'brass'), fr.box(p, am - 45, am + 45, -3.5, 1, b - 16, b, 'charcoal')), (360, 498))
     # a book on the open shelf
     c.B(it, xm + 30, x1 - 40, y0 + 70, y1 - 90, 202, 228, 'oakd')
 

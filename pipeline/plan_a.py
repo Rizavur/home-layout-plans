@@ -41,7 +41,7 @@ def tv_wall(c):
     it = c.item('TV_75_inch', 'Furniture'); A.tv(c, it, (X + 92, 2590), (0, -1), (1, 0), 1660, 905, 1838, 26); B(it, X + 58, X + 66, 2300, 2880, 1100, 1500, 'metal')
     it = c.item('TV_Console_Floating_Reeded_Oak', 'Furniture')
     D = 420; body = lambda o: RF.round_poly([(X + 18, 1545 + o), (X + D - o, 1545 + o), (X + D - o, 3600 - o), (X + 18, 3600 - o)], [0, 170 - o, 170 - o, 0], 14)
-    c.PRZ(it, body(12), 210, 440, 'oakl'); RF.reeded(c, it, body(12)[1:-1], 214, 436, 'oakl', 11, 22.0)
+    RF.reeded_console(c, it, X + 18, X + D - 12, 1557, 3588, 158, 158, 3, 212, 440, 'oakl', 'oakl')         # three drawers between two fixed rounded ends
     P.soft_slab(c, it, body(0), 440, 464, 'traver', 8, 3); P.soft_slab(c, it, body(4), 194, 212, 'oakl', 6, 2); B(it, X + 60, X + 74, 1660, 3480, 188, 194, 'led')
     it = c.item('TV_Console_Styling', 'Decor')
     P.lathe(it, 480, 1700, 464, [(52, 0), (84, 26), (92, 80), (70, 140), (34, 168), (30, 196), (40, 210), (30, 206)], 'ceramic', 36); z = RF.book_stack(c, it, 500, 3480, 464, 3, 210, 150, ('sand', 'white', 'clay')); P.ellipsoid(it, 500, 3480, z + 26, 34, 40, 26, 'clay', 24, 12)
@@ -153,8 +153,7 @@ def study(c):
         for (p, q) in ((10, 44), (1000, 1026), (2046, 2080)): B(it, a0 + 34, a1 - 34, y0, y0 + 18, p, q, 'oakl')
     CYL, PRZ = c.CYL, c.PRZ
     it = c.item('Study_Full_Height_Cabinet_Sliding_Doors', 'Furniture')
-    B(it, 7820, 8400, 5110, 6700, 100, 2650, K.WM); B(it, 7880, 8400, 5110, 6700, 0, 100, K.WM); B(it, 7800, 7820, 5112, 5935, 100, 2620, K.WM); B(it, 7778, 7798, 5885, 6698, 100, 2620, K.WM)
-    B(it, 7796, 7800, 5880, 5900, 850, 1650, 'reveal'); B(it, 7774, 7778, 5905, 5925, 850, 1650, 'reveal')   # flush recessed grips on the sliding doors
+    K.sliding_cabinet(c, it, 'reveal')                                                    # flush recessed grips on the sliding doors
     it = c.item('Study_Ceiling_Light', 'Lighting'); CYL(it, 6975, 5900, 250, 2615, 2650, 'lightw', 32)
     it = c.item('Aircon_Study', 'Aircon'); P.aircon2(c, it, 'y', 5100, 1, 6400, 7300, 2340)
     it = c.item('OptA_Study_Two_Standing_Desks', 'Option_A_Study_Desks')

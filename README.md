@@ -24,6 +24,9 @@ Everything is in millimetres; plan coordinates are x = east, y = south, z = up.
 | `pipeline/plan_a.py` … `plan_f.py` | One file per plan: its rooms, furniture, scenes (`VIEWS`), labels, dimensions and description |
 | `pipeline/blocks.py` | Rooms shared by most plans (bedrooms, foyer, kitchen, dining…) |
 | `pipeline/planlib.py` | Furniture builders (sofas, beds, tables, lights…) and the false-ceiling cove |
+| `pipeline/joinery.py` | All cabinets: bodies, doors, drawers and what is kept inside. Every front opens |
+| `pipeline/leaves.py` | How far each cabinet door and drawer opens before it meets something |
+| `pipeline/flicker.py` | Finds faces that lie in one plane and would flicker |
 | `pipeline/style_*.py` | Furniture designs per style (Japandi, Scandinavian, Mid-century, Industrial, Classic) – see `docs/STYLE_API.md` |
 | `pipeline/ceil_*.py` | False-ceiling designs (crescent, arc, pill, island) – see `docs/CEIL_API.md` |
 | `pipeline/themes*.json` | Interior colour themes and which furniture style each uses |
@@ -46,6 +49,7 @@ The app is React + TypeScript, bundled with esbuild. three.js is loaded from a C
 | `web/src/App.tsx` | App state: open plan, scene, options, panels; wires the UI to the 3D engine |
 | `web/src/engine/Viewer.ts` | 3D engine: loads models, themes, visibility, lighting, camera moves, screenshots |
 | `web/src/engine/navigation.ts` | Look-around / orbit / pan / zoom tools, walking keys, camera flights |
+| `web/src/engine/fronts.ts` | Cabinet doors and drawers that open when tapped |
 | `web/src/engine/textures.ts` | Material textures for realistic mode (`assets/tex`, made by `pipeline/textures_gen.py`) |
 | `web/src/engine/photo.ts` | Photo button: path-traces the current view (three-gpu-pathtracer from the CDN) |
 | `web/src/engine/walk.ts` | 360° walk: room points, floor circles to step between them, showing saved 360° photos |
@@ -74,6 +78,7 @@ Commit the rebuilt files and push – GitHub Pages serves the repo root.
   and ambient occlusion added once the camera stops moving (skipped on phones). Turn it off for a light mode on older devices.
 - **Photo** (toolbar): path traces the current view in the browser – real bounce light, sky through the windows, glass and
   reflections. The image sharpens over a few hundred passes; moving the camera cancels it. Needs WebGL 2.
+- **Cupboards and drawers**: tap one to open or close it; Options > Display opens a whole room.
 - **360° walk** (toolbar): stand at a point in each room, drag to look all around, click the circles on the floor to move.
   Where a 360° photo of that point has been saved, it is shown instead of the live 3D view (nothing heavy to render).
 - **Rendering 360° photos once**: in the 360° walk, pick a quality and *Render this point* or *Render missing*. On a machine

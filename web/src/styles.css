@@ -177,6 +177,8 @@ canvas#gl { display:block; width:100%; height:100%; touch-action:none; outline:n
 #moreMenu button:hover, #moreMenu button:focus-visible { background:var(--fill); }
 #moreMenu .on { color:var(--acc); font-weight:600; }
 #hint { position:absolute; left:14px; bottom:16px; z-index:5; color:var(--ink); font-size:13px; padding:10px 14px; border-radius:14px; max-width:min(380px, calc(100% - 640px)); transition:opacity .4s; }
+#openHint { position:absolute; left:50%; bottom:78px; transform:translateX(-50%); z-index:6; padding:10px 16px; border-radius:999px; font-size:15px; white-space:nowrap; pointer-events:none; animation:fadeIn .4s .8s both; }
+body.sheet #openHint { bottom:30px; }
 #labels { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
 .lbl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-size:12px; font-weight:600; color:#fff; background:rgba(28,27,25,.84); border-radius:999px; padding:3px 10px; box-shadow:0 2px 8px rgba(0,0,0,.2); }
 .lbl.dim { color:#d6f2f4; font-variant-numeric:tabular-nums; font-size:11px; }

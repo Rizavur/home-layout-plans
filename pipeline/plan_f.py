@@ -23,8 +23,7 @@ def build(c):
     # ---- Living (A layout, TV on the seamless marble wall) ----
     it = c.item('TV_75_inch', 'Furniture'); A.tv(c, it, (326, 2580), (0, -1), (1, 0), 1660, 860, 1795, 30)
     it = c.item('TV_Console_Walnut_Fluted_Marble_Top', 'Furniture')
-    PRZ(it, RR(296, 720, 1630, 3510, 110, (1, 0, 0, 0)), 240, 480, 'walnut'); y = 1740
-    while y < 3500: CYL(it, 720, y, 13, 262, 456, 'walnut2', 8); y += 30
+    K.fluted_console(c, it, '+x', 296, 720, 1630, 3510)
     PRZ(it, RR(296, 735, 1622, 3530, 115, (1, 0, 0, 0)), 480, 500, 'marble'); B(it, 640, 670, 1690, 3490, 234, 240, 'led')
     CYL(it, 520, 1860, 85, 500, 780, 'ceramic', 20); CYL(it, 530, 3275, 55, 500, 640, 'sculpt', 16)
     it = c.item('Living_L_Sofa_Boucle_with_Chaise', 'Furniture'); c.sofa2(it, '-x', 4420, 2745, 2390, 1000, 3, False, True, (-1195, -395, 800), 'sofa', 'sofa2', ('pil1', 'pil2'))

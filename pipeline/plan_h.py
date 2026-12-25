@@ -14,8 +14,7 @@ def build(c):
     B(it, 290, 293, 1800, 3540, 830, 1820, 'cove')
     it = c.item('TV_75_inch', 'Furniture'); A.tv(c, it, (323, 2670), (0, -1), (1, 0), 1660, 860, 1795, 30)
     it = c.item('TV_Console_Walnut_Fluted_Marble_Top', 'Furniture')
-    PRZ(it, RR(290, 720, 1720, 3600, 110, (1, 0, 0, 0)), 240, 480, 'walnut'); y = 1830
-    while y < 3590: CYL(it, 720, y, 13, 262, 456, 'walnut2', 8); y += 30
+    K.fluted_console(c, it, '+x', 290, 720, 1720, 3600)
     PRZ(it, RR(290, 735, 1712, 3620, 115, (1, 0, 0, 0)), 480, 500, 'marble'); B(it, 290, 735, 3600, 3620, 0, 480, 'marble'); B(it, 640, 670, 1780, 3580, 234, 240, 'led')
     CYL(it, 520, 1950, 85, 500, 780, 'ceramic', 20); CYL(it, 530, 3365, 55, 500, 640, 'sculpt', 16)
     # Plan H follows the interior-design rules of thumb: 450-500 mm from every seat to the coffee table,
@@ -48,8 +47,7 @@ def build(c):
         B(it, a0, a1, y0, y0 + 18, 10, 2080, 'gl_study'); B(it, a0, a0 + 30, y0 - 1, y0 + 19, 10, 2080, 'charcoal'); B(it, a1 - 30, a1, y0 - 1, y0 + 19, 10, 2080, 'charcoal')
         B(it, a0 + 30, a1 - 30, y0 - 1, y0 + 19, 10, 40, 'charcoal'); B(it, a0 + 30, a1 - 30, y0 - 1, y0 + 19, 2050, 2080, 'charcoal')
     it = c.item('Study_Full_Height_Cabinet_Sliding_Doors', 'Furniture')
-    B(it, 7820, 8400, 5110, 6700, 100, 2650, K.WM); B(it, 7880, 8400, 5110, 6700, 0, 100, K.WM); B(it, 7800, 7820, 5112, 5935, 100, 2620, K.WM); B(it, 7778, 7798, 5885, 6698, 100, 2620, K.WM)
-    B(it, 7794, 7800, 5880, 5900, 850, 1650, 'gold'); B(it, 7772, 7778, 5905, 5925, 850, 1650, 'gold')
+    K.sliding_cabinet(c, it, 'gold')
     it = c.item('Study_Ceiling_Light', 'Lighting'); CYL(it, 6975, 5900, 250, 2615, 2650, 'lightw', 32)
     it = c.item('Aircon_Study', 'Aircon'); P.aircon2(c, it, 'y', 5100, 1, 6400, 7300, 2340)
     it = c.item('OptA_Study_Two_Standing_Desks', 'Option_A_Study_Desks')
@@ -59,7 +57,7 @@ def build(c):
     it = c.item('OptB_Study_Painting', 'Option_B_Study_Single_Bed'); P.painting(c, it, 'x', 5650, 1, 5800, 6550, 1250, 1800, 'artw')
     # ---- Dry pantry on study partition (8 Nov) ----
     it = c.item('Dry_Pantry_Full_Width_Cabinet_and_Mirror', 'Furniture')
-    c.cabinet(it, '-x', 5530, 6700, 5100, 450, 0, 850, 2, K.WM, 100, None, 'bar', hm='gold'); c.cabinet(it, '-x', 5000, 5527, 5100, 450, 480, 850, 1, K.WM, 0, None, 'bar', hm='gold')
+    K.pantry_drawers(c, it, 5100, 450, (5000, 5527), (5530, 6700), K.WM)
     B(it, 5100, 5550, 5000, 5020, 0, 480, K.WM); B(it, 5100, 5550, 5507, 5527, 0, 480, K.WM); B(it, 5110, 5540, 5020, 5507, 470, 480, 'charcoal')
     B(it, 5400, 5540, 5130, 5390, 0, 420, 'metal'); CYL(it, 5265, 5260, 160, 0, 92, 'metal', 32)
     B(it, 5090, 5550, 5000, 6700, 850, 880, 'sintered'); B(it, 5528, 5550, 5030, 6670, 900, 2615, 'mirror')

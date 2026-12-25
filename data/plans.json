@@ -22,11 +22,11 @@
    "Open entrance bench and coffee ledge, closed kitchen"
   ],
   "cost": {
-   "reno": 80093,
+   "reno": 79947,
    "items": 34645,
    "appliances": 9051,
    "furniture": 25594,
-   "total": 114738,
+   "total": 114592,
    "optional": 10417
   }
  },
@@ -81,11 +81,11 @@
   ],
   "tint": "green",
   "cost": {
-   "reno": 81416,
+   "reno": 80991,
    "items": 34720,
    "appliances": 9051,
    "furniture": 25669,
-   "total": 116136,
+   "total": 115711,
    "optional": 10417
   }
  },
@@ -122,10 +122,10 @@
   "tint": "red",
   "cost": {
    "reno": 72299,
-   "items": 35393,
+   "items": 35143,
    "appliances": 9051,
-   "furniture": 26342,
-   "total": 107692,
+   "furniture": 26092,
+   "total": 107442,
    "optional": 10417
   }
  },
@@ -141,11 +141,11 @@
   ],
   "tint": "red",
   "cost": {
-   "reno": 81868,
+   "reno": 81706,
    "items": 35574,
    "appliances": 9051,
    "furniture": 26523,
-   "total": 117442,
+   "total": 117280,
    "optional": 10417
   }
  },

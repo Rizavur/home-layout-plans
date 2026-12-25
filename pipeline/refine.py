@@ -2,7 +2,7 @@
 an open bench at the entrance and a headboard wall. Everything is built from the shell's own dimensions; nothing touches the
 household shelter's walls or door."""
 import math
-import planlib as P, blocks as K
+import planlib as P, blocks as K, joinery as J
 
 
 # ---------------------------------------------------------------- shapes
@@ -47,6 +47,15 @@ def reeded(c, it, path, z0, z1, m, r=11, pitch=23.0, closed=False):
         while s < L:
             c.CYL(it, a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, r, z0, z1, m, 8); s += pitch
         carry = s - L
+
+
+def reeded_console(c, it, xback, xf, ya, yb, r0, r1, n, z0, z1, body, reed):
+    """Low console facing +x under a stone top: reeded drawers between (rounded) ends of radius r0 and r1 (0: square)."""
+    for (y0, y1, r, lo) in ((ya, ya + r0, r0, True), (yb - r1, yb, r1, False)):
+        if not r: continue
+        arc = [(xf - r + r * math.cos(t), (y1 if lo else y0) + r * math.sin(t)) for t in [(-math.pi / 2 if lo else 0) + math.pi / 2 * k / 14 for k in range(15)]]
+        c.PRZ(it, ([(xback, y1), (xback, y0)] + arc) if lo else ([(xback, y0)] + arc + [(xback, y1)]), z0, z1, body); reeded(c, it, arc, z0 + 4, z1 - 4, reed, 11, 22.0)
+    J.console(c, it, J.Fr(c, '+x', xf), ya + r0, yb - r1, n, xf - xback, z0, z1, body, lambda p, a, b: reeded(c, p, [(xf, a + 1), (xf, b - 1)], z0 + 6, z1 - 6, reed, 11, 22.0))
 
 
 def niche_panel(c, it, x0, x1, ya, yb, za, zb, cy, n0, n1, r, m):
@@ -114,9 +123,10 @@ def recolour(c, start, swap):
     """Give some shared pieces this plan's finishes: swap materials in every item whose name starts with one of `start`."""
     for it in c.ITEMS:
         if not it['name'].startswith(tuple(start)): continue
-        for a, b in swap.items():
-            if a in it['boxes']: it['boxes'].setdefault(b, []).extend(it['boxes'].pop(a))
-        it['prisms'] = [(k, q, z0, z1, swap.get(m, m)) for (k, q, z0, z1, m) in it['prisms']]
+        for q_ in J.parts(it):
+            for a, b in swap.items():
+                if a in q_['boxes']: q_['boxes'].setdefault(b, []).extend(q_['boxes'].pop(a))
+            q_['prisms'] = [(k, q, z0, z1, swap.get(m, m)) for (k, q, z0, z1, m) in q_['prisms']]
 
 
 def finish(c, blackout):
@@ -188,7 +198,7 @@ def fix_leds(c):
 def headboard_wall(c, wall, panel='oakl', reed='oakl', art=None, metal='gold'):
     """Master bed wall (x 14350): reeded timber to 1.12 m with a lit ledge along the top, a soft plaster field above it, a relief in place of
     the painting, and the wall lights set on the plaster."""
-    B = c.B; drop(c, 'Master_Painting_above_Bed', 'Master_Bedside_Wall_Sconces', 'Master_Bedside_Tables'); X, YA, YB = 14350, 1252, 4392
+    B = c.B; drop(c, 'Master_Painting_above_Bed', 'Master_Bedside_Wall_Sconces', 'Master_Bedside_Tables'); X, YA, YB = 14350, 1252, 4150          # stops short of the wardrobe (y 4400), whose last doors and drawers need the room
     it = c.item('Master_Headboard_Wall_Reeded_with_Ledge', 'Furniture')
     B(it, X - 10, X, YA, YB, 1150, 2560, wall); B(it, X - 18, X, YA, YB, 0, 1120, panel); reeded(c, it, [(X - 18, YA + 4), (X - 18, YB - 4)], 60, 1112, reed, 10, 22.0); B(it, X - 30, X, YA, YB, 0, 60, panel)
     P.soft_slab(c, it, [(X - 92, YA), (X, YA), (X, YB), (X - 92, YB)], 1120, 1148, panel, 8, 2); B(it, X - 24, X - 12, YA + 30, YB - 30, 1148, 1154, 'led')
@@ -198,7 +208,9 @@ def headboard_wall(c, wall, panel='oakl', reed='oakl', art=None, metal='gold'):
     for cy in (1635, 3895): P.bedside_sconce(c, it, X - 10, cy, -1, 1420)
     it = c.item('Master_Floating_Bedside_Drawers', 'Furniture')
     for (a, b) in ((1400, 1800), (3730, 4130)):
-        P.soft_slab(c, it, round_poly([(X - 20, a), (X - 20, b), (X - 420, b), (X - 420, a)], [0, 60, 60, 0] if a < 2000 else [0, 60, 60, 0], 8), 330, 520, panel, 8, 2); B(it, X - 424, X - 416, a + 66, b - 66, 424, 430, 'reveal')
+        fr = J.Fr(c, '-x', X - 420); J.carcass(c, it, fr, a, b, 400, 330, 520, panel, df=66.0)                    # one deep drawer; its front carries the two rounded corners
+        J.drawer(c, it, fr, a, b, 332, 512, panel, 380, 'night', d0=0.0, th=63.0, hb=120, top=500, inset=22, front=lambda p, a=a, b=b: P.soft_slab(c, p, round_poly([(X - 357, a), (X - 357, b), (X - 420, b), (X - 420, a)], [0, 60, 60, 0], 8), 332, 512, panel, 6, 2))
+        B(it, X - 340, X - 336, a + 14, b - 14, 505, 520, 'reveal')
         P.soft_slab(c, it, round_poly([(X - 20, a - 6), (X - 20, b + 6), (X - 428, b + 6), (X - 428, a - 6)], [0, 64, 64, 0], 8), 520, 536, 'traver', 5, 2)
         B(it, X - 300, X - 286, a + 60, b - 60, 324, 330, 'led')
     it = c.item('Master_Bedside_Styling', 'Decor'); book_stack(c, it, X - 200, 3900, 536, 2, 170, 120); P.vase(it, X - 160, 1520, 536, 38, 110)
@@ -214,7 +226,8 @@ def master_corner(c, wood='oakl', metal='gold'):
 def vanity(c, wood='oakl', metal='gold', lay='Master_Corner_Dresser'):
     """Dressing table by the master window, in place of the tall cabinet: light from the side, one drawer line, round mirror, stool."""
     X = 14350; it = c.item('Master_Dressing_Table_by_Window', lay)
-    P.soft_slab(c, it, round_poly([(X, 380), (X, 1230), (X - 430, 1230), (X - 430, 380)], [0, 120, 40, 0], 10), 610, 744, wood, 10, 2); c.B(it, X - 434, X - 426, 420, 1110, 676, 682, 'reveal')
+    P.soft_slab(c, it, round_poly([(X, 1096), (X, 1230), (X - 430, 1230), (X - 430, 1096)], [0, 120, 40, 0], 10), 610, 744, wood, 10, 2)                        # rounded end by the bed, fixed
+    fr = J.Fr(c, '-x', X - 430); J.carcass(c, it, fr, 380, 1096, 430, 610, 744, wood, df=21.0); J.drawer(c, it, fr, 380, 1094, 612, 736, wood, 400, 'vanity', d0=0.0, hb=78, top=728, inset=20)
     P.soft_slab(c, it, round_poly([(X, 374), (X, 1236), (X - 438, 1236), (X - 438, 374)], [0, 124, 44, 0], 10), 744, 760, 'traver', 5, 2)
     it = c.item('Master_Dressing_Mirror_Round_Halo', lay)
     on_x(c, it, X, ellipse(805, 1330, 300, 300, 60), -16, 0, 'cove'); on_x(c, it, X - 16, ellipse(805, 1330, 285, 285, 60), -10, 0, metal); on_x(c, it, X - 26, ellipse(805, 1330, 277, 277, 60), -3, 0, 'mirror')

@@ -2,6 +2,7 @@
 // pointer answers to a click or tap. The markers are plain buttons over the canvas, so they never end up in a photo.
 import * as THREE from 'three';
 import type { Door } from '../types';
+import type { Fronts } from './fronts';
 import { openingKey } from '../types';
 
 /** What the markers need from the viewer. */
@@ -17,10 +18,16 @@ export interface HotspotHost {
   /** false in plan and overview shots, photo mode, while measuring … */
   enabled(): boolean;
   toggle(i: number, single: boolean): void;
+  /** cabinet doors and drawers: they have no markers, the front itself answers */
+  fronts: Fronts;
+  toggleFront(i: number): void;
 }
 
 const REACH = 7000;          // markers show up to 7 m away
 const CELL = 50, GX = 360, GY = 340, OX = -2000, OY = -2000;      // line-of-sight grid (mm)
+
+/** What is under the pointer: a door leaf, or (front) a cabinet door or drawer. */
+interface Hit { i: number; front?: boolean }
 
 interface Spot {
   i: number; el: HTMLElement; label: HTMLSpanElement | null; anchor: THREE.Object3D; key: string;
@@ -35,7 +42,7 @@ export class Hotspots {
   private hover: { el: HTMLDivElement; label: HTMLSpanElement };
   private ray = new THREE.Raycaster();
   private hoverAt = 0;
-  private over: { i: number } | null = null;
+  private over: Hit | null = null;
   private down: { x: number; y: number; t: number } | null = null;
   private off: (() => void)[] = [];
   private sig = '';
@@ -49,13 +56,13 @@ export class Hotspots {
     on<PointerEvent>(canvas, 'pointerup', (e) => {
       const d = this.down; this.down = null;
       if (!d || !this.h.enabled() || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 7 || performance.now() - d.t > 500) return;   // a drag, not a click
-      const hit = this.pick(e.clientX, e.clientY); if (hit) { this.h.toggle(hit.i, true); this.tip(null); }
+      const hit = this.pick(e.clientX, e.clientY); if (hit) { if (hit.front) this.h.toggleFront(hit.i); else this.h.toggle(hit.i, true); this.tip(null); }
     });
     on<PointerEvent>(canvas, 'pointermove', (e) => {
       if (e.pointerType !== 'mouse' || e.buttons || !this.h.enabled()) return;
       const now = performance.now();
       if (now - this.hoverAt > 70) { this.hoverAt = now; this.over = this.pick(e.clientX, e.clientY); }
-      const hit = this.over; canvas.style.cursor = hit ? 'pointer' : 'grab'; this.tip(hit ? { i: hit.i, x: e.clientX, y: e.clientY } : null);
+      const hit = this.over; canvas.style.cursor = hit ? 'pointer' : 'grab'; this.tip(hit ? { ...hit, x: e.clientX, y: e.clientY } : null);
     });
     on(canvas, 'pointerleave', () => this.tip(null));
   }
@@ -68,27 +75,28 @@ export class Hotspots {
     return (open ? 'Close ' : 'Open ') + (d.kind === 'window' ? (group ? 'windows' : 'window') : /doorway/i.test(name) ? 'kitchen door' : /counter|folding/i.test(name) ? 'counter panels' : /glass|panels/i.test(name) ? 'panels' : /cupboard/i.test(name) ? 'cupboard' : 'door');
   }
 
-  private tip(t: { i: number; x: number; y: number } | null): void {
+  private tip(t: (Hit & { x: number; y: number }) | null): void {
     const { el, label } = this.hover;
     if (!t) { el.classList.remove('on'); return; }
     const r = this.h.container.getBoundingClientRect();
-    label.textContent = this.verb(t.i); el.style.transform = `translate(${t.x - r.left}px, ${t.y - r.top}px)`; el.classList.add('on');
+    label.textContent = t.front ? (this.h.fronts.goal(t.i) ? 'Close ' : 'Open ') + this.h.fronts.list[t.i].n : this.verb(t.i); el.style.transform = `translate(${t.x - r.left}px, ${t.y - r.top}px)`; el.classList.add('on');
   }
 
   /** The leaf under a screen point, if nothing stands in front of it. */
-  private pick(cx: number, cy: number): { i: number } | null {
+  private pick(cx: number, cy: number): Hit | null {
     const r = this.canvas.getBoundingClientRect();
     this.ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), this.h.camera); this.ray.near = this.h.camera.near; this.ray.far = 12000;
-    let best: { i: number; d: number } | null = null;
+    let best: (Hit & { d: number }) | null = null;
     this.h.doors().forEach((_, i) => {
       const p = this.h.pivot(i); if (!p || !p.parent?.visible) return;
       const hit = this.ray.intersectObject(p, true).find((x) => x.object.visible);
       if (hit && (!best || hit.distance < best.d)) best = { i, d: hit.distance };
     });
+    const f = this.h.fronts.pick(this.ray); if (f && (!best || f.d < (best as { d: number }).d)) best = { i: f.i, d: f.d, front: true };
     if (!best) return null;
-    const b = best as { i: number; d: number }; this.ray.far = b.d - 12;
+    const b = best as Hit & { d: number }; this.ray.far = b.d - 12;
     const front = this.ray.intersectObjects(this.h.solid(), true).find((x) => { for (let o: THREE.Object3D | null = x.object; o; o = o.parent) if (!o.visible) return false; return true; });
-    return front ? null : { i: b.i };
+    return front ? null : { i: b.i, front: b.front };
   }
 
   /** New plan: put a marker on every door, every room's windows and every curtain. */

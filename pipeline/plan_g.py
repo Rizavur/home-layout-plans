@@ -29,8 +29,7 @@ def build(c):
     B(it, 2112, 2122, 4150, 4165, 900, 1300, 'gold')
     it = c.item('TV_75_inch', 'Furniture'); A.tv(c, it, (2153, 2430), (0, -1), (1, 0), 1660, 860, 1795, 30)
     it = c.item('TV_Console_Walnut_Fluted_Marble_Top', 'Furniture')
-    PRZ(it, RR(2120, 2550, 1620, 3240, 110, (1, 0, 0, 0)), 240, 480, 'walnut'); y = 1730
-    while y < 3230: CYL(it, 2550, y, 13, 262, 456, 'walnut2', 8); y += 30
+    K.fluted_console(c, it, '+x', 2120, 2550, 1620, 3240)
     PRZ(it, RR(2120, 2565, 1612, 3260, 115, (1, 0, 0, 0)), 480, 500, 'marble'); B(it, 2120, 2565, 3240, 3260, 0, 480, 'marble'); B(it, 2470, 2500, 1680, 3220, 234, 240, 'led')
     CYL(it, 2350, 1800, 85, 500, 780, 'ceramic', 20); CYL(it, 2360, 3060, 55, 500, 640, 'sculpt', 16)
 
@@ -45,7 +44,7 @@ def build(c):
 
     # ---- Maid room (north half, has the window) ----
     it = c.item('Maid_Room_Single_Bed', 'Furniture'); P.bed2(c, it, 300, 1300, 2290, 4290, '+y', 1)
-    it = c.item('Maid_Room_Wardrobe', 'Furniture'); c.cabinet(it, '-x', 1450, 2450, 1380, 600, 0, 2550, 2, K.WM, 100, None, 'bar', hm='gold')
+    it = c.item('Maid_Room_Wardrobe', 'Furniture'); c.cabinet(it, '-x', 1450, 2270, 1380, 600, 0, 2550, 2, K.WM, 100, None, None)          # ends at the foot of the bed, so that both doors open
     it = c.item('Maid_Room_Wall_Shelf_and_Hooks', 'Furniture'); B(it, 290, 520, 1600, 2150, 1100, 1125, 'walnut')
     for y in (1660, 2075): B(it, 290, 470, y, y + 15, 1040, 1100, 'gold'); B(it, 290, 300, y, y + 15, 960, 1100, 'gold')   # brackets fixed to the wall
     B(it, 310, 500, 1630, 1655, 1125, 1345, 'artbg'); B(it, 310, 495, 1658, 1683, 1125, 1320, 'walnut'); B(it, 310, 505, 1686, 1708, 1125, 1355, 'artbg')   # a few books

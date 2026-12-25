@@ -54,6 +54,7 @@ def build_plan(key):
     for f in glob.glob(os.path.join(HERE, 'plan_%s.json' % key)) + glob.glob(os.path.join(HERE, 'plan_%s.*.json' % key)):
         shutil.move(f, os.path.join(DATA, os.path.basename(f)))
     import doors; doors.apply(key)          # interior door leaves as separate, openable pieces
+    import leaves; leaves.apply(key)        # how far every cabinet door and drawer opens
     # home-page preview: the annotated plan view, seen from above
     out = os.path.join(PREV, 'plan_%s.jpg' % key)
     subprocess.run([sys.executable, 'render.py', os.path.join(DATA, 'plan_%s.json' % key), 'Plan view', '1200'], cwd=HERE, check=True, capture_output=True)

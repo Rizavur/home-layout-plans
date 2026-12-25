@@ -305,10 +305,7 @@ def nightstand(c, it, x0, x1, y0, y1):
     for (x, y) in ((x0 + 26, y0 + 26), (x1 - 26, y0 + 26), (x0 + 26, y1 - 26), (x1 - 26, y1 - 26)):
         c.PRZ(it, RR(x - 20, x + 20, y - 20, y + 20, 8, 2), 0, 495, 'oak')
     # drawer box
-    c.B(it, x0 + 22, x1 - 22, y0 + 22, y1 - 22, 395, 495, 'oak')
-    for (xa, xb) in ((x0 + 18, x0 + 22), (x1 - 22, x1 - 18)):
-        c.B(it, xa, xb, y0 + 50, y1 - 50, 405, 485, 'oakd')                     # drawer front (both sides: symmetric)
-    for xp in (x0 + 12, x1 - 18):
-        c.B(it, xp, xp + 6, (y0 + y1) / 2.0 - 45, (y0 + y1) / 2.0 + 45, 455, 466, 'oakd')   # finger pull
+    import joinery as J
+    J.bedside(c, it, x0 + 18, x1 - 18, y0 + 48, y1 - 48, [(383, 491)], 'oak', 'oakd', lambda p, fr, am, a, b: fr.box(p, am - 45, am + 45, -7, 0, b - 34, b - 22, 'oakd'), (379, 495))
     # open shelf
     c.B(it, x0 + 22, x1 - 22, y0 + 22, y1 - 22, 150, 175, 'oak')

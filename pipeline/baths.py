@@ -6,6 +6,7 @@ Walls: common bath x 8800-10820, y 5100-6850, with the shower behind the partiti
 niche each side. Ensuite x 10920-13160, y 5100-6850, its shower floor 40 mm lower from x 12400."""
 import math
 import planlib as P
+import joinery as J
 
 CB = dict(x0=8800, x1=10820, y0=5100, y1=6850)
 EN = dict(x0=10920, x1=13160, y0=5100, y1=6850)
@@ -148,11 +149,12 @@ def vanity(c, it, face, wall, a0, a1, depth, ma0, ma1, mz0, mz1, doors, wood='wa
     def box(d0, d1, u0, u1, z0, z1, m): x0, x1, y0, y1 = run(d0, d1, u0, u1); c.B(it, x0, x1, y0, y1, z0, z1, m)
     pt = {'+x': lambda d, u: (wall + d, u), '-x': lambda d, u: (wall - d, u), '+y': lambda d, u: (u, wall + d), '-y': lambda d, u: (u, wall - d)}[face]
     am = (a0 + a1) / 2.0; D = depth
-    box(4, D - 22, a0, a1, 380, 690, wood)                                                                             # carcass, open at the top for the basin
+    fr = J.Fr(c, face, wall + (D if face in ('+x', '+y') else -D)); J.carcass(c, it, fr, a0, a1, D - 4, 380, 690, wood, df=23.0, skip='t')                  # carcass, open at the top for the basin
     for u in (a0, a1 - 18): box(4, D - 22, u, u + 18, 690, 806, wood)
     box(D - 40, D - 24, a0 + 4, a1 - 4, 690, 822, 'bgap'); box(4, 20, a0 + 18, a1 - 18, 690, 806, wood)               # the finger groove shows as a dark line under the top
     n = 2; w = (a1 - a0) / float(n)
-    for k in range(n): box(D - 22, D - 3, a0 + k * w + (1.5 if k else 0), a0 + (k + 1) * w - (1.5 if k < n - 1 else 0), 380, 800, wood)
+    for k in range(n): J.drawer(c, it, fr, a0 + k * w + (1.5 if k else 0), a0 + (k + 1) * w - (1.5 if k < n - 1 else 0), 380, 800, wood, D - 60, ('towels', 'vanity')[k % 2], d0=3.0, th=18.0, hb=170, top=676, inset=22, gaps=(1.5 if k else 0, 1.5 if k < n - 1 else 0, 0, 0))
+    q_ = J.inner(it); fr.box(q_, am - 8, am + 8, 23, D - 14, 396, 690, 'cabin')
     box(60, 80, a0 + 40, a1 - 40, 374, 380, 'led')
     bw, bd = min(250.0, (a1 - a0) / 2.0 - 150), 165.0; dc = D * 0.5 + 26                                            # basin half-width, half-depth and centre
     hole = lambda e, r, n=6: [pt(dc + p[0], am + p[1]) for p in _rr(-bd + e, bd - e, -bw + e, bw - e, r, n)]
@@ -164,8 +166,12 @@ def vanity(c, it, face, wall, a0, a1, depth, ma0, ma1, mz0, mz1, doors, wood='wa
     P.basin_mixer(it, face, am, wall + (D if face in ('+x', '+y') else -D), D, m='nickel')
     # mirror cabinets: one flat run of mirror doors, a slim timber body, an open stone shelf under them
     dm, zb = 150, mz0 + 170; mw = (ma1 - ma0) / float(doors)
-    box(0, dm - 6, ma0, ma1, zb, mz1, wood); box(dm - 6, dm - 4, ma0 + 1, ma1 - 1, zb + 1, mz1 - 1, 'bgap')
-    for k in range(doors): box(dm - 4, dm, ma0 + k * mw + (1.5 if k else 0), ma0 + (k + 1) * mw - (1.5 if k < doors - 1 else 0), zb, mz1, 'mirror')
+    fm = J.Fr(c, face, wall + (dm if face in ('+x', '+y') else -dm)); J.carcass(c, it, fm, ma0, ma1, dm, zb, mz1, wood, df=7.0)
+    for k in range(doors):
+        e0, e1 = ma0 + k * mw, ma0 + (k + 1) * mw; pair = doors % 2 == 0 or k < doors - 1
+        lf = J.door(c, it, fm, e0 + (1.5 if k else 0), e1 - (1.5 if k < doors - 1 else 0), zb, mz1, 'mirror', ('a1' if k % 2 else 'a0') if pair else None, 'mirror cabinet', d0=0.0, th=4.0, ang=100, gaps=(1.5 if k else 0, 1.5 if k < doors - 1 else 0, 0, 0))
+        J.inside(c, it, fm, e0 + (16 if k == 0 else 8), e1 - (16 if k == doors - 1 else 8), dm - 2, zb + 16, mz1 - 16, 'bath', [lf], wood, df=0.0)
+        if k: fm.box(J.inner(it), e0 - 8, e0 + 8, 7, dm - 9, zb + 16, mz1 - 16, 'cabin')
     box(0, dm, ma0, ma1, mz0, mz0 + 22, 'btop'); box(30, 44, ma0 + 20, ma1 - 20, zb - 5, zb, 'led'); box(20, 34, ma0 + 20, ma1 - 20, mz0 - 5, mz0, 'led')
     for u in (ma0, ma1 - 18): box(0, dm - 6, u, u + 18, mz0 + 22, zb, wood)
     z = mz0 + 22; s = 1 if a1 >= a0 else -1

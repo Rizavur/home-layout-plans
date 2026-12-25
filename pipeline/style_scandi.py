@@ -270,18 +270,12 @@ def nightstand(c, it, x0, x1, y0, y1):
     for (sx, sy) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         xt = xm + sx * ((x1 - x0) / 2.0 - 45); yt = ym + sy * ((y1 - y0) / 2.0 - 45)
         _leg(it, (xt, yt, 240), (xt + sx * 14, yt + sy * 14, 0), 16, 10, 'oak', 8)
-    P.soft_slab(c, it, c.RRECT(x0 + 10, x1 - 10, y0 + 10, y1 - 10, 22, 3), 240, 498, 'white', 8, 2)
+    import joinery as J
+    def knob(p, fr, am, a, b):
+        ring = lambda d, r: [fr.pt(am + r * math.cos(2 * math.pi * j / 12), d) + ((a + b) / 2.0 + r * math.sin(2 * math.pi * j / 12),) for j in range(12)]
+        P.sweep(p, [ring(0, 9), ring(-8, 8), ring(-14, 14), ring(-20, 12)], 'oak')
+    J.bedside(c, it, x0 + 10, x1 - 10, y0 + 10, y1 - 10, [(371, 494), (244, 368)], 'white', None, knob, (240, 498))
     P.soft_slab(c, it, c.RRECT(x0, x1, y0, y1, 26, 3), 498, 522, 'oak', 6, 2)
-    for (xe, sgn) in ((x0 + 10, -1), (x1 - 10, 1)):
-        xa, xb = sorted([xe, xe + sgn * 2])
-        c.B(it, xa, xb, y0 + 22, y1 - 22, 368, 372, 'greige')       # drawer seam
-        c.B(it, xa, xb, y0 + 22, y0 + 24, 260, 480, 'greige'); c.B(it, xa, xb, y1 - 24, y1 - 22, 260, 480, 'greige')
-        for zc in (433, 305):
-            for k in range(3):
-                d0 = xe + sgn * (2 + 6 * k); d1 = xe + sgn * (2 + 6 * (k + 1))
-                r = 14 - 3 * k
-                _loft(it, [(d0, ym + r * math.cos(2 * math.pi * j / 10), zc + r * math.sin(2 * math.pi * j / 10)) for j in range(10)],
-                          [(d1, ym + (r - 2) * math.cos(2 * math.pi * j / 10), zc + (r - 2) * math.sin(2 * math.pi * j / 10)) for j in range(10)], 'oak')
 
 
 # ======================================================================== lights

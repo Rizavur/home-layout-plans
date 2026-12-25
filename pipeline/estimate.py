@@ -187,10 +187,10 @@ def estimate(key):
         add('Carpentry – bedrooms', 'Master wardrobe, full height', 'wardrobe', L(by['Master_Wardrobe']))
         add('Carpentry – bedrooms', 'Bedroom 2 wardrobe, full height', 'wardrobe', L(by['Bedroom2_Wardrobe']))
         add('Carpentry – bedrooms', 'Bedroom 3 wardrobe, straight, full height', 'wardrobe', L(by['Bedroom3_Wardrobe']))
-        add('Carpentry – bedrooms', 'Master headboard wall: reeded lower panel with a ledge, 3.1 m', 'half', L(by['Master_Headboard_Wall_Reeded_with_Ledge']))
+        add('Carpentry – bedrooms', 'Master headboard wall: reeded lower panel with a ledge, 2.9 m', 'half', L(by['Master_Headboard_Wall_Reeded_with_Ledge']))
         if has('Master_Dressing_Table_by_Window'): add('Carpentry – bedrooms', 'Master dressing table, floating, with drawer', 'top', 1200 / FT)
         else: add('Carpentry – bedrooms', 'Master tall cabinet by the window, full height', 'wardrobe', L(by['Master_Tall_Cabinet_by_Window']))
-        if has('Bedroom3_Study_Open_Shelves'): add('Carpentry – bedrooms', 'Bedroom 3 study: three open shelves', 'top', 1580 / FT)
+        if has('Bedroom3_Study_Open_Shelves'): add('Carpentry – bedrooms', 'Bedroom 3 study: three open shelves', 'top', 1140 / FT)
     else:
         mw = L(by['Master_Wardrobe']) + L(by['Master_Tall_Cabinet'])
         add('Carpentry – bedrooms', 'Master wardrobe + tall cabinet, full height', 'wardrobe', mw)

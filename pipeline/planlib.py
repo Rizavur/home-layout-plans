@@ -189,7 +189,10 @@ def setup(L, LQ):
     for k, v in L.items(): setattr(c, k, v)
     for k, v in LQ.items(): setattr(c, k, v)
     import appliances as A; c.nightstand = lambda it, x0, x1, y0, y1: A.nightstand(c, it, x0, x1, y0, y1); c.fan = lambda it, cx, cy, mz, ceil=2650, rb=650: A.fan(c, it, cx, cy, mz, ceil, rb)
-    M = L['MATS']
+    import joinery as J                                              # every cabinet is a real one: carcass, inside, fronts that open
+    c.cabinet = lambda it, *a, **k: J.cabinet(c, it, *a, **k)
+    c.krun = lambda it, *a, **k: J.krun(c, it, *a, **k)
+    M = L['MATS']; J.mats(c)
     M['onyx'] = ('Onyx_Backlit_Honey', 238, 214, 168, 255)
     M['artm'] = ('Art_Marble_Gold_Vein', 232, 229, 223, 255)
     M['artw'] = ('Art_Abstract_Sand_Wash', 214, 196, 170, 255)
@@ -990,16 +993,21 @@ def front_loader(c, it, x0, x1, fy, s, z0, z1):
     B, CYLY = c.B, c.CYLY
     yy = lambda a, b: (min(fy + s * a, fy + s * b), max(fy + s * a, fy + s * b))
     cx, zc = (x0 + x1) / 2.0, z0 + 400
-    CYLY(it, cx, zc, 150, fy, fy + s * 2, 'screen', 32)                                # the drum seen through the glass
+    import joinery as J
+    CYLY(it, cx, zc, 150, *yy(0, 2), 'screen', 32)                                # the drum behind the glass
     tube(it, [(cx + 150 * math.cos(2 * math.pi * k / 32.0), fy + s * 3, zc + 150 * math.sin(2 * math.pi * k / 32.0)) for k in range(33)], 5, 'steel', 8)
-    CYLY(it, cx, zc, 160, fy + s * 22, fy + s * 26, 'smoke', 32)                       # door glass
-    tube(it, [(cx + 175 * math.cos(2 * math.pi * k / 40.0), fy + s * 22, zc + 175 * math.sin(2 * math.pi * k / 40.0)) for k in range(41)], 16, 'chrome', 12)
-    tube(it, [(cx - 175 + 6, fy + s * 40, zc - 40), (cx - 175 + 6, fy + s * 40, zc + 40)], 9, 'chrome', 8)   # handle on the ring
+    for k in range(3): a = 0.5 + 2 * math.pi * k / 3; tube(it, [(cx + 40 * math.cos(a), fy + s * 3, zc + 40 * math.sin(a)), (cx + 140 * math.cos(a), fy + s * 3, zc + 140 * math.sin(a))], 4, 'steel', 6)
+    def porthole(p):
+        CYLY(p, cx, zc, 160, *yy(22, 26), 'smoke', 32)                    # door glass
+        tube(p, [(cx + 175 * math.cos(2 * math.pi * k / 40.0), fy + s * 22, zc + 175 * math.sin(2 * math.pi * k / 40.0)) for k in range(41)], 16, 'chrome', 12)
+        tube(p, [(cx - 175 + 6, fy + s * 40, zc - 40), (cx - 175 + 6, fy + s * 40, zc + 40)], 9, 'chrome', 8)   # handle on the ring
+    lf = J.leaf(it, 'door', 'washer' if z0 < 100 else 'dryer'); porthole(lf); n = (0, s)                                                # hinged opposite its handle
+    lf['pose'].update(ang=100, hinges=[((cx + 192, fy + s * 22), 1 if -1 * n[1] > 0 else -1)]); lf['front'] = ((cx - 192, fy), (cx + 192, fy), zc - 192, zc + 192, n)
     ya, yb = yy(0, 3); B(it, x0 + 15, x1 - 15, ya, yb, z1 - 125, z1 - 20, 'glassblk')  # control strip
     ya, yb = yy(0, 7); B(it, x0 + 25, x0 + 190, ya, yb, z1 - 115, z1 - 30, 'white')    # detergent drawer
     ya, yb = yy(6, 8); B(it, x0 + 40, x0 + 175, ya, yb, z1 - 60, z1 - 52, 'metal')      # drawer finger pull
     ya, yb = yy(3, 4); B(it, cx - 60, cx + 70, ya, yb, z1 - 95, z1 - 50, 'screen')     # display
-    CYLY(it, x1 - 105, z1 - 72, 32, fy + s * 3, fy + s * 22, 'steel', 24)               # programme dial
+    CYLY(it, x1 - 105, z1 - 72, 32, *yy(3, 22), 'steel', 24)               # programme dial
     ya, yb = yy(-30, 2); B(it, x0 + 10, x1 - 10, ya, yb, z0, z0 + 45, 'metal')        # kick plate, just proud of the body so the two never share a plane
 
 
@@ -1057,6 +1065,12 @@ def place_living_plant(c, L, items_faces, wall_faces=(), views=()):
         for i in range(max(0, int((min(xs) - X0) // G)), min(nx, int((max(xs) - X0) // G) + 1)):
             for j in range(max(0, int((min(ys) - Y0) // G)), min(ny, int((max(ys) - Y0) // G) + 1)):
                 wall[i][j] = True
+    for it in L['ITEMS']:                                              # nothing in front of a cabinet door or a drawer
+        for lf in it.get('leaves', []):
+            (ax, ay), (bx, by), z0, _z1, N = lf['front']; xs = (ax, bx, ax + N[0] * 520, bx + N[0] * 520); ys = (ay, by, ay + N[1] * 520, by + N[1] * 520)
+            if z0 > 1500 or max(xs) < X0 or min(xs) > X1 or max(ys) < Y0 or min(ys) > Y1: continue
+            for i in range(max(0, int((min(xs) - X0) // G)), min(nx, int((max(xs) - X0) // G) + 1)):
+                for j in range(max(0, int((min(ys) - Y0) // G)), min(ny, int((max(ys) - Y0) // G) + 1)): occ[i][j] = True
     for it in L['ITEMS']:
         if it['layer'].split('|')[0] in SKIP_LAYERS and 'Floor_Lamp' not in it['name']: continue
         pts_all = []
