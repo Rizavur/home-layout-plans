@@ -344,8 +344,8 @@ VIEWS = VC.HEAD + [
  ('Kitchen – where the pocket door slides in', (5650, 6050, 1500), (7300, 6860, 1350), 62, '', 'open', {'d:Kitchen glass': True}),
  ('Kitchen – oven, microwave and small appliances', (5250, 7750, 1500), (7300, 7500, 850), 78, '', 'open', {'d:Appliance cupboard': True, 'd:Kitchen glass': True}),
  ('Kitchen – pocket door drawn across', (5300, 4300, 1600), (6100, 6800, 1200), 78, '', 'open', {'d:Kitchen glass': False}),
- ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
- ('Bedroom 3 study – from window side', (8300, 650, 1700), (6500, 2700, 800), 85, '', 'open'),   # window corner, across the desks to the door
+ ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, ''),
+ ('Bedroom 3 study – from window side', (8300, 650, 1700), (6500, 2700, 800), 85, ''),   # window corner, across the desks to the door
 ] + VC.YARD_VIEWS + [v for v in VC.KITCHEN_OPEN_VIEWS if 'glass' not in v[0]] + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2600), ('Dining', 5950, 5600), ('Coffee station', 7500, 5900), ('Bedroom 3 = study', 7000, 2000)]
 DIMS = [((9285, 6980), (9285, 8780), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5150, 5050), (6750, 5050), 'Table 1600 × 900'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800')]

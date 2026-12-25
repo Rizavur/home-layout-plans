@@ -4,19 +4,20 @@
 import type { View } from '../types';
 
 export const ROOMS: [string, RegExp][] = [
-  ['Overview & compare', /^(Overview|Plan|Compare|Services)/],
+  ['Whole flat', /^(Overview|Plan|Compare|Services)/],
   ['Living room', /^(Living|Night – living)/],
-  ['Lounge & hall', /^(Lounge|Hall|Entry|Entrance|TV corner)/],
-  ['Study', /^Study|Study door/],
-  ['Dining & dry pantry', /^(Dining|Dry pantry)/],
-  ['Kitchen', /kitchen/i],
-  ['Foyer & household shelter', /^(Foyer|Household shelter)/],
-  ['Corridor & lift lobby', /^Corridor/],
-  ['Bedroom 3', /^Bedroom 3/],
-  ['Bedroom 2 (kids)', /^Bedroom 2/],
+  ['Lounge and hall', /^(Lounge|Hall|Entry|Entrance|TV corner|Bedroom corridor)/],
+  ['Study', /^Study/],
+  ['Dining', /^(Dining|Dry pantry)/],
+  ['Kitchen', /^(Kitchen|Open kitchen|Closed kitchen)/],
+  ['Service yard', /^(Service yard|Yard)/],
+  ['Foyer and household shelter', /^(Foyer|Household shelter)/],
   ['Master bedroom', /^(Master|Night – master)/],
-  ['Bathrooms', /(bathroom|Ensuite)/i],
-  ['Service yard', /^Service yard/],
+  ['Bedroom 2', /^Bedroom 2/],
+  ['Bedroom 3', /^Bedroom 3/],
+  ['Maid room', /^Maid room/],
+  ['Bathrooms', /^(Common bath|Ensuite)/],
+  ['Outside the main door', /^Corridor/],
 ];
 
 /** Which room group a scene belongs to. */
@@ -25,10 +26,11 @@ export function roomOf(name: string): string {
   return 'Other';
 }
 
-const AREA_PREFIX = /^(Living|Lounge|Study nook|Study room|Study|Dining|Foyer|Corridor|Master|Bedroom [23]|Open kitchen|Closed kitchen|Kitchen|Hall|Entrance screen|Night|Compare \d) – /;
+const AREA_PREFIX = /^(Living|Lounge|Study nook|Study room|Study|Dining|Foyer|Corridor|Master|Bedroom [23] study|Bedroom [23]|Open kitchen|Closed kitchen|Kitchen|Hall|Bedroom corridor|Entrance screen|Maid room|Service yard|Yard|Compare \d) – /;
 
 /** "Living – TV wall" -> "TV wall" (the room is already shown as the group / heading). */
 export function shortName(name: string): string {
+  if (name.startsWith('Night – ')) return 'At night';
   const s = name.replace(AREA_PREFIX, '');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

@@ -1206,7 +1206,7 @@ export class Viewer {
   private _fovFor(view: View): number {
     const aspect = this.container.clientWidth / Math.max(1, this.container.clientHeight);
     let vf = Math.min(view.fov * 0.78, 78);
-    if (aspect < 1) {   // portrait screens: keep the horizontal field of view
+    if (aspect < 1.2) {   // portrait screens, and the square left above a phone's half-height panel: keep the horizontal field of view
       const hf = Math.min(view.fov, 95) * Math.PI / 180;
       vf = Math.min(100, 2 * Math.atan(Math.tan(hf / 2) / aspect) * 180 / Math.PI);
     }
@@ -1314,6 +1314,8 @@ export class Viewer {
     if (this.composer) { this.composer.setPixelRatio(this.stillRatio); this.composer.setSize(w, h); }
     if (this.moveComposer) { this.moveComposer.setPixelRatio(this.renderer.getPixelRatio()); this.moveComposer.setSize(w, h); }
     this.aoDone = false; this.invalidate();
+    // changing the size clears the picture: draw at once, so that opening the panel doesn't flash
+    if (this.plan && !this.photo && !this.baking && !this.walk?.active) { this._updateClipping(); this._renderMoving(); this.hot?.place(); }
   }
 
   // ---------------------------------------------------------------- screenshots

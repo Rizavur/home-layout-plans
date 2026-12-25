@@ -1,7 +1,9 @@
 // What a scene switches on or off when you open it.
-//   night scenes   -> night mood on (and off again for other scenes)
+//   night scenes   -> night mood on (other scenes keep what was asked for in the panel)
 //   services views -> power points and aircon trunking on
 //   some scenes    -> a particular layout option (e.g. open kitchen, wall bed down)
+import { fitsLayout } from '../config/choices';
+import { roomOf } from '../config/rooms';
 import type { Mode, ModeGroup, View, ViewOptions } from '../types';
 
 /** The mode key for a choice in every group. */
@@ -18,7 +20,7 @@ export function withOption(groups: ModeGroup[], modes: Record<string, Mode>, cur
 }
 
 export function optionsForView(view: View, current: ViewOptions, modes: Record<string, Mode>, groups?: ModeGroup[] | null): ViewOptions {
-  const next: ViewOptions = { ...current, night: view.tag === 'night' };
+  const next: ViewOptions = { ...current, night: current.night || view.tag === 'night' };
   if (view.sel && groups && modes[current.mode]?.sel) {
     // only the groups this scene is about change: an open kitchen view keeps the sofa bed you picked
     const sel = [...modes[current.mode].sel!];
@@ -35,11 +37,14 @@ export function optionsForView(view: View, current: ViewOptions, modes: Record<s
   return next;
 }
 
-/** Index of the scene to open first: a named scene, a scene number, or the plan view. */
+/** Index of the scene to open first: a scene number, a named scene (or the same room, if the plan has no such scene), or the plan view. */
 export interface StartAt { viewName?: string; viewIndex?: number | null }
 
-export function startView(views: View[], { viewName, viewIndex }: StartAt = {}): number {
+export function startView(views: View[], { viewName, viewIndex }: StartAt = {}, sel?: number[]): number {
   if (viewIndex != null && views[viewIndex]) return viewIndex;
-  if (viewName) { const j = views.findIndex((v) => v.name === viewName); if (j >= 0) return j; }
+  if (viewName) {
+    const j = views.findIndex((v) => v.name === viewName); if (j >= 0) return j;
+    const room = roomOf(viewName), k = views.findIndex((v) => roomOf(v.name) === room && fitsLayout(v, sel)); if (k >= 0) return k;
+  }
   return Math.max(0, views.findIndex((v) => v.tag === 'plan'));
 }

@@ -30,7 +30,7 @@ export default function TopBar({ planKey, room, title, onHome, onPlan, onFullVie
         <div id="title" key={title} className="swap">{title}</div>
       </div>
       <button id="fullBtn" className="glass" title="Full view (F)" aria-label="Full View" onClick={onFullView}><Icon name="fullView" /></button>
-      <button id="toggle" className={'glass' + (panelShown ? ' on' : '')} aria-expanded={panelShown} onClick={onTogglePanel}><Icon name="menu" /> Views</button>
+      <button id="toggle" className={'glass' + (panelShown ? ' on' : '')} aria-expanded={panelShown} onClick={onTogglePanel}><Icon name="options" /> Options</button>
     </div>
   );
 }

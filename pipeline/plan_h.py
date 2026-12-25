@@ -98,9 +98,9 @@ VIEWS = VC.HEAD + [
  ('Study room – single bed', (7600, 5300, 1650), (5700, 6600, 600), 85, '', 'optB'),
  ('Bedroom 3 – queen bed', (8350, 3450, 1650), (5850, 1450, 1200), 88, '', 'optA'),
  ('Bedroom 3 – standing desks', (6450, 2950, 1650), (8550, 1300, 700), 85, '', 'optB'),
- ('Kitchen – inside', (4300, 7150, 1650), (7800, 9250, 800), 88, '', 'optA'),
- ('Kitchen – towards the door', (7300, 8600, 1600), (4300, 6800, 1000), 85, '', 'optA'),
- ('Kitchen – from the dining side', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'optA'),
+ ('Kitchen – inside', (4300, 7150, 1650), (7800, 9250, 800), 88, ''),
+ ('Kitchen – towards the door', (7300, 8600, 1600), (4300, 6800, 1000), 85, ''),
+ ('Kitchen – from the dining side', (3000, 5200, 1600), (4600, 6900, 1100), 70, ''),
 ] + VC.LAUNDRY_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 2900, 2400), ('Dining', 1700, 4950), ('Study room', 6950, 5900), ('Dry pantry', 5300, 5850), ('Bedroom 3', 7000, 1500)]
 DIMS = [((800, 4400), (2600, 4400), 'Table 1800 × 900'), ((1700, 5400), (1700, 6300), 'Behind chairs 900'), ((3420, 2250), (3420, 2700), '450'), ((3970, 3050), (4420, 3050), '450'),

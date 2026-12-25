@@ -1,10 +1,12 @@
 // The whole app: home page + 3D viewer. State lives here; the 3D engine (engine/Viewer.js) does the drawing.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Viewer } from './engine/Viewer';
 import { PLANS, THEMES, CEILINGS, HEATERS, KITCHEN_DOORS, CORRIDORS, SHOWERS, isNarrow } from './config/data';
-import { roomOf, shortName } from './config/rooms';
+import { groupViews, roomOf, shortName } from './config/rooms';
+import { OWN_FINISHES, designChoices, fitsLayout, saveLayout, savedLayout } from './config/choices';
+import type { Choice, Finishes } from './config/choices';
 import { buildPrompt } from './config/prompts';
-import { optionsForView, startView, withOption } from './lib/viewOptions';
+import { modeKey, optionsForView, startView, withOption } from './lib/viewOptions';
 import { exportAllScenes } from './lib/exportScenes';
 import { slug } from './lib/zip';
 import { useStoredState } from './lib/useStoredState';
@@ -19,11 +21,14 @@ import SidePanel from './components/SidePanel';
 import AiRenderDialog from './components/AiRenderDialog';
 import Icon from './components/Icon';
 import type { Screenshot } from './components/AiRenderDialog';
-import type { Lighting, PlanData, Tool, ViewOptions } from './types';
+import type { Lighting, PlanData, Tool, View, ViewOptions } from './types';
 import { settleLeaves, toggleLeaf } from './types';
 import type { StartAt } from './lib/viewOptions';
 
 const DEFAULT_OPTIONS: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'd:Kitchen glass – doorway', 'd:Kitchen glass – counter', 'c:Living room – light curtain'] };   // sheers drawn: soft daylight, window frames softened
+/** The layout a plan comes with: its key, and the option in each group. */
+const ownMode = (p: PlanData): string => (p.modes.open ? 'open' : Object.keys(p.modes)[0]);
+const ownSel = (p: PlanData): number[] => p.modes[ownMode(p)]?.sel || (p.groups || []).map(() => 0);
 const PLAN_HASH = /^#([a-z0-9])(?:-(\d+))?$/;   // #c or #c-12 (plan C, scene 12)
 
 export default function App() {
@@ -50,7 +55,8 @@ export default function App() {
   const [kdoor, setKdoor] = useStoredState<string>('kitchen-door', '', (v) => typeof v === 'string' && (v === '' || !!KITCHEN_DOORS[v]));
   const [hq, setHq] = useStoredState<boolean>('hq', true, (v) => typeof v === 'boolean');
   // ---- layout
-  const [panelOpen, setPanelOpen] = useState(false);       // narrow screens: slide-over panel
+  const [panelOpen, setPanelOpen] = useState(false);       // narrow screens: the sheet (a side panel in landscape)
+  const [panelTall, setPanelTall] = useState(false);       // phones: sheet pulled up to nearly the full screen
   const [panelHidden, setPanelHidden] = useState(false);   // wide screens: panel hidden for a bigger view
   const [fullView, setFullView] = useState(false);
   // ---- AI render
@@ -58,8 +64,10 @@ export default function App() {
   const [lighting, setLighting] = useState<Lighting>('day');
 
   // refs give event handlers the latest values without re-binding them
-  const live = useRef({ plan, planKey, viewIndex, opts, theme, lighting });
-  live.current = { plan, planKey, viewIndex, opts, theme, lighting };
+  const live = useRef({ plan, planKey, viewIndex, opts, theme, lighting, street });
+  live.current = { plan, planKey, viewIndex, opts, theme, lighting, street };
+  /** what was asked for in the panel: a night or services scene switches more on, and gives it back when you leave */
+  const asked = useRef({ night: false, pwr: false, ac: false });
 
   // ---------------------------------------------------------------- engine lifecycle
   useEffect(() => {
@@ -77,15 +85,6 @@ export default function App() {
   useEffect(() => { viewerRef.current?.setKitchenDoor(kdoor); }, [kdoor]);
   useEffect(() => { viewerRef.current?.setCorridor(corridor); }, [corridor]);
   useEffect(() => { viewerRef.current?.setShower(shower); }, [shower]);
-  /** Pick a finish for the kitchen's folding front: goes to the open kitchen and draws the panels shut, so that it can be seen. */
-  const pickKitchenDoor = (k: string): void => {
-    setKdoor(k); const p = live.current.plan; if (!p) return;
-    setOpts((o) => {
-      const g = p.groups?.findIndex((x) => x.options.some((q) => q.part === 'open')) ?? -1;
-      const mode = g >= 0 ? withOption(p.groups!, p.modes, o.mode, g, p.groups![g].options.findIndex((q) => q.part === 'open')) : o.mode;
-      return { ...o, mode, open: o.open.filter((q) => !q.startsWith('d:Kitchen glass')) };
-    });
-  };
   useEffect(() => { viewerRef.current?.setOptions(opts); }, [opts]);
   useEffect(() => {
     const v = viewerRef.current; if (!v || v.hq === hq) return;
@@ -95,36 +94,41 @@ export default function App() {
   // page-level classes used by the stylesheet
   useEffect(() => {
     const b = document.body.classList;
-    b.toggle('night', opts.night); b.toggle('full', fullView); b.toggle('nopanel', panelHidden);
-  }, [opts.night, fullView, panelHidden]);
+    b.toggle('night', opts.night); b.toggle('full', fullView); b.toggle('nopanel', panelHidden); b.toggle('sheet', panelOpen);
+  }, [opts.night, fullView, panelHidden, panelOpen]);
 
   // ---------------------------------------------------------------- scenes
   const goView = useCallback((i: number, { instant = false }: { instant?: boolean } = {}) => {
     setStreet(false);
     const { plan: p, opts: o, planKey: key } = live.current; const v = viewerRef.current; if (!p || !v) return;
     const view = p.views[i];
-    const next = optionsForView(view, o, p.modes, p.groups);
-    setOpts(next); v.setOptions(next);
+    const next = optionsForView(view, { ...o, ...asked.current }, p.modes, p.groups);
+    live.current.opts = next; setOpts(next); v.setOptions(next);
     v.showView(view, { instant });
     setViewIndex(i);
     try { history.replaceState(null, '', `#${key}-${i}`); } catch { /* ignore */ }
-    if (isNarrow()) setPanelOpen(false);
+    setPanelTall(false);                                   // phones: down to half, so that the scene shows
   }, []);
 
   const stepView = useCallback((d: number) => {
-    const { plan: p, viewIndex: i } = live.current; if (!p) return;
-    goView((i + d + p.views.length) % p.views.length);
+    // in the order of the Rooms list, past the scenes that belong to another layout
+    const { plan: p, viewIndex: i, opts: o } = live.current; if (!p) return;
+    const order = groupViews(p.views).flatMap(([, idx]) => idx), sel = p.modes[o.mode]?.sel; let at = order.indexOf(i);
+    for (let n = 0; n < order.length; n++) { at = (at + d + order.length) % order.length; if (fitsLayout(p.views[order[at]], sel)) break; }
+    goView(order[at]);
   }, [goView]);
 
   const openPlan = useCallback(async (key: string, where: StartAt = {}) => {
     setLanding(false);
     let data: PlanData;
     try { data = await viewerRef.current!.loadPlan(key); } catch { return; }
-    const opts0: ViewOptions = { ...live.current.opts, open: live.current.opts.open.filter((k) => !k.startsWith('p:')), mode: data.modes.open ? 'open' : Object.keys(data.modes)[0] };
+    const opts0: ViewOptions = { ...live.current.opts, open: live.current.opts.open.filter((k) => !k.startsWith('p:')), mode: ownMode(data) };
+    const sel = savedLayout(key, data, ownSel(data));
+    if (data.groups) { const k = modeKey(data.groups, sel); if (data.modes[k]) opts0.mode = k; }
     live.current = { ...live.current, plan: data, planKey: key, opts: opts0 };
-    setPlan(data); setPlanKey(key); setOpts(opts0);
+    setPlan(data); setPlanKey(key); setOpts(opts0); setUndo(null);
     if (!isNarrow()) setPanelOpen(true);
-    goView(startView(data.views, where), { instant: true });
+    goView(startView(data.views, where, sel), { instant: true });
   }, [goView]);
 
   // switching plans keeps the same scene when the other plan has it (e.g. the Compare views)
@@ -133,7 +137,47 @@ export default function App() {
     openPlan(key, { viewName: plan?.views[viewIndex]?.name });
   };
 
-  const goHome = () => { setLanding(true); try { history.replaceState(null, '', '#plans'); } catch { /* ignore */ } };
+  const goHome = () => { setLanding(true); if (isNarrow()) setPanelOpen(false); try { history.replaceState(null, '', '#plans'); } catch { /* ignore */ } };
+
+  // ---------------------------------------------------------------- design choices
+  const finishes: Finishes = { theme, ceiling, heater, corridor, shower, kdoor };
+  const setFinish: Record<keyof Finishes, (k: string) => void> = { theme: setTheme, ceiling: setCeiling, heater: setHeater, corridor: setCorridor, shower: setShower, kdoor: setKdoor };
+  const choices = useMemo(() => (plan ? designChoices(plan, opts.mode, finishes, ownSel(plan)) : []), [plan, opts.mode, theme, ceiling, heater, corridor, shower, kdoor]);   // eslint-disable-line react-hooks/exhaustive-deps
+  /** the design before it was put back to the plan's own */
+  const [undo, setUndo] = useState<{ mode: string; finishes: Finishes } | null>(null);
+  const setMode = (mode: string) => {
+    const p = live.current.plan!, next = { ...live.current.opts, mode };
+    live.current.opts = next; setOpts(next);
+    if (p.modes[mode]?.sel) saveLayout(live.current.planKey!, p, p.modes[mode].sel!, ownSel(p));
+  };
+  /** Choose something, and go to where it shows (from above, a layout change shows where you are). */
+  const pickChoice = (c: Choice, key: string) => {
+    const p = live.current.plan; if (!p) return;
+    setUndo(null); setPanelTall(false);
+    if (c.group != null) setMode(withOption(p.groups!, p.modes, live.current.opts.mode, c.group, +key));
+    else setFinish[c.id as keyof Finishes](key);
+    if (c.id === 'kdoor') {                                // the folding front: open kitchen, panels shut
+      const g = p.groups?.findIndex((x) => x.options.some((q) => q.part === 'open')) ?? -1;
+      if (g >= 0) setMode(withOption(p.groups!, p.modes, live.current.opts.mode, g, p.groups![g].options.findIndex((q) => q.part === 'open')));
+      const next = { ...live.current.opts, open: live.current.opts.open.filter((q) => !q.startsWith('d:Kitchen glass')) };
+      live.current.opts = next; setOpts(next);
+    }
+    const scene = c.options.find((o) => o.key === key)?.scene ?? -1;
+    if (scene < 0 || (scene === live.current.viewIndex && !live.current.street) || (c.above && key !== c.value && viewerRef.current?.isAboveCeiling())) return;
+    goView(scene);
+  };
+  const setDesign = (mode: string, f: Finishes) => { setMode(mode); for (const k of Object.keys(f) as (keyof Finishes)[]) setFinish[k](f[k]); };
+  const resetDesign = () => { if (!plan) return; const before = { mode: opts.mode, finishes }; setDesign(ownMode(plan), OWN_FINISHES); setUndo(before); };
+  const fits = useCallback((v: View) => fitsLayout(v, plan?.modes[opts.mode]?.sel), [plan, opts.mode]);
+  /** A scene from the Rooms list; one of another layout changes the layout, and that is remembered. */
+  const pickView = (i: number) => {
+    goView(i); const { plan: p, planKey: key, opts: o } = live.current, sel = p?.modes[o.mode]?.sel;
+    if (p && key && sel) { saveLayout(key, p, sel, ownSel(p)); if (!fits(p.views[i])) setUndo(null); }
+  };
+  const changeOption = (o: Partial<ViewOptions>) => {
+    for (const k of ['night', 'pwr', 'ac'] as const) if (o[k] !== undefined) asked.current[k] = !!o[k];
+    setOpts((cur) => ({ ...cur, ...o, ...(o.open ? { open: settleLeaves(plan?.doors, cur.open, o.open) } : {}) }));
+  };
 
   // ---------------------------------------------------------------- URL: #c-12 opens plan C at scene 12
   useEffect(() => {
@@ -206,6 +250,7 @@ export default function App() {
 
   // ---------------------------------------------------------------- render
   const view = plan?.views[viewIndex];
+  const shown = useMemo(() => (plan ? groupViews(plan.views).flatMap(([, idx]) => idx).filter((i) => fits(plan.views[i]) || i === viewIndex) : []), [plan, fits, viewIndex]);   // what Prev and Next go through
   const planTitle = PLANS.find((p) => p.key === planKey)?.title || 'Plan';
   return (
     <>
@@ -214,13 +259,13 @@ export default function App() {
       <AiRenderDialog open={!!aiImage} image={aiImage} onClose={() => setAiImage(null)} makePrompt={promptFor}
         lighting={lighting} onLighting={setLighting} onZip={() => void exportZip()} />
       <div id="app">
-        <div id="stage" ref={stageRef} onPointerDown={() => { if (isNarrow()) setPanelOpen(false); }}>
+        <div id="stage" ref={stageRef} onPointerDown={() => setPanelTall(false)}>
           <div id="loading" style={{ display: loading ? 'flex' : 'none' }}>{loading}</div>
           <TopBar planKey={planKey} room={street ? 'Street view' : view ? roomOf(view.name) : ''} title={street ? 'Standing where you dropped the person' : view ? shortName(view.name) : ''}
             onHome={goHome} onPlan={switchPlan} onFullView={() => setFullView(true)} onTogglePanel={togglePanel}
             panelShown={isNarrow() ? panelOpen : !panelHidden} />
           <div id="labels" ref={labelsRef} />
-          <Stepper index={viewIndex} total={plan?.views.length || 0} onStep={stepView} />
+          <Stepper index={shown.indexOf(viewIndex)} total={shown.length} onStep={stepView} />
           <Toolbar tool={tool} onTool={(t) => viewerRef.current?.setTool(t)} onFit={() => viewerRef.current?.zoomExtents()}
             onAiRender={() => void openAiRender()} onZip={() => void exportZip()} onPhoto={() => void startPhoto()} onWalk={() => viewerRef.current?.walk.enter()}
             onPersonMove={(x, y) => viewerRef.current?.previewStand(x, y)} onPersonCancel={() => viewerRef.current?.previewStand(null, null)}
@@ -229,9 +274,10 @@ export default function App() {
           <WalkBar viewer={viewerRef.current} version={walkVersion} planShort={PLANS.find((p) => p.key === planKey)?.short || 'Plan'} onOpenPlan={(k) => openPlan(k)} />
           <PhotoBar progress={photo} onSave={savePhoto} onClose={() => viewerRef.current?.stopPhoto()} />
         </div>
-        <SidePanel open={panelOpen} title={planTitle} plan={plan} theme={theme} onTheme={setTheme} ceiling={ceiling} onCeiling={setCeiling} heater={heater} onHeater={setHeater} kitchenDoor={plan?.kdoors?.includes(kdoor) ? kdoor : plan?.kdoors?.[0] || ''} onKitchenDoor={pickKitchenDoor} corridor={corridor} onCorridor={setCorridor} shower={shower} onShower={setShower}
-          opts={opts} onOption={(o) => setOpts((cur) => ({ ...cur, ...o, ...(o.open ? { open: settleLeaves(plan?.doors, cur.open, o.open) } : {}) }))} hq={hq} onHq={setHq}
-          viewIndex={viewIndex} onView={goView} onClose={() => setPanelOpen(false)} />
+        <SidePanel open={panelOpen} tall={panelTall} onTall={setPanelTall} title={planTitle} plan={plan}
+          choices={choices} onChoice={pickChoice} onReset={resetDesign} onUndo={undo && (() => { setDesign(undo.mode, undo.finishes); setUndo(null); })}
+          opts={opts} onOption={changeOption} hq={hq} onHq={setHq}
+          viewIndex={street ? -1 : viewIndex} fits={fits} onView={pickView} onClose={() => { setPanelOpen(false); setPanelTall(false); }} />
       </div>
     </>
   );

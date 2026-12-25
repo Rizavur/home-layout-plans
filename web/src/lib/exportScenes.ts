@@ -25,7 +25,7 @@ export async function exportAllScenes(viewer: Viewer, { planKey, opts, theme, li
   for (let n = 0; n < indices.length; n++) {
     const view = plan.views[indices[n]];
     onProgress(`Rendering ${n + 1} / ${indices.length}…`);
-    viewer.setOptions(optionsForView(view, opts, plan.modes));
+    viewer.setOptions(optionsForView(view, { ...opts, night: false }, plan.modes));
     viewer.showView(view, { instant: true });
     await twoFrames();
     const url = await viewer.capture('image/jpeg');

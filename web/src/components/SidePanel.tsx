@@ -1,271 +1,215 @@
-import { useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from './Icon';
+import Disclosure from './Disclosure';
 import ViewList from './ViewList';
-import { THEMES, CEILINGS, HEATERS, KITCHEN_DOORS, CORRIDORS, SHOWERS } from '../config/data';
-import type { PlanData, ViewOptions } from '../types';
+import { AREAS, type Choice } from '../config/choices';
+import type { Opening, PlanData, View, ViewOptions } from '../types';
 import { openingsOf } from '../types';
-import { withOption } from '../lib/viewOptions';
 
-/** Display switches, grouped by what they affect. */
-const SHOW: { title: string; items: [keyof ViewOptions, string, string?][] }[] = [
-  { title: 'Room', items: [['night', 'Night', 'Evening light with lamps on'], ['cur', 'Curtains', 'Show or hide them all']] },
-  { title: 'Ceiling', items: [['fc', 'False ceiling and lights']] },
-  { title: 'Planning overlays', items: [['lab', 'Room names and sizes'], ['pwr', 'Power points'], ['ac', 'Aircon trunking']] },
-];
-type Tab = 'views' | 'design' | 'show';
-const TABS: { key: Tab; label: string }[] = [{ key: 'views', label: 'Views' }, { key: 'design', label: 'Design' }, { key: 'show', label: 'Show' }];
+type Tab = 'rooms' | 'design' | 'display';
+const TABS: { key: Tab; label: string }[] = [{ key: 'rooms', label: 'Rooms' }, { key: 'design', label: 'Design' }, { key: 'display', label: 'Display' }];
 
 interface SidePanelProps {
-  /** narrow screens: slide-over open (on wide screens App hides the whole panel instead) */
+  /** narrow screens: open (on wide screens App hides the whole panel instead) */
   open: boolean;
+  /** phones: pulled up to nearly the full screen instead of half */
+  tall: boolean;
+  onTall: (tall: boolean) => void;
   title: string;
   plan: PlanData | null;
-  theme: string;
-  onTheme: (key: string) => void;
-  ceiling: string;
-  heater: string;
-  /** finish of the kitchen's folding front */
-  kitchenDoor: string;
-  onKitchenDoor: (key: string) => void;
-  /** ceiling of the bedroom corridor */
-  corridor: string;
-  onCorridor: (key: string) => void;
-  /** screen of the master shower */
-  shower: string;
-  onShower: (key: string) => void;
-  onHeater: (k: string) => void;
-  onCeiling: (key: string) => void;
+  choices: Choice[];
+  onChoice: (choice: Choice, key: string) => void;
+  /** back to the plan's own design, and back again */
+  onReset: () => void;
+  onUndo: (() => void) | null;
   opts: ViewOptions;
   onOption: (change: Partial<ViewOptions>) => void;
   hq: boolean;
   onHq: (on: boolean) => void;
   viewIndex: number;
+  fits: (view: View) => boolean;
   onView: (index: number) => void;
   onClose: () => void;
 }
 
-/** Right-hand panel: theme, false-ceiling design, layout option, what to show, scenes by room, notes. */
-export default function SidePanel({ open, title, plan, theme, onTheme, ceiling, onCeiling, heater, onHeater, kitchenDoor, onKitchenDoor, corridor, onCorridor, shower, onShower, opts, onOption, hq, onHq, viewIndex, onView, onClose }: SidePanelProps) {
-  const openings = openingsOf(plan?.doors, plan?.modes[opts.mode]?.hide);
-  const ceilings = Object.entries(CEILINGS).filter(([k]) => k === 'wave' || plan?.ceils?.includes(k));
-  const [tab, setTab] = useState<Tab>(() => { try { return (sessionStorage.getItem('lvp.tab') as Tab) || 'views'; } catch { return 'views'; } });
-  const pickTab = (t: Tab) => { setTab(t); try { sessionStorage.setItem('lvp.tab', t); } catch { /* ignore */ } };
-  // phones: the panel is a bottom sheet; drag its grabber or header down to dismiss it
-  const sheet = useRef<HTMLElement>(null);
-  const drag = useRef<{ y: number; dy: number; t: number } | null>(null);
-  const onDown = (e: React.PointerEvent) => {
-    if (!matchMedia('(max-width: 860px)').matches || (e.target as HTMLElement).closest('#panelClose')) return;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    drag.current = { y: e.clientY, dy: 0, t: performance.now() }; sheet.current?.classList.add('dragging');
+/** Is the panel a sheet at the bottom of the screen? (the same test as in styles.css) */
+const isSheet = () => matchMedia('(max-width: 860px) and (min-height: 481px)').matches;
+
+/** Side panel (a sheet on phones): rooms to go to, what can be chosen, and what to show. */
+export default function SidePanel({ open, tall, onTall, title, plan, choices, onChoice, onReset, onUndo, opts, onOption, hq, onHq, viewIndex, fits, onView, onClose }: SidePanelProps) {
+  const [tab, setTab] = useState<Tab>(() => { try { const t = sessionStorage.getItem('panel.tab') as Tab; return TABS.some((x) => x.key === t) ? t : 'rooms'; } catch { return 'rooms'; } });
+  const [row, setRow] = useState<string | null>(null);            // the row that is open in Design or Display
+  const scroll = useRef<HTMLDivElement>(null);
+  const pickTab = (t: Tab) => { setTab(t); setRow(null); if (scroll.current) scroll.current.scrollTop = 0; try { sessionStorage.setItem('panel.tab', t); } catch { /* ignore */ } };
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+    const next = TABS[(TABS.findIndex((t) => t.key === tab) + d + TABS.length) % TABS.length].key;
+    e.preventDefault(); pickTab(next); (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-tab=${next}]`)?.focus();
   };
-  const onMove = (e: React.PointerEvent) => {
-    const d = drag.current; if (!d || !sheet.current) return;
-    d.dy = Math.max(0, e.clientY - d.y); sheet.current.style.transform = `translateY(${d.dy}px)`;
+
+  // opening a row shuts the one before it: the tapped row stays under the finger, then its details scroll into sight
+  const held = useRef<{ id: string; top: number } | null>(null);
+  const rowEl = (id: string) => scroll.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(id)}"]`) || null;
+  const toggleRow = (id: string) => { held.current = { id, top: rowEl(id)?.getBoundingClientRect().top || 0 }; setRow(row === id ? null : id); };
+  useLayoutEffect(() => {
+    const h = held.current, box = scroll.current; held.current = null; if (!h || !box) return;
+    const el = rowEl(h.id); if (!el) return;
+    box.scrollTop += el.getBoundingClientRect().top - h.top;
+    if (row !== h.id) return;
+    const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(), over = Math.min(a.bottom - b.bottom + 12, a.top - b.top - 8);
+    if (over > 0) box.scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [row]);
+  useEffect(() => { setRow(null); }, [plan]);
+
+  // phones: the panel is a sheet with two heights; drag its top edge up, or down to put it away
+  const sheet = useRef<HTMLElement>(null);
+  const drag = useRef<{ y: number; h: number; half: number; max: number; dy: number; last: number; v: number; t: number; on: boolean } | null>(null);
+  const dragged = useRef(false);
+  const onDown = (e: React.PointerEvent) => {
+    const el = sheet.current; dragged.current = false; if (!el || !isSheet() || e.button) return;
+    const max = window.innerHeight - 60, half = Math.max(300, window.innerHeight * 0.46);   // as in styles.css
+    drag.current = { y: e.clientY, h: el.clientHeight, half, max, dy: 0, last: e.clientY, v: 0, t: performance.now(), on: false };
+    // on the window: a mouse leaves the narrow top edge at once
+    const end = () => { removeEventListener('pointermove', onMove); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); onUp(); };
+    addEventListener('pointermove', onMove); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  };
+  const onMove = (e: PointerEvent) => {
+    const d = drag.current, el = sheet.current; if (!d || !el) return;
+    d.dy = e.clientY - d.y;
+    if (!d.on) { if (Math.abs(d.dy) < 6) return; d.on = dragged.current = true; el.classList.add('dragging'); }
+    const now = performance.now(); d.v = 0.6 * d.v + 0.4 * ((e.clientY - d.last) / Math.max(1, now - d.t)); d.last = e.clientY; d.t = now;
+    const h = Math.min(d.max, d.h - d.dy);
+    el.style.height = Math.max(d.half, h) + 'px'; el.style.transform = h < d.half ? `translateY(${d.half - h}px)` : '';
   };
   const onUp = () => {
-    const d = drag.current; drag.current = null; const el = sheet.current; if (!d || !el) return;
-    el.classList.remove('dragging'); el.style.transform = '';
-    const speed = d.dy / Math.max(1, performance.now() - d.t);
-    if (d.dy > el.clientHeight * 0.3 || speed > 0.6) onClose();
+    const d = drag.current, el = sheet.current; drag.current = null; if (!d?.on || !el) return;
+    el.classList.remove('dragging'); el.style.height = ''; el.style.transform = '';
+    const h = d.h - d.dy, v = performance.now() - d.t > 80 ? 0 : d.v;
+    if (v > 0.6) { if (tall && h > d.half * 0.8) onTall(false); else onClose(); }
+    else if (v < -0.6) onTall(true);
+    else if (h < d.half * 0.65) onClose();
+    else onTall(h > (d.half + d.max) / 2);
   };
-  /** A text button beside a section's title: opens the scene that shows this choice. */
-  const see = (name?: string): React.ReactNode => {
-    const i = name && plan ? plan.views.findIndex((v) => v.name === name) : -1;
-    return i < 0 ? null : <button className="see" onClick={() => onView(i)}>See it</button>;
+
+  // ---------------------------------------------------------------- Design
+  const changed = choices.filter((c) => c.value !== null && c.value !== c.own).length;
+  const choiceRow = (c: Choice) => {
+    const now = c.options.find((o) => o.key === c.value);
+    return (
+      <Disclosure key={c.id} id={c.id} label={c.label} open={row === c.id} onToggle={() => toggleRow(c.id)}
+        value={<>{now?.sw && <Swatch sw={now.sw} />}{now ? now.name : c.idle}</>}>
+        <div role="radiogroup" aria-label={c.label} className={c.options[0].sw ? 'opts pair' : 'opts'}>
+          {c.options.map((o) => {
+            const on = o.key === c.value;
+            return (
+              <button key={o.key} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => onChoice(c, o.key)}>
+                {o.sw && <Swatch sw={o.sw} />}<span>{o.name}{o.note && <small>{o.note}</small>}</span>
+                {on && o.scene >= 0 && o.scene !== viewIndex && <em>See it</em>}{on && <Icon name="check" size={18} />}
+              </button>
+            );
+          })}
+        </div>
+      </Disclosure>
+    );
   };
-  return (
-    <aside id="panel" ref={sheet} className={open ? '' : 'closed'} aria-label="Layout options">
-      <button className="grabber" aria-label="Close Options" onClick={onClose} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
-      <header onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <div><h1 id="panelTitle">{title}</h1></div>
-        <button id="panelClose" title="Close" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
-      </header>
-      <div className="ptabs"><div className="seg" role="tablist" aria-label="Panel sections">
-        {TABS.map((t) => <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'on' : ''} onClick={() => pickTab(t.key)}>{t.label}</button>)}
+
+  // ---------------------------------------------------------------- Display
+  const openings = openingsOf(plan?.doors, plan?.modes[opts.mode]?.hide);
+  const setOpen = (keys: string[], on: boolean) => onOption({ open: on ? [...new Set([...opts.open, ...keys])] : opts.open.filter((k) => !keys.includes(k)) });
+  const isOpen = (o: Opening) => opts.open.includes(o.key);
+  const toggle = (key: keyof ViewOptions, label: string, note?: string) => <Switch label={label} note={note} on={!!opts[key]} onChange={(on) => onOption({ [key]: on })} />;
+  const curtains = () => {
+    // each window has a light and a dark curtain (or blind) of its own; a key in opts.open means drawn closed
+    const list = openings.filter((o) => o.kind === 'curtain'); if (!list.length) return toggle('cur', 'Curtains');
+    const rooms = [...new Set(list.map((o) => o.label.split(' – ')[0]))], shut = list.filter(isOpen);
+    const line = (name: string, mine: Opening[]) => (
+      <div key={name} className="crow" role="group" aria-label={name + ' curtains'}><span>{name}</span><div className="chips">
+        {(['light', 'dark'] as const).map((tone) => {
+          const keys = mine.filter((o) => o.label.includes(tone)).map((o) => o.key), on = keys.length > 0 && keys.every((k) => opts.open.includes(k));
+          return <button key={tone} aria-pressed={on} className={on ? 'on' : ''} disabled={!keys.length || !opts.cur} onClick={() => setOpen(keys, !on)}>{tone === 'light' ? 'Light' : 'Dark'}</button>;
+        })}
       </div></div>
-      <div id="scroll" role="tabpanel">
-        {tab === 'views' && (
+    );
+    return (
+      <Disclosure id="curtains" label="Curtains" open={row === 'curtains'} onToggle={() => toggleRow('curtains')}
+        value={!opts.cur ? 'Hidden' : !shut.length ? 'All open' : shut.length === list.length ? 'All closed' : shut.length === 1 ? shut[0].label + ' closed' : `${shut.length} of ${list.length} closed`}>
+        {toggle('cur', 'Show curtains')}
+        <p className="dsub">Tap to close</p>
+        {rooms.length > 1 && line('All rooms', list)}
+        {rooms.map((r) => line(r, list.filter((o) => o.label.startsWith(r + ' – '))))}
+      </Disclosure>
+    );
+  };
+  const leaves = (kind: 'door' | 'window', label: string, all: string) => {
+    const list = openings.filter((o) => o.kind === kind); if (!list.length) return null;
+    const now = list.filter(isOpen), id = kind + 's';
+    return (
+      <Disclosure id={id} label={label} open={row === id} onToggle={() => toggleRow(id)}
+        value={!now.length ? 'All closed' : now.length === list.length ? 'All open' : now.length === 1 ? now[0].label + ' open' : `${now.length} of ${list.length} open`}>
+        <Switch label={all} on={now.length === list.length} onChange={(on) => setOpen(list.map((o) => o.key), on)} />
+        {list.map((o) => <Switch key={o.key} label={o.label} on={isOpen(o)} onChange={(on) => setOpen([o.key], on)} />)}
+      </Disclosure>
+    );
+  };
+
+  return (
+    <aside id="panel" ref={sheet} className={(open ? '' : 'closed') + (tall ? ' tall' : '')} aria-label="Options">
+      <div className="phead" onPointerDown={onDown}>
+        <button className="grabber" aria-label={tall ? 'Make the Panel Shorter' : 'Make the Panel Taller'} onClick={() => { if (!dragged.current) onTall(!tall); }} />
+        <h1 id="panelTitle">{title}</h1>
+        <div className="ptabs">
+          <div className="seg" role="tablist" aria-label="Options" onKeyDown={onTabKey}>
+            {TABS.map((t) => <button key={t.key} role="tab" data-tab={t.key} id={'tab-' + t.key} aria-controls="scroll" aria-selected={tab === t.key} tabIndex={tab === t.key ? 0 : -1} className={tab === t.key ? 'on' : ''} onClick={() => pickTab(t.key)}>{t.label}</button>)}
+          </div>
+          <button id="panelClose" title="Close" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
+        </div>
+      </div>
+      <div id="scroll" ref={scroll} role="tabpanel" aria-labelledby={'tab-' + tab}>
+        {tab === 'rooms' && plan && <ViewList views={plan.views} current={viewIndex} fits={fits} onSelect={onView} />}
+
+        {tab === 'design' && plan && (
           <>
-            {plan && <ViewList views={plan.views} current={viewIndex} onSelect={onView} />}
-            <p className="foot">Tip: Prev and Next at the bottom step through these in order.</p>
-          </>
-        )}
-
-        {tab === 'design' && (
-          <>
-            {plan && plan.groups && plan.groups.map((g, gi) => g.options.length > 1 && (
-              <div key={g.label} className="optgroup">
-                <div className="sec">{g.label}</div>
-                <div className="rows" role="radiogroup" aria-label={g.label}>
-                  {g.options.map((o, oi) => {
-                    const on = (plan.modes[opts.mode]?.sel || [])[gi] === oi;
-                    return (
-                      <button key={o.label} role="radio" aria-checked={on} className={on ? 'on' : ''}
-                        onClick={() => onOption({ mode: withOption(plan.groups!, plan.modes, opts.mode, gi, oi) })}>
-                        <span>{o.label}</span>{on && <Icon name="check" size={18} />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-            {plan && !plan.groups && Object.keys(plan.modes).length > 1 && (
-              <>
-                <div className="sec">{plan.modeLabel || 'Layout'}</div>
-                <div className="rows" role="radiogroup" aria-label={plan.modeLabel || 'Layout'}>
-                  {Object.entries(plan.modes).map(([k, m]) => (
-                    <button key={k} role="radio" aria-checked={opts.mode === k} className={opts.mode === k ? 'on' : ''} onClick={() => onOption({ mode: k })}>
-                      <span>{m.label}</span>{opts.mode === k && <Icon name="check" size={18} />}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {!!plan?.kdoors?.length && (
-              <>
-                <div className="sec">Kitchen doors</div>
-                <div className="rows two" role="radiogroup" aria-label="Kitchen doors">
-                  {plan.kdoors.map((k) => { const on = k === kitchenDoor && !plan.modes[opts.mode]?.hide.includes('Kitchen_Open'); return (
-                    <button key={k} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => onKitchenDoor(k)}>
-                      <span>{KITCHEN_DOORS[k].name}<small>{KITCHEN_DOORS[k].note}</small></span>{on && <Icon name="check" size={18} />}
-                    </button>
-                  ); })}
-                </div>
-              </>
-            )}
-
-            {plan?.chunks.some((c) => c.layer === 'Yard_Heater') && (
-              <>
-                <div className="sec">Water heater{see(HEATERS[heater]?.view)}</div>
-                <div className="rows two" role="radiogroup" aria-label="Water heater">
-                  {Object.entries(HEATERS).map(([k, h]) => (
-                    <button key={k} role="radio" aria-checked={k === heater} className={k === heater ? 'on' : ''} onClick={() => onHeater(k)}>
-                      <span>{h.name}<small>{h.note}</small></span>{k === heater && <Icon name="check" size={18} />}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            <div className="sec">Theme</div>
-            <div id="themes" role="radiogroup" aria-label="Theme">
-              {Object.entries(THEMES).map(([k, t]) => (
-                <button key={k} role="radio" aria-checked={k === theme} className={k === theme ? 'on' : ''} onClick={() => onTheme(k)}>
-                  <span className="sw" aria-hidden="true">{t.sw.map((c) => <i key={c} style={{ background: c }} />)}</span>{t.name}
-                </button>
-              ))}
-            </div>
-
-            {plan?.chunks.some((c) => c.layer === 'Shower_Screen_Reeded') && (
-              <>
-                <div className="sec">Master shower screen{see('Ensuite')}</div>
-                <div className="rows two" role="radiogroup" aria-label="Master shower screen">
-                  {Object.entries(SHOWERS).map(([k, h]) => (
-                    <button key={k} role="radio" aria-checked={k === shower} className={k === shower ? 'on' : ''} onClick={() => onShower(k)}>
-                      <span>{h.name}<small>{h.note}</small></span>{k === shower && <Icon name="check" size={18} />}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {plan?.chunks.some((c) => c.layer === 'Corridor_Star_Panel') && (
-              <>
-                <div className="sec">Bedroom corridor ceiling{see('Hall – bedroom corridor')}</div>
-                <div className="rows two" role="radiogroup" aria-label="Bedroom corridor ceiling">
-                  {Object.entries(CORRIDORS).map(([k, h]) => (
-                    <button key={k} role="radio" aria-checked={k === corridor} className={k === corridor ? 'on' : ''} onClick={() => onCorridor(k)}>
-                      <span>{h.name}<small>{h.note}</small></span>{k === corridor && <Icon name="check" size={18} />}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {ceilings.length > 1 && (
-              <>
-                <div className="sec">Living room ceiling</div>
-                <div id="ceils" role="radiogroup" aria-label="Living room ceiling">
-                  {ceilings.map(([k, name]) => <button key={k} role="radio" aria-checked={k === ceiling} className={k === ceiling ? 'on' : ''} onClick={() => onCeiling(k)}>{name}</button>)}
-                </div>
-              </>
-            )}
-
-            <div className="sec">About this plan</div>
-            <div className="info" id="info">{plan?.info}</div>
-          </>
-        )}
-
-        {tab === 'show' && (
-          <>
-            {SHOW.slice(0, 1).map((g) => (
-              <div key={g.title}>
-                <div className="sec">{g.title}</div>
-                <div className="switches">
-                  {g.items.map(([k, label, note]) => (
-                    <label key={k} className="tg"><span>{label}{note && <small>{note}</small>}</span><input type="checkbox" role="switch" checked={!!opts[k]} onChange={(e) => onOption({ [k]: e.target.checked })} /></label>
-                  ))}
-                </div>
-              </div>
-            ))}
-            {(() => {
-              // each window has a light and a dark curtain (or blind) of its own; a key in opts.open means drawn closed
-              const list = openings.filter((o) => o.kind === 'curtain'); if (!list.length) return null;
-              const shut = (keys: string[], on: boolean) => onOption({ open: on ? [...new Set([...opts.open, ...keys])] : opts.open.filter((k) => !keys.includes(k)) });
-              const rooms = [...new Set(list.map((o) => o.label.split(' – ')[0]))];
-              const row = (name: string, mine: typeof list) => (
-                <div key={name} className="crow" role="group" aria-label={name + ' curtains'}><span>{name}</span><div className="chips">
-                  {(['light', 'dark'] as const).map((tone) => {
-                    const keys = mine.filter((o) => o.label.includes(tone)).map((o) => o.key), on = keys.length > 0 && keys.every((k) => opts.open.includes(k));
-                    return <button key={tone} aria-pressed={on} className={on ? 'on' : ''} disabled={!keys.length} onClick={() => shut(keys, !on)}>{tone === 'light' ? 'Light' : 'Dark'}</button>;
-                  })}
-                </div></div>
-              );
-              return (
-                <div>
-                  <div className="sec">Close curtains</div>
-                  <div className="switches">
-                    {rooms.length > 1 && row('All rooms', list)}
-                    {rooms.map((r) => row(r, list.filter((o) => o.label.startsWith(r + ' – '))))}
-                  </div>
-                </div>
-              );
-            })()}
-            {(['door', 'window'] as const).map((kind) => {
-              const list = openings.filter((o) => o.kind === kind); if (!list.length) return null;
-              const all = list.every((o) => opts.open.includes(o.key));
-              const set = (keys: string[], on: boolean) => onOption({ open: on ? [...new Set([...opts.open, ...keys])] : opts.open.filter((k) => !keys.includes(k)) });
-              return (
-                <div key={kind}>
-                  <div className="sec">{kind === 'door' ? 'Open doors' : 'Open windows'}</div>
-                  <div className="switches">
-                    <label className="tg"><span>{kind === 'door' ? 'All doors' : 'All windows'}<small>{kind === 'door' ? 'Bedroom doors swing in, bathroom bi-folds fold in' : 'Casements swing out, bathroom windows tilt out'}</small></span>
-                      <input type="checkbox" role="switch" checked={all} onChange={(e) => set(list.map((o) => o.key), e.target.checked)} /></label>
-                    {list.map((o) => (
-                      <label key={o.key} className="tg sub"><span>{o.label}</span><input type="checkbox" role="switch" checked={opts.open.includes(o.key)} onChange={(e) => set([o.key], e.target.checked)} /></label>
-                    ))}
-                  </div>
-                </div>
-              );
+            {AREAS.map((area) => {
+              const list = choices.filter((c) => c.area === area);
+              return !!list.length && <section key={area}><h2 className="sec">{area}</h2><div className="grp">{list.map(choiceRow)}</div></section>;
             })}
-            {SHOW.slice(1).map((g) => (
-              <div key={g.title}>
-                <div className="sec">{g.title}</div>
-                <div className="switches">
-                  {g.items.map(([k, label, note]) => (
-                    <label key={k} className="tg"><span>{label}{note && <small>{note}</small>}</span><input type="checkbox" role="switch" checked={!!opts[k]} onChange={(e) => onOption({ [k]: e.target.checked })} /></label>
-                  ))}
-                </div>
-              </div>
-            ))}
-            <div className="sec">Graphics</div>
-            <div className="switches">
-              <label className="tg"><span>Realistic rendering<small>Textures, soft shadows and shading. Turn off if this device is slow.</small></span><input type="checkbox" role="switch" checked={hq} onChange={(e) => onHq(e.target.checked)} /></label>
-            </div>
+            {(changed > 0 || onUndo) && (
+              <div className="grp reset"><button onClick={changed > 0 ? onReset : onUndo!}>
+                <Icon name="undo" size={18} /><span>{changed > 0 ? 'Back to the plan’s own design' : 'Undo'}{changed > 0 && <small>{changed === 1 ? '1 choice changed' : `${changed} choices changed`}</small>}</span>
+              </button></div>
+            )}
+            <div className="grp about"><Disclosure id="about" label="About this plan" open={row === 'about'} onToggle={() => toggleRow('about')}><p className="info" id="info">{plan.info}</p></Disclosure></div>
+          </>
+        )}
+
+        {tab === 'display' && (
+          <>
+            <section><h2 className="sec">In the rooms</h2><div className="grp">
+              {toggle('night', 'Night', 'Dark outside, lamps on')}
+              {curtains()}
+              {leaves('door', 'Doors', 'All doors')}
+              {leaves('window', 'Windows', 'All windows')}
+              {toggle('fc', 'False ceiling and lights')}
+            </div></section>
+            <section><h2 className="sec">Planning</h2><div className="grp">
+              {toggle('lab', 'Room names and sizes')}
+              {toggle('pwr', 'Power points')}
+              {toggle('ac', 'Aircon trunking')}
+            </div></section>
+            <section><h2 className="sec">Graphics</h2><div className="grp">
+              <Switch label="Realistic rendering" note="Turn off if this device is slow" on={hq} onChange={onHq} />
+            </div></section>
           </>
         )}
       </div>
     </aside>
   );
+}
+
+function Switch({ label, note, on, onChange }: { label: string; note?: string; on: boolean; onChange: (on: boolean) => void }) {
+  return <label className="tg"><span>{label}{note && <small>{note}</small>}</span><input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} /></label>;
+}
+
+function Swatch({ sw }: { sw: [string, string, string] }) {
+  return <i className="sw" aria-hidden="true">{sw.map((c, i) => <b key={i} style={{ background: c }} />)}</i>;
 }

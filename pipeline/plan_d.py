@@ -219,8 +219,8 @@ VIEWS = VC.HEAD + [
  ('Dining – coffee bar and eclipse light', (6500, 4350, 1500), (8380, 5850, 1200), 70, ''),
  ('Dining – from the coffee bar end', (7750, 4250, 1600), (4500, 6100, 850), 80, ''),
  *VC.MASTER_CORNER_VIEWS,
- ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, '', 'open'),
- ('Bedroom 3 study – from window side', (8300, 650, 1700), (6300, 2500, 1000), 85, '', 'open'),   # window corner, across the desks to the door
+ ('Bedroom 3 study – desks facing window', (7950, 3150, 1650), (6700, 500, 1000), 85, ''),
+ ('Bedroom 3 study – from window side', (8300, 650, 1700), (6300, 2500, 1000), 85, ''),   # window corner, across the desks to the door
 ] + VC.YARD_VIEWS + VC.KITCHEN_OPEN_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 3000, 2600), ('Dining', 6150, 5600), ('Coffee bar', 8180, 5850), ('Reading corner', 1400, 5000), ('Bedroom 3 = study', 7000, 2000)]
 DIMS = [((9285, 6980), (9285, 8780), 'Helper mattress 700 × 1800'), ((5850, 1400), (8550, 1400), 'Bedroom 3 width 2700'), ((5150, 5050), (7150, 5050), 'Table 2000 × 900'), ((4600, 4700), (4600, 3900), 'Walkway to bedrooms ≈ 800'), ((690, 3400), (4460, 3400), 'Console → sofa ≈ 3770')]

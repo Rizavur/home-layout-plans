@@ -203,10 +203,10 @@ VIEWS = VC.HEAD + [
  ('Study room – Option B single bedroom', (7600, 5300, 1650), (5700, 6600, 600), 85, '', 'optB'),
  ('Bedroom 3 – Option A queen bed', (8350, 3000, 1650), (5850, 1450, 1200), 88, '', 'optA'),
  ('Bedroom 3 – Option B two standing desks', (6450, 2950, 1650), (8550, 1300, 700), 85, '', 'optB'),
- ('Kitchen (closed) – inside', (4300, 7150, 1650), (7800, 9250, 800), 88, '', 'optA'),
- ('Kitchen – towards the door', (7300, 8600, 1600), (4300, 6800, 1000), 85, '', 'optA'),
- ('Kitchen – from the service yard end', (7550, 8050, 1600), (3900, 7600, 1000), 85, '', 'optA'),
- ('Kitchen – from the dining side', (3000, 5200, 1600), (4600, 6900, 1100), 70, '', 'optA'),
+ ('Kitchen (closed) – inside', (4300, 7150, 1650), (7800, 9250, 800), 88, ''),
+ ('Kitchen – towards the door', (7300, 8600, 1600), (4300, 6800, 1000), 85, ''),
+ ('Kitchen – from the service yard end', (7550, 8050, 1600), (3900, 7600, 1000), 85, ''),
+ ('Kitchen – from the dining side', (3000, 5200, 1600), (4600, 6900, 1100), 70, ''),
  *VC.MASTER_CORNER_VIEWS[::-1],
 ] + VC.LAUNDRY_VIEWS + VC.tail(False)
 LABELS = VC.COMMON_LABELS + [('Living', 3000, 2600), ('Dining', 1230, 5300), ('Study room', 6950, 5900), ('Coffee ledge', 5380, 5850), ('Bedroom 3', 7000, 1500)]
