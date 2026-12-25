@@ -9,11 +9,11 @@ const ORDER = ['Kitchen', 'Service yard', 'Living room', 'Dining', 'Study', 'Mas
 const count = (l: PowerPoint[]) => { const add = l.filter((p) => p.kind !== 'have').length, have = l.length - add; return [have && `${have} there`, add && `${add} to add`].filter(Boolean).join(', '); };
 
 /** The points of each room; a tap stands you in front of one. */
-export function PointRooms({ points, room, onRoom, onGo }: { points: PowerPoint[]; room: string | null; onRoom: (r: string | null) => void; onGo: (id: string) => void }) {
+export function PointRooms({ id, points, room, onRoom, onGo }: { id: string; points: PowerPoint[]; room: string | null; onRoom: (r: string | null) => void; onGo: (id: string) => void }) {
   const rooms = ORDER.map((r) => [r, points.filter((p) => p.room === r)] as const).filter(([, l]) => l.length);
   return <>
     {rooms.map(([r, l]) => (
-      <Disclosure key={r} id={'power-' + r} label={r} value={count(l)} open={room === r} onToggle={() => onRoom(room === r ? null : r)}>
+      <Disclosure key={r} id={id + '-' + r} label={r} value={count(l)} open={room === r} onToggle={() => onRoom(room === r ? null : r)}>
         {[...l].sort((a, b) => +(a.kind === 'have') - +(b.kind === 'have')).map((p) => (
           <button key={p.id} className="prow" onClick={() => onGo(p.id)}>
             <i className={p.kind === 'have' ? 'have' : 'add'}><Icon name={powerIcon(p)} size={14} /></i>
@@ -33,7 +33,7 @@ export default function PowerList({ points, allowance, onGo }: { points: PowerPo
     <section id="powerList"><h2 className="sec">Power and appliances</h2>
       <p className="key"><span className="have"><Icon name="check" size={14} />Already there</span><span className="add"><Icon name="plus" size={14} />To add</span><span className="add"><Icon name="bolt" size={14} />Own circuit</span></p>
       <div className="grp">
-        <PointRooms points={points} room={room} onRoom={setRoom} onGo={onGo} />
+        <PointRooms id="power" points={points} room={room} onRoom={setRoom} onGo={onGo} />
         <Disclosure id="power-limits" label="Limits and cost" value={`To add: about S$${cost.toLocaleString('en-SG')}`} open={room === 'limits'} onToggle={() => setRoom(room === 'limits' ? null : 'limits')}>
           <div className="info">
             <p>The points to add come to about S${cost.toLocaleString('en-SG')}, an estimate. {cost <= allowance ? `The costs already allow S$${allowance.toLocaleString('en-SG')} for electrical work.` : `That is over the S$${allowance.toLocaleString('en-SG')} the costs allow for electrical work.`}</p>

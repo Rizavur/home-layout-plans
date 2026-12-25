@@ -89,6 +89,8 @@ F = {
     'oven':       (578, 'Fujioh 70 L built-in oven FV-EL61'),
     'dishwasher': (910, 'Bosch Series 2 60 cm fully integrated, Courts'),
     'microwave':  (200, 'Countertop microwave (estimate)'),
+    'wifi_pair':  (289, 'TP-Link Deco BE25, 2 units, router included'),
+    'net_switch': (30, 'Plain 8-port gigabit switch, S$29-36 at Challenger and Courts'),
     'heater':     (650, 'Rubine BENE 10FE gas heater $400 + BTO installation $250'),
     'tv75':       (1299, 'LG 75-inch UHD 4K, Harvey Norman'),
     'tv65':       (999, '65-inch UHD 4K TV (estimate)'),
@@ -364,7 +366,7 @@ def estimate(key):
 
     # ---- optional extras (not in the Lakeside scope; listed, not in the total)
     opt = []
-    for k, label in (('grille_living', 'Invisible grille, living'), ('grille_beds', 'Invisible grilles, 3 bedrooms'), ('wifi', 'Wi-Fi access points + set-up'), ('fridge_kerb', 'Kerb for fridge')):
+    for k, label in (('grille_living', 'Invisible grille, living'), ('grille_beds', 'Invisible grilles, 3 bedrooms'), ('wifi', 'Contractor’s Wi-Fi package, 5 access points, instead of the pair in the total'), ('fridge_kerb', 'Kerb for fridge')):
         r, unit, src = R[k]; opt.append({'cat': 'Optional', 'item': label, 'qty': 1, 'unit': unit, 'rate': r, 'amount': r, 'source': src, 'note': ''})
     if any(n.startswith('Ledge_Cabinet_under_Window_') for n in names):   # Design > Bedroom windows
         ft = round(sum(x1 - x0 for (_, x0, x1, _) in K.BED_WINDOWS) / 304.8, 1)
@@ -383,6 +385,7 @@ def estimate(key):
     buy('Appliances', 'Fridge', 'fridge'); buy('Appliances', 'Induction hob', 'hob'); buy('Appliances', 'Cooker hood', 'hood')
     buy('Appliances', 'Built-in oven', 'oven'); buy('Appliances', 'Dishwasher', 'dishwasher'); buy('Appliances', 'Microwave', 'microwave')
     buy('Appliances', 'Gas water heater (installed)', 'heater'); buy('Appliances', '65-inch TV', 'tv65') if has('TV_65_inch') else buy('Appliances', '75-inch TV', 'tv75')
+    buy('Appliances', 'Wi-Fi units, pair on shelves, router included', 'wifi_pair'); buy('Appliances', 'Network switch, 8 ports', 'net_switch')
     if has('Dry_Pantry_on_Toilet_Wall_Cabinet_Mirror_Robot_Bay') or any(n.startswith('Robot_Vacuum_Dock') for n in shown): buy('Appliances', 'Robot vacuum', 'robot')
     sofas = {'Living_L_Sofa_Boucle_with_Chaise': 'sofa_l', 'Living_L_Sofa_West_Side_Facing_TV': 'sofa_l', 'Living_L_Sofa_on_Bedroom_Wall_Chaise_to_Dining': 'sofa_l',
              'Living_Loveseat_by_Window': 'sofa_2', 'Living_2_Seater_Sofa_by_Window': 'sofa_2', 'Living_3_Seater_Sofa_along_Wall': 'sofa_3',

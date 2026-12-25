@@ -25,12 +25,12 @@ export default function NetworkList({ net, points, set, map, onOption, onGo }: N
       {map && <p className="key bands">{BANDS.map(([, c, name]) => <span key={name}><i style={{ background: c }} />{name}</span>)}</p>}
       <p className="key"><span className="have"><Icon name="check" size={14} />Already there</span><span className="add"><Icon name="plus" size={14} />To add</span></p>
       <div className="grp">
-        <PointRooms points={points} room={room} onRoom={setRoom} onGo={onGo} />
+        <PointRooms id="network" points={points} room={room} onRoom={setRoom} onGo={onGo} />
         <Disclosure id="network-buy" label="What to buy" value={`About S$${cost.toLocaleString('en-SG')}`} open={room === 'buy'} onToggle={() => setRoom(room === 'buy' ? null : 'buy')}>
           <div className="info">
             {buy.map((p) => <p key={p.id} className="line"><span>{p.short === 'Wi-Fi unit 1' && p.dev === 'unit' ? 'Wi-Fi units 1 and 2, router included' : p.what}</span><span>S${p.cost}</span></p>)}
             {set === 'wall' && <p>Add about S$100 if your broadband provider gives no router.</p>}
-            <p>{add ? `The network points to add or move, about S$${add}, are already in the renovation cost. The equipment is not.` : 'This equipment is not in the renovation cost.'}</p>
+            <p>{set === 'shelf' ? 'This equipment is in the plan’s total cost, under Appliances.' : 'The plan’s total cost has the 2 units on shelves and a plain switch, about S$319.'}{add ? ` The network points to add or move, about S$${add}, are in it too, under Renovation.` : ''}</p>
             <p>Positions were read from HDB’s virtual tour. Check them, and look for a socket inside the main-door cupboard, at key collection.</p>
           </div>
         </Disclosure>

@@ -23,8 +23,8 @@ export const powerIcon = (p: PowerPoint): string => (p.dev === 'unit' || p.dev =
 
 const REACH = 6500, BLUE = 0x1f6fd6, ORANGE = 0xd9630f;
 
-/** The first thing on the socket, for the label. */
-export const powerShort = (p: PowerPoint): string => p.short || p.what.split(/[,:]/)[0];
+/** The first thing on the socket, for the label. With sockets shown too (`both`), a network plate says that it is one. */
+export const powerShort = (p: PowerPoint, both = false): string => { const s = p.short || p.what.split(/[,:]/)[0]; return both && p.dev === 'plate' && s !== 'Network point' ? 'Network: ' + (s === 'TV' ? s : s.toLowerCase()) : s; };
 const pos = (p: PowerPoint, out = 0): THREE.Vector3 => { const [ax, pl, s, a, z] = p.p, w = pl + s * out; return ax === 'x' ? new THREE.Vector3(w, z, a) : new THREE.Vector3(a, z, w); };
 const facing = (p: PowerPoint): THREE.Vector3 => (p.p[0] === 'x' ? new THREE.Vector3(p.p[2], 0, 0) : new THREE.Vector3(0, 0, p.p[2]));
 
@@ -45,11 +45,13 @@ export class Power {
 
   refresh(on: boolean): void {
     const list = on ? this.current() : [], sig = list.map((p) => p.id).join('|') + (this.h.points().length ? this.h.points()[0].what : '');
+    this.both = list.some((p) => p.dev) && list.some((p) => !p.dev);
     this.plates.visible = this.on = on && list.length > 0;
     if (sig === this.sig) return; this.sig = sig;
     this.root.innerHTML = ''; this.pins = list.map((p) => this.pin(p)); this.build(list);
   }
   private on = false;
+  private both = false;
 
   select(ids: string[]): void { this.sel = new Set(ids); for (const q of this.pins) q.el.classList.toggle('sel', this.sel.has(q.p.id)); this.place(); }
 
@@ -98,12 +100,13 @@ export class Power {
     const taken = seen.map((s) => [s.x - 13, s.y - 13, s.x + 13, s.y + 13]);
     for (const s of seen) {
       const { el, text } = s.pin, main = s.pin.p, dev = main.dev && main.dev !== 'plate',
-        also = dev ? this.pins.filter((q) => q !== s.pin && s.ids.includes(q.p.id) && q.p.dev !== 'plate').map((q) => powerShort(q.p)) : [], rest = dev ? also.length - 1 : s.ids.length - 1,       // equipment: name two, count the others; the points it is plugged into are on its card
-        label = powerShort(main) + (also.length ? ', ' + also[0][0].toLowerCase() + also[0].slice(1) : '') + (rest > 0 ? ` +${rest}` : '');
+        more = this.pins.filter((q) => q !== s.pin && s.ids.includes(q.p.id)).map((q) => q.p), also = dev ? more.filter((p) => p.dev && p.dev !== 'plate').map((p) => powerShort(p)) : [],
+        rest = dev ? also.length - (also.length ? 1 : 0) + more.filter((p) => !p.dev && !/^Main Wi-Fi/.test(p.what)).length : more.length,       // equipment: name two, count the others; what it is plugged into is on its card
+        label = powerShort(main, this.both) + (also.length ? ', ' + also[0][0].toLowerCase() + also[0].slice(1) : '') + (rest > 0 ? ` +${rest}` : '');
       el.dataset.ids = s.ids.join(' '); el.setAttribute('aria-label', `${label}, ${main.tag || (main.kind === 'have' ? 'already there' : 'to add')}`);
       const free = (b: number[]) => b[0] > 2 && b[2] < w - 2 && !taken.some((t) => t[0] < b[2] && t[2] > b[0] && t[1] < b[3] && t[3] > b[1]);
       let side = 'bare';
-      for (const say of new Set([label, powerShort(main) + (also.length ? ` +${also.length}` : ''), powerShort(main)])) {                       // no room for all of it: the first name, and how many more
+      for (const say of new Set([label, powerShort(main, this.both) + (more.length ? ` +${more.length}` : ''), powerShort(main, this.both)])) {                       // no room for all of it: the first name, and how many more
         if (text.textContent !== say) { text.textContent = say; s.pin.w = 0; }
         if (!s.pin.w) s.pin.w = text.offsetWidth || say.length * 7 + 14;
         const l = s.pin.w, spots: Record<string, number[]> = { right: [s.x + 14, s.y - 11, s.x + 18 + l, s.y + 11], left: [s.x - 18 - l, s.y - 11, s.x - 14, s.y + 11],

@@ -339,6 +339,14 @@
    "price": 200,
    "source": "Countertop microwave (estimate)"
   },
+  "wifi_pair": {
+   "price": 289,
+   "source": "TP-Link Deco BE25, 2 units, router included"
+  },
+  "net_switch": {
+   "price": 30,
+   "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts"
+  },
   "heater": {
    "price": 650,
    "source": "Rubine BENE 10FE gas heater $400 + BTO installation $250"
@@ -1189,7 +1197,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -1336,6 +1344,24 @@
      "price": 1299,
      "amount": 1299,
      "source": "LG 75-inch UHD 4K, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -1656,7 +1682,7 @@
    ],
    "reno_total": 80655,
    "optional_total": 10417,
-   "furn_total": 34645
+   "furn_total": 34964
   },
   "b": {
    "reno": [
@@ -2314,7 +2340,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -2461,6 +2487,24 @@
      "price": 1299,
      "amount": 1299,
      "source": "LG 75-inch UHD 4K, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -2781,7 +2825,7 @@
    ],
    "reno_total": 82788,
    "optional_total": 10417,
-   "furn_total": 36173
+   "furn_total": 36492
   },
   "c": {
    "reno": [
@@ -3429,7 +3473,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -3576,6 +3620,24 @@
      "price": 1299,
      "amount": 1299,
      "source": "LG 75-inch UHD 4K, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -3878,7 +3940,7 @@
    ],
    "reno_total": 77205,
    "optional_total": 10417,
-   "furn_total": 35143
+   "furn_total": 35462
   },
   "d": {
    "reno": [
@@ -4496,7 +4558,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -4643,6 +4705,24 @@
      "price": 1299,
      "amount": 1299,
      "source": "LG 75-inch UHD 4K, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -4954,7 +5034,7 @@
    ],
    "reno_total": 81693,
    "optional_total": 10417,
-   "furn_total": 34720
+   "furn_total": 35039
   },
   "e": {
    "reno": [
@@ -5562,7 +5642,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -5709,6 +5789,24 @@
      "price": 1299,
      "amount": 1299,
      "source": "LG 75-inch UHD 4K, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -5993,7 +6091,7 @@
    ],
    "reno_total": 75097,
    "optional_total": 10417,
-   "furn_total": 33296
+   "furn_total": 33615
   },
   "f": {
    "reno": [
@@ -6601,7 +6699,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -6748,6 +6846,24 @@
      "price": 1299,
      "amount": 1299,
      "source": "LG 75-inch UHD 4K, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -7050,7 +7166,7 @@
    ],
    "reno_total": 73418,
    "optional_total": 10417,
-   "furn_total": 35143
+   "furn_total": 35462
   },
   "g": {
    "reno": [
@@ -7718,7 +7834,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -7865,6 +7981,24 @@
      "price": 1299,
      "amount": 1299,
      "source": "LG 75-inch UHD 4K, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -8176,7 +8310,7 @@
    ],
    "reno_total": 82942,
    "optional_total": 10417,
-   "furn_total": 35574
+   "furn_total": 35893
   },
   "h": {
    "reno": [
@@ -8804,7 +8938,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -8951,6 +9085,24 @@
      "price": 1299,
      "amount": 1299,
      "source": "LG 75-inch UHD 4K, Harvey Norman",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -9226,7 +9378,7 @@
    ],
    "reno_total": 77536,
    "optional_total": 10417,
-   "furn_total": 31496
+   "furn_total": 31815
   },
   "i": {
    "reno": [
@@ -9794,7 +9946,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -9941,6 +10093,24 @@
      "price": 999,
      "amount": 999,
      "source": "65-inch UHD 4K TV (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -10198,7 +10368,7 @@
    ],
    "reno_total": 74040,
    "optional_total": 10417,
-   "furn_total": 29943
+   "furn_total": 30262
   },
   "j": {
    "reno": [
@@ -10726,7 +10896,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -10873,6 +11043,24 @@
      "price": 999,
      "amount": 999,
      "source": "65-inch UHD 4K TV (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -11121,7 +11309,7 @@
    ],
    "reno_total": 72014,
    "optional_total": 10417,
-   "furn_total": 29093
+   "furn_total": 29412
   },
   "k": {
    "reno": [
@@ -11719,7 +11907,7 @@
     },
     {
      "cat": "Optional",
-     "item": "Wi-Fi access points + set-up",
+     "item": "Contractor\u2019s Wi-Fi package, 5 access points, instead of the pair in the total",
      "qty": 1,
      "unit": "lump",
      "rate": 2100,
@@ -11866,6 +12054,24 @@
      "price": 999,
      "amount": 999,
      "source": "65-inch UHD 4K TV (estimate)",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Wi-Fi units, pair on shelves, router included",
+     "qty": 1,
+     "price": 289,
+     "amount": 289,
+     "source": "TP-Link Deco BE25, 2 units, router included",
+     "note": ""
+    },
+    {
+     "cat": "Appliances",
+     "item": "Network switch, 8 ports",
+     "qty": 1,
+     "price": 30,
+     "amount": 30,
+     "source": "Plain 8-port gigabit switch, S$29-36 at Challenger and Courts",
      "note": ""
     },
     {
@@ -12123,96 +12329,96 @@
    ],
    "reno_total": 78552,
    "optional_total": 10417,
-   "furn_total": 28172
+   "furn_total": 28491
   }
  },
  "summary": {
   "a": {
    "reno": 80655,
-   "items": 34645,
-   "appliances": 9051,
+   "items": 34964,
+   "appliances": 9370,
    "furniture": 25594,
-   "total": 115300,
+   "total": 115619,
    "optional": 10417
   },
   "b": {
    "reno": 82788,
-   "items": 36173,
-   "appliances": 9051,
+   "items": 36492,
+   "appliances": 9370,
    "furniture": 27122,
-   "total": 118961,
+   "total": 119280,
    "optional": 10417
   },
   "c": {
    "reno": 77205,
-   "items": 35143,
-   "appliances": 9051,
+   "items": 35462,
+   "appliances": 9370,
    "furniture": 26092,
-   "total": 112348,
+   "total": 112667,
    "optional": 10417
   },
   "d": {
    "reno": 81693,
-   "items": 34720,
-   "appliances": 9051,
+   "items": 35039,
+   "appliances": 9370,
    "furniture": 25669,
-   "total": 116413,
+   "total": 116732,
    "optional": 10417
   },
   "e": {
    "reno": 75097,
-   "items": 33296,
-   "appliances": 9051,
+   "items": 33615,
+   "appliances": 9370,
    "furniture": 24245,
-   "total": 108393,
+   "total": 108712,
    "optional": 10417
   },
   "f": {
    "reno": 73418,
-   "items": 35143,
-   "appliances": 9051,
+   "items": 35462,
+   "appliances": 9370,
    "furniture": 26092,
-   "total": 108561,
+   "total": 108880,
    "optional": 10417
   },
   "g": {
    "reno": 82942,
-   "items": 35574,
-   "appliances": 9051,
+   "items": 35893,
+   "appliances": 9370,
    "furniture": 26523,
-   "total": 118516,
+   "total": 118835,
    "optional": 10417
   },
   "h": {
    "reno": 77536,
-   "items": 31496,
-   "appliances": 8451,
+   "items": 31815,
+   "appliances": 8770,
    "furniture": 23045,
-   "total": 109032,
+   "total": 109351,
    "optional": 10417
   },
   "i": {
    "reno": 74040,
-   "items": 29943,
-   "appliances": 8151,
+   "items": 30262,
+   "appliances": 8470,
    "furniture": 21792,
-   "total": 103983,
+   "total": 104302,
    "optional": 10417
   },
   "j": {
    "reno": 72014,
-   "items": 29093,
-   "appliances": 8151,
+   "items": 29412,
+   "appliances": 8470,
    "furniture": 20942,
-   "total": 101107,
+   "total": 101426,
    "optional": 10417
   },
   "k": {
    "reno": 78552,
-   "items": 28172,
-   "appliances": 8151,
+   "items": 28491,
+   "appliances": 8470,
    "furniture": 20021,
-   "total": 106724,
+   "total": 107043,
    "optional": 10417
   }
  }

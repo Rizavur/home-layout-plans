@@ -123,10 +123,10 @@ export default function App() {
     const net = id.startsWith('n-'), o = live.current.opts, cup = net && live.current.plan?.network?.points.find((p) => p.id === id)?.cup;
     // equipment in the main-door cupboard: open its doors
     const open = cup ? [...new Set([...o.open, ...v.fronts.list.flatMap((f, i) => (f.n === 'cupboard' && f.p && Math.abs(f.p[0] - 3290) < 60 && f.p[1] > 7500 && f.p[1] < 8300 ? ['k:' + i] : []))])] : o.open;
-    const next = { ...o, pwr: !net, net, open }; live.current.opts = next; setOpts(next);
-    asked.current.pwr = !net; asked.current.net = net; v.goToPower(id); v.setOptions(next); setSockets([id]); setAtSocket(true); setStreet(false); setPanelTall(false);
+    const next = { ...o, [net ? 'net' : 'pwr']: true, open }; live.current.opts = next; setOpts(next);
+    asked.current[net ? 'net' : 'pwr'] = true; v.goToPower(id); v.setOptions(next); setSockets([id]); setAtSocket(true); setStreet(false); setPanelTall(false);
   }, []);
-  useEffect(() => { const v = viewerRef.current; v?.power.select(opts.pwr ? sockets : []); v?.net.select(opts.net ? sockets : []); }, [sockets, opts.pwr, opts.net, opts.wifi]);
+  useEffect(() => { const v = viewerRef.current; v?.power.select(opts.pwr || opts.net ? sockets : []); }, [sockets, opts.pwr, opts.net, opts.wifi]);
 
   const stepView = useCallback((d: number) => {
     // in the order of the Rooms list, past the scenes that belong to another layout
@@ -193,7 +193,6 @@ export default function App() {
     if (p && key && sel) { saveLayout(key, p, sel, ownSel(p)); if (!fits(p.views[i])) setUndo(null); }
   };
   const changeOption = (o: Partial<ViewOptions>) => {
-    if (o.net) o = { ...o, pwr: false }; else if (o.pwr) o = { ...o, net: false };       // one set of labels at a time
     for (const k of ['night', 'pwr', 'net', 'ac'] as const) if (o[k] !== undefined) asked.current[k] = !!o[k];
     setOpts((cur) => ({ ...cur, ...o, ...(o.open ? { open: settleLeaves(plan?.doors, cur.open, o.open) } : {}) }));
   };
@@ -270,7 +269,7 @@ export default function App() {
   // ---------------------------------------------------------------- render
   const view = plan?.views[viewIndex];
   const power = plan?.power?.points || [], hidden = plan?.modes[opts.mode]?.hide || [], layers = viewerRef.current?.layers || {};
-  const powerNow = power.filter((p) => !p.on || (!!layers[p.on] && !hidden.includes(p.on))), netNow = (plan?.network?.points || []).filter((p) => p.sets?.includes(opts.wifi)), card = (opts.pwr ? powerNow : opts.net ? netNow : []).filter((p) => sockets.includes(p.id)).sort((a, b) => +(b.dev !== 'plate') - +(a.dev !== 'plate') || +(b.dev === 'switch') - +(a.dev === 'switch') || +!!a.quiet - +!!b.quiet);
+  const powerNow = power.filter((p) => !p.on || (!!layers[p.on] && !hidden.includes(p.on))), netNow = (plan?.network?.points || []).filter((p) => p.sets?.includes(opts.wifi)), card = [...(opts.pwr ? powerNow : []), ...(opts.net ? netNow : [])].filter((p) => sockets.includes(p.id)).sort((a, b) => +(b.dev !== 'plate') - +(a.dev !== 'plate') || +(b.dev === 'switch') - +(a.dev === 'switch') || +!!a.quiet - +!!b.quiet);
   const shown = useMemo(() => (plan ? groupViews(plan.views).flatMap(([, idx]) => idx).filter((i) => fits(plan.views[i]) || i === viewIndex) : []), [plan, fits, viewIndex]);   // what Prev and Next go through
   const planTitle = PLANS.find((p) => p.key === planKey)?.title || 'Plan';
   // once, at the first view with cabinets in it: say that they open
@@ -285,7 +284,7 @@ export default function App() {
       <div id="app">
         <div id="stage" ref={stageRef} onPointerDown={() => setPanelTall(false)}>
           <div id="loading" style={{ display: loading ? 'flex' : 'none' }}>{loading}</div>
-          <TopBar planKey={planKey} room={street ? 'Street view' : atSocket && card[0] ? card[0].room : view ? roomOf(view.name) : ''} title={street ? 'Standing where you dropped the person' : atSocket && card[0] ? (opts.net ? 'Network' : 'Power') : view ? shortName(view.name) : ''}
+          <TopBar planKey={planKey} room={street ? 'Street view' : atSocket && card[0] ? card[0].room : view ? roomOf(view.name) : ''} title={street ? 'Standing where you dropped the person' : atSocket && card[0] ? (card[0].dev ? 'Network' : 'Power') : view ? shortName(view.name) : ''}
             onHome={goHome} onPlan={switchPlan} onFullView={() => setFullView(true)} onTogglePanel={togglePanel}
             panelShown={isNarrow() ? panelOpen : !panelHidden} />
           <div id="labels" ref={labelsRef} />

@@ -21,7 +21,7 @@ import type { Chunk, PlanData, PowerPoint, Tool, VariantData, View, ViewOptions,
 import { leafOpen } from '../types';
 import { Fronts } from './fronts';
 import { Hotspots } from './hotspots';
-import { Power, type PowerHost } from './power';
+import { Power } from './power';
 import { NetworkGear } from './network';
 
 const DAY_BG = 0xeae6df, NIGHT_BG = 0x14120f;
@@ -285,8 +285,7 @@ export class Viewer {
   hot!: Hotspots;
   /** sockets and what plugs into them */
   power!: Power;
-  /** network plan: its labels, and its boxes, cables and signal map */
-  net!: Power;
+  /** network plan: its boxes, cables and signal map */
   gear!: NetworkGear;
   private hotFor: PlanData | null = null;
   tapeLayer: HTMLElement;
@@ -310,11 +309,10 @@ export class Viewer {
       enabled: () => !!this.plan && !this.photo && !this.baking && this.nav.tool !== 'tape' && this.viewTag !== 'plan' && !this.isAboveCeiling() && !(this.walk?.active && !!this.walk.panoTex && this.walk.atPoint()),
       toggle: (i, single) => this.events.onLeaf(i, single), fronts: this.fronts, toggleFront: (i) => this.events.onFront(i),
     }, this.renderer.domElement);
-    const pins: PowerHost = {
-      camera: this.camera, container: this.container, scene: this.scene, points: () => this.plan?.power?.points || [], shown: (l) => !!this.layers[l]?.visible,
+    this.power = new Power({
+      camera: this.camera, container: this.container, scene: this.scene, points: () => [...(this.opts.pwr ? this.plan?.power?.points || [] : []), ...(this.opts.net ? this.networkPoints() : [])], shown: (l) => !!this.layers[l]?.visible,
       sees: (a, b, slack) => this.hot.sees(a, b, slack), above: () => this.isAboveCeiling(), enabled: () => !!this.plan && !this.photo && !this.baking && this.nav.tool !== 'tape', pick: (ids) => this.events.onPower(ids),
-    };
-    this.power = new Power(pins); this.net = new Power({ ...pins, points: () => this.networkPoints() });
+    });
     this.gear = new NetworkGear(this.scene, () => { this.renderer.shadowMap.needsUpdate = true; });
     this.walk = new Walk(this, { onChange: () => this.events.onWalk() });
     // phones drop the graphics context when photo mode needs more memory than they have: say so and reload cleanly
@@ -433,7 +431,7 @@ export class Viewer {
       else if (wantAO) { if (this._captureMirror()) { if (resized) this._renderMoving(); this.dirty = true; return; } this._renderFinal(); this.aoDone = true; }
       else this._renderMoving();
       if (this.opts.lab) this._placeLabels();
-      this.hot.place(); this.power.place(); this.net.place();
+      this.hot.place(); this.power.place();
       this.tape.place(this.container.clientWidth, this.container.clientHeight);
     });
     document.addEventListener('visibilitychange', this._onVisible);
@@ -1211,7 +1209,7 @@ export class Viewer {
     this.layers.Fixtures?.traverse((m) => { if (/^DB_Cabinet/.test(((m as THREE.Mesh).material as THREE.Material)?.name || '')) m.visible = !o.net; });      // network.ts draws it open
     this.dimGroup.visible = o.lab;
     if (this.hotFor !== this.plan) { this.hotFor = this.plan; this.hot.rebuild(); } else this.hot.refresh();
-    this.power.refresh(o.pwr); this.net.refresh(o.net); this.gear.refresh(this.plan.network, o.net, o.wifi, o.sig, this.networkPoints()); document.body.classList.toggle('power', o.pwr || o.net);
+    this.power.refresh(o.pwr || o.net); this.gear.refresh(this.plan.network, o.net, o.wifi, o.sig, this.networkPoints()); document.body.classList.toggle('power', o.pwr || o.net);
 
     const n = o.night, hq = this.hq;
     // the world outside the windows, only when standing in the flat
