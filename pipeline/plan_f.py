@@ -38,7 +38,6 @@ def build(c):
     K.lights(c, ((5600, 8050), (7000, 8050), (8400, 8050), (2700, 7400), (9300, 4450), (10800, 4450), (9300, 5800), (12000, 5800), (925, 7600)))
     K.ceil_rooms(c); K.led(c, [(7945, 7965, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c); K.yard_baths(c)
-    import network; network.draw(c, 'f')
     K.trunking_common(c, [[(360, 2750), (360, 3500), (700, 3500), (700, 4400), (5340, 4400)]])
 
 KITCHEN_DOORS = VC.KITCHEN_DOORS

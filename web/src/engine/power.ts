@@ -1,6 +1,7 @@
-// Power plan: a plate on the wall for every socket, and over it a label that says what plugs in there. Blue is already in the flat, orange has to be added.
+// Power and network plans: a plate on the wall for every point, and over it a label that says what it is for. Blue is already in the flat, orange has to be added.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { PATHS } from '../components/Icon';
 import type { PowerPoint } from '../types';
 
 export interface PowerHost {
@@ -17,12 +18,13 @@ export interface PowerHost {
   pick(ids: string[]): void;
 }
 
+/** The icon of a point: equipment has its own, a plate says whether it is there. */
+export const powerIcon = (p: PowerPoint): string => (p.dev === 'unit' || p.dev === 'wall' ? 'wifi' : p.dev === 'switch' ? 'swap' : p.dev === 'box' || p.dev === 'router' ? 'globe' : p.kind === 'have' ? 'check' : p.kind === 'own' ? 'bolt' : 'plus');
+
 const REACH = 6500, BLUE = 0x1f6fd6, ORANGE = 0xd9630f;
-/** Heroicons, 24 px outline: check, plus, bolt */
-const ICONS = { have: 'm4.5 12.75 6 6 9-13.5', add: 'M12 4.5v15m7.5-7.5h-15', own: 'm3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z' };
 
 /** The first thing on the socket, for the label. */
-export const powerShort = (p: PowerPoint): string => p.what.split(/[,:]/)[0];
+export const powerShort = (p: PowerPoint): string => p.short || p.what.split(/[,:]/)[0];
 const pos = (p: PowerPoint, out = 0): THREE.Vector3 => { const [ax, pl, s, a, z] = p.p, w = pl + s * out; return ax === 'x' ? new THREE.Vector3(w, z, a) : new THREE.Vector3(a, z, w); };
 const facing = (p: PowerPoint): THREE.Vector3 => (p.p[0] === 'x' ? new THREE.Vector3(p.p[2], 0, 0) : new THREE.Vector3(0, 0, p.p[2]));
 
@@ -52,11 +54,11 @@ export class Power {
   select(ids: string[]): void { this.sel = new Set(ids); for (const q of this.pins) q.el.classList.toggle('sel', this.sel.has(q.p.id)); this.place(); }
 
   private pin(p: PowerPoint): Pin {
-    const el = document.createElement('button'), text = document.createElement('span'), kind = p.kind === 'have' ? 'have' : p.kind === 'own' ? 'own' : 'add';
-    el.type = 'button'; el.className = `pin ${kind === 'have' ? 'have' : 'add'}`; el.dataset.id = p.id;
-    el.innerHTML = `<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[kind]}"/></svg></i>`;
+    const el = document.createElement('button'), text = document.createElement('span');
+    el.type = 'button'; el.className = `pin ${p.kind === 'have' ? 'have' : 'add'}${p.dev && p.dev !== 'plate' ? ' dev' : ''}`; el.dataset.id = p.id;
+    el.innerHTML = `<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${p.dev && p.dev !== 'plate' ? 2 : 2.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[powerIcon(p)].map((d) => `<path d="${d}"/>`).join('')}</svg></i>`;
     text.textContent = powerShort(p); el.appendChild(text); this.root.appendChild(el);
-    const at = pos(p, 14); at.y += 125;                         // just over the plate, so that the plate shows
+    const at = p.xy ? new THREE.Vector3(p.xy[0], p.p[4] + 80, p.xy[1]) : pos(p, 14); at.y += 125;                         // just over the plate, so that the plate shows
     const pin: Pin = { p, at, n: facing(p), el, text, w: 0 };
     el.onclick = (e) => { e.stopPropagation(); this.h.pick((el.dataset.ids || p.id).split(' ')); };
     return pin;
@@ -67,6 +69,7 @@ export class Power {
     for (const c of this.plates.children) (c as THREE.Mesh).geometry.dispose(); this.plates.clear();
     const parts: THREE.BufferGeometry[][] = [[], [], [], []];
     for (const p of list) {
+      if (p.dev && p.dev !== 'plate') continue;                  // drawn by network.ts
       const box = (k: number, w: number, h: number, d0: number, d1: number, u = 0, v = 0) => {
         const g = new THREE.BoxGeometry(w, h, d1 - d0), m = new THREE.Matrix4().makeRotationY(Math.atan2(facing(p).x, facing(p).z)); g.translate(u, v, (d0 + d1) / 2); g.applyMatrix4(m.setPosition(pos(p))); parts[k].push(g);
       };
@@ -84,7 +87,7 @@ export class Power {
   place(): void {
     const go = this.on && this.h.enabled(); this.root.style.display = go ? '' : 'none'; if (!go) return;
     const cam = this.h.camera, w = this.h.container.clientWidth, h = this.h.container.clientHeight, above = this.h.above(), q = new THREE.Vector3(), d = new THREE.Vector3();
-    const rank = (p: Pin) => (this.sel.has(p.p.id) ? 0 : p.p.kind === 'have' ? 2 : 1), seen: { pin: Pin; x: number; y: number; ids: string[] }[] = [];
+    const rank = ({ p }: Pin) => (this.sel.has(p.id) ? 0 : p.quiet ? 6 : p.dev && p.dev !== 'plate' ? (p.sig ? 1 : p.dev === 'switch' ? 2 : 3) : p.kind === 'have' ? 5 : 4), seen: { pin: Pin; x: number; y: number; ids: string[] }[] = [];
     for (const pin of [...this.pins].sort((a, b) => rank(a) - rank(b))) {
       const dist = pin.at.distanceTo(cam.position); q.copy(pin.at).project(cam); let ok = q.z < 1 && Math.abs(q.x) < 0.99 && Math.abs(q.y) < 0.98;
       if (ok && !above) ok = dist < REACH && d.copy(cam.position).sub(pin.at).dot(pin.n) > 60 && (this.sel.has(pin.p.id) || this.h.sees(cam.position, pin.at, 900));
@@ -94,14 +97,19 @@ export class Power {
     }
     const taken = seen.map((s) => [s.x - 13, s.y - 13, s.x + 13, s.y + 13]);
     for (const s of seen) {
-      const { el, text } = s.pin, more = s.ids.length > 1 ? ` +${s.ids.length - 1}` : '', label = powerShort(s.pin.p) + more;
-      if (text.textContent !== label) { text.textContent = label; s.pin.w = 0; }
-      el.dataset.ids = s.ids.join(' '); el.setAttribute('aria-label', `${label}, ${s.pin.p.kind === 'have' ? 'already there' : 'to add'}`);
-      if (!s.pin.w) s.pin.w = text.offsetWidth || label.length * 7 + 14;
+      const { el, text } = s.pin, main = s.pin.p, dev = main.dev && main.dev !== 'plate',
+        also = dev ? this.pins.filter((q) => q !== s.pin && s.ids.includes(q.p.id) && q.p.dev !== 'plate').map((q) => powerShort(q.p)) : [], rest = dev ? also.length - 1 : s.ids.length - 1,       // equipment: name two, count the others; the points it is plugged into are on its card
+        label = powerShort(main) + (also.length ? ', ' + also[0][0].toLowerCase() + also[0].slice(1) : '') + (rest > 0 ? ` +${rest}` : '');
+      el.dataset.ids = s.ids.join(' '); el.setAttribute('aria-label', `${label}, ${main.tag || (main.kind === 'have' ? 'already there' : 'to add')}`);
       const free = (b: number[]) => b[0] > 2 && b[2] < w - 2 && !taken.some((t) => t[0] < b[2] && t[2] > b[0] && t[1] < b[3] && t[3] > b[1]);
-      const l = s.pin.w, spots: Record<string, number[]> = { right: [s.x + 14, s.y - 11, s.x + 18 + l, s.y + 11], left: [s.x - 18 - l, s.y - 11, s.x - 14, s.y + 11],
-        up: [s.x - l / 2, s.y - 38, s.x + l / 2, s.y - 15], down: [s.x - l / 2, s.y + 15, s.x + l / 2, s.y + 38] };
-      const side = Object.keys(spots).find((k) => free(spots[k])) || 'bare'; if (side !== 'bare') taken.push(spots[side]);
+      let side = 'bare';
+      for (const say of new Set([label, powerShort(main) + (also.length ? ` +${also.length}` : ''), powerShort(main)])) {                       // no room for all of it: the first name, and how many more
+        if (text.textContent !== say) { text.textContent = say; s.pin.w = 0; }
+        if (!s.pin.w) s.pin.w = text.offsetWidth || say.length * 7 + 14;
+        const l = s.pin.w, spots: Record<string, number[]> = { right: [s.x + 14, s.y - 11, s.x + 18 + l, s.y + 11], left: [s.x - 18 - l, s.y - 11, s.x - 14, s.y + 11],
+          up: [s.x - l / 2, s.y - 38, s.x + l / 2, s.y - 15], down: [s.x - l / 2, s.y + 15, s.x + l / 2, s.y + 38] };
+        side = Object.keys(spots).find((k) => free(spots[k])) || 'bare'; if (side !== 'bare') { taken.push(spots[side]); break; }
+      }
       el.dataset.side = side; el.classList.add('on');
       el.style.transform = `translate(${s.x}px, ${s.y}px)`;
     }
@@ -109,7 +117,7 @@ export class Power {
 
   /** Where to stand to look at a socket: in front of it, as far back as the room allows. */
   viewOf(p: PowerPoint): { eye: [number, number, number]; target: [number, number, number] } {
-    if (p.from) return { eye: [...p.from, 1550], target: [pos(p).x, pos(p).z, Math.min(1700, p.p[4])] };
+    if (p.from) return { eye: [p.from[0], p.from[1], p.from[2] || 1550], target: [pos(p).x, pos(p).z, Math.min(1700, p.p[4])] };
     const at = pos(p, 20), n = facing(p), side = new THREE.Vector3(n.z, 0, n.x); let best = at.clone().addScaledVector(n, 700), far = 0;
     for (const a of [0, 0.35, -0.35, 0.6, -0.6]) {
       const dir = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a)); let L = 700;

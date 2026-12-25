@@ -179,7 +179,6 @@ def build(c):
     CL.plan(c, 'a')
     K.ceil_rooms(c, 30); K.led(c, [(7825, 7845, 5140, 6670)])
     K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.yard_baths(c)
-    import network; network.draw(c, 'a')
     K.trunking_common(c, [[(6850, 5320), (6850, 4400)], [(360, 2750), (360, 4400), (5340, 4400)]])
     RF.recolour(c, ('Kitchen_Sliding_Door', 'Kitchen_Door_Frame'), {'charcoal': 'frameb', 'metal': 'frameb'}); RF.finish(c, (198, 184, 162))
 GROUPS = [

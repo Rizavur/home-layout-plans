@@ -89,7 +89,6 @@ def build(c):
     K.kitchen_closed(c, 'Kitchen_Closed'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.kitchen_open(c, 'Kitchen_Open'); K.kitchen_glass(c)
     K.yard_baths(c)
     # ---------- improvements ----------
-    import network; network.draw(c, 'b')
     K.trunking_common(c, [[(2140, 2550), (2140, 3950), (2400, 3950), (2400, 4400), (5340, 4400)]])
 
 HIDE_DEF = ['Ceiling', 'Beams_Highlight', 'Structural_Highlight', 'Kitchen_Door_Closed', 'Kitchen_Open', 'Kitchen_Glass_Open', 'Kitchen_Glass_Closed', 'Power_Points', 'Aircon_Trunking']

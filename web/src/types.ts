@@ -76,7 +76,22 @@ export interface PowerPoint {
   /** already in the flat, to add, to add on its own circuit, to move */ kind: 'have' | 'new' | 'own' | 'move';
   cost?: number; note?: string; /** watts of the hungriest thing on it */ w?: number;
   /** only with this model layer */ on?: string;
-  /** where to stand to see it, when straight in front is no place to stand */ from?: Vec2;
+  /** where to stand to see it, when straight in front is no place to stand; a third number is the eye height */ from?: number[]; /** behind a curtain: taken away while you stand there */ peek?: 1;
+  /** network plan: a plate on the wall, or equipment */ dev?: 'plate' | 'box' | 'switch' | 'router' | 'unit' | 'wall';
+  /** the set-ups it belongs to */ sets?: WifiSet[]; /** its label, when shorter than `what` */ short?: string;
+  /** what to say instead of "already there" or "to add" */ tag?: string;
+  /** inside the main-door cupboard */ cup?: 1; /** nothing uses it */ quiet?: 1; /** stands on a shelf of its own */ shelf?: 1;
+  /** where it stands, when not on the wall */ xy?: Vec2;
+  /** where its signal starts [x, y, height in metres, dB lost at once] */ sig?: [number, number, number, number];
+}
+
+/** Two Wi-Fi units on shelves, a third in the kitchen, or two in the wall. */
+export type WifiSet = 'shelf' | 'shelf3' | 'wall';
+
+/** The network plan (pipeline/network.py). */
+export interface NetworkPlan {
+  points: PowerPoint[]; /** new cables, as lines of [x, y, z] */ cables: Vec3[][];
+  /** walls [x0, x1, y0, y1, dB lost] and rooms [x0, x1, y0, y1], for the signal map */ walls: number[][]; rooms: Record<string, number[]>;
 }
 
 /** An openable door leaf: hinge point (plan mm) and the angle it turns to when open (radians about the vertical). */
@@ -145,6 +160,7 @@ export function toggleFront(fronts: Front[], open: string[], i: number): string[
 
 export interface PlanData {
   power?: { points: PowerPoint[]; allowance: number };
+  /** network points, equipment and what the signal map needs */ network?: NetworkPlan;
   chunks: Chunk[];
   mats: Record<string, Material>;
   views: View[];
@@ -196,7 +212,7 @@ export interface ViewOptions {
   lab: boolean;
   /** power points */
   pwr: boolean;
-  /** network points, cables and Wi-Fi units */ net: boolean;
+  /** network points, cables and Wi-Fi units */ net: boolean; /** which Wi-Fi units */ wifi: WifiSet; /** signal map on the floor */ sig: boolean;
   /** aircon trunking */
   ac: boolean;
   /** curtains */

@@ -74,7 +74,6 @@ def build(c):
     CL.plan(c, 'h')
     K.ceil_rooms(c); K.led(c, [(7825, 7845, 5140, 6670), (5125, 5145, 5560, 6670)])
     K.kitchen_closed(c, 'Kitchen'); K.kitchen_common(c); K.yard_laundry_north(c, bed=False); K.yard_baths(c)
-    import network; network.draw(c, 'h')
     K.trunking_common(c, [[(6850, 5320), (6850, 4400)], [(360, 2750), (360, 4400), (5340, 4400)]])
 MODE_LABEL = 'Layout option'
 GROUPS = [

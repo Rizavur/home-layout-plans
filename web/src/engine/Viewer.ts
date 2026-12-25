@@ -17,11 +17,12 @@ import { TapeMeasure } from './tape';
 import { Outdoors } from './context';
 import { Walk, EYE_HEIGHT } from './walk';
 import { HEATERS, KITCHEN_DOORS, SHOWERS, THEMES, planUrl } from '../config/data';
-import type { Chunk, PlanData, Tool, VariantData, View, ViewOptions, ViewTag } from '../types';
+import type { Chunk, PlanData, PowerPoint, Tool, VariantData, View, ViewOptions, ViewTag } from '../types';
 import { leafOpen } from '../types';
 import { Fronts } from './fronts';
 import { Hotspots } from './hotspots';
-import { Power } from './power';
+import { Power, type PowerHost } from './power';
+import { NetworkGear } from './network';
 
 const DAY_BG = 0xeae6df, NIGHT_BG = 0x14120f;
 const CEILING_HEIGHT = 2600;     // camera above this = looking from above (plan views)
@@ -224,7 +225,7 @@ export class Viewer {
   /** time of the last camera movement; ambient occlusion is added once the view has been still for a moment */
   private lastMove = 0;
   private aoDone = false;
-  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, net: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'd:Kitchen glass – doorway', 'd:Kitchen glass – counter'] };
+  opts: ViewOptions = { mode: 'open', fc: true, lab: false, pwr: false, net: false, wifi: 'shelf', sig: false, ac: false, cur: true, night: false, wood: false, open: ['d:Kitchen glass', 'd:Kitchen glass – doorway', 'd:Kitchen glass – counter'] };
   viewTag: ViewTag = '';
   currentView: View | null = null;
   theme = 'lux';
@@ -284,6 +285,9 @@ export class Viewer {
   hot!: Hotspots;
   /** sockets and what plugs into them */
   power!: Power;
+  /** network plan: its labels, and its boxes, cables and signal map */
+  net!: Power;
+  gear!: NetworkGear;
   private hotFor: PlanData | null = null;
   tapeLayer: HTMLElement;
   private _onVisible = (): void => this.invalidate();
@@ -306,10 +310,12 @@ export class Viewer {
       enabled: () => !!this.plan && !this.photo && !this.baking && this.nav.tool !== 'tape' && this.viewTag !== 'plan' && !this.isAboveCeiling() && !(this.walk?.active && !!this.walk.panoTex && this.walk.atPoint()),
       toggle: (i, single) => this.events.onLeaf(i, single), fronts: this.fronts, toggleFront: (i) => this.events.onFront(i),
     }, this.renderer.domElement);
-    this.power = new Power({
+    const pins: PowerHost = {
       camera: this.camera, container: this.container, scene: this.scene, points: () => this.plan?.power?.points || [], shown: (l) => !!this.layers[l]?.visible,
       sees: (a, b, slack) => this.hot.sees(a, b, slack), above: () => this.isAboveCeiling(), enabled: () => !!this.plan && !this.photo && !this.baking && this.nav.tool !== 'tape', pick: (ids) => this.events.onPower(ids),
-    });
+    };
+    this.power = new Power(pins); this.net = new Power({ ...pins, points: () => this.networkPoints() });
+    this.gear = new NetworkGear(this.scene, () => { this.renderer.shadowMap.needsUpdate = true; });
     this.walk = new Walk(this, { onChange: () => this.events.onWalk() });
     // phones drop the graphics context when photo mode needs more memory than they have: say so and reload cleanly
     this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
@@ -427,7 +433,7 @@ export class Viewer {
       else if (wantAO) { if (this._captureMirror()) { if (resized) this._renderMoving(); this.dirty = true; return; } this._renderFinal(); this.aoDone = true; }
       else this._renderMoving();
       if (this.opts.lab) this._placeLabels();
-      this.hot.place(); this.power.place();
+      this.hot.place(); this.power.place(); this.net.place();
       this.tape.place(this.container.clientWidth, this.container.clientHeight);
     });
     document.addEventListener('visibilitychange', this._onVisible);
@@ -1191,9 +1197,8 @@ export class Viewer {
     if (planLike || this.isAboveCeiling()) ['Ceiling', 'Corridor_Star_Panel', 'Bath_Tank_Ceiling'].forEach((l) => hide.add(l));
     if (!o.fc || planLike) { hide.add('False_Ceiling'); hide.add('Lighting'); }
     if (!o.wood || !o.fc || planLike) hide.add('Ceiling_Wood');
-    if (!o.net) hide.add('Network');
     if (!o.ac) hide.add('Aircon_Trunking');
-    if (!o.cur || tag === 'plan') hide.add('Curtains');
+    if (!o.cur || tag === 'plan' || this.peek) { hide.add('Curtains'); hide.add('Curtains_Living'); }
     for (const [k, h] of Object.entries(HEATERS)) if (k !== this.heater) h.layers.forEach((l) => hide.add(l));
     if (this.corridor !== 'star') hide.add('Corridor_Star_Panel');
     for (const [k, h] of Object.entries(SHOWERS)) if (k !== this.shower) hide.add(h.layer);
@@ -1203,9 +1208,10 @@ export class Viewer {
     if (goal.length !== this.doorGoal.length || goal.some((g, i) => g !== this.doorGoal[i])) { this.doorGoal = goal; if (this.photo) this.stopPhoto(); }
     for (const [name, grp] of Object.entries(this.layers)) grp.visible = !hide.has(name);
     this.fronts.setOpen(open, (l) => !hide.has(l), this.nav.tween?.p1 || this.camera.position);      // doors stop before they reach the viewer
+    this.layers.Fixtures?.traverse((m) => { if (/^DB_Cabinet/.test(((m as THREE.Mesh).material as THREE.Material)?.name || '')) m.visible = !o.net; });      // network.ts draws it open
     this.dimGroup.visible = o.lab;
     if (this.hotFor !== this.plan) { this.hotFor = this.plan; this.hot.rebuild(); } else this.hot.refresh();
-    this.power.refresh(o.pwr); document.body.classList.toggle('power', o.pwr);
+    this.power.refresh(o.pwr); this.net.refresh(o.net); this.gear.refresh(this.plan.network, o.net, o.wifi, o.sig, this.networkPoints()); document.body.classList.toggle('power', o.pwr || o.net);
 
     const n = o.night, hq = this.hq;
     // the world outside the windows, only when standing in the flat
@@ -1266,16 +1272,20 @@ export class Viewer {
     return vf;
   }
 
-  /** Stand in front of a socket of the power plan. */
+  /** The network points and equipment of the set-up chosen. */
+  networkPoints(): PowerPoint[] { return (this.plan?.network?.points || []).filter((p) => p.sets?.includes(this.opts.wifi)); }
+
+  /** Stand in front of a socket of the power plan, or a point of the network plan. */
   goToPower(id: string): void {
-    const p = this.plan?.power?.points.find((x) => x.id === id); if (!p) return;
-    const v = this.power.viewOf(p); this.showView({ name: p.what, eye: v.eye, target: v.target, fov: 78, tag: '', mode: null });
+    const p = [...(this.plan?.power?.points || []), ...this.networkPoints()].find((x) => x.id === id); if (!p) return;
+    const v = this.power.viewOf(p); this.showView({ name: p.what, eye: v.eye, target: v.target, fov: 78, tag: '', mode: null }); this.peek = !!p.peek;
   }
+  private peek = false;
 
   /** Move the camera to a scene. Plan views look straight down from high above. */
   showView(view: View, { instant = false }: { instant?: boolean } = {}): void {
     if (this.walk?.active) this.walk.exit();
-    this.viewTag = view.tag || '';
+    this.viewTag = view.tag || ''; this.peek = false;
     const eye = new THREE.Vector3(view.eye[0], view.eye[2], view.eye[1]);
     const target = new THREE.Vector3(view.target[0], view.target[2], view.target[1]);
     if (view.tag === 'plan') eye.set(view.target[0], 80000, view.target[1] + 1);
@@ -1311,7 +1321,7 @@ export class Viewer {
   }
 
   private _solid(): THREE.Object3D[] {
-    const skip = new Set(['Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Lighting', 'Floor', 'Curtains', 'Decor', 'Power_Points', 'Network', 'Aircon_Trunking', 'Beams_Highlight', 'Structural_Highlight']);
+    const skip = new Set(['Ceiling', 'False_Ceiling', 'Ceiling_Wood', 'Lighting', 'Floor', 'Curtains', 'Decor', 'Power_Points', 'Aircon_Trunking', 'Beams_Highlight', 'Structural_Highlight']);
     return Object.entries(this.layers).filter(([n, g]) => g.visible && !skip.has(n)).map(([, g]) => g);
   }
 
@@ -1423,7 +1433,7 @@ function depthRank(layer: string, mat: string): number {
   if (layer === 'Walls_and_Beams' || layer === 'Ceiling' || layer === 'Structural_Highlight' || layer === 'Beams_Highlight') return 0;
   if (layer === 'Floor') return /Homogeneous|Concrete|Vinyl_Greige_Seamless$/.test(mat) ? 0 : 1;
   if (layer === 'Partitions' || layer === 'False_Ceiling' || layer === 'Ceiling_Wood' || layer === 'Toilet_Pipe_Boxups') return 1;
-  if (layer === 'Doors' || layer === 'Windows' || layer === 'Lighting' || layer === 'Power_Points' || layer === 'Network' || layer === 'LED_Strips') return 3;
+  if (layer === 'Doors' || layer === 'Windows' || layer === 'Lighting' || layer === 'Power_Points' || layer === 'LED_Strips') return 3;
   if (/Gold|Steel|Chrome|Brass|LED|Cove|Mirror|Art_|Handle|Shadow_Gap|Cushion|Linen|Diffuser|Grille|Trim|Reveal/.test(mat)) return 3;
   return 2;
 }

@@ -28,8 +28,8 @@ export function optionsForView(view: View, current: ViewOptions, modes: Record<s
     const k = modeKey(groups, sel);
     if (modes[k]) next.mode = k;
   } else if (view.mode && modes[view.mode]) next.mode = view.mode;
-  if (view.tag === 'network') next.net = true;
-  if (view.tag === 'power') next.pwr = true;
+  if (view.tag === 'network') { next.net = true; next.pwr = false; }
+  if (view.tag === 'power') { next.pwr = true; next.net = false; }
   if (view.tag === 'services') next.ac = true;
   if (view.openings) {
     const open = new Set(next.open || []);

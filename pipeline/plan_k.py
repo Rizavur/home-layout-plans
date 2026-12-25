@@ -415,7 +415,6 @@ def build(c):
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 0, 50, 'matf', 15, 2)        # last section, two layers
     P.soft_slab(c, it, c.RRECT(8580, 9280, 8318, 8635, 25, 3), 50, 100, 'matf', 15, 2)
     P.soft_slab(c, it, c.RRECT(8640, 9220, 6995, 7345, 60, 4), 50, 160, 'linen2', 45, 3)
-    import network; network.draw(c, 'k')
     K.trunking_common(c, [])
     J._post(c)
     c.MATS['blackout'] = (c.MATS['blackout'][0], 186, 173, 158, 255)

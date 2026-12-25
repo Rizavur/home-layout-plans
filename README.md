@@ -27,7 +27,7 @@ Everything is in millimetres; plan coordinates are x = east, y = south, z = up.
 | `pipeline/joinery.py` | All cabinets: bodies, doors, drawers and what is kept inside. Every front opens |
 | `pipeline/leaves.py` | How far each cabinet door and drawer opens before it meets something |
 | `pipeline/power.py` | Every socket: what HDB left (read from the virtual tour), what plugs in where, what each plan adds. `python3 power.py` refreshes it without a rebuild |
-| `pipeline/network.py` | Network points, added cables and Wi-Fi units (Options > Display > Network and Wi-Fi) |
+| `pipeline/network.py` | Network points, added cables, the fibre box, the switch and the Wi-Fi units for three set-ups. `python3 network.py` refreshes it without a rebuild |
 | `pipeline/wifi.py` | Rough Wi-Fi coverage estimate for a choice of unit positions |
 | `pipeline/flicker.py` | Finds faces that lie in one plane and would flicker |
 | `pipeline/style_*.py` | Furniture designs per style (Japandi, Scandinavian, Mid-century, Industrial, Classic) – see `docs/STYLE_API.md` |
@@ -83,7 +83,7 @@ Commit the rebuilt files and push – GitHub Pages serves the repo root.
   reflections. The image sharpens over a few hundred passes; moving the camera cancels it. Needs WebGL 2.
 - **Cupboards and drawers**: tap one to open or close it; Options > Display opens a whole room.
 - **Power and appliances**: Options > Display labels every socket and lists them by room; tap one to stand in front of it. Blue is there already, orange is to add.
-- **Network and Wi-Fi**: Options > Display shows the points that are already there (blue), the ones to add (orange) and where the Wi-Fi units go.
+- **Network and Wi-Fi**: Options > Display labels the fibre box, the network switch, the Wi-Fi units and every network point; choose two units on shelves, three, or two in the wall. Tap a label for details, or a row to stand in front of it. **Signal map** colours the floor by estimated 5 GHz strength (`web/src/lib/signal.ts`, the same sum as `pipeline/wifi.py`).
 - **360° walk** (toolbar): stand at a point in each room, drag to look all around, click the circles on the floor to move.
   Where a 360° photo of that point has been saved, it is shown instead of the live 3D view (nothing heavy to render).
 - **Rendering 360° photos once**: in the 360° walk, pick a quality and *Render this point* or *Render missing*. On a machine
