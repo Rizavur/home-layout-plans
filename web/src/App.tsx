@@ -54,6 +54,7 @@ export default function App() {
   const [corridor, setCorridor] = useStoredState<string>('corridor', 'plain', (v) => typeof v === 'string' && !!CORRIDORS[v]);
   const [shower, setShower] = useStoredState<string>('shower', 'reeded', (v) => typeof v === 'string' && !!SHOWERS[v]);
   const [kdoor, setKdoor] = useStoredState<string>('kitchen-door', '', (v) => typeof v === 'string' && (v === '' || !!KITCHEN_DOORS[v]));
+  const [live3d, setLive3d] = useStoredState<boolean>('live-shading', false, (v) => typeof v === 'boolean');      // shading while moving
   const [hq, setHq] = useStoredState<boolean>('hq', true, (v) => typeof v === 'boolean');
   /** has been told (or has found out) that cabinets open */
   const [hinted, setHinted] = useStoredState<boolean>('hint.cabinets', false, (v) => typeof v === 'boolean');
@@ -79,7 +80,7 @@ export default function App() {
   // ---------------------------------------------------------------- engine lifecycle
   useEffect(() => {
     const v = new Viewer(stageRef.current!, labelsRef.current!, { onTool: setTool, onLoading: setLoading, onPhoto: (s, t) => setPhoto(s === null ? null : { samples: s, target: t }), onPower: (ids) => setSockets(ids), onLeaf: (i, single) => { const d = live.current.plan?.doors; if (d) setOpts((o) => ({ ...o, open: toggleLeaf(d, o.open, i, single) })); }, onFront: (i) => { setHinted(true); setOpts((o) => ({ ...o, open: toggleFront(viewerRef.current!.fronts.list, o.open, i) })); }, onWalk: () => setWalkVersion((n) => n + 1), onError: (m) => alert(m) });
-    v.hq = hq; v.theme = theme; v.ceiling = ceiling; v.heater = heater; v.setKitchenDoor(kdoor); v.corridor = corridor; v.shower = shower;
+    v.hq = hq; v.liveShading = live3d; v.theme = theme; v.ceiling = ceiling; v.heater = heater; v.setKitchenDoor(kdoor); v.corridor = corridor; v.shower = shower;
     viewerRef.current = v;
     (window as unknown as { __viewer?: Viewer }).__viewer = v;   // handy for debugging in the browser console
     const ro = new ResizeObserver(() => v.resize()); ro.observe(stageRef.current!);
@@ -97,6 +98,7 @@ export default function App() {
     const v = viewerRef.current; if (!v || v.hq === hq) return;
     v.setHQ(hq); const { plan: p, viewIndex: i } = live.current; if (p) v.showView(p.views[i], { instant: true });
   }, [hq]);
+  useEffect(() => { const v = viewerRef.current; if (v && v.liveShading !== live3d) v.setLiveShading(live3d); }, [live3d]);
 
   // page-level classes used by the stylesheet
   useEffect(() => {
@@ -301,7 +303,7 @@ export default function App() {
         </div>
         <SidePanel open={panelOpen} tall={panelTall} onTall={setPanelTall} title={planTitle} plan={plan}
           choices={choices} onChoice={pickChoice} onReset={resetDesign} onUndo={undo && (() => { setDesign(undo.mode, undo.finishes); setUndo(null); })}
-          opts={opts} onOption={changeOption} fronts={viewerRef.current?.fronts.list || []} hq={hq} onHq={setHq}
+          opts={opts} onOption={changeOption} fronts={viewerRef.current?.fronts.list || []} hq={hq} onHq={setHq} liveShading={live3d} onLiveShading={setLive3d}
           powerPoints={powerNow} netPoints={netNow} onSocket={goSocket} viewIndex={street || atSocket ? -1 : viewIndex} fits={fits} onView={pickView} onClose={() => { setPanelOpen(false); setPanelTall(false); }} />
       </div>
     </>

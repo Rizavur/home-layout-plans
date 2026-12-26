@@ -30,7 +30,7 @@ interface SidePanelProps {
   opts: ViewOptions;
   onOption: (change: Partial<ViewOptions>) => void;
   hq: boolean;
-  onHq: (on: boolean) => void;
+  onHq: (on: boolean) => void; liveShading: boolean; onLiveShading: (on: boolean) => void;
   /** sockets of the layout shown now, and going to one */
   powerPoints: PowerPoint[]; netPoints: PowerPoint[];
   onSocket: (id: string) => void;
@@ -44,7 +44,7 @@ interface SidePanelProps {
 const isSheet = () => matchMedia('(max-width: 860px) and (min-height: 481px)').matches;
 
 /** Side panel (a sheet on phones): rooms to go to, what can be chosen, and what to show. */
-export default function SidePanel({ open, tall, onTall, title, plan, choices, onChoice, onReset, onUndo, fronts, opts, onOption, hq, onHq, powerPoints, netPoints, onSocket, viewIndex, fits, onView, onClose }: SidePanelProps) {
+export default function SidePanel({ open, tall, onTall, title, plan, choices, onChoice, onReset, onUndo, fronts, opts, onOption, hq, onHq, liveShading, onLiveShading, powerPoints, netPoints, onSocket, viewIndex, fits, onView, onClose }: SidePanelProps) {
   const [tab, setTab] = useState<Tab>(() => { try { const t = sessionStorage.getItem('panel.tab') as Tab; return TABS.some((x) => x.key === t) ? t : 'rooms'; } catch { return 'rooms'; } });
   const [row, setRow] = useState<string | null>(null);            // the row that is open in Design or Display
   const scroll = useRef<HTMLDivElement>(null);
@@ -226,6 +226,7 @@ export default function SidePanel({ open, tall, onTall, title, plan, choices, on
             {opts.net && !!plan?.network && <NetworkList net={plan.network} points={netPoints} set={opts.wifi} map={opts.sig} onOption={onOption} onGo={onSocket} />}
             <section><h2 className="sec">Graphics</h2><div className="grp">
               <Switch label="Realistic rendering" note="Turn off if this device is slow" on={hq} onChange={onHq} />
+              {hq && <Switch label="Full shading while moving" note="Needs a fast device" on={liveShading} onChange={onLiveShading} />}
             </div></section>
           </>
         )}

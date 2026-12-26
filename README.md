@@ -78,7 +78,7 @@ Commit the rebuilt files and push – GitHub Pages serves the repo root.
 ## Rendering modes
 
 - **Realistic rendering** (side panel, on by default): textured materials, soft daylight from an interior light map, sun shadows,
-  and ambient occlusion added once the camera stops moving (skipped on phones). Turn it off for a light mode on older devices.
+  and ambient occlusion added once the camera stops moving. **Full shading while moving** (off by default) adds it on every frame, for fast devices. Turn it off for a light mode on older devices.
 - **Photo** (toolbar): path traces the current view in the browser – real bounce light, sky through the windows, glass and
   reflections. The image sharpens over a few hundred passes; moving the camera cancels it. Needs WebGL 2.
 - **Cupboards and drawers**: tap one to open or close it; Options > Display opens a whole room.

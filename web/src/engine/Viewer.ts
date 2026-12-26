@@ -214,6 +214,8 @@ export class Viewer {
   planKey: string | null = null;
   /** realistic rendering: textures, soft shadows, ambient occlusion, reflections (off = light mode for older devices) */
   hq = true;
+  /** the finished picture on every frame, soft shading included, also while the camera moves: for fast devices */
+  liveShading = false;
   /** the running photo (path tracing), if any */
   photo: PhotoRenderer | null = null;
   private composer: EffectComposer | null = null;
@@ -383,10 +385,13 @@ export class Viewer {
   private _setPace(p: 'still' | 'move' | 'slow'): void {
     if (p === this.pace) return;
     this.pace = p;
-    const r = this.renderer, k = p === 'still' ? this.stillRatio : p === 'move' ? this.moveRatio : Math.max(0.75, this.moveRatio * 0.7);
+    const move = this._live() ? this.stillRatio : this.moveRatio;
+    const r = this.renderer, k = p === 'still' ? this.stillRatio : p === 'move' ? move : Math.max(0.75, move * 0.7);
     if (Math.abs(k - r.getPixelRatio()) < 0.01) return;
     r.setPixelRatio(k); r.setSize(this.container.clientWidth, this.container.clientHeight, false);
   }
+
+  private _live(): boolean { return this.liveShading && this.hq; }
 
   private _startLoop(): void {
     let lastAbove: boolean | null = null;
@@ -415,7 +420,7 @@ export class Viewer {
         this.dirty = true; this.lastMove = now; this.aoDone = false;
         // adaptive resolution: if moving frames take long (slow GPU, big Retina screen), draw fewer pixels until it stops
         this.frameMs.push(dt); if (this.frameMs.length > 12) this.frameMs.shift();
-        const slow = this.frameMs.length >= 6 && this.frameMs.slice().sort((a, b) => a - b)[this.frameMs.length >> 1] > 28;
+        const slow = this.frameMs.length >= 6 && this.frameMs.slice().sort((a, b) => a - b)[this.frameMs.length >> 1] > (this._live() ? 40 : 28);
         if (slow) this._setPace('slow'); else if (this.pace === 'still') this._setPace('move');
       } else if (this.pace !== 'still' && now - this.lastMove > 120) { this._setPace('still'); this.frameMs = []; resized = true; this.dirty = true; }
       else if (!moved && now - this.lastMove > 400) this.frameMs = [];
@@ -429,6 +434,7 @@ export class Viewer {
       if (this.walk.active) this.walk.place();
       if (this.walk.render()) { this.aoDone = true; }       // standing at a point with a saved 360° photo
       else if (wantAO) { if (this._captureMirror()) { if (resized) this._renderMoving(); this.dirty = true; return; } this._renderFinal(); this.aoDone = true; }
+      else if (this._live()) this._renderFinal();
       else this._renderMoving();
       if (this.opts.lab) this._placeLabels();
       this.hot.place(); this.power.place();
@@ -477,7 +483,7 @@ export class Viewer {
       const c = this.composer = new EffectComposer(this.renderer, rt);
       c.setPixelRatio(this.stillRatio); c.setSize(w, h);
       // contact shading only (the bake already carries the large-scale occlusion). N8AO renders the scene itself;
-      // it runs once when the view settles, so it can afford many samples and a wide, depth-aware denoise:
+      // unless `liveShading` is on it runs once, when the view settles, so it can afford many samples and a wide, depth-aware denoise:
       // GTAO's fixed noise left a visible grain on flat walls.
       const ao = new N8AOPass(this.scene, this.camera, w, h);
       const beauty = (ao as unknown as { beautyRenderTarget: THREE.WebGLRenderTarget }).beautyRenderTarget;
@@ -486,8 +492,10 @@ export class Viewer {
       Object.assign(ao.configuration, { aoRadius: 320, distanceFalloff: 0.6, intensity: 2.0, aoSamples: MOBILE ? 16 : 32, denoiseSamples: MOBILE ? 8 : 16, denoiseRadius: 10, halfRes: MOBILE, gammaCorrection: false, screenSpaceRadius: false });
       c.addPass(ao); c.addPass(new ShaderPass(SANITIZE)); if (!MOBILE) c.addPass(this._bloom(w, h)); c.addPass(new OutputPass());
     }
+    const ratio = this.renderer.getPixelRatio(); if (ratio !== this.finalRatio) { this.finalRatio = ratio; this.composer.setPixelRatio(ratio); }      // fewer pixels while a device can't keep up
     this.composer.render();
   }
+  private finalRatio = 0;
 
   // ---------------------------------------------------------------- photo (path tracing)
   /** Start path tracing the current view. Progress is reported through events.onPhoto. */
@@ -1182,6 +1190,9 @@ export class Viewer {
   /** High-quality rendering (textures, shadows, reflections). Rebuilds the model. */
   setHQ(on: boolean): void { this.hq = on; this.moveComposer?.dispose(); this.moveComposer = null; if (this.plan) { this._rebuild(); void this._ensureVariants(); } }
 
+  /** Soft shading on every frame, or only once the view is still. */
+  setLiveShading(on: boolean): void { this.liveShading = on; this.frameMs = []; this.aoDone = false; this.invalidate(); }
+
   // ---------------------------------------------------------------- visibility and lighting
   setOptions(opts: Partial<ViewOptions>): void { Object.assign(this.opts, opts); this.applyVisibility(); }
 
@@ -1378,11 +1389,11 @@ export class Viewer {
     this.camera.aspect = w / h;
     if (this.currentView) this.camera.fov = this._fovFor(this.currentView);
     this.camera.updateProjectionMatrix();
-    if (this.composer) { this.composer.setPixelRatio(this.stillRatio); this.composer.setSize(w, h); }
+    if (this.composer) { this.finalRatio = this.renderer.getPixelRatio(); this.composer.setPixelRatio(this.finalRatio); this.composer.setSize(w, h); }
     if (this.moveComposer) { this.moveComposer.setPixelRatio(this.renderer.getPixelRatio()); this.moveComposer.setSize(w, h); }
     this.aoDone = false; this.invalidate();
     // changing the size clears the picture: draw at once, so that opening the panel doesn't flash
-    if (this.plan && !this.photo && !this.baking && !this.walk?.active) { this._updateClipping(); this._renderMoving(); this.hot?.place(); }
+    if (this.plan && !this.photo && !this.baking && !this.walk?.active) { this._updateClipping(); if (this._live()) this._renderFinal(); else this._renderMoving(); this.hot?.place(); }
   }
 
   // ---------------------------------------------------------------- screenshots
